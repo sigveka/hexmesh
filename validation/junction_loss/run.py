@@ -1050,14 +1050,55 @@ def _times(case: Path) -> list[Path]:
                   key=lambda d: float(d.name))
 
 
+def _flux_monitor(patch: str) -> str:
+    """The flow out through *patch* at every step (Q3's check measures q)."""
+    return f"""    flux_{patch}
+    {{
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   1;
+        log             false;
+        writeFields     false;
+        regionType      patch;
+        name            {patch};
+        operation       sum;
+        fields          (phi);
+    }}
+"""
+
+
+def _flux_series(case: Path, patch: str) -> dict:
+    root = case / "postProcessing" / f"flux_{patch}"
+    files = sorted(set(root.glob("*/surfaceFieldValue.dat"))
+                   | set(root.glob("*/surfaceFieldValue_*.dat")), key=lambda f: f.stat().st_mtime)
+    rows = {}
+    for f in files:
+        for line in f.read_text(encoding="utf-8").splitlines():
+            parts = line.split()
+            if parts and not parts[0].startswith("#"):
+                rows[float(parts[0])] = float(parts[1])
+    return rows
+
+
+def _set_patch(path: Path, patch: str, condition: str) -> None:
+    """Replace *patch*'s entry in the field file *path* by *condition*."""
+    text = path.read_text(encoding="utf-8")
+    new, n = re.subn(rf"(\n\s*{patch}\s*\n\s*\{{)[^{{}}]*(\}})",
+                     lambda m: f"{m.group(1)}\n        {condition}\n    {m.group(2)}", text, count=1)
+    if n != 1:
+        raise ValueError(f"{path}: no entry {patch}")
+    path.write_text(new, encoding="utf-8")
+
+
 def _ta_chunk(case: Path, zones: dict, end: float, ft: float, co: float, n_proc: int,
-              n: int) -> tuple[Path, str]:
+              n: int, extra: str = "") -> tuple[Path, str]:
     """One pimpleFoam run to *end*: its latest time and log."""
     (case / "system/controlDict").write_text(
         H("dictionary", "controlDict", "system")
         + TA_CONTROL.format(end_time=of.num(end), interval=of.num(TA_CHUNK * ft), co=of.num(co),
                             avg_start=of.num(TA_SETTLE * ft),
-                            monitors="".join(_monitor(z) for z in zones)),
+                            monitors="".join(_monitor(z) for z in zones) + extra),
         encoding="utf-8")
     t_before = float(_times(case)[-1].name)
     log = of.run_solver(case, "pimpleFoam", n_proc=n_proc, log=f"log.pimpleFoam.{n}")
@@ -1163,18 +1204,24 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
 
 
 def cycle_check(config: str, q: float, k: int, work: Path, n_proc: int,
-                reynolds: float = RE, co: float = TA_CO / 2, ddt_corr: bool = True) -> dict:
+                reynolds: float = RE, co: float = TA_CO / 2, ddt_corr: bool = True,
+                pressure_outlet: str | None = None) -> dict:
     """Design answer Q1, step 1: is the cycle physical (in the URANS sense)?
     From the kept time-accurate run's last state, *co* (Δt halved) for 1.5
     flow-throughs; its last flow-through's cycle against the run's own
     flow-through after the settling (TA_SETTLE to TA_SETTLE + 1).  Changes
     of frequency or band above ~10 % would make it numerical.  With
-    *ddt_corr* False, PIMPLE's ``ddtCorr`` is off (Q2's test)."""
+    *ddt_corr* False, PIMPLE's ``ddtCorr`` is off (Q2's test).  With
+    *pressure_outlet* a branch (Q3's test), that outlet's flow-rate
+    condition becomes a pressure outlet at the run's time-mean pressure
+    there (pMean of its wall-adjacent cells, area-weighted), as the other
+    pressure outlet; its flow is then measured every step, not set."""
     total, _, flows_of = CONFIGS[config]
     flows = flows_of(q)
     root = work / point_name(config, q, k, reynolds, family=FIXED, accurate=True)
     case = root / "transient"
-    check = root / (f"check_co{co:g}" + ("" if ddt_corr else "_noddtcorr"))
+    check = root / (f"check_co{co:g}" + ("" if ddt_corr else "_noddtcorr")
+                    + (f"_p{pressure_outlet}" if pressure_outlet else ""))
     h = json.loads((case / "history.json").read_text(encoding="utf-8"))
     ft = h["flow_through"]
     g = geometry(case)
@@ -1186,20 +1233,42 @@ def cycle_check(config: str, q: float, k: int, work: Path, n_proc: int,
         sol = check / "system/fvSolution"
         sol.write_text(sol.read_text(encoding="utf-8").replace(
             "PIMPLE\n{\n", "PIMPLE\n{\n    ddtCorr         false;\n", 1), encoding="utf-8")
+    extra, out = "", {"co": co, "ddt_corr": ddt_corr, "reference_co": h["co"]}
+    if pressure_outlet:
+        patch = PATCH[pressure_outlet]
+        mesh = check / "constant/polyMesh"
+        idx = of.read_patch_faces(mesh / "boundary", patch)
+        _, sf = of.face_geometry(of.read_points(mesh / "points"), of.read_faces(mesh / "faces"))
+        area = np.linalg.norm(sf[idx], axis=1)
+        last = _times(check)[-1]
+        p_mean = of.read_internal(last / "pMean", 1).ravel()
+        p_out = float(np.sum(area * p_mean[of.read_labels(mesh / "owner")[idx]]) / area.sum())
+        _set_patch(last / "p", patch, f"type fixedValue; value uniform {of.num(p_out)};")
+        _set_patch(last / "U", patch,
+                   "type pressureInletOutletVelocity; value uniform (0 0 0);")
+        extra = _flux_monitor(patch)
+        out.update(pressure_outlet=pressure_outlet, p_outlet=p_out)
     t0 = float(_times(check)[-1].name)
     end = t0
     for n in range(3):
         end = round(end + TA_CHUNK * ft, 9)
-        _ta_chunk(check, zones, end, ft, co, n_proc, n)
+        _ta_chunk(check, zones, end, ft, co, n_proc, n, extra)
         print(f"[{check.name}] t = {end:g} s", flush=True)
-    out = {"co": co, "ddt_corr": ddt_corr, "reference_co": h["co"]}
-    for name, c, lo in (("reference", case, TA_SETTLE * ft), ("halved", check, t0 + TA_CHUNK * ft)):
+    if pressure_outlet:
+        q_set = abs(flows[pressure_outlet]) * U_TOTAL * math.pi * R ** 2
+        fx = _flux_series(check, PATCH[pressure_outlet])
+        tf = np.array(sorted(fx))
+        m = tf >= t0 + TA_CHUNK * ft - 1e-9
+        flux = np.array([fx[x] for x in tf])[m]
+        out["flow"] = {"mean_over_set": _time_weighted(tf[m], flux) / q_set,
+                       "band_over_set": float(np.ptp(flux) / q_set)}
+    for name, c, lo in (("reference", case, TA_SETTLE * ft), ("run", check, t0 + TA_CHUNK * ft)):
         t, pg, mgb = monitored(c, g, zones, flows, total, reynolds)
         m = (t >= lo - 1e-9) & (t <= lo + ft + 1e-9)
         out[name] = {"window": [lo, lo + ft], "steps": int(m.sum()),
                      **{x: ta_cycle(t[m], v[m]) for x, v in (("xi_PG", pg), ("xi_MGb", mgb))}}
     for x in ("xi_PG", "xi_MGb"):
-        a, b = out["reference"][x], out["halved"][x]
+        a, b = out["reference"][x], out["run"][x]
         out[f"{x}_change"] = {key: b[key] / a[key] - 1 for key in ("f_peak", "band", "mean")}
     return out
 
@@ -1399,6 +1468,9 @@ def main(argv=None) -> dict:
                     help="--cycle-check's Courant number (default %(default)g)")
     ap.add_argument("--no-ddt-corr", action="store_true",
                     help="--cycle-check with PIMPLE's ddtCorr off (task 0186 Q2)")
+    ap.add_argument("--pressure-outlet", choices=sorted(PATCH), default=None,
+                    help="--cycle-check with this outlet branch a pressure outlet at the run's "
+                         "time-mean pressure there, its flow measured (task 0186 Q3)")
     ap.add_argument("--np", type=int, default=1, dest="n_proc",
                     help="MPI processes per solve (check other runs first, CLAUDE.md)")
     ap.add_argument("--model", choices=sorted(MODELS), default="sst",
@@ -1429,10 +1501,11 @@ def main(argv=None) -> dict:
             ap.error("--cycle-check takes --time-accurate, one point and one level")
         (config, q), k = points[0], args.levels[0]
         check = cycle_check(config, q, k, args.work, args.n_proc, args.re, args.co,
-                            not args.no_ddt_corr)
+                            not args.no_ddt_corr, args.pressure_outlet)
         level = point_name(config, q, k, args.re, family=FIXED, accurate=True)
         checks = store.data["extra"].get("cycle_check", {})
-        run = f"co{args.co:g}" + ("_noddtcorr" if args.no_ddt_corr else "")
+        run = (f"co{args.co:g}" + ("_noddtcorr" if args.no_ddt_corr else "")
+               + (f"_p{args.pressure_outlet}" if args.pressure_outlet else ""))
         old = checks.get(level, {})
         if "co" in old:                         # the first check, stored on its own
             old = {f"co{old['co']:g}": old}

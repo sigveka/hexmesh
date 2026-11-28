@@ -1,7 +1,7 @@
 # 0186 — The tee benchmark with the wall cell fixed: is its order 1.9 a mesh convergence?
 
-- **Status:** blocked (2026-11-29: Q3, ξ_PG doesn't converge in Δt;
-  Q2 answered by the user, A, run; Q1 answered 2026-11-28, option A;
+- **Status:** blocked (2026-11-29: Q4, the stop rule; Q3's test rules out
+  the outlet condition; Q2 and Q3 answered and run; Q1 answered 2026-11-28, option A;
   level 3 moves to the volunteer card, task 0168)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md),
   judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md);
@@ -261,6 +261,32 @@ other 19 points of 0162's sweep (both in task 0168's card).
   - Level 1's run is kept (90 MB in the coding session's scratch); the
     checks' directories are deleted, and their numbers are stored.
 
+- **Q3's test (A; 2026-11-29):** from level 1's state at 30.6 s, c's
+  flow-rate outlet replaced by a pressure outlet at its time-mean
+  pressure there (p −0.8627, pMean of the adjacent cells), c's flow
+  logged every step; Co 1 and Co 0.25, 1.5 flow-throughs each
+  (`extra.cycle_check`, `co1_pc`, `co0.25_pc`):
+
+  | Co | c's flow / set (last quarter) | ξ_PG (window) | ξ_MGb |
+  |---|---|---|---|
+  | 1 | 1.20 (1.05, 1.13, 1.17, 1.19, 1.20, 1.20) | 0.793 | 0.447 |
+  | 0.25 | 1.14 (1.02, 1.09, 1.12, 1.13, 1.14, 1.14) | 0.845 | 0.453 |
+
+  - **The split didn't hold:** at the pressure that carried q 0.6 under the
+    flow-rate condition, c takes 14-20 % more, still creeping after 13
+    s.  So the ξ values aren't comparable with the q 0.6 runs, nor with
+    the design session's 0.77.  They are computed with the nominal flows.
+  - **The test's reading:** at the same fixed pressure, the two Δt drive
+    different splits (1.20 against 1.14).  So Δt changes the tee's
+    pressure-flow relation itself: at a fixed flow it moved the pressure
+    level (Q2), and at a fixed pressure it moves the flow.  **The outlet
+    condition isn't the cause.**  The dependence is in the solution
+    (the junction's or the branches' resistance).
+  - Not retuned: hitting q 0.6 needs a pressure per Δt found by trial,
+    each run slow to settle (over 13 s here), and it wouldn't change the
+    reading.
+  - The check directories are deleted; level 1's run is kept.
+
 ## Questions for design
 
 - **Q1 (2026-11-28, coding session).  Level 1's time-accurate run cycles,
@@ -374,5 +400,18 @@ other 19 points of 0162's sweep (both in task 0168's card).
   ξ_PG's verdict doesn't flip in any run (0.65-0.77 against 0.50 ±
   0.03); ξ_MGb passes in every run (0.451-0.471 against 0.437 ± 0.025).
   Level 2 waits.
+
+  **Answer (the user, 2026-11-29: "option A").**  The coding session runs
+  level 1 from its kept state, with c a pressure outlet at the run's
+  time-mean pressure there (q measured every step), at Co 1 and Co 0.25.
+
+- **Q4 (2026-11-29, coding session).  Q3's test rules out the outlet
+  condition: at a fixed pressure the split itself moves with Δt.  The
+  design session proposed a stop rule for this case (message,
+  2026-11-29, waiting on the user's OK): gate ξ_MGb at Co 1, report
+  ξ_PG's 0.65-0.77 range as unresolved with the cause so far, and move
+  to 0187, where code_saturne is the cross-check.  Apply it?**  If so,
+  level 2 runs at Co 1 (about 30 h), and the levels' ξ_PG is reported
+  with the level-1 Δt range beside it.
 
 ## Outcome
