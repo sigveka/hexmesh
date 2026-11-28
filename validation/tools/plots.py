@@ -763,11 +763,14 @@ def junction_loss(data, out):
                label="ours, SST, McKeon's gradient (not gated)")
         for i, l in enumerate(fixed):
             st = style(None, 4 + i)
-            mean = l.get("time_mean", {}).get(coef)
-            how = ("time-accurate, time mean ± std" if mean
-                   else "steady, plateau mean")
-            a.errorbar(_h([l]), [mean["mean"] if mean else l[coef]],
-                       yerr=[mean["std"] if mean else l.get(f"{coef}_spread") or 0],
+            tm = l.get("time_mean", {}).get(coef) or {}
+            if l.get("method") == "time_mean":
+                y, err, how = l[coef], tm.get("uncertainty") or 0, "time mean"
+            elif "mean" in tm:                       # sampled, under 0050 Q5's stop
+                y, err, how = tm["mean"], tm["std"], "time-accurate, sampled mean ± std"
+            else:
+                y, err, how = l[coef], l.get(f"{coef}_spread") or 0, "steady, plateau mean"
+            a.errorbar(_h([l]), [y], yerr=[err],
                        color=st["color"], marker=st["marker"], linestyle="none", capsize=2,
                        zorder=4, label=f"ours, SST, wall cell fixed (y⁺ 50), k = {l['k']}, "
                                        f"{how} (not gated)")

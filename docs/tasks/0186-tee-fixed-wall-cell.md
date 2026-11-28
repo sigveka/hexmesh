@@ -1,9 +1,8 @@
 # 0186 — The tee benchmark with the wall cell fixed: is its order 1.9 a mesh convergence?
 
-- **Status:** ready (Q1 answered 2026-11-28, the user: "I agree": option
-  A, after a check of the cycle; level 2 time-accurate, about 30–40 h here;
-  revised 2026-11-23 with 0050's lessons; level 3 moves to the volunteer
-  card, task 0168)
+- **Status:** blocked (2026-11-28: Q2, the cycle check finds ξ_PG's time
+  mean moves 3.8 % with Δt halved; Q1 answered 2026-11-28, option A;
+  level 3 moves to the volunteer card, task 0168)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md),
   judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md);
   follows task 0162
@@ -167,6 +166,59 @@ other 19 points of 0162's sweep (both in task 0168's card).
   mean); 0162's levels unchanged.  Figure and summary regenerated.  The
   run directories are deleted.
 
+- **Q1's answer, implemented (2026-11-28):**
+  - **every-step monitor:** the coefficients read p only through the layers either side of each
+    station.  So those layers are cell zones (54 at level 1), averaged
+    every step (`volFieldValue`), and `layer_coefficients` rebuilds both
+    coefficients from them.  Checked against the full field at t =
+    4.375 s: equal to 13 digits (0.6510385895838, 0.4496711006964).
+  - **the average:** `fieldAverage` of p from 2 flow-throughs, the coefficients from pMean
+    at each chunk's end.  The stop: both running means change by under
+    1e-3 over the last flow-through, cap 8.
+  - **batch means:** over half
+    flow-throughs, not whole ones.  The stop came at 3.5 flow-throughs,
+    1.5 averaged, so whole flow-throughs give one batch.  A half is about
+    1.7 cycles, so the spread carries partial cycles: conservative.
+  - Yesterday's run under 0050 Q5's stop is kept as `q5stop_fixed_div_a_q0.6_k1`
+    (renamed from `transient_…`, which the method now uses).
+- **Level 1, time mean** (`transient_fixed_div_a_q0.6_k1`, rerun because
+  its directory was deleted and the check needs its state): the steady
+  start, then 7 chunks, 13 075 steps at Co 1, 2.0 h on 4 processes.
+  Stopped at 3.5 flow-throughs: changes 5.2e-4 (ξ_PG), 1.1e-4 (ξ_MGb).
+  **ξ_PG 0.65314 ± 0.00019, ξ_MGb 0.45140 ± 0.00014** (pMean; batch-means
+  uncertainty).  The every-step means agree to 1e-7, and yesterday's
+  sampled mean (0.65315, 0.45143) to 2e-5: the stored mean didn't differ.
+- **The cycle at Co 1** (every step, 2-3 flow-throughs): the spectrum
+  peaks at **0.378 Hz (2.64 s), Strouhal 0.038** on D and U in a, so the
+  0.875 s samples weren't aliased.  Band 1.0 % (ξ_PG), 0.78 % (ξ_MGb);
+  std 0.0017, 0.0012.  ξ_PG also carries step-to-step jitter (median
+  step change 2-9e-4; its mean-crossings count 15 Hz), ξ_MGb less.
+- **The cycle check, Δt halved** (`check_co0.5`, from level 1's last
+  state at 30.6 s, Co 0.5, 1.5 flow-throughs, 11 043 steps, 1.5 h;
+  `extra.cycle_check`): window 35-43.75 s against the run's 17.5-26.25 s:
+
+  | | Co 1 | Co 0.5 | change |
+  |---|---|---|---|
+  | frequency (Hz) | 0.378 | 0.393 | +3.8 % |
+  | ξ_PG band | 1.00 % | 0.66 % | -33 % |
+  | ξ_MGb band | 0.78 % | 0.83 % | +6 % |
+  | ξ_PG mean | 0.6532 | 0.6781 | **+3.8 %** |
+  | ξ_MGb mean | 0.4513 | 0.4533 | +0.4 % |
+
+  The frequency holds; ξ_PG's band and mean don't.  The mean jumps
+  within the first 2 s and is then flat: per quarter flow-through
+  0.6747, 0.6783, 0.6782, 0.6780, 0.6781.  So it is a level set by Δt,
+  not a drift.  By the answer's rule ("numerical if they move with Δt")
+  this stops before level 2.
+- **A possible cause, not tested:** ξ_PG at Co 0.5 (0.678) lies near the
+  steady plateau (0.6704).  0050 suspected that OpenFOAM's face-flux
+  interpolation depends on the relaxation and the time step (`ddtCorr`,
+  on by default).  If so, the steady-transient gap at Co 1 may be partly
+  this time-step dependence, and not the cycle.
+- **Kept for the answer:** level 1's run and the check (170 MB in the
+  coding session's scratch), so a further Δt or `ddtCorr` test can start
+  from them.
+
 ## Questions for design
 
 - **Q1 (2026-11-28, coding session).  Level 1's time-accurate run cycles,
@@ -237,5 +289,23 @@ other 19 points of 0162's sweep (both in task 0168's card).
      they can differ by 2–3 % with no warning from the residuals.
   6. **0168** (level 3 for volunteers) uses this method.  Its card
      states the cost as days on 16 cores, measured from level 2.
+
+- **Q2 (2026-11-28, coding session).  ξ_PG's time mean depends on Δt:
+  +3.8 % from Co 1 to Co 0.5 at level 1 (ξ_MGb +0.4 %), against a 0.03
+  gate band and a 0.0002 statistical uncertainty.  The cycle's frequency
+  holds (+3.8 %).  How to go on?**  Numbers in *Agent notes*.  Options,
+  each from the kept level-1 state:
+  - **A. Converge Δt first (my recommendation):** Co 0.25 at level 1
+    (1.5 flow-throughs, ~3 h), and Co 0.5 with `ddtCorr false` (~1.5 h).
+    If ξ_PG settles (Co 0.5 ≈ 0.25) and/or `ddtCorr` explains the shift,
+    run the levels at the converged Co.  Level 2 at Co 0.5 doubles its
+    cost, to ~60-80 h on 4 cores: over the 60 h limit.
+  - **B. Richardson in Δt:** Co 1, 0.5 and 0.25 at level 1 only, and
+    extrapolate; run level 2 at Co 1 and correct by level 1's Δt error.
+    Cheaper, but it assumes the Δt error doesn't change with the mesh.
+  - **C. Report ξ_PG's Δt dependence as an uncertainty**, and run level 2
+    at Co 1 as planned (30-40 h).  The verdict doesn't flip: ξ_PG misses
+    the gate (0.50 ± 0.03) at either Co, and ξ_MGb passes at either.
+  Level 2 doesn't start until this is answered.
 
 ## Outcome

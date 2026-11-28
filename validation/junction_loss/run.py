@@ -360,20 +360,24 @@ DIMS = {"U": "[0 1 -1 0 0 0 0]", "p": "[0 2 -2 0 0 0 0]", "k": "[0 2 -2 0 0 0 0]
         "nut": "[0 2 -1 0 0 0 0]"}
 
 
-# --- the time-accurate run with the convergence stop (task 0186) ------------------
-# The bend's method (task 0050, design answer Q5) for a steady solve that
-# plateaus: simpleFoam from rest for TA_STEADY iterations, then pimpleFoam
-# from its fields, SST with Spalding's wall as the steady levels, in
-# resumable chunks of half a flow-through.  p is written TA_SAMPLES times a
-# flow-through and both coefficients read from each; the run stops when
-# both stay within TA_BAND relative over the last flow-through, else at
-# TA_MAX flow-throughs.  The coefficients are the final fields'.
+# --- the time-accurate run, read as its time mean (task 0186) ----------------------
+# A steady solve that plateaus (tasks 0050, 0186): simpleFoam from rest for
+# TA_STEADY iterations, then pimpleFoam from its fields, SST with
+# Spalding's wall as the steady levels, in resumable chunks of half a
+# flow-through.  Level 1 doesn't settle: it cycles (task 0186 Q1), so
+# p is averaged (``fieldAverage``) from TA_SETTLE flow-throughs and the
+# coefficients read from pMean.  The run stops when both running means
+# change by under TA_MEAN_TOL relative over the last flow-through, else
+# at TA_MAX flow-throughs.  Both coefficients are also rebuilt at every
+# step from the station layers' p (:func:`station_zones`), for the
+# cycle's frequency and the mean's uncertainty (batch means over whole
+# flow-throughs).
 TA_STEADY = 2000          # the fixed-wall k = 1 plateau sets in by iteration ~800
 TA_CHUNK = 0.5            # flow-throughs per pimpleFoam run
-TA_SAMPLES = 10           # p samples per flow-through
-TA_BAND = 1e-4            # ξ's relative band over the last flow-through (0050 Q5)
-TA_MAX = 12               # flow-throughs
-TA_SETTLE = 2             # flow-throughs before the samples' time mean (reported, not the stop)
+TA_SETTLE = 2             # flow-throughs before the average starts
+TA_MEAN_TOL = 1e-3        # the running means' change over the last flow-through
+TA_MAX = 8                # flow-throughs (design answer Q1)
+TA_CO = 1.0
 TA_SCHEMES = (SCHEMES.replace("default steadyState;", "default backward;")
               .replace("bounded Gauss", "Gauss"))
 #: the bend's (task 0050) with the tee's non-orthogonal corrector; ddtCorr
@@ -428,7 +432,7 @@ stopAt          endTime;
 endTime         {end_time};
 deltaT          1e-4;
 adjustTimeStep  yes;
-maxCo           1;
+maxCo           {co};
 maxDeltaT       1;
 writeControl    adjustableRunTime;
 writeInterval   {interval};
@@ -438,6 +442,17 @@ writePrecision  12;
 timeFormat      general;
 timePrecision   12;
 runTimeModifiable false;
+functions
+{{
+{monitors}    pAverage
+    {{
+        type            fieldAverage;
+        libs            (fieldFunctionObjects);
+        timeStart       {avg_start};
+        writeControl    writeTime;
+        fields          ( p {{ mean on; prime2Mean off; base time; }} );
+    }}
+}}
 """
 
 
@@ -697,14 +712,101 @@ def layer_pressure(g: dict, p: np.ndarray, branch: str) -> tuple[np.ndarray, np.
     return sv / vol, pv / vol
 
 
+def station_zones(g: dict) -> dict:
+    """The axial layers either side of each station, per branch: zone name
+    → (branch, the layer's distance from the centre, its cell labels)."""
+    zones = {}
+    for b in PATCH:
+        rel = g["cc"] - g["centre"]
+        s = rel @ g["axes"][b]
+        radial = np.linalg.norm(rel - np.outer(s, g["axes"][b]), axis=1)
+        sel = np.flatnonzero((s > 2 * D) & (radial < 1.01 * R))
+        key = np.round(s[sel] / (1e-4 * D)).astype(np.int64)
+        layers, inv = np.unique(key, return_inverse=True)
+        centre = (np.bincount(inv, weights=g["vol"][sel] * s[sel])
+                  / np.bincount(inv, weights=g["vol"][sel]))
+        need = set()
+        for x in STATIONS:
+            i = int(np.searchsorted(centre, x))
+            need |= {max(i - 1, 0), min(i, len(centre) - 1)}
+        for i in sorted(need):
+            zones[f"st_{b}_{i}"] = (b, float(centre[i]), sel[inv == i])
+    return zones
+
+
+def write_station_zones(case: Path, zones: dict) -> None:
+    body = f"{len(zones)}\n(\n"
+    for name, (_, _, idx) in zones.items():
+        body += (f"{name}\n{{\n    type cellZone;\ncellLabels      List<label> {len(idx)}\n(\n"
+                 + "\n".join(map(str, idx)) + "\n)\n;\n}\n")
+    (case / "constant/polyMesh/cellZones").write_text(
+        H("regIOobject", "cellZones", "constant/polyMesh") + body + ")\n", encoding="utf-8")
+
+
+def _monitor(name: str) -> str:
+    return f"""    {name}
+    {{
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   1;
+        log             false;
+        writeFields     false;
+        regionType      cellZone;
+        name            {name};
+        operation       volAverage;
+        fields          (p);
+    }}
+"""
+
+
+def _series(case: Path, name: str) -> dict:
+    """A volFieldValue's {time: value} over every restart, later restarts
+    overriding the times they repeat (``volFieldValue_<t>.dat`` beside the
+    first file when a restart's time already has a directory)."""
+    root = case / "postProcessing" / name
+    files = sorted(set(root.glob("*/volFieldValue.dat")) | set(root.glob("*/volFieldValue_*.dat")),
+                   key=lambda f: f.stat().st_mtime)
+    rows = {}
+    for f in files:
+        for line in f.read_text(encoding="utf-8").splitlines():
+            parts = line.split()
+            if parts and not parts[0].startswith("#"):
+                rows[float(parts[0])] = float(parts[1])
+    return rows
+
+
+def monitored(case: Path, g: dict, zones: dict, flows: dict, total: str,
+              reynolds: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(t, ξ_PG, ξ_MGb) at every time step, from the station zones' p."""
+    series = {name: _series(case, name) for name in zones}
+    t = np.array(sorted(set.intersection(*(set(v) for v in series.values()))))
+    pg, mgb = np.empty(len(t)), np.empty(len(t))
+    for j, tj in enumerate(t):
+        layers = {}
+        for b in PATCH:
+            rows = sorted((x, series[n][tj]) for n, (bb, x, _) in zones.items() if bb == b)
+            layers[b] = (np.array([r[0] for r in rows]), np.array([r[1] for r in rows]))
+        c = layer_coefficients(g, layers, flows, total, reynolds)
+        pg[j], mgb[j] = c["xi_PG"], c["xi_MGb"]
+    return t, pg, mgb
+
+
 def coefficients(g: dict, p: np.ndarray, flows: dict, total: str, re: float) -> dict:
     """ξ_PG and ξ_MGb from the centre pressures (eqs. 5, 8, 15, 16)."""
+    return layer_coefficients(g, {b: layer_pressure(g, p, b) for b in PATCH}, flows, total, re)
+
+
+def layer_coefficients(g: dict, layers: dict, flows: dict, total: str, re: float) -> dict:
+    """:func:`coefficients` from each branch's (distance, mean p) per axial
+    layer.  The stations read only the two layers either side of each, so
+    those alone give the same values (:func:`station_zones`)."""
     area = float(np.mean([g["port"][b]["area"] for b in PATCH]))
     q_total = U_TOTAL * area
     out = {"area": area}
     centre_p, fit = {}, {}
     for b in PATCH:
-        s, pl = layer_pressure(g, p, b)
+        s, pl = layers[b]
         v = abs(flows[b]) * q_total / area
         re_b = re * v / U_TOTAL
         grad = mckeon(re_b) * v ** 2 / (2 * D) if v > 0 else 0.0
@@ -886,37 +988,61 @@ def _ta_case(steady: Path, case: Path) -> None:
                                             encoding="utf-8")
 
 
-def ta_steadiness(h: dict) -> dict:
-    """Each coefficient's relative band over the last flow-through;
-    ``converged`` once both are inside TA_BAND (never before one
-    flow-through has run)."""
-    t, ft = np.array(h["t"]), h["flow_through"]
-    if len(t) == 0 or t[-1] < ft - 1e-9:
-        return {"xi_PG_band": None, "xi_MGb_band": None, "converged": False}
-    last = t >= t[-1] - ft - 1e-9
-    bands = {f"{c}_band": float(np.ptp(np.array(h[c])[last]) / abs(h[c][-1]))
-             for c in ("xi_PG", "xi_MGb")}
-    return {**bands, "converged": all(b < TA_BAND for b in bands.values())}
+def ta_stop(h: dict) -> dict:
+    """Each running mean's relative change over the last flow-through (the
+    pMean read a flow-through apart); ``converged`` once both are under
+    TA_MEAN_TOL.  None before a flow-through of averages."""
+    ft, means = h["flow_through"], h["means"]
+    if not means:
+        return {"xi_PG_change": None, "xi_MGb_change": None, "converged": False}
+    now = means[-1]
+    then = [m for m in means if abs(m["t"] - (now["t"] - ft)) < 1e-6 * ft]
+    if not then:
+        return {"xi_PG_change": None, "xi_MGb_change": None, "converged": False}
+    change = {f"{c}_change": abs(now[c] / then[0][c] - 1) for c in ("xi_PG", "xi_MGb")}
+    return {**change, "converged": all(v < TA_MEAN_TOL for v in change.values())}
 
 
-def ta_time_mean(h: dict) -> dict:
-    """The samples' mean and standard deviation per coefficient after
-    TA_SETTLE flow-throughs, and the change between the window's halves:
-    the time mean when the run doesn't settle (task 0186: level 1 cycles).
-    The samples are 1/TA_SAMPLES of a flow-through apart, so a faster cycle
-    aliases; the mean is still unbiased over many cycles."""
-    t, ft = np.array(h["t"]), h["flow_through"]
-    on = t > TA_SETTLE * ft + 1e-9
-    if on.sum() < 4:
+def _time_weighted(t: np.ndarray, x: np.ndarray) -> float:
+    return float(np.sum(0.5 * (x[1:] + x[:-1]) * np.diff(t)) / (t[-1] - t[0]))
+
+
+def ta_batches(t: np.ndarray, x: np.ndarray, t0: float, length: float) -> dict:
+    """Time-weighted means of *x* over each whole batch *length* long from
+    *t0*, and the mean's standard uncertainty from them (std / √n).  The
+    runs pass half a flow-through: the stop can come after 1.5 averaged,
+    one whole flow-through (task 0186).  A batch spans about 1.7 cycles at
+    level 1, so their spread carries partial cycles: conservative."""
+    n = int((t[-1] - t0) / length + 1e-9)
+    means = []
+    for i in range(n):
+        m = (t >= t0 + i * length - 1e-9) & (t <= t0 + (i + 1) * length + 1e-9)
+        means.append(_time_weighted(t[m], x[m]))
+    return {"batch_means": means,
+            "uncertainty": float(np.std(means, ddof=1) / math.sqrt(n)) if n > 1 else None}
+
+
+def ta_cycle(t: np.ndarray, x: np.ndarray) -> dict:
+    """The cycle over a window of the every-step series: relative band and
+    std; the frequency of the spectrum's peak (Hann window, zero-padded
+    ×16, on a uniform resampling) and from the mean-crossings; the Strouhal
+    number on D and the total branch's U."""
+    if len(t) < 32:
         return {}
-    out = {"from_s": TA_SETTLE * ft, "samples": int(on.sum())}
-    for c in ("xi_PG", "xi_MGb"):
-        x = np.array(h[c])[on]
-        n = len(x) // 2
-        out[c] = {"mean": float(x.mean()), "std": float(x.std(ddof=1)),
-                  "min": float(x.min()), "max": float(x.max()),
-                  "halves_change": float(x[n:].mean() / x[:n].mean() - 1)}
-    return out
+    dt = float(np.median(np.diff(t)))
+    tu = np.arange(t[0], t[-1], dt)
+    y = np.interp(tu, t, x)
+    y = y - y.mean()
+    spec = np.abs(np.fft.rfft(y * np.hanning(len(y)), 16 * len(y))) ** 2
+    f = np.fft.rfftfreq(16 * len(y), dt)
+    lo = int(np.searchsorted(f, 2 / (tu[-1] - tu[0])))     # at least two cycles in the window
+    peak = float(f[lo + int(np.argmax(spec[lo:]))])
+    up = np.flatnonzero((y[:-1] < 0) & (y[1:] >= 0))
+    cross = (float((len(up) - 1) / (tu[up[-1]] - tu[up[0]])) if len(up) > 2 else None)
+    mean = _time_weighted(t, x)
+    return {"window_s": float(t[-1] - t[0]), "mean": mean,
+            "band": float(np.ptp(x) / abs(mean)), "std": float(np.std(y)),
+            "f_peak": peak, "f_crossings": cross, "strouhal": peak * D / U_TOTAL}
 
 
 def _times(case: Path) -> list[Path]:
@@ -924,11 +1050,37 @@ def _times(case: Path) -> list[Path]:
                   key=lambda d: float(d.name))
 
 
+def _ta_chunk(case: Path, zones: dict, end: float, ft: float, co: float, n_proc: int,
+              n: int) -> tuple[Path, str]:
+    """One pimpleFoam run to *end*: its latest time and log."""
+    (case / "system/controlDict").write_text(
+        H("dictionary", "controlDict", "system")
+        + TA_CONTROL.format(end_time=of.num(end), interval=of.num(TA_CHUNK * ft), co=of.num(co),
+                            avg_start=of.num(TA_SETTLE * ft),
+                            monitors="".join(_monitor(z) for z in zones)),
+        encoding="utf-8")
+    t_before = float(_times(case)[-1].name)
+    log = of.run_solver(case, "pimpleFoam", n_proc=n_proc, log=f"log.pimpleFoam.{n}")
+    last = _times(case)[-1]
+    if float(last.name) <= t_before + 1e-9:
+        raise SystemExit(f"[{case.parent.name}] the chunk from t = {t_before:g} wrote no time; "
+                         f"see {case.name}/log.pimpleFoam.{n}")
+    for d in _times(case)[:-1]:                        # a restart needs the latest only
+        shutil.rmtree(d)
+    return last, log
+
+
+def _decimate(t: np.ndarray, *xs: np.ndarray, n: int = 4000) -> dict:
+    step = max(len(t) // n, 1)
+    return {"t": t[::step].tolist(), **{k: x[::step].tolist() for k, x in
+                                        zip(("xi_PG", "xi_MGb"), xs)}}
+
+
 def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
                       reynolds: float = RE, family: str = FIXED) -> dict:
-    """One point time-accurately with the convergence stop (task 0186; see
+    """One point time-accurately, read as its time mean (task 0186; see
     TA_STEADY): the precursor's check, the steady start, then pimpleFoam
-    chunks in ``<case>/transient`` until :func:`ta_steadiness` passes.
+    chunks in ``<case>/transient`` until :func:`ta_stop` passes.
     Resumable: a run with ``transient/history.json`` carries on from its
     latest time."""
     total, _, flows_of = CONFIGS[config]
@@ -938,7 +1090,8 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
     hist_path = case / "history.json"
     if hist_path.exists():
         h = json.loads(hist_path.read_text(encoding="utf-8"))
-        print(f"[{root.name}] resuming at t = {h['t'][-1] if h['t'] else 0:g} s", flush=True)
+        t0 = h["chunks"][-1]["end"] if h["chunks"] else 0.0
+        print(f"[{root.name}] resuming at t = {t0:g} s", flush=True)
     else:
         if root.exists():
             shutil.rmtree(root)
@@ -955,58 +1108,94 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
                  "converged": "solution converged in" in log}
         _ta_case(steady, case)
         shutil.rmtree(steady)
+        write_station_zones(case, station_zones(geometry(case)))
         h = {"point": point, "precursor": pre, "steady_start": start,
-             "flow_through": flow_through(flows), "t": [], "xi_PG": [], "xi_MGb": [],
-             "chunks": []}
+             "flow_through": flow_through(flows), "co": TA_CO, "means": [], "chunks": []}
         hist_path.write_text(json.dumps(h, indent=1), encoding="utf-8")
     ft = h["flow_through"]
     g = geometry(case)
+    zones = station_zones(g)
     while True:
-        st = ta_steadiness(h)
-        t_end = h["t"][-1] if h["t"] else 0.0
+        st = ta_stop(h)
+        t_end = h["chunks"][-1]["end"] if h["chunks"] else 0.0
         if st["converged"] or t_end >= TA_MAX * ft - 1e-9:
             break
         end = round(t_end + TA_CHUNK * ft, 9)
-        (case / "system/controlDict").write_text(
-            H("dictionary", "controlDict", "system")
-            + TA_CONTROL.format(end_time=of.num(end), interval=of.num(ft / TA_SAMPLES)),
-            encoding="utf-8")
-        n = len(h["chunks"])
-        log = of.run_solver(case, "pimpleFoam", n_proc=n_proc, log=f"log.pimpleFoam.{n}")
-        new = [d for d in _times(case) if float(d.name) > t_end + 1e-9]
-        if not new:
-            raise SystemExit(f"[{root.name}] the chunk from t = {t_end:g} wrote no time; "
-                             f"see {case.name}/log.pimpleFoam.{n}")
-        for d in new:
-            c = coefficients(g, of.read_internal(d / "p", 1).ravel(), flows, total, reynolds)
-            h["t"].append(float(d.name))
-            h["xi_PG"].append(c["xi_PG"])
-            h["xi_MGb"].append(c["xi_MGb"])
+        last, log = _ta_chunk(case, zones, end, ft, h["co"], n_proc, len(h["chunks"]))
+        if (last / "pMean").exists():
+            c = coefficients(g, of.read_internal(last / "pMean", 1).ravel(), flows, total,
+                             reynolds)
+            h["means"].append({"t": float(last.name), "xi_PG": c["xi_PG"], "xi_MGb": c["xi_MGb"]})
         clock = re.findall(r"ClockTime = ([\d.e+-]+) s", log)
-        h["chunks"].append({"end": float(new[-1].name),
+        h["chunks"].append({"end": float(last.name),
                             "steps": len(re.findall(r"^Time = ", log, re.M)),
                             "clock_s": float(clock[-1]) if clock else None})
-        for d in _times(case)[:-1]:                    # restart needs the latest only
-            shutil.rmtree(d)
         hist_path.write_text(json.dumps(h, indent=1), encoding="utf-8")
-        st = ta_steadiness(h)
-        print(f"[{root.name}] t = {h['t'][-1]:g} s ({h['t'][-1] / ft:.2f} flow-throughs): "
-              f"ξ_PG {h['xi_PG'][-1]:.6f}, ξ_MGb {h['xi_MGb'][-1]:.6f}, bands "
-              f"{st['xi_PG_band']}, {st['xi_MGb_band']}", flush=True)
+        st = ta_stop(h)
+        m = h["means"][-1] if h["means"] else None
+        print(f"[{root.name}] t = {float(last.name):g} s ({float(last.name) / ft:.2f} "
+              f"flow-throughs), {h['chunks'][-1]['steps']} steps in "
+              f"{h['chunks'][-1]['clock_s']} s"
+              + (f"; mean ξ_PG {m['xi_PG']:.6f}, ξ_MGb {m['xi_MGb']:.6f}, changes "
+                 f"{st['xi_PG_change']}, {st['xi_MGb_change']}" if m else ""), flush=True)
     last = _times(case)[-1]
-    p = of.read_internal(last / "p", 1).ravel()
+    p_mean = of.read_internal(last / "pMean", 1).ravel()
+    t, pg, mgb = monitored(case, g, zones, flows, total, reynolds)
+    t_avg = TA_SETTLE * ft
+    on = t >= t_avg - 1e-9
+    mean = {"from_s": t_avg, "flow_throughs_averaged": float((t[-1] - t_avg) / ft)}
+    for c, x in (("xi_PG", pg), ("xi_MGb", mgb)):
+        mean[c] = {"of_steps": _time_weighted(t[on], x[on]),
+                   "batch_s": TA_CHUNK * ft, **ta_batches(t, x, t_avg, TA_CHUNK * ft)}
     point = {key: v for key, v in h["point"].items() if key != "window"}
-    return {**point, "solver": "pimpleFoam", "method": "time_accurate",
+    return {**point, "solver": "pimpleFoam", "method": "time_mean", "co": h["co"],
             "ddt_corr": "default (on in v2406)", "steps": sum(c["steps"] for c in h["chunks"]),
             "end_time": float(last.name), "flow_through_s": ft,
             "flow_throughs": float(last.name) / ft, **st,
-            **coefficients(g, p, flows, total, reynolds),
+            **coefficients(g, p_mean, flows, total, reynolds),
+            "time_mean": mean,
+            "cycle": {c: ta_cycle(t[on], x[on]) for c, x in (("xi_PG", pg), ("xi_MGb", mgb))},
             "yplus": wall_yplus(case, g["cc"], reynolds),
-            "time_mean": ta_time_mean(h),
-            "steady_start": h["steady_start"], "chunks": h["chunks"],
-            "history": {c: h[c] for c in ("t", "xi_PG", "xi_MGb")},
-            "profile": profile(g, p, flows, reynolds),
+            "steady_start": h["steady_start"], "chunks": h["chunks"], "means": h["means"],
+            "history": _decimate(t, pg, mgb),
+            "profile": profile(g, p_mean, flows, reynolds),
             **({"precursor": h["precursor"]} if h["precursor"] else {})}
+
+
+def cycle_check(config: str, q: float, k: int, work: Path, n_proc: int,
+                reynolds: float = RE, co: float = TA_CO / 2) -> dict:
+    """Design answer Q1, step 1: is the cycle physical (in the URANS sense)?
+    From the kept time-accurate run's last state, *co* (Δt halved) for 1.5
+    flow-throughs; its last flow-through's cycle against the run's own
+    flow-through after the settling (TA_SETTLE to TA_SETTLE + 1).  Changes
+    of frequency or band above ~10 % would make it numerical."""
+    total, _, flows_of = CONFIGS[config]
+    flows = flows_of(q)
+    root = work / point_name(config, q, k, reynolds, family=FIXED, accurate=True)
+    case, check = root / "transient", root / f"check_co{co:g}"
+    h = json.loads((case / "history.json").read_text(encoding="utf-8"))
+    ft = h["flow_through"]
+    g = geometry(case)
+    zones = station_zones(g)
+    if check.exists():
+        shutil.rmtree(check)
+    shutil.copytree(case, check, ignore=shutil.ignore_patterns("postProcessing", "log.*"))
+    t0 = float(_times(check)[-1].name)
+    end = t0
+    for n in range(3):
+        end = round(end + TA_CHUNK * ft, 9)
+        _ta_chunk(check, zones, end, ft, co, n_proc, n)
+        print(f"[{check.name}] t = {end:g} s", flush=True)
+    out = {"co": co, "reference_co": h["co"]}
+    for name, c, lo in (("reference", case, TA_SETTLE * ft), ("halved", check, t0 + TA_CHUNK * ft)):
+        t, pg, mgb = monitored(c, g, zones, flows, total, reynolds)
+        m = (t >= lo - 1e-9) & (t <= lo + ft + 1e-9)
+        out[name] = {"window": [lo, lo + ft], "steps": int(m.sum()),
+                     **{x: ta_cycle(t[m], v[m]) for x, v in (("xi_PG", pg), ("xi_MGb", mgb))}}
+    for x in ("xi_PG", "xi_MGb"):
+        a, b = out["reference"][x], out["halved"][x]
+        out[f"{x}_change"] = {key: b[key] / a[key] - 1 for key in ("f_peak", "band", "mean")}
+    return out
 
 
 # --- the reference and the gates ---------------------------------------------------
@@ -1092,8 +1281,9 @@ def fixed_rows(levels: list[dict], rows: list[dict], tol: dict) -> list[dict]:
     q = float(q)
     fam = [lv for lv in levels if _family(lv) == FIXED and lv["config"] == config
            and abs(lv["q"] - q) < 1e-9 and lv["re"] == RE]
-    # one method for every level (task 0186): time-accurate once any is
-    accurate = [lv for lv in fam if lv.get("method") == "time_accurate"]
+    # one method for every level, the time mean (task 0186 Q1); the steady
+    # plateaus and level 1's run under 0050 Q5's stop stay as records
+    accurate = [lv for lv in fam if lv.get("method") == "time_mean"]
     fam = sorted(accurate or fam, key=lambda r: r["k"])
     out = []
     for lv in fam:
@@ -1112,8 +1302,9 @@ def fixed_rows(levels: list[dict], rows: list[dict], tol: dict) -> list[dict]:
                     and abs(r["q"] - q) < 1e-9):
                 lim = r["u"] + tol[(config, coef)]
                 name = f"{LABEL[config]} {coef} q {q:.1f} (fixed wall, k = {top['k']})"
-                mean = top.get("time_mean", {}).get(coef)
-                note = (f"time mean {mean['mean']:.3f} ± {mean['std']:.3f}; " if mean else "")
+                unc = top.get("time_mean", {}).get(coef, {}).get("uncertainty")
+                note = (f"time mean ± {unc:.4f} (batch means); " if unc is not None
+                        else "")
                 if top["k"] < FIXED_LEVELS[-1]:          # judged at level 2 (task 0186)
                     out.append(stored.row(name, value=f"{top[coef]:.3f}",
                                           note=note + f"gated at k = {FIXED_LEVELS[-1]}"))
@@ -1191,8 +1382,13 @@ def main(argv=None) -> dict:
                     help="pimpleFoam from rest, as the paper's CFD (task 0162 Q3); never gated")
     ap.add_argument("--time-accurate", action="store_true",
                     help="the steady start, then pimpleFoam (SST, Spalding) with the convergence "
-                         f"stop: both coefficients within {TA_BAND:g} relative over a "
-                         "flow-through (task 0186); resumable; levels named transient_*")
+                         "stop on the time mean: both running means within "
+                         f"{TA_MEAN_TOL:g} relative over a flow-through, at most {TA_MAX} "
+                         "(task 0186); resumable; levels named transient_*")
+    ap.add_argument("--cycle-check", action="store_true",
+                    help="with --time-accurate and one level: from that level's kept run "
+                         "(--keep-work), Δt halved for 1.5 flow-throughs, its cycle against "
+                         "the run's (task 0186 Q1); stored in results.json's extra")
     ap.add_argument("--np", type=int, default=1, dest="n_proc",
                     help="MPI processes per solve (check other runs first, CLAUDE.md)")
     ap.add_argument("--model", choices=sorted(MODELS), default="sst",
@@ -1218,6 +1414,15 @@ def main(argv=None) -> dict:
         "friction": "the solution's own gradient (the paper's §3); McKeon, Zagarola & "
                     "Smits (2005) eq. 3.5 for the *_mckeon variant"})
     points = args.points or [(c, q) for c in CONFIGS for q in QS]
+    if args.cycle_check:
+        if not args.time_accurate or len(points) != 1 or len(args.levels) != 1:
+            ap.error("--cycle-check takes --time-accurate, one point and one level")
+        (config, q), k = points[0], args.levels[0]
+        check = cycle_check(config, q, k, args.work, args.n_proc, args.re)
+        store.put_extra("cycle_check", {point_name(config, q, k, args.re, family=FIXED,
+                                                   accurate=True): check})
+        print(json.dumps({x: check[f"{x}_change"] for x in ("xi_PG", "xi_MGb")}))
+        return check
     for config, q in points:
         for k in args.levels:
             name = point_name(config, q, k, args.re, args.model, args.transient, args.wall,
