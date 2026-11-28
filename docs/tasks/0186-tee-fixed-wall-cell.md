@@ -1,7 +1,7 @@
 # 0186 — The tee benchmark with the wall cell fixed: is its order 1.9 a mesh convergence?
 
-- **Status:** blocked (2026-11-28: Q2, the cycle check finds ξ_PG's time
-  mean moves 3.8 % with Δt halved; Q1 answered 2026-11-28, option A;
+- **Status:** blocked (2026-11-29: Q3, ξ_PG doesn't converge in Δt;
+  Q2 answered by the user, A, run; Q1 answered 2026-11-28, option A;
   level 3 moves to the volunteer card, task 0168)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md),
   judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md);
@@ -219,6 +219,48 @@ other 19 points of 0162's sweep (both in task 0168's card).
   coding session's scratch), so a further Δt or `ddtCorr` test can start
   from them.
 
+- **Q2's tests (A; 2026-11-28/29):** each 1.5 flow-throughs from level
+  1's state at 30.6 s, window 35-43.75 s, against the Co 1 run's
+  17.5-26.25 s; 4 processes, one after another, 5.6 h in all
+  (`extra.cycle_check`, keys `co0.5`, `co0.25`, `co0.5_noddtcorr`,
+  `co1_noddtcorr`):
+
+  | Co | ddtCorr | ξ_PG mean | ξ_PG band | peak (Hz) | ξ_MGb mean | ξ_MGb band |
+  |---|---|---|---|---|---|---|
+  | 1 | on | 0.6532 | 1.0 % | 0.38 | 0.4513 | 0.78 % |
+  | 0.5 | on | 0.6781 | 0.66 % | 0.39 | 0.4533 | 0.83 % |
+  | 0.25 | on | 0.7603 | 4.8 % | 21 | 0.4569 | 3.3 % |
+  | 1 | off | 0.7743 | 14 % | 0.26 | 0.4529 | 2.8 % |
+  | 0.5 | off | 0.7650 | 44 % | 3.4 | 0.4707 | 11 % |
+
+  - **No Δt convergence:** ξ_PG rises as Δt falls, by 0.025 from Co 1 to
+    0.5, then 0.082 from 0.5 to 0.25.  The Co 0.25 run's level is flat
+    after 2 s (quarter means 0.7605, 0.7604, 0.7603, 0.7602, 0.7603),
+    with a 21 Hz oscillation on it.  ξ_MGb moves only 1.2 % over the same
+    range.
+  - **ddtCorr off** is noisy at both Δt (median step-to-step change of ξ_PG
+    2e-3 and 6e-3 against 2-6e-4 on), and its means wander by ±2 %
+    between quarter flow-throughs.  Both sit near 0.77, as Co 0.25 does.
+    So ddtCorr doesn't carry the whole dependence alone.
+  - **Where it enters:** in every run the fluctuation is the **pressure
+    level of branches a and c against b**.  Every station layer in a has
+    the same std (Co 1: 0.0013; Co 0.25: 0.0033), as has every layer in c
+    (0.0016-0.0019; 0.0031).  b, the pressure outlet, hardly moves (≤
+    0.0005; ≤ 0.0001).  It isn't turbulence along the branches: the
+    velocity-specified branches float against the pressure outlet.
+    ξ_PG weights c heavily (q 0.6).  ξ_MGb has no c term (cos 90° = 0),
+    and ξ_MGb is the coefficient that barely moves.
+  - **A guess, not tested:** branch c is an outlet with a prescribed flow
+    rate (`flowRateOutletVelocity`) and zeroGradient p, so its pressure
+    level is fixed only through the junction.  If so, the mean that
+    depends on Δt is the outlet condition's, not the flow's.
+  - **Level-2 projection** (from level 1's chunks: 7.3× the cells, half
+    the step, so about 14.5× per chunk): Co 1, ~3.9 h a chunk, ~7.7 h a
+    flow-through, ~30 h to a 3.5-flow-through stop with the start; Co
+    0.5, ~60 h; Co 0.25, ~120 h.
+  - Level 1's run is kept (90 MB in the coding session's scratch); the
+    checks' directories are deleted, and their numbers are stored.
+
 ## Questions for design
 
 - **Q1 (2026-11-28, coding session).  Level 1's time-accurate run cycles,
@@ -307,5 +349,30 @@ other 19 points of 0162's sweep (both in task 0168's card).
     at Co 1 as planned (30-40 h).  The verdict doesn't flip: ξ_PG misses
     the gate (0.50 ± 0.03) at either Co, and ξ_MGb passes at either.
   Level 2 doesn't start until this is answered.
+
+  **Answer (the user, 2026-11-28: "do A").**  The coding session runs, at
+  level 1 from its kept state: Co 0.25 (ddtCorr on), and ddtCorr off at
+  Co 0.5 and at Co 1 (the off case needs two Δt to say whether ddtCorr
+  carries the dependence).  Then the levels at the Co the results
+  support; a level 2 projected above 60 h is reported first.
+
+- **Q3 (2026-11-29, coding session).  Δt doesn't converge ξ_PG at level
+  1: 0.653, 0.678 and 0.760 at Co 1, 0.5 and 0.25.  The dependence is in
+  the pressure level of the flow-rate branches (a and c) against the
+  pressure outlet (b), and ξ_MGb hardly moves.  ddtCorr off is noisier
+  and lands near 0.77.  How to go on?**  Numbers in *Agent notes*.
+  - **A. Test the outlet condition first (my recommendation):** at
+    level 1, Co 1 and 0.25, with c as a pressure outlet (p fixed at
+    level 1's mean, so q stays near 0.6; q measured, not set).  If ξ_PG
+    stops depending on Δt, the flow-rate outlet is the cause, and the
+    levels run with that set-up.  About 4-5 h.
+  - **B. Gate ξ_MGb only for the fixed-wall family, at Co 1**, and report
+    ξ_PG with its Δt range (0.65-0.76) as unresolved.  Level 2 about
+    30 h.
+  - **C. The steady plateau** (0162's way) for both levels, with the
+    time-accurate set as a reported spread.
+  ξ_PG's verdict doesn't flip in any run (0.65-0.77 against 0.50 ±
+  0.03); ξ_MGb passes in every run (0.451-0.471 against 0.437 ± 0.025).
+  Level 2 waits.
 
 ## Outcome

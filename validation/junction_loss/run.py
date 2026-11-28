@@ -1163,16 +1163,18 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
 
 
 def cycle_check(config: str, q: float, k: int, work: Path, n_proc: int,
-                reynolds: float = RE, co: float = TA_CO / 2) -> dict:
+                reynolds: float = RE, co: float = TA_CO / 2, ddt_corr: bool = True) -> dict:
     """Design answer Q1, step 1: is the cycle physical (in the URANS sense)?
     From the kept time-accurate run's last state, *co* (Δt halved) for 1.5
     flow-throughs; its last flow-through's cycle against the run's own
     flow-through after the settling (TA_SETTLE to TA_SETTLE + 1).  Changes
-    of frequency or band above ~10 % would make it numerical."""
+    of frequency or band above ~10 % would make it numerical.  With
+    *ddt_corr* False, PIMPLE's ``ddtCorr`` is off (Q2's test)."""
     total, _, flows_of = CONFIGS[config]
     flows = flows_of(q)
     root = work / point_name(config, q, k, reynolds, family=FIXED, accurate=True)
-    case, check = root / "transient", root / f"check_co{co:g}"
+    case = root / "transient"
+    check = root / (f"check_co{co:g}" + ("" if ddt_corr else "_noddtcorr"))
     h = json.loads((case / "history.json").read_text(encoding="utf-8"))
     ft = h["flow_through"]
     g = geometry(case)
@@ -1180,13 +1182,17 @@ def cycle_check(config: str, q: float, k: int, work: Path, n_proc: int,
     if check.exists():
         shutil.rmtree(check)
     shutil.copytree(case, check, ignore=shutil.ignore_patterns("postProcessing", "log.*"))
+    if not ddt_corr:                # v2406's default: on
+        sol = check / "system/fvSolution"
+        sol.write_text(sol.read_text(encoding="utf-8").replace(
+            "PIMPLE\n{\n", "PIMPLE\n{\n    ddtCorr         false;\n", 1), encoding="utf-8")
     t0 = float(_times(check)[-1].name)
     end = t0
     for n in range(3):
         end = round(end + TA_CHUNK * ft, 9)
         _ta_chunk(check, zones, end, ft, co, n_proc, n)
         print(f"[{check.name}] t = {end:g} s", flush=True)
-    out = {"co": co, "reference_co": h["co"]}
+    out = {"co": co, "ddt_corr": ddt_corr, "reference_co": h["co"]}
     for name, c, lo in (("reference", case, TA_SETTLE * ft), ("halved", check, t0 + TA_CHUNK * ft)):
         t, pg, mgb = monitored(c, g, zones, flows, total, reynolds)
         m = (t >= lo - 1e-9) & (t <= lo + ft + 1e-9)
@@ -1389,6 +1395,10 @@ def main(argv=None) -> dict:
                     help="with --time-accurate and one level: from that level's kept run "
                          "(--keep-work), Δt halved for 1.5 flow-throughs, its cycle against "
                          "the run's (task 0186 Q1); stored in results.json's extra")
+    ap.add_argument("--co", type=float, default=TA_CO / 2,
+                    help="--cycle-check's Courant number (default %(default)g)")
+    ap.add_argument("--no-ddt-corr", action="store_true",
+                    help="--cycle-check with PIMPLE's ddtCorr off (task 0186 Q2)")
     ap.add_argument("--np", type=int, default=1, dest="n_proc",
                     help="MPI processes per solve (check other runs first, CLAUDE.md)")
     ap.add_argument("--model", choices=sorted(MODELS), default="sst",
@@ -1418,9 +1428,15 @@ def main(argv=None) -> dict:
         if not args.time_accurate or len(points) != 1 or len(args.levels) != 1:
             ap.error("--cycle-check takes --time-accurate, one point and one level")
         (config, q), k = points[0], args.levels[0]
-        check = cycle_check(config, q, k, args.work, args.n_proc, args.re)
-        store.put_extra("cycle_check", {point_name(config, q, k, args.re, family=FIXED,
-                                                   accurate=True): check})
+        check = cycle_check(config, q, k, args.work, args.n_proc, args.re, args.co,
+                            not args.no_ddt_corr)
+        level = point_name(config, q, k, args.re, family=FIXED, accurate=True)
+        checks = store.data["extra"].get("cycle_check", {})
+        run = f"co{args.co:g}" + ("_noddtcorr" if args.no_ddt_corr else "")
+        old = checks.get(level, {})
+        if "co" in old:                         # the first check, stored on its own
+            old = {f"co{old['co']:g}": old}
+        store.put_extra("cycle_check", {**checks, level: {**old, run: check}})
         print(json.dumps({x: check[f"{x}_change"] for x in ("xi_PG", "xi_MGb")}))
         return check
     for config, q in points:
