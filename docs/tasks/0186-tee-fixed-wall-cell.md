@@ -1,6 +1,7 @@
 # 0186 — The tee benchmark with the wall cell fixed: is its order 1.9 a mesh convergence?
 
-- **Status:** in progress (2026-11-29: Q4 answered by the user, the stop
+- **Status:** in progress (2026-11-30: Q5 answered, level 2 runs here
+  capped at 100 h, started 00:16; 2026-11-29: Q4 answered by the user, the stop
   rule: ξ_MGb gated, ξ_PG reported; level 2 at Co 1; Q2 and Q3 answered and run; Q1 answered 2026-11-28, option A;
   level 3 moves to the volunteer card, task 0168)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md),
@@ -289,6 +290,41 @@ other 19 points of 0162's sweep (both in task 0168's card).
     each run slow to settle (over 13 s here), and it wouldn't change the
     reading.
   - The check directories are deleted; level 1's run is kept.
+- **Level 2's first attempt (2026-11-29/30).**  It ran 6.1 h at Co 1
+  (1 779 steps, Δt ≈ 9.1e-4 s, to t = 1.611 s of the first chunk's
+  4.375 s), then stopped at 18:24 with nothing saved.  The cause: the
+  coding session's harness ended its idle background shells under memory
+  pressure (Firefox and three Claude sessions on 15 GB, 6.4 GB in swap),
+  and pimpleFoam with them.  It wasn't OpenFOAM.
+  - **The rate:** 8.3–20 s a step (13 on average), measured in 300-step
+    stretches; the slow stretches overlap the coding session's test
+    runs.  On 4 ranks, which is every physical core here.
+  - **Projection at the quietest rate (8.3 s a step):** ~4 800 steps,
+    about 11 h, per chunk.  That is ~77 h to the earliest stop (3.5
+    flow-throughs, 7 chunks) and ~177 h to `TA_MAX` (8); 1.5× that at
+    the mean rate.  The plan's 3.9 h a chunk scaled level 1's chunks by
+    14.5×; the measured cost is about 2.8× that.
+  - **Saves inside a chunk** (so a stop loses at most one save interval):
+    `TA_SAVE` = 0.5 s simulated, the interval the chunk split evenly so
+    its end is a write time, `purgeWrite 2`; `_recover` reconstructs the
+    saves a stopped parallel run leaves in `processor*/` before
+    `decomposePar -force` would discard them; a resumed chunk logs to
+    `log.pimpleFoam.<n>r<k>`, and `chunk_record` sums the steps and
+    clock time over its attempts (`attempts` in history.json).
+    `tests/test_tee_resume.py`: 3 tests, with stand-ins for the solver.
+  - Above 60 h, so it went to design first (the user, 2026-11-30), as
+    Q5; answered the same night: 100 h here.
+  - **The cap:** `--max-hours` sums the solver's clock time over every
+    chunk and attempt, stopped ones included (`clock_used`).  Before each
+    chunk the end is shortened, onto a save time, to what the time left
+    reaches at the last chunk's rate, less 5 % (`capped_end`).  The
+    result records `stopped` (`converged`, `max_flow_throughs` or
+    `max_hours`), `clock_h` and `max_hours`.  Tested in
+    `tests/test_tee_resume.py` (5 tests).
+  - **Restarted 2026-11-30 00:16 CET** from the steady start (t = 0),
+    with the cap at 100 h.  The first attempt's log is set aside
+    (`log.pimpleFoam.0.lost-2026-11-29`): its 6.1 h are not counted
+    against the cap, being spent before it was set.
 
 ## Questions for design
 
@@ -434,5 +470,32 @@ other 19 points of 0162's sweep (both in task 0168's card).
     pair at Co ≈ 1 and the Co 0.25 equivalent, reporting c's pressure
     level against b's (the design session, 2026-11-29).
   - Level 2 writes a mid-plane slice (VTK) for 0199's flow pictures.
+
+- **Q5 (2026-11-30, coding session).  Level 2 projects ~77–177 h on this
+  machine, against the 60 h rule and the plan's ~30 h.  How to go on?**
+  Numbers in *Agent notes* (level 2's first attempt).  Options:
+  - **A. Run it here anyway:** 3–7+ days on all 4 cores, resumable
+    from saves.  It would need to run outside the coding session's
+    background shells, or with the harness's memory reaper off, and the
+    machine stays busy throughout.
+  - **B. Cap it:** stop at the earliest rule (3.5 flow-throughs, ~77 h)
+    and report the means' change there as the uncertainty, whether or
+    not `TA_MEAN_TOL` is met.
+  - **C. Move level 2 off this machine:** a volunteer level beside 0168's
+    level 3, or a bigger machine; the card gives the measured cost.
+  - **D. Gate ξ_MGb at level 1 only, with level 2 later:** report the
+    time mean's level-1 values, and its Δt dependence for ξ_PG, as now.
+  My lean: C, with B's cap written into the card.  ξ_MGb barely moves
+  between levels at the steady plateau, and the verdict on ξ_PG doesn't
+  hang on level 2.
+
+  **Answer (the user, 2026-11-30, through the design session: "run it
+  here, capped at 100 hours"; in the coding session's background shell,
+  confirmed to the coding session).**  Run level 2 here, capped at 100 h
+  of solver clock time.  If the earliest-stop rule isn't met by then,
+  stop, keep the last save, and report the window reached with its
+  uncertainty; ξ_MGb is judged on that.  A restart after the shell is
+  killed resumes from the last save, and each one is noted here with the
+  time lost; the 100 h counts the solver's time across restarts.
 
 ## Outcome

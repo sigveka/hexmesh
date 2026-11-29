@@ -379,6 +379,10 @@ TA_SETTLE = 2             # flow-throughs before the average starts
 TA_MEAN_TOL = 1e-3        # the running means' change over the last flow-through
 TA_MAX = 8                # flow-throughs (design answer Q1)
 TA_CO = 1.0
+#: simulated seconds between saves inside a chunk, so a stopped chunk
+#: resumes from its last save, not its start; the last two are kept
+#: (level 2's first attempt lost 6 h, task 0186)
+TA_SAVE = 0.5
 TA_SCHEMES = (SCHEMES.replace("default steadyState;", "default backward;")
               .replace("bounded Gauss", "Gauss"))
 #: the bend's (task 0050) with the tee's non-orthogonal corrector; ddtCorr
@@ -437,7 +441,7 @@ maxCo           {co};
 maxDeltaT       1;
 writeControl    adjustableRunTime;
 writeInterval   {interval};
-purgeWrite      0;
+purgeWrite      2;
 writeFormat     ascii;
 writePrecision  12;
 timeFormat      general;
@@ -1092,22 +1096,75 @@ def _set_patch(path: Path, patch: str, condition: str) -> None:
     path.write_text(new, encoding="utf-8")
 
 
+def save_interval(chunk: float) -> float:
+    """The write interval: *chunk* split evenly into steps of at most
+    :data:`TA_SAVE`, so the chunk's end is a write time."""
+    return chunk / max(math.ceil(chunk / TA_SAVE - 1e-9), 1)
+
+
+def _recover(case: Path) -> None:
+    """Saves a stopped parallel run left in ``processor*/`` (the solver
+    reconstructs only when it finishes): reconstruct them, then remove
+    the processor folders, so the chunk resumes from the last save."""
+    procs = sorted(case.glob("processor*"))
+    if not procs:
+        return
+    t = float(_times(case)[-1].name)
+    if any(float(d.name) > t + 1e-9 for d in _times(procs[0])):
+        of.foam("reconstructPar -newTimes", case, "log.reconstructPar.recover")
+        print(f"[{case.parent.name}] recovered the saves of a stopped run, to "
+              f"t = {float(_times(case)[-1].name):g} s", flush=True)
+    of.foam("rm -rf processor*", case, "log.recover.clean")
+
+
+def _chunk_logs(case: Path, n: int) -> list[Path]:
+    """Chunk *n*'s solver logs, the first attempt's and each resumed one's."""
+    return sorted((f for f in case.glob(f"log.pimpleFoam.{n}*")
+                   if re.fullmatch(rf"log\.pimpleFoam\.{n}(r\d+)?", f.name)),
+                  key=lambda f: (len(f.name), f.name))
+
+
 def _ta_chunk(case: Path, zones: dict, end: float, ft: float, co: float, n_proc: int,
               n: int, extra: str = "") -> tuple[Path, str]:
-    """One pimpleFoam run to *end*: its latest time and log."""
+    """One pimpleFoam run to *end*: its latest time and log.  A chunk that
+    was stopped resumes from its last save (:data:`TA_SAVE`), its log
+    beside the first (``log.pimpleFoam.<n>r<k>``)."""
     (case / "system/controlDict").write_text(
         H("dictionary", "controlDict", "system")
-        + TA_CONTROL.format(end_time=of.num(end), interval=of.num(TA_CHUNK * ft), co=of.num(co),
-                            avg_start=of.num(TA_SETTLE * ft),
+        + TA_CONTROL.format(end_time=of.num(end), interval=of.num(save_interval(TA_CHUNK * ft)),
+                            co=of.num(co), avg_start=of.num(TA_SETTLE * ft),
                             monitors="".join(_monitor(z) for z in zones) + extra),
         encoding="utf-8")
+    _recover(case)
     t_before = float(_times(case)[-1].name)
-    log = of.run_solver(case, "pimpleFoam", n_proc=n_proc, log=f"log.pimpleFoam.{n}")
+    tries = len(_chunk_logs(case, n))
+    name = f"log.pimpleFoam.{n}" + (f"r{tries}" if tries else "")
+    if tries:
+        print(f"[{case.parent.name}] chunk {n} resumes at t = {t_before:g} s", flush=True)
+    log = of.run_solver(case, "pimpleFoam", n_proc=n_proc, log=name)
     last = _times(case)[-1]
     if float(last.name) <= t_before + 1e-9:
         raise SystemExit(f"[{case.parent.name}] the chunk from t = {t_before:g} wrote no time; "
-                         f"see {case.name}/log.pimpleFoam.{n}")
+                         f"see {case.name}/{name}")
     return last, log
+
+
+def _chunk_cost(case: Path, n: int) -> tuple[int, float]:
+    """Chunk *n*'s steps and clock seconds over every attempt so far."""
+    steps, clock = 0, 0.0
+    for f in _chunk_logs(case, n):
+        text = f.read_text(encoding="utf-8", errors="replace")
+        steps += len(re.findall(r"^Time = ", text, re.M))
+        c = re.findall(r"ClockTime = ([\d.e+-]+) s", text)
+        clock += float(c[-1]) if c else 0.0
+    return steps, clock
+
+
+def chunk_record(case: Path, n: int, last: Path) -> dict:
+    """Chunk *n*'s steps and clock time over every attempt."""
+    steps, clock = _chunk_cost(case, n)
+    return {"end": float(last.name), "steps": steps, "clock_s": clock,
+            "attempts": len(_chunk_logs(case, n))}
 
 
 def _tidy_times(case: Path) -> None:
@@ -1122,13 +1179,45 @@ def _decimate(t: np.ndarray, *xs: np.ndarray, n: int = 4000) -> dict:
                                         zip(("xi_PG", "xi_MGb"), xs)}}
 
 
+def clock_used(case: Path, h: dict) -> float:
+    """The solver's clock seconds so far: every recorded chunk, and the
+    attempts of the chunk under way (stopped runs count too)."""
+    return sum(c["clock_s"] or 0.0 for c in h["chunks"]) + _chunk_cost(case, len(h["chunks"]))[1]
+
+
+def chunk_rate(h: dict) -> float | None:
+    """Simulated seconds per clock second over the last recorded chunk."""
+    if not h["chunks"] or not h["chunks"][-1]["clock_s"]:
+        return None
+    start = h["chunks"][-2]["end"] if len(h["chunks"]) > 1 else 0.0
+    return (h["chunks"][-1]["end"] - start) / h["chunks"][-1]["clock_s"]
+
+
+def capped_end(t_now: float, end: float, start: float, interval: float, left_s: float,
+               rate: float | None) -> float:
+    """The chunk's end shortened to what *left_s* clock seconds reach at
+    *rate* simulated seconds per clock second (with a 5 % margin), on a
+    save time counted from the chunk's *start*; *end* when it fits or
+    there is no rate yet.  At most *t_now* (nothing left)."""
+    if rate is None:
+        return end
+    reach = t_now + 0.95 * left_s * rate
+    if reach >= end:
+        return end
+    return max(round(start + math.floor((reach - start) / interval + 1e-9) * interval, 9), t_now)
+
+
 def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
-                      reynolds: float = RE, family: str = FIXED) -> dict:
+                      reynolds: float = RE, family: str = FIXED,
+                      max_hours: float | None = None) -> dict:
     """One point time-accurately, read as its time mean (task 0186; see
     TA_STEADY): the precursor's check, the steady start, then pimpleFoam
     chunks in ``<case>/transient`` until :func:`ta_stop` passes.
     Resumable: a run with ``transient/history.json`` carries on from its
-    latest time."""
+    latest time.  *max_hours* caps the solver's clock time over every
+    chunk and attempt (level 2, the user 2026-11-30: 100 h): the last
+    chunk is shortened to fit, and the result says ``stopped:
+    "max_hours"`` with the window it reached."""
     total, _, flows_of = CONFIGS[config]
     flows = flows_of(q)
     root = work / point_name(config, q, k, reynolds, family=family, accurate=True)
@@ -1161,21 +1250,30 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
     ft = h["flow_through"]
     g = geometry(case)
     zones = station_zones(g)
+    stopped = None
     while True:
         st = ta_stop(h)
         t_end = h["chunks"][-1]["end"] if h["chunks"] else 0.0
         if st["converged"] or t_end >= TA_MAX * ft - 1e-9:
+            stopped = "converged" if st["converged"] else "max_flow_throughs"
             break
         end = round(t_end + TA_CHUNK * ft, 9)
+        if max_hours is not None:
+            _recover(case)
+            used, t_now = clock_used(case, h), float(_times(case)[-1].name)
+            end = capped_end(t_now, end, t_end, save_interval(TA_CHUNK * ft),
+                             max_hours * 3600 - used, chunk_rate(h))
+            if end <= t_now + 1e-9:
+                stopped = "max_hours"
+                print(f"[{root.name}] stopped at the cap: {used / 3600:.1f} h of {max_hours:g} h "
+                      f"used, t = {t_now:g} s", flush=True)
+                break
         last, log = _ta_chunk(case, zones, end, ft, h["co"], n_proc, len(h["chunks"]))
         if (last / "pMean").exists():
             c = coefficients(g, of.read_internal(last / "pMean", 1).ravel(), flows, total,
                              reynolds)
             h["means"].append({"t": float(last.name), "xi_PG": c["xi_PG"], "xi_MGb": c["xi_MGb"]})
-        clock = re.findall(r"ClockTime = ([\d.e+-]+) s", log)
-        h["chunks"].append({"end": float(last.name),
-                            "steps": len(re.findall(r"^Time = ", log, re.M)),
-                            "clock_s": float(clock[-1]) if clock else None})
+        h["chunks"].append(chunk_record(case, len(h["chunks"]), last))
         hist_path.write_text(json.dumps(h, indent=1), encoding="utf-8")
         _tidy_times(case)
         st = ta_stop(h)
@@ -1201,7 +1299,8 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
     return {**point, "solver": "pimpleFoam", "method": "time_mean", "co": h["co"],
             "ddt_corr": "default (on in v2406)", "steps": sum(c["steps"] for c in h["chunks"]),
             "end_time": float(last.name), "flow_through_s": ft,
-            "flow_throughs": float(last.name) / ft, **st,
+            "flow_throughs": float(last.name) / ft, **st, "stopped": stopped,
+            "clock_h": clock_used(case, h) / 3600, "max_hours": max_hours,
             **coefficients(g, p_mean, flows, total, reynolds),
             "time_mean": mean,
             "cycle": {c: ta_cycle(t[on], x[on]) for c, x in (("xi_PG", pg), ("xi_MGb", mgb))},
@@ -1537,6 +1636,9 @@ def main(argv=None) -> dict:
                          "stop on the time mean: both running means within "
                          f"{TA_MEAN_TOL:g} relative over a flow-through, at most {TA_MAX} "
                          "(task 0186); resumable; levels named transient_*")
+    ap.add_argument("--max-hours", type=float, default=None,
+                    help="with --time-accurate: cap the solver's clock time over every chunk "
+                         "and restart; the last chunk is shortened to fit (task 0186)")
     ap.add_argument("--cycle-check", action="store_true",
                     help="with --time-accurate and one level: from that level's kept run "
                          "(--keep-work), Δt halved for 1.5 flow-throughs, its cycle against "
@@ -1595,7 +1697,7 @@ def main(argv=None) -> dict:
                               args.family, args.time_accurate)
             if args.time_accurate:
                 run = (lambda c=config, q=q, k=k: run_time_accurate(
-                    c, q, k, args.work, args.n_proc, args.re, args.family))
+                    c, q, k, args.work, args.n_proc, args.re, args.family, args.max_hours))
             else:
                 run = (lambda c=config, q=q, k=k: run_point(
                     c, q, k, args.work, args.end_time, args.n_proc, args.re, args.window,
