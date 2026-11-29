@@ -199,7 +199,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0202](0202-validation-vattenfall-stage-b-les.md) | Validation: the Vattenfall T-junction, stage (b): the LES by a volunteer, and the comparison | ready (after 0120; before 1.0) | 0012, 0044, 0042 |
 | [0203](0203-validation-cli.md) | The validation command: one front door (`doctor`, `list`, `show`, `run`, `check`, `dev`), Markdown output, a next step after each command; "levels open to volunteers" | done (2026-11-29) | 0061, 0060 |
 | [0204](0204-hexmesh-cli.md) | The `hexmesh` command for people: a start-here screen, real help, `doctor`, `study`, `check`; Markdown by default, `--json` for agents | done (2026-11-29) | 0061, 0040 |
-| [0205](0205-guide-split.md) | The user guide split into chapters (`docs/guide/`), `GUIDE.md` as a one-screen entry with a learning path and an "I want to…" index; tightened, no fact lost | ready (after 0203; before 1.0) | 0049, 0061 |
+| [0205](0205-guide-split.md) | The user guide split into chapters (`docs/guide/`), `GUIDE.md` as a one-screen entry with a learning path and an "I want to…" index; tightened, no fact lost | in progress (split done; tightening remains; before 1.0) | 0049, 0061 |
 | [0206](0206-volunteer-page-front-door.md) | The volunteer page teaches only `python3 -m validation`: one shared tag (`volunteer-3`) for every open level; old tags still accepted | ready (after 0203 on main; before 1.0) | 0061, 0044 |
 
 ### Validation

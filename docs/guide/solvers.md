@@ -1,0 +1,146 @@
+# Into a solver
+
+The physical groups hexmesh writes and how they are named, gaps between layers, the OpenFOAM writer and the other solvers' formats.
+
+## Physical groups
+
+For a layer named `"fluid"`:
+
+| Physical group | Content |
+|---|---|
+| `fluid` | all fluid volumes |
+| `fluid_inlet` | the inlet face (`Assembly(..., inlet_name=...)`) |
+| `fluid_outlet` | the only other open end, when there is just one |
+| `fluid_<name>` | an open end named with `add(..., names=[...])`; unnamed extra ends are `fluid_port<N>` |
+| `interface_fluid_pipe_wall` | conformal interface to the next layer (inner, then outer material) |
+| `pipe_wall_wall` | outer wall, named after the layer that is outermost there |
+| `insulation_end` | end faces of a layer that stops or starts inside a fitting |
+| `pipe_wall_wall_<fitting>` | with `mesh(walls_by_fitting=True)`: the outer wall of one fitting, in place of `pipe_wall_wall` (likewise `insulation_end_<fitting>`). `<fitting>` is its `add(..., label=...)` or `<Type><index>` (`Bend3`) |
+
+Every boundary face belongs to exactly one group. A closed loop has no
+inlet or outlet groups.
+
+### Insulation gaps
+
+Outer layers can stop and start inside a `Straight` or `Bend`, e.g. at a
+flange or a support.  `stack_changes` lists `(i, spec)` pairs: from axial
+cell `i` on, the stack is `spec`.
+
+```python
+bare = PipeSpec(n_arc=4).core("fluid", radius=0.1, n_radial=3).shell("pipe_wall", dR=0.01, n_radial=2)
+insulated = PipeSpec(n_arc=4).core("fluid", radius=0.1, n_radial=3) \
+    .shell("pipe_wall", dR=0.01, n_radial=2).shell("insulation", dR=0.03, n_radial=2)
+
+asm = Assembly(insulated)
+asm.add(Straight(1.0, n_layers=10, stack_changes=((3, bare), (7, insulated))))
+```
+
+Cells 3–6 are bare.  The rules:
+- only outermost layers may stop or start;
+- the remaining layers keep their names, radii, `n_radial` and grading (to
+  change those, use a `Reducer`);
+- changes sit inside the fitting (`0 < i < n_layers`), never at a port.
+
+The outlet port carries the last stack.  The cell count counts each layer
+only where it is present.
+
+### OpenFOAM
+
+```python
+asm.write_openfoam("pipe.msh")    # MSH 2.2 ASCII, for gmshToFoam
+```
+
+Writing the same assembly again (a `.msh` beside it, another `scale=`)
+reuses the mesh; meshing it with another `dim` or `order` needs a new
+`Session`.
+
+```bash
+gmshToFoam pipe.msh
+splitMeshRegions -cellZones -overwrite   # multi-material (CHT) only
+```
+
+Each material becomes a cellZone, and after the split a region with
+`mappedWall` interfaces to its neighbours.  `write_openfoam` leaves the
+`interface_*` groups out of the file by default, because the split
+rebuilds every interface as a `mappedWall` pair itself;
+`interfaces=True` keeps them as faceZones.
+
+`gmshToFoam` writes every patch as type `patch`.  `write_openfoam` also
+writes `pipe.roles.json`, the role of each group taken from the network
+(wall, open end, interface, volume), and one call retypes the walls:
+
+```python
+from hexmesh.io.writers.openfoam_boundary import apply_boundary_roles_to_regions
+apply_boundary_roles_to_regions("case", "pipe.roles.json")   # every region, or the unsplit mesh
+```
+
+Open ends stay `patch`, and the split's `mappedWall` interfaces are left
+alone.  Verified with OpenFOAM v1912 and v2406; details in
+[docs/integrations/openfoam.md](../integrations/openfoam.md).
+
+**`-keepOrientation` for junctions.**  `gmshToFoam`'s orientation test
+(v1912 and v2406) can turn a valid, strongly warped hex inside out: it
+happened to 6 hexes of a 90° wye.  `checkMesh` then fails.  When every
+hex is right-handed, which a positive worst scaled Jacobian shows, skip
+the test:
+
+```python
+sj = asm.check_quality("scaled_jacobian").worst          # in the session, after meshing
+from hexmesh.study import openfoam as of
+of.would_invert("pipe.msh")      # how many hexes the test would flip; no gmsh needed
+of.convert("case", "pipe.msh", keep_orientation=sj > 0)  # gmshToFoam -keepOrientation, then the roles
+```
+
+The validation cases all convert this way (task 0108).  A non-positive
+scaled Jacobian means the mesh itself has an inverted corner, which
+neither choice fixes: the mesh needs changing.
+
+**Buoyant and CHT solvers need OpenFOAM v2406 or later.**  Every hexmesh
+mesh with an O-H face is non-orthogonal at its corners (20°–40°).  The v1912 build's
+buoyant and compressible solvers (`buoyantSimpleFoam`,
+`chtMultiRegion*Foam`) diverge on any non-orthogonal mesh: even the
+shipped `buoyantCavity` tutorial with its box sheared by 1° fails.  v2406
+runs the same cases.  Incompressible solvers (`simpleFoam`, `pimpleFoam`)
+and solid conduction work on both.  `hexmesh.study.openfoam` can run
+OpenFOAM in a container (`set_runner("docker:opencfd/openfoam-default:2406")`
+or `HEXMESH_OPENFOAM`).
+
+**Fixed-value walls that aren't square to the grid are first order next
+to the wall.**  OpenFOAM's `fixedValue` boundary gradient has no
+non-orthogonal correction, so wherever the wall faces are non-orthogonal
+(reducers, transitions, junctions; O-H corners) the error next to the
+wall converges at about first order, at any refinement.  Measured on a
+reducer: an order of 1.7–1.8 with an exact wall flux, but 1.3 down to
+0.95 with a fixed value, falling as the wall slopes more
+([RESEARCH §7.14](../RESEARCH.md#714-manufactured-solutions-what-limits-the-order-at-fittings-task-0074)).
+Gentler slopes help; refinement alone lowers the error but not its
+order.
+
+### Other solvers (experimental)
+
+`write()` hands the file name to gmsh, so its other writers follow the
+extension:
+
+```python
+asm.write("pipe.unv")     # I-DEAS universal: code_saturne, and ANSYS-type tools
+asm.write("pipe.su2")     # SU2
+asm.write("pipe.cgns")    # CGNS, where gmsh has it (the pip wheel 4.15 does)
+```
+
+These formats are **experimental**.  Each is checked by an export check
+(decision 0057): a format test in CI parses the file and checks the
+group names, the hex cells and their count, and locally a consumer reads
+the file and solves on it: code_saturne for `.unv`
+(`validation/exports/code_saturne/`) and SU2 for `.su2`
+(`validation/exports/su2/`).  `.cgns` has only the format test, and
+only where gmsh is built with CGNS.  **Not checked:** Fluent, STAR-CCM+
+and other commercial tools (no licence here).  SU2 has no cell zones, so
+a layered mesh's materials arrive as one volume.
+
+**Fluent's `.msh` is not gmsh's.**  Fluent's own mesh files use the
+same extension in a different format: a gmsh `.msh` does not open in
+Fluent.  Give Fluent the `.unv` (or `.cgns`) instead.
+
+---
+
+**Next:** [Reading plant data](plant-data.md) · [Back to the guide](../GUIDE.md)

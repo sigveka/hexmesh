@@ -46,7 +46,8 @@ frozenset per outlet.  ``check_port_pairs`` raises for any pair whose
 class is not declared, naming what differs.  Declaring class 2 bridges
 grading-only pairs only: a sweep interpolates grading per station.  A
 count change has no fitting: hexmesh meshes a network at one density
-(decision 0003, note 2026-11-10; GUIDE, "One density per network").
+(decision 0003, note 2026-11-10; docs/guide/sections.md, "One density per
+network").
 """
 
 from __future__ import annotations
@@ -70,7 +71,7 @@ BRIDGES = {
 #: The hint for a count difference (task 0132).
 DENSITY_HINT = ("keep n_arc and each layer's n_radial (and arc_bump) as the inlet's: hexmesh "
                 "meshes a network at one density; radial grading (radial_grading, first_cell) may "
-                "change along a Reducer (GUIDE, 'One density per network')")
+                "change along a Reducer (docs/guide/sections.md, 'One density per network')")
 #: The hint for a class-3 difference.
 TOPOLOGY_HINT = ("keep the inlet's layer stack, n_outer and layout across this fitting; "
                  "end or start outer layers with stack_changes on a Straight, and change "

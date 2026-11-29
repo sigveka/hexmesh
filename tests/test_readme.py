@@ -14,7 +14,8 @@
 The README and the guides (task 0078): the README's first code block
 builds the network the gallery measures, with the cell count its metrics
 table quotes; every relative link and image in ``README.md``,
-``docs/WHY.md`` and ``docs/GUIDE.md`` resolves, anchors included;
+``docs/WHY.md``, ``docs/GUIDE.md`` and the guide's chapters (``docs/guide/``)
+resolves, anchors included; the docs site lists every chapter in its order;
 ``CITATION.cff`` carries ``pyproject.toml``'s version; and every number
 the "With an agent" primer quotes is what the commands return for its
 network (task 0110).
@@ -39,7 +40,8 @@ from hexmesh.interchange import read_pcf
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
-DOCS = [README, ROOT / "docs" / "WHY.md", ROOT / "docs" / "GUIDE.md"]
+DOCS = [README, ROOT / "docs" / "WHY.md", ROOT / "docs" / "GUIDE.md",
+        *sorted((ROOT / "docs" / "guide").glob("*.md"))]          # task 0205: the chapters
 
 
 def first_python_block(text: str) -> str:
@@ -391,3 +393,17 @@ def test_the_primer_describes_its_network(got):
     assert at == 1 and bare.layer_names == ["fluid", "steel"]
     assert wye.angle == 60 and wye.run_length == 0.15 and wye.branch_length == 0.4
     assert left.length == right.length == 0.3
+
+
+def test_the_site_orders_every_guide_chapter():
+    """The sidebar lists the chapters in the learning path's order, and
+    the entry page's path and chapter list name every one (task 0205)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("site", ROOT / "docs" / "site.py")
+    site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site)
+    chapters = {p.stem for p in (ROOT / "docs" / "guide").glob("*.md")}
+    assert sorted(site.ORDER["docs/guide"]) == sorted(chapters)
+    entry = (ROOT / "docs" / "GUIDE.md").read_text(encoding="utf-8")
+    assert all(f"(guide/{c}.md)" in entry for c in chapters)
+    assert len(entry.splitlines()) <= 150

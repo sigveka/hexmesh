@@ -65,8 +65,7 @@ def test_family_tags_and_fittings_exist():
 
 def test_guide_examples_table_matches_the_families():
     from hexmesh.examples import CATEGORIES, FAMILIES
-    guide = (ROOT / "docs" / "GUIDE.md").read_text(encoding="utf-8")
-    section = guide[guide.index("\n## Examples\n"):guide.index("\n## Current limitations")]
+    section = (ROOT / "docs" / "guide" / "examples.md").read_text(encoding="utf-8")
     for f in FAMILIES.values():
         row = next(line for line in section.splitlines() if line.startswith(f"| {f['title']} |"))
         assert row.count("`") // 2 == len(f["examples"]), f["title"]

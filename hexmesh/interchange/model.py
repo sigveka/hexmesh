@@ -319,7 +319,8 @@ class NetworkModel:
 
     ``snap_tolerance`` (metres): ends closer than this are one point when
     the model is built, unless the model's size makes the relative
-    tolerance larger (GUIDE, *How ends are connected*; task 0138).  The
+    tolerance larger (docs/guide/plant-data.md, *How ends are connected*;
+    task 0138).  The
     reader that made the model sets it, and ``snap_source`` names it
     (``"pcf"``, ``"bathymetry"``); a model built by hand has the default,
     ``TOL_FLOOR`` (0.11"), and ``"default"``."""

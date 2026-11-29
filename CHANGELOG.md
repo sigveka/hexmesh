@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Documentation: the user guide is split into chapters** (task 0205).
+`docs/GUIDE.md` is now a one-screen entry with a learning path and an
+"I want to…" index; the content lives in `docs/guide/` (install, first
+network, networks, sections, solvers, plant data, studies, the command,
+what to watch, examples, limitations), in that order on the docs site.
+Old links to `GUIDE.md#…` land on a "moved sections" table.
+
 **The validation cases have one front door: `python3 -m validation`**
 (`py -m validation` on Windows; task 0203, decision 0061).  In a
 checkout:

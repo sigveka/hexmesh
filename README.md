@@ -119,7 +119,7 @@ radii span 10×, the large pipes' cells are 10× wider around than the
 small ones'.  Choose `n_arc` for the smallest pipe that matters, grade the
 walls with `first_cell`, or mesh a much larger vessel separately and
 couple it in the solver.  hexmesh has no density change inside a network
-([GUIDE](docs/GUIDE.md#one-density-per-network)).
+([GUIDE](docs/guide/sections.md#one-density-per-network)).
 
 ---
 
@@ -154,7 +154,7 @@ asm.write_openfoam("pcf_line.msh")
 - **Insulation** comes from the file's `INSULATION ON` and thickness, and
   stops where the file says (a bare valve or flange).
 - **Nothing moves silently.** Ends join only when they are closer than
-  the [snap tolerance](docs/GUIDE.md#how-ends-are-connected-the-snap-tolerance):
+  the [snap tolerance](docs/guide/plant-data.md#how-ends-are-connected-the-snap-tolerance):
   by default 0.11″ (2.79 mm, just above a 1/16″ weld gap), or 1e-4 of the
   model's size if that is larger.  Each reader sets its own
   (`read_pcf(snap_tolerance=…)`), and the build report says which was
@@ -275,7 +275,7 @@ the O-H face ([CHANGELOG](CHANGELOG.md)).
   the other fittings);
 - insulation starting inside a fitting.
 
-Full list in the [guide](docs/GUIDE.md#current-limitations).
+Full list in the [guide](docs/guide/limitations.md).
 
 ---
 
@@ -393,7 +393,7 @@ yourself (Docker is enough; [validation/README.md](validation/README.md#what-you
 gmsh's other formats with the group names.  They are **experimental**:
 checked in code_saturne and SU2 (the groups, the hex cells, a laminar
 solve), not in Fluent or STAR-CCM+; a Fluent `.msh` is not a gmsh
-`.msh` ([GUIDE](docs/GUIDE.md#other-solvers-experimental)).
+`.msh` ([GUIDE](docs/guide/solvers.md#other-solvers-experimental)).
 
 **Check it works**, from any folder:
 
@@ -560,7 +560,7 @@ what to do.
 
 | | |
 |---|---|
-| [Guide](docs/GUIDE.md) | every fitting, cross-sections, physical groups, OpenFOAM output, studies, plant data |
+| [Guide](docs/GUIDE.md) | a learning path and chapters: every fitting, cross-sections, physical groups, OpenFOAM output, studies, plant data |
 | [API](API.md) | the reference |
 | [Gallery](docs/GALLERY.md) | every example with its mesh, quality numbers and the code, on three pages: features by family, applications, validation cases |
 | [Why hexmesh?](docs/WHY.md) | the case for structured all-hex networks, and when not to use hexmesh |

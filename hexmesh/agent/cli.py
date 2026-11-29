@@ -326,7 +326,7 @@ def _start_screen() -> out.Doc:
     doc.h("Your own network", 2)
     doc.p("Describe it in Python and save it (`asm.save(\"net.json\")`), or bring a PCF "
           "file with `--spec`; then use `net.json` where the steps say `example`.  The "
-          f"guide's quick start shows how: {DOCS}/blob/main/docs/GUIDE.md#quick-start")
+          f"guide's quick start shows how: {DOCS}/blob/main/docs/guide/first-network.md")
     doc.h("Commands", 2)
     doc.table(["command", "does"],
               [[out.code(c), HELP[c][0]] for c in PEOPLE_ORDER]

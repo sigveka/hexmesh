@@ -1,0 +1,62 @@
+# Current limitations
+
+What hexmesh doesn't do yet, and what to do instead.
+
+- **One density per network:** `n_arc` and every layer's `n_radial` are the
+  same in every pipe of a connected network; only radial grading may
+  change ([One density per network](sections.md#one-density-per-network)).
+- **Metres, and not quite scale-free:** hexmesh gives its own geometry
+  tolerances relative to each face (task 0139), but the geometry
+  kernel keeps a fixed one of its own.  The same network at another
+  scale gives the same cells and the same minimum quality.  A tee on a
+  0.1 m main builds down to 1:1000 (0.1 mm radius).  The nodes match
+  the full-size mesh × the scale exactly at 1:2 and 1:4.  At 1:20 they
+  are off by 5e-6 of the network's size, and below about 1:30 by up to
+  0.6 % (1:1000), inside the junctions.  The writers' `scale=` avoids
+  it: build at a reference size and scale the output.
+- **Tee:** branch perpendicular or leaning downstream (a lateral,
+  `angle=`, in the range of DESIGN §7.1), centred or offset (`offset=`,
+  `|offset| + r < R` and `|offset| ≤ r`), branch radius at most
+  `TEE_MAX_RATIO` (0.95) R, or equal to R (an equal tee: square, centred,
+  first order only); shells circular, and the branch's copy the main's (no separate
+  branch wall thickness).  Both are stated limits for 1.0 (DESIGN §7.1,
+  decision 0051); either may be lifted in 1.x.
+- **Wye (prototype):** circular shells from 40°, total thickness up to
+  0.65 R·tan(angle/2), at most 0.55 R (`API.md`), equal daughters with the inlet's
+  spec, coplanar and symmetric, angle 30°–120°. Quality is measured, not
+  yet bounded: min scaled Jacobian about 0.1 (decision 0017). The wall
+  nodes are exact, but the faces between them miss the wall by about 2 %
+  of R at `n_arc` 8 at the inlet/daughter crease (60°–120°) and 2–3 % at
+  the crotch of wyes under 45°, both first order in `n_arc`; a layout with
+  the creases on block edges is planned (decision 0029, task 0056).
+  Default wyes are reliable to about `n_radial` 6; at 120° with `n_radial` 12
+  only `n_split` 3 is safe.  Every wye warns of a predicted
+  non-orthogonality of 72–82° at the crotch (task 0104).  `refined(k)` of a wye may fold beyond
+  k = 2, and `mesh()` says so, naming the wye.  The wall error at the
+  knee (3–6 % of R) doesn't converge with `n_arc`, so grid studies over
+  wyes stop at k = 2.
+- **Rectangular ducts and outlines:** no elbow for ducts.  A duct tee
+  (`Tee(branch=…)` on a duct) takes a rectangular or round tap inside the
+  face, up to 0.93 of its width, or a rectangular tap as wide as the
+  face, on single-layer ducts only.  A full-width tap's quality is set by
+  its length along the main (short taps warn, very short ones fail).  Narrow-face taps on deep ducts (3:1)
+  mesh poorly (min SJ about 0.13, non-orthogonality to 82°) and warn.
+  `validate()` predicts every junction's non-orthogonality on the 70°/80°
+  tiers, before GMSH, naming the block; small-ratio tees (r/R about 0.3)
+  and narrow-face taps warn (task 0104).  The prediction can be up to
+  3.7° optimistic at r/R ≥ 0.6, so `mesh()` checks the meshed value too.  A
+  tap costs about 1.6–2.3× the cells of a plain run of the same length.
+  A stack with a rectangle and a circle needs equal counts per side, and
+  so does a circle ↔ rectangle `Transition`: a circle carries one count.
+  A stack of rectangles keeps the core's `n_width` × `n_height`.
+- **Layer changes:** insulation can't start or stop inside a fitting yet
+  (decision 0006).
+- **OpenFOAM version:** buoyant and CHT solvers need v2406 or later on
+  hexmesh meshes (see [OpenFOAM](solvers.md#openfoam)).
+
+Design decisions and planned work: [docs/decisions/](../decisions) and
+[docs/tasks/](../tasks).
+
+---
+
+[Back to the guide](../GUIDE.md)

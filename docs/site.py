@@ -57,10 +57,15 @@ TOP = {"README.md": "Home", "docs/GUIDE.md": "User guide", "API.md": "API refere
        "validation/README.md": "Validation", "CHANGELOG.md": "Changes",
        "CONTRIBUTING.md": "Contributing"}
 #: folder → sidebar group title, in this order; unlisted folders go under "More"
-GROUPS = {"docs/gallery": "Gallery", "docs/decisions": "Decisions", "docs/tasks": "Tasks",
+GROUPS = {"docs/guide": "Guide chapters", "docs/gallery": "Gallery", "docs/decisions": "Decisions", "docs/tasks": "Tasks",
           "docs/integrations": "Integrations", "validation": "Validation cases"}
 #: tracked .md files that aren't pages
 SKIP = {"CLAUDE.md"}
+#: a group's pages in reading order, where alphabetical won't do (task 0205):
+#: the guide's chapters follow its learning path
+ORDER = {"docs/guide": ["install", "first-network", "networks", "sections", "solvers",
+                        "plant-data", "studies", "cli", "what-to-watch", "examples",
+                        "limitations"]}
 
 
 # ---------------------------------------------------------------------------
@@ -162,6 +167,14 @@ def scan(text: str) -> _Scan:
     return s
 
 
+def ordered(folder: str, members: list[str]) -> list[str]:
+    """*members* of *folder* in :data:`ORDER`'s order, any others after,
+    alphabetically."""
+    order = ORDER.get(folder, [])
+    rank = {f"{folder}/{name}.md": i for i, name in enumerate(order)}
+    return sorted(members, key=lambda s: (rank.get(s, len(order)), s))
+
+
 def nav_html(pages: dict[str, str], current: str) -> str:
     """The sidebar for *current*: TOP, then a folded group per folder."""
     def link(src: str, label: str | None = None) -> str:
@@ -183,7 +196,7 @@ def nav_html(pages: dict[str, str], current: str) -> str:
         title = GROUPS.get(folder, "More")
         is_open = " open" if any(page_of(s) == current for s in members) else ""
         out += [f"<details{is_open}><summary>{title} ({len(members)})</summary><ul>",
-                *[link(s) for s in sorted(members)], "</ul></details>"]
+                *[link(s) for s in ordered(folder, members)], "</ul></details>"]
     return "\n".join(out)
 
 

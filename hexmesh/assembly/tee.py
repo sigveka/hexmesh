@@ -420,7 +420,8 @@ class Tee:
                                 f"{what}",
                                 code="branch_grading_unsupported", where={"field": field},
                                 hint="leave it out and add a grading-only Reducer after the "
-                                     "branch (GUIDE, \"A branch with its own wall cell\")")
+                                     "branch (docs/guide/sections.md, \"A branch with its own wall "
+                                     "cell\")")
 
     def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell=None, outlet=None) -> "Tee":
         tpl = self._template(spec)

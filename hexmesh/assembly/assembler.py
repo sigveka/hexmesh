@@ -262,12 +262,12 @@ class Assembly:
         validation bend: 23, 11.6, 7.8 at k = 1, 2, 3, and f drifting from
         +0.6 % to +9 %; task 0050).  For a study there, build each level
         yourself with the same ``first_cell=`` and ``n_arc``, ``n_radial``
-        and the axial counts × k (GUIDE, "From our validation").
+        and the axial counts × k (docs/guide/what-to-watch.md).
 
         Use it for grid-convergence studies (decision 0015).  It refines
         the whole network: ``n_arc`` and every layer's ``n_radial`` are the same
         in every pipe of a connected network, so part of one can't be
-        refined alone (GUIDE, "One density per network").
+        refined alone (docs/guide/sections.md, "One density per network").
         """
         if isinstance(k, bool) or not isinstance(k, (int, np.integer)) or k < 1:
             raise AssemblyError(f"refined(k): k must be an integer >= 1, got {k!r}",

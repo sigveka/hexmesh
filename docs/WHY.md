@@ -63,7 +63,7 @@ hexmesh is for **networks of pipes and ducts**.  Use another tool for:
 - **arbitrary CAD**: valve bodies, pump volutes, vessels with internals.
   Use snappyHexMesh, cfMesh or a commercial mesher;
 - **junction types hexmesh doesn't have yet** (see the guide's
-  [limitations](GUIDE.md#current-limitations)), unless you can wait;
+  [limitations](guide/limitations.md)), unless you can wait;
 - **adaptive refinement**: hexmesh meshes are structured, so refinement
   is global, by density parameters.  Doubling every density parameter
   gives 8× the cells;

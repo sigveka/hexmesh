@@ -1620,7 +1620,7 @@ without one), as `NetworkSpec.to_assemblies` above.
 ## Study runner (`hexmesh.study`)
 
 One study file gives many variants (decision 0025).  Usage is in
-[the guide](docs/GUIDE.md#running-studies).
+[the guide](docs/guide/studies.md).
 
 **Study file** (JSON; paths relative to it; every key but `template` is
 optional):
@@ -2485,7 +2485,7 @@ has changed.
 
 ## Physical groups
 
-The naming convention is in [the guide](docs/GUIDE.md#physical-groups). It
+The naming convention is in [the guide](docs/guide/solvers.md#physical-groups). It
 follows from the graph (rule A7):
 - volumes per material;
 - `<layer>_<patch>` for each open interface;

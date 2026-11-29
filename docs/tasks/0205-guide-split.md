@@ -1,7 +1,7 @@
 # 0205 — The user guide split into chapters, with `GUIDE.md` as the entry point, and tightened
 
-- **Status:** ready (after 0203, which edits the guide; and coordinate
-  with 0188, which writes its "what to watch" section)
+- **Status:** in progress (2026-11-29: the split, entry page, links, site
+  order and tests done; the tightening pass is what remains)
 - **Decision:** none needed: documentation structure.
   [0049](../decisions/0049-docs-site-from-markdown.md) (the docs site)
   and [0061](../decisions/0061-cli-ergonomics.md) (the CLI's pages) bear
@@ -79,6 +79,87 @@ argues otherwise, and record why in *Agent notes*):
 - The full suite passes.
 
 ## Agent notes
+
+- **2026-11-29, step 1, the split** (the user's instruction via the
+  design session; after 0203).  The split was mechanical first: each H2
+  section moved verbatim to its chapter, with relative links and
+  in-guide anchors rewritten by a script.  So the fact check is a
+  section-by-section map, not a reading:
+
+  | Old section | Now in |
+  |---|---|
+  | intro (the sketch, "all cells are hexahedra…") | `first-network.md`, top |
+  | Why structured hex? | `first-network.md` |
+  | Installation | `install.md` |
+  | Quick start (with *Without a Session*) | `first-network.md` |
+  | The `hexmesh` command | `cli.md` |
+  | How it works | `first-network.md`: the accuracy paragraph as bullets, the corrections as a table, same facts |
+  | Fittings (with *Building a network*) | `networks.md` |
+  | Cross-section specification (with *Rectangular ducts*) | `sections.md` |
+  | Resolution and cell count (with *One density per network*) | `sections.md` |
+  | From our validation: what to watch | `what-to-watch.md` (0188's text, unchanged) |
+  | Physical groups (insulation gaps, OpenFOAM, other solvers) | `solvers.md` |
+  | Inlet and outlet runs, Starting at a drum nozzle, Saving a network | `networks.md` |
+  | Running studies | `studies.md` |
+  | Reading plant data (snap tolerance; cutting, joining, merging) | `plant-data.md`: the PCF part as headed paragraphs and a lateral-ratio table; the 0.11" reasoning shortened to its facts plus the link to `docs/integrations/pcf.md`, which holds the rest |
+  | Examples | `examples.md`: kept in the guide, not `GALLERY.md`.  It is the table of what each family holds, and `test_examples` checks it against the code; the gallery shows the meshes |
+  | Current limitations | `limitations.md` |
+
+- **The chapter list follows the design session's table,** with two
+  changes:
+  - a chapter that holds one old section takes that section's heading as
+    its title (*Running studies*, *From our validation: what to watch*),
+    so its old anchor lives on as the page's own;
+  - each chapter opens with what it covers (`sections.md` with the 8×
+    rule) and ends with **Next:** and a link back to the guide.  The
+    first or second block of each is a working example; the
+    first-network, networks and sections chapters open with theirs.
+- **Links:**
+  - the README (5), API.md (2), WHY.md, the `hexmesh` start screen, and
+    the hints in `signature.py`, `tee.py`, `assembler.py` and
+    `interchange/model.py` now name the chapter;
+  - the "see *X*" and "(below)" references that crossed chapters are
+    links;
+  - `GUIDE.md` keeps the 20 main old anchors as `<a id>` rows of a
+    *Moved sections* table: every H2, plus *One density per network*,
+    *Other solvers* and the snap tolerance, which the README linked.
+- **The site:** `docs/site.py` gains `ORDER`.  `docs/guide/` is the
+  sidebar group "Guide chapters" (the top entry stays "User guide"), in
+  the learning path's order.  `test_readme` checks that the order names
+  every chapter, and that the entry page links them all in at most 150
+  lines.
+- **Words** (`wc -w`):
+
+  | Page | Words |
+  |---|--:|
+  | `GUIDE.md` (before: the whole guide, 8 568) | 835 |
+  | `install.md` | 208 |
+  | `first-network.md` | 958 |
+  | `networks.md` | 1 011 |
+  | `sections.md` | 2 009 |
+  | `solvers.md` | 913 |
+  | `plant-data.md` | 1 516 |
+  | `studies.md` | 351 |
+  | `cli.md` | 326 |
+  | `what-to-watch.md` | 709 |
+  | `examples.md` | 172 |
+  | `limitations.md` | 618 |
+  | **total** | **9 626** |
+
+  The chapters' own text is 8 470 words before and about 8 400 after.
+  The rest is navigation: the entry page's path, index and moved table
+  (835), the openings and the Next lines.  **Tightening is not done
+  yet.**  The text is dense with facts (numbers, codes, limits), so
+  restructuring the two chapters I tried (*How it works*, the PCF and
+  snap-tolerance parts) saved only 2-5 % without dropping any.  A real
+  cut needs a pass per chapter, deciding what moves to API.md.  That is
+  the remaining step.
+- **Tests run** (targeted, alongside level 2):
+  - `test_readme` (the link check over every chapter, and the new site
+    test), `test_examples` and `test_local_check`: 83 passed and 6
+    skipped, then 1 failure (`install.md` had no links; fixed with the
+    Next line), then 16 passed on the link and site subset;
+  - `test_signature` and `test_arc_counts` (the repointed hints): 28 passed.
 
 ## Questions for design
 
