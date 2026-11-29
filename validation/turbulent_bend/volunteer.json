@@ -10,7 +10,8 @@
   },
   "hexmesh": {
     "tag": "volunteer-3",
-    "note": "clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run directory left by volunteer-bend-2 resumes on this tag"
+    "note": "clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run directory left by volunteer-bend-2 resumes on this tag",
+    "fingerprint": 2
   },
   "gmsh": {
     "version": "4.12.1",

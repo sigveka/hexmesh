@@ -10,8 +10,6 @@ Each validation case has levels: most run here, and some need more computer than
 
 Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-3`.  Each level's section below has its card in full.
 
-> **The tag `volunteer-3` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
-
 | case | level | cores | wall time | memory | disk | cells |
 |---|---|--:|--:|--:|--:|--:|
 | `turbulent_bend` | `transient_fixed_k3` | 4 | ~150 h | ~3 GB | 3.6 GB | 1,491,840 |
@@ -25,8 +23,6 @@ Started from an older tag (`volunteer-bend-2`, `volunteer-helical-*`)?  Its own 
 ### 1. Get the code (once)
 
 In a folder of your choice; on Windows, not under OneDrive.
-
-> **The tag `volunteer-3` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
 
 Linux and macOS:
 
@@ -87,14 +83,14 @@ Start here.  The try-out runs every stage of a volunteer run on a small case: th
 ```text
 ## poiseuille try_np2: accepted
 
-- mesh hash matches (…)
+- mesh matches: topology …, coordinates within 1e-9 of the size (fingerprint format 2)
 - dp … vs the card's reference …: … (tolerance 1e-05)
 - a try-out: no pass/fail limits, nothing is stored
 
 Contribution: `poiseuille-try_np2.contrib.json`. A try-out: nothing to send.
 ```
 
-**Accepted** means the file has the right form, the mesh is ours (its fingerprint matches the one `check` makes), the numbers agree with each other, and dp agrees with our reference within 1e-05 of itself.  Delete `poiseuille-try_np2.contrib.json`: a try-out isn't sent.
+**Accepted** means the file has the right form, the mesh is ours (its fingerprint matches the one `check` makes: the same elements and groups, and nodes within 1e-9 of the mesh's size, on any platform), the numbers agree with each other, and dp agrees with our reference within 1e-05 of itself.  Delete `poiseuille-try_np2.contrib.json`: a try-out isn't sent.
 
 ### 4. Choose a level
 
@@ -165,7 +161,7 @@ The general guide to running validation cases is [validation/README.md](README.m
 Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by hexmesh, with k-ω SST and wall functions, against laser-Doppler measurements at six planes after the bend.  Two mesh levels are done (60 k and 450 k cells): the velocity profiles pass at the second, and the bend's loss coefficient is 0.262, against 0.263 from Ito's correlation.  The steady solvers stall on these meshes, so each level runs time-accurately until the flow stops changing; the third level (1.5 M cells) needs days on 4 cores, which our one desktop can't spare.  It decides whether the loss coefficient and the profiles have converged.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
-- **hexmesh:** the tag `volunteer-3` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run directory left by volunteer-bend-2 resumes on this tag)
+- **hexmesh:** the tag `volunteer-3` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run directory left by volunteer-bend-2 resumes on this tag); mesh fingerprint format 2
 - **gmsh:** 4.12.1 (the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1)
 
 ### Level `transient_fixed_k3`: the third mesh level (1.5 million cells), time-accurate to a steady flow

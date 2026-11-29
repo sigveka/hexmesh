@@ -80,6 +80,19 @@ CARD_FORMAT = "hexmesh.validation.volunteer-card"
 CONTRIB_FORMAT = "hexmesh.validation.contribution"
 HASH_METHOD = ("sha256 over the MSH 2.2 physical names, node tags with coordinates rounded "
                "to 1e-12, and elements")
+#: the fingerprint every contribution carries from task 0207: format 1
+#: (HASH_METHOD) rounds coordinates to a fixed grid, and a coordinate that
+#: differs in its last bits between two platforms' libm flips at a grid
+#: boundary.  Format 2 compares coordinates by their moments, with a
+#: tolerance: see :func:`fingerprint`
+FINGERPRINT_METHOD = ("format 2: sha256 of the topology (physical names, node tags, elements); "
+                      "per physical group, the node count and coordinate moments within "
+                      "1e-9 of the size")
+FINGERPRINT_TOL = 1e-9                   # of the bounding box's diagonal (squared: its square)
+TOL_TEXT = f"{FINGERPRINT_TOL:.0e}".replace("e-0", "e-")                       # 1e-9
+#: MSH 2.2 element type → dimension, for the physical groups' keys
+ELEMENT_DIM = {15: 0, 1: 1, 8: 1, 26: 1, 2: 2, 3: 2, 9: 2, 10: 2, 16: 2,
+               4: 3, 5: 3, 6: 3, 7: 3, 11: 3, 12: 3, 13: 3, 14: 3, 17: 3, 18: 3, 19: 3}
 STATE = "volunteer-run.json"            # a run directory's record
 MAX_CONTRIB_BYTES = 1_000_000
 LOG_LINES = 200
@@ -236,24 +249,110 @@ def use_runner(spec: str, required: str, allow_version: bool) -> str:
 
 # --- the mesh hash --------------------------------------------------------------
 
-def mesh_hash(msh: Path) -> str:
-    """SHA-256 over *msh*'s canonical form (:data:`HASH_METHOD`): the
-    whitespace-separated tokens of ``$PhysicalNames`` and ``$Elements``,
-    and ``$Nodes`` as little-endian int64 tags and float64 coordinates
-    rounded to 1e-12 (``-0.0`` as ``0.0``)."""
-    import numpy as np
+def _msh_sections(msh: Path) -> dict[str, str]:
+    """*msh*'s sections by name; MSH 2.2 ASCII only."""
     text = Path(msh).read_text(encoding="utf-8")
     fmt = re.search(r"\$MeshFormat\s+(\S+)\s+(\d)", text)
     if not fmt or fmt[1] != "2.2" or fmt[2] != "0":
         raise ValueError(f"{msh}: not an MSH 2.2 ASCII file")
-    sec = {m[1]: m[2] for m in re.finditer(r"\$(\w+)\s*\n(.*?)\$End\1", text, re.S)}
+    return {m[1]: m[2] for m in re.finditer(r"\$(\w+)\s*\n(.*?)\$End\1", text, re.S)}
+
+
+def _hash_v1(sec: dict, nodes) -> str:
+    import numpy as np
     h = hashlib.sha256()
     for name in ("PhysicalNames", "Elements"):
         h.update(f"{name}\n{' '.join(sec.get(name, '').split())}\n".encode())
-    nodes = np.array(sec["Nodes"].split()[1:], dtype=float).reshape(-1, 4)
     h.update(b"Nodes\n" + nodes[:, 0].astype("<i8").tobytes()
              + (np.round(nodes[:, 1:], 12) + 0.0).astype("<f8").tobytes())
     return h.hexdigest()
+
+
+def mesh_hash(msh: Path) -> str:
+    """SHA-256 over *msh*'s canonical form (:data:`HASH_METHOD`, format 1):
+    the whitespace-separated tokens of ``$PhysicalNames`` and
+    ``$Elements``, and ``$Nodes`` as little-endian int64 tags and float64
+    coordinates rounded to 1e-12 (``-0.0`` as ``0.0``)."""
+    import numpy as np
+    sec = _msh_sections(msh)
+    return _hash_v1(sec, np.array(sec["Nodes"].split()[1:], dtype=float).reshape(-1, 4))
+
+
+def _moments(xyz) -> dict:
+    """The node count and the exactly rounded (``math.fsum``) sums of x, y,
+    z and of xx, yy, zz, xy, yz, zx: order-independent, and moved by a
+    few ulps per coordinate only in their last bits."""
+    x, y, z = (xyz[:, i] for i in range(3))
+    return {"n": int(len(xyz)), "sum": [math.fsum(v) for v in (x, y, z)],
+            "sum2": [math.fsum(v) for v in (x * x, y * y, z * z, x * y, y * z, z * x)]}
+
+
+def fingerprint(msh: Path) -> dict:
+    """*msh*'s fingerprint, format 2 (:data:`FINGERPRINT_METHOD`, task
+    0207), with format 1's hash beside it (``sha256``) for older files.
+
+    - ``topology``: SHA-256 over the tokens of ``$PhysicalNames`` and
+      ``$Elements`` and the node tags, exact;
+    - ``moments``: per physical group (``"<dim> <name>"``, its elements'
+      nodes) and for all nodes (``"all"``), :func:`_moments`;
+    - ``size``: the nodes' bounding-box diagonal, which scales the
+      tolerance (:func:`fingerprint_problems`).
+    """
+    import numpy as np
+    sec = _msh_sections(msh)
+    nodes = np.array(sec["Nodes"].split()[1:], dtype=float).reshape(-1, 4)
+    h = hashlib.sha256()
+    for name in ("PhysicalNames", "Elements"):
+        h.update(f"{name}\n{' '.join(sec.get(name, '').split())}\n".encode())
+    tags = nodes[:, 0].astype("<i8")
+    h.update(b"Nodes\n" + tags.tobytes())
+    xyz = nodes[:, 1:] + 0.0
+    names = {}
+    for line in sec.get("PhysicalNames", "").splitlines()[1:]:
+        dim, tag, name = line.split(maxsplit=2)
+        names[(int(dim), int(tag))] = f"{dim} {name.strip(chr(34))}"
+    members: dict[str, list[list[int]]] = {}
+    for line in sec["Elements"].splitlines()[1:]:
+        tok = line.split()
+        if not tok:
+            continue
+        etype, ntags = int(tok[1]), int(tok[2])
+        key = names.get((ELEMENT_DIM.get(etype, -1), int(tok[3])) if ntags else None)
+        if key:
+            members.setdefault(key, []).append([int(t) for t in tok[3 + ntags:]])
+    order = np.argsort(tags)
+    moments = {"all": _moments(xyz)}
+    for key in sorted(members):
+        used = np.unique(np.concatenate([np.asarray(m, dtype="<i8") for m in members[key]]))
+        moments[key] = _moments(xyz[order[np.searchsorted(tags, used, sorter=order)]])
+    return {"format": 2, "topology": h.hexdigest(), "moments": moments,
+            "size": float(np.linalg.norm(xyz.max(0) - xyz.min(0))) if len(xyz) else 0.0,
+            "sha256": _hash_v1(sec, nodes)}
+
+
+def fingerprint_problems(ref: dict, here: dict, tol: float = FINGERPRINT_TOL) -> list[str]:
+    """What differs between two format-2 fingerprints: the topology
+    exactly; per group, the count exactly, the first moments within
+    *tol* × the size and the second within *tol* × size²."""
+    if ref["topology"] != here["topology"]:
+        return [f"mesh topology {ref['topology'][:16]}… differs from the mesh made here, "
+                f"{here['topology'][:16]}…: not the same mesh (names, elements or node "
+                "numbering)"]
+    if set(ref["moments"]) != set(here["moments"]):
+        return [f"mesh groups differ: {sorted(set(ref['moments']) ^ set(here['moments']))}"]
+    size = here["size"]
+    out = []
+    for key, m in here["moments"].items():
+        r = ref["moments"][key]
+        if r["n"] != m["n"]:
+            out.append(f"mesh group {key!r}: {r['n']} nodes, here {m['n']}")
+            continue
+        worst = max([abs(a - b) / (tol * size) for a, b in zip(r["sum"], m["sum"])]
+                    + [abs(a - b) / (tol * size ** 2) for a, b in zip(r["sum2"], m["sum2"])])
+        if worst > 1:
+            out.append(f"mesh group {key!r}: its coordinates differ from the mesh made here "
+                       f"by {worst:.3g}× the tolerance ({tol:.0e} of the size): nodes moved")
+    return out
 
 
 def _drop_mesh(msh: Path) -> None:
@@ -262,11 +361,24 @@ def _drop_mesh(msh: Path) -> None:
     msh.with_suffix(".roles.json").unlink(missing_ok=True)
 
 
-def local_mesh_hash(case: str, level: str) -> str:
-    """The hash of *level*'s mesh made here (``prepare --mesh-only``)."""
+def local_fingerprint(case: str, level: str) -> dict:
+    """:func:`fingerprint` of *level*'s mesh made here (``prepare
+    --mesh-only``): format 2, with format 1's ``sha256``."""
     with tempfile.TemporaryDirectory(prefix="hexmesh-volunteer-") as tmp:
         msh = driver(case).prepare(level, Path(tmp), mesh_only=True)["msh"]
-        return mesh_hash(msh)
+        return fingerprint(msh)
+
+
+def local_mesh_hash(case: str, level: str) -> str:
+    """The format-1 hash of *level*'s mesh made here."""
+    return local_fingerprint(case, level)["sha256"]
+
+
+def mesh_record(fp: dict, check: dict) -> dict:
+    """A run's and a contribution's ``mesh``: the format-2 fingerprint and
+    checkMesh's summary."""
+    return {"format": 2, "topology": fp["topology"], "moments": fp["moments"],
+            "size": fp["size"], "method": FINGERPRINT_METHOD, "check": check}
 
 
 # --- memory --------------------------------------------------------------------
@@ -381,9 +493,9 @@ def cmd_prepare(args) -> int:
     drv = driver(args.case)
     if args.mesh_only:
         out = drv.prepare(args.level, d, mesh_only=True)
-        h = mesh_hash(out["msh"])
+        fp = fingerprint(out["msh"])
         _drop_mesh(out["msh"])
-        print(h)
+        print(json.dumps({k: fp[k] for k in ("topology", "size", "moments", "sha256")}, indent=1))
         return 0
     if (d / STATE).exists():
         raise VolunteerError(f"{d} is already prepared; run {d / 'job.sh'}, or use a new --dir")
@@ -398,18 +510,18 @@ def cmd_prepare(args) -> int:
     print(f"OpenFOAM {version} ({runner})", flush=True)
     prepared = results_module().started()       # before meshing; collect stamps it (task 0184)
     out = drv.prepare(args.level, d)
-    h = mesh_hash(out["msh"])
+    fp = fingerprint(out["msh"])
     _drop_mesh(out["msh"])
     n_proc = args.np or (offered["requirements"]["cores"]["value"] if offered else 1)
     state = {"case": args.case, "level": args.level, "runner": runner, "openfoam": version,
              "allow_version": args.allow_version, "n_proc": n_proc,
-             "mesh": {"sha256": h, "method": HASH_METHOD, "check": out["check"]},
+             "mesh": mesh_record(fp, out["check"]),
              "prepared": prepared,
              "wall_s": 0.0, "peak_memory_bytes": None, "runs": 0}
     (d / STATE).write_text(json.dumps(state, indent=1), encoding="utf-8")
     (d / "job.sh").write_text(job_script(args.case, args.level, d, req, n_proc), encoding="utf-8")
     (d / "job.sh").chmod(0o755)
-    print(f"prepared {args.case} {args.level} in {d}\nmesh sha256 {h}")
+    print(f"prepared {args.case} {args.level} in {d}\nmesh topology {fp['topology']}")
     if os.name == "nt":                                    # no bash, no Slurm
         print(f"next: {_here()} run {d}")
     else:
@@ -562,11 +674,20 @@ def _current_names(v):
 
 
 def check(path: Path, *, results: Path | None = None, merge: bool = False,
-          hasher=local_mesh_hash) -> tuple[bool, list[str]]:
+          hasher=local_fingerprint, accept_mesh_from: dict | None = None
+          ) -> tuple[bool, list[str]]:
     """Check the contribution at *path* (decision 0044).  Returns
     (accepted, report lines); with *merge*, an accepted level is stored in
     *results* (default: the case's ``results.json``).  *hasher(case,
-    level)* gives the local mesh hash."""
+    level)* gives the local :func:`fingerprint` (a str: format 1's hash
+    only).
+
+    A format-2 mesh is compared by :func:`fingerprint_problems`; a
+    format-1 one (the tags before task 0207) by its hash.  A format-1
+    hash that differs may come from another platform:
+    *accept_mesh_from* (``{"platform", "by", "why"}``) accepts it, for a
+    maintainer who meshed the level on that platform and got the file's
+    hash, and the merged level records it."""
     import jsonschema
     stored = results_module()
     report, problems = [], []
@@ -581,9 +702,12 @@ def check(path: Path, *, results: Path | None = None, merge: bool = False,
     errors = sorted(jsonschema.Draft202012Validator(schema).iter_errors(contrib),
                     key=lambda e: list(e.absolute_path))
     if errors:
+        def say(e) -> str:                         # a oneOf's own words: its closest branch's
+            if e.context:
+                e = jsonschema.exceptions.best_match(e.context)
+            return f"  {'/'.join(map(str, e.absolute_path)) or '(top level)'}: {e.message}"
         return False, ["rejected: the file doesn't match validation/contrib.schema.json:"] + [
-            f"  {'/'.join(map(str, e.absolute_path)) or '(top level)'}: {e.message}"
-            for e in errors]
+            say(e) for e in errors]
     renamed = sorted({k for k in contrib["results"] if k in OLD_NAMES})
     contrib["results"] = _current_names(contrib["results"])
     contrib["extra"] = _current_names(contrib.get("extra", {}))
@@ -604,18 +728,44 @@ def check(path: Path, *, results: Path | None = None, merge: bool = False,
     if contrib["environment"]["openfoam"].lstrip("vV") != c["openfoam"]["version"].lstrip("vV"):
         report.append(f"note: OpenFOAM {contrib['environment']['openfoam']}, not the card's "
                       f"{c['openfoam']['version']} (run with --allow-version)")
-    if contrib["mesh"]["method"] != HASH_METHOD:
-        problems.append(f"mesh hash method {contrib['mesh']['method']!r}, not {HASH_METHOD!r}")
+    mesh = contrib["mesh"]
+    v2 = mesh.get("format") == 2
+    if accept_mesh_from and v2:
+        return False, report + ["refused: --accept-mesh-from is for format-1 files (the tags "
+                                "before task 0207); a format-2 mesh is compared with a "
+                                "tolerance, on any platform"]
+    method = FINGERPRINT_METHOD if v2 else HASH_METHOD
+    if mesh["method"] != method:
+        problems.append(f"mesh method {mesh['method']!r}, not {method!r}")
     try:
         here = hasher(case, level)
     except ValueError as e:
         return False, report + [f"rejected: {e}"]
-    if contrib["mesh"]["sha256"] != here:
-        problems.append(f"mesh hash {contrib['mesh']['sha256'][:16]}… differs from the mesh "
-                        f"made here, {here[:16]}…: not the same mesh (check the hexmesh tag "
-                        "and gmsh version)")
+    here = {"sha256": here} if isinstance(here, str) else here
+    accepted_from = None
+    if v2:
+        found = fingerprint_problems(mesh, here)
+        problems += found
+        if not found:
+            report.append(f"mesh matches: topology {here['topology'][:16]}…, coordinates "
+                          f"within {TOL_TEXT} of the size (fingerprint format 2)")
+    elif mesh["sha256"] == here["sha256"]:
+        report.append(f"mesh hash matches ({here['sha256'][:16]}…)")
+    elif accept_mesh_from:
+        accepted_from = dict(accept_mesh_from, hash_here=here["sha256"])
+        report.append(f"mesh hash {mesh['sha256'][:16]}… differs from the mesh made here, "
+                      f"{here['sha256'][:16]}…; accepted as meshed on "
+                      f"{accept_mesh_from['platform']} by {accept_mesh_from['by']}: "
+                      f"{accept_mesh_from['why']}")
     else:
-        report.append(f"mesh hash matches ({here[:16]}…)")
+        problems.append(
+            f"mesh hash {mesh['sha256'][:16]}… differs from the mesh made here, "
+            f"{here['sha256'][:16]}…: not the same mesh, or meshed on another platform.  "
+            "This file has format 1, whose coordinates are rounded to a fixed grid and can "
+            "differ between platforms (task 0207).  Check the hexmesh tag and gmsh version; "
+            "a maintainer who meshes the level on the contributor's platform and gets the "
+            "file's hash can accept it: check --merge --accept-mesh-from PLATFORM --by NAME "
+            "--why TEXT")
     for key, want in drv.recompute(values).items():
         if key not in values:
             problems.append(f"results: {key} is missing")
@@ -655,7 +805,8 @@ def check(path: Path, *, results: Path | None = None, merge: bool = False,
         env = {**contrib["environment"], "contributed": {
             **contrib.get("contributor", {}), "cores": contrib["run"]["cores"],
             "wall_s": contrib["run"]["wall_s"], "peak_memory_gb": contrib["run"]["peak_memory_gb"],
-            "mesh_sha256": contrib["mesh"]["sha256"]}}
+            **({"mesh_topology": mesh["topology"]} if v2 else {"mesh_sha256": mesh["sha256"]}),
+            **({"mesh_accepted_from": accepted_from} if accepted_from else {})}}
         store.put(level, values, env=env, wall_s=contrib["run"]["wall_s"],   # where it ran
                   cores=contrib["run"]["cores"])
         for key, val in contrib.get("extra", {}).items():
@@ -670,7 +821,14 @@ def cmd_check(args) -> int:
     if not args.file.is_file():
         raise VolunteerError(f"no file {str(args.file)!r}: give the .contrib.json that "
                              f"collect wrote ({PROG} check <case>-<level>.contrib.json)")
-    ok, lines = check(args.file, results=args.results, merge=args.merge)
+    accept = None
+    if args.accept_mesh_from:
+        if not (args.by and args.why):
+            raise VolunteerError("--accept-mesh-from needs --by NAME and --why TEXT: the "
+                                 "merged level records who accepted the mesh, and why")
+        accept = {"platform": args.accept_mesh_from, "by": args.by, "why": args.why}
+    ok, lines = check(args.file, results=args.results, merge=args.merge,
+                      accept_mesh_from=accept)
     print("\n".join(lines))
     return 0 if ok else 1
 
@@ -763,7 +921,7 @@ def cmd_info(args) -> int:
 OLD_TAGS = ("volunteer-bend-2", "volunteer-helical-*")
 #: False until the cards' tag exists: it goes on the commit that carries
 #: task 0207's fingerprint, and the page says what to do meanwhile
-TAG_READY = False
+TAG_READY = True
 
 
 def _tag_pending(tag: str) -> list[str]:
@@ -832,7 +990,8 @@ def render() -> str:
                 f"- **OpenFOAM:** {c['openfoam']['version']} (image "
                 f"`{c['openfoam']['image']}`)",
                 f"- **hexmesh:** the tag `{c['hexmesh']['tag']}` "
-                f"({c['hexmesh']['note']})",
+                f"({c['hexmesh']['note']}); mesh fingerprint format "
+                f"{c['hexmesh']['fingerprint']}",
                 f"- **gmsh:** {c['gmsh']['version']} ({c['gmsh']['note']})", ""]
         for name, lv in _open_levels(case, c).items():
             out += [f"### Level `{name}`: {lv['title']}", "", lv["what"], "",
@@ -914,12 +1073,16 @@ def _try_section(tag: str) -> list[str]:
         "under a minute once OpenFOAM is downloaded (the first time with Docker, the "
         "image pull, about 1.5 GB).  It prints its stages, `[1/4] prepare` to "
         "`[4/4] check`, and ends with:", "",
-        "```text", f"## {case} {name}: accepted", "", "- mesh hash matches (…)",
+        "```text", f"## {case} {name}: accepted", "",
+        f"- mesh matches: topology …, coordinates within {TOL_TEXT} of the size "
+        "(fingerprint format 2)",
         f"- {ref['quantity']} … vs the card's reference …: … (tolerance {ref['rel_tol']:g})",
         "- a try-out: no pass/fail limits, nothing is stored", "",
         f"Contribution: `{file}`. A try-out: nothing to send.", "```", "",
         f"**Accepted** means the file has the right form, the mesh is ours (its "
-        f"fingerprint matches the one `check` makes), the numbers agree with each other, "
+        f"fingerprint matches the one `check` makes: the same elements and groups, and "
+        f"nodes within {TOL_TEXT} of the mesh's size, on any platform), the numbers agree "
+        f"with each other, "
         f"and {ref['quantity']} agrees with our reference within {ref['rel_tol']:g} of "
         f"itself.  Delete `{file}`: a try-out isn't sent.", "",
         "### 4. Choose a level", "",
@@ -1017,6 +1180,12 @@ def main(argv=None) -> int:
     p.add_argument("--merge", action="store_true", help="store an accepted level")
     p.add_argument("--results", type=Path, help="results.json to compare and merge into "
                                                 "(default: the case's)")
+    p.add_argument("--accept-mesh-from", metavar="PLATFORM",
+                   help="a format-1 file whose mesh hash differs: accept it as meshed on "
+                        "PLATFORM, after meshing the level there and getting its hash "
+                        "(task 0207); needs --by and --why, and is recorded")
+    p.add_argument("--by", help="who accepts it (with --accept-mesh-from)")
+    p.add_argument("--why", help="what was checked (with --accept-mesh-from)")
     sub.add_parser("docs", help="regenerate validation/VOLUNTEERS.md")
     args = ap.parse_args(argv)
     if args.command in NEW_NAMES:                  # the front door's names (decision 0061)

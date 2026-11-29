@@ -36,22 +36,38 @@
       }
     },
     "mesh": {
-      "type": "object",
-      "required": ["sha256", "method", "check"],
-      "additionalProperties": false,
-      "properties": {
-        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "method": {"type": "string", "maxLength": 200},
-        "check": {
-          "description": "checkMesh's summary (hexmesh.study.openfoam.check_mesh)",
-          "type": "object",
-          "required": ["mesh_ok", "cells_foam"],
-          "properties": {
-            "mesh_ok": {"type": "boolean"},
-            "cells_foam": {"type": "integer", "minimum": 1}
-          }
-        }
-      }
+      "description": "the mesh's fingerprint and checkMesh's summary: format 2 from volunteer-3 on (task 0207), format 1 (sha256 only) from the tags before",
+      "oneOf": [
+        {"type": "object",
+         "required": ["sha256", "method", "check"],
+         "additionalProperties": false,
+         "properties": {
+           "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+           "method": {"type": "string", "maxLength": 200},
+           "check": {"$ref": "#/$defs/check_mesh"}}},
+        {"type": "object",
+         "required": ["format", "topology", "moments", "size", "method", "check"],
+         "additionalProperties": false,
+         "properties": {
+           "format": {"const": 2},
+           "topology": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+           "moments": {
+             "description": "per physical group (\"<dim> <name>\") and for all nodes (\"all\"): the node count and the sums of x, y, z and of xx, yy, zz, xy, yz, zx",
+             "type": "object",
+             "required": ["all"],
+             "maxProperties": 200,
+             "additionalProperties": {
+               "type": "object",
+               "required": ["n", "sum", "sum2"],
+               "additionalProperties": false,
+               "properties": {
+                 "n": {"type": "integer", "minimum": 0},
+                 "sum": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+                 "sum2": {"type": "array", "items": {"type": "number"}, "minItems": 6, "maxItems": 6}}}},
+           "size": {"type": "number", "minimum": 0},
+           "method": {"type": "string", "maxLength": 200},
+           "check": {"$ref": "#/$defs/check_mesh"}}}
+      ]
     },
     "run": {
       "type": "object",
@@ -82,6 +98,17 @@
       "properties": {
         "name": {"type": "string", "maxLength": 200},
         "machine": {"type": "string", "maxLength": 200}
+      }
+    }
+  },
+  "$defs": {
+    "check_mesh": {
+      "description": "checkMesh's summary (hexmesh.study.openfoam.check_mesh)",
+      "type": "object",
+      "required": ["mesh_ok", "cells_foam"],
+      "properties": {
+        "mesh_ok": {"type": "boolean"},
+        "cells_foam": {"type": "integer", "minimum": 1}
       }
     }
   }

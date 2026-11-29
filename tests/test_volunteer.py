@@ -265,6 +265,9 @@ def test_mesh_hash_ignores_comments_line_endings_and_last_digits(tmp_path):
 
 jsonschema = pytest.importorskip("jsonschema")
 HASH = "ab" * 32
+#: a format-2 fingerprint (task 0207) for the tests that don't mesh
+FP = {"format": 2, "topology": "ef" * 32, "size": 1.0, "sha256": HASH,
+      "moments": {"all": {"n": 2, "sum": [0.1, 0.0, 0.0], "sum2": [0.01, 0, 0, 0, 0, 0]}}}
 LEVEL = "re1800_n12"
 
 
@@ -391,7 +394,7 @@ def head(monkeypatch):
     monkeypatch.setattr(of, "openfoam_version", lambda: "v2406")
     monkeypatch.setattr(vol, "pick_runner", lambda c, given: "path")
     monkeypatch.setattr(vol, "use_runner", lambda spec, required, allow: "v2406")
-    monkeypatch.setattr(vol, "mesh_hash", lambda msh: HASH)
+    monkeypatch.setattr(vol, "fingerprint", lambda msh: FP)
     monkeypatch.setattr(vol, "_drop_mesh", lambda msh: None)
     return now
 
@@ -537,6 +540,137 @@ def test_collect_says_a_try_out_needn_t_be_sent(capsys, tmp_path, head, monkeypa
     capsys.readouterr()
     assert vol.main(["collect", str(d), "--out", str(tmp_path), "--delete"]) == 0
     assert "a try-out, so you needn't send it" in capsys.readouterr().out
+
+
+# --- the format-2 fingerprint (task 0207) ----------------------------------------------
+
+@pytest.fixture(scope="module")
+def try_msh(tmp_path_factory):
+    """The try-out level's real mesh (5 184 cells), made once."""
+    d = tmp_path_factory.mktemp("try_msh")
+    return pathlib.Path(vol.driver("poiseuille").prepare(TRY, d, mesh_only=True)["msh"])
+
+
+def _nodes(msh):
+    import numpy as np
+    sec = vol._msh_sections(msh)
+    return np.array(sec["Nodes"].split()[1:], dtype=float).reshape(-1, 4)
+
+
+def _with(msh, out, nodes=None, edit=lambda text: text):
+    """A copy of *msh* at *out* with *nodes* (tags and coordinates, written
+    exactly) and *edit* applied to the text."""
+    text = msh.read_text(encoding="utf-8")
+    if nodes is not None:
+        body = "\n".join(f"{int(t)} {x!r} {y!r} {z!r}" for t, x, y, z in nodes.tolist())
+        start, end = text.index("$Nodes\n"), text.index("$EndNodes")
+        text = text[:start] + f"$Nodes\n{len(nodes)}\n{body}\n" + text[end:]
+    out.write_text(edit(text), encoding="utf-8")
+    return out
+
+
+def _ulps(xyz, k, seed):
+    """Every coordinate moved by a random whole number of ulps in [-k, k]:
+    what another platform's libm does to the last bits."""
+    import numpy as np
+    steps = np.random.default_rng(seed).integers(-k, k + 1, xyz.shape)
+    out = xyz.copy()
+    for sign in (1, -1):
+        for _ in range(k):
+            m = steps * sign > 0
+            out[m] = np.nextafter(out[m], sign * np.inf)
+            steps[m] -= sign
+    return out
+
+
+def test_format_2_matches_under_a_few_ulps(try_msh, tmp_path):
+    """Task 0207: a mesh whose coordinates differ in their last bits (up to
+    8 ulps, every coordinate, 5 seeds) matches; its topology is exact."""
+    ref = vol.fingerprint(try_msh)
+    assert set(ref["moments"]) > {"all"} and ref["moments"]["all"]["n"] == len(_nodes(try_msh))
+    for seed in range(5):
+        nodes = _nodes(try_msh)
+        nodes[:, 1:] = _ulps(nodes[:, 1:], 8, seed)
+        here = vol.fingerprint(_with(try_msh, tmp_path / f"p{seed}.msh", nodes))
+        assert here["topology"] == ref["topology"]
+        assert vol.fingerprint_problems(ref, here) == [], seed
+
+
+def test_format_1_flips_where_format_2_holds(try_msh, tmp_path):
+    """Format 1 rounds to a 1e-12 grid: a coordinate within an ulp of a grid
+    boundary, moved by 2 ulps, changes its hash; format 2 still matches.
+    (On the try-out few coordinates lie that near: the measured flip rates
+    are in task 0207.)"""
+    import numpy as np
+    nodes = _nodes(try_msh)
+    i = int(np.argmax(np.abs(nodes[:, 1])))                  # a node off the axis
+    nodes[i, 1] = np.nextafter(np.round(nodes[i, 1], 12) + 0.5e-12, -np.inf)
+    a = _with(try_msh, tmp_path / "a.msh", nodes)
+    nodes[i, 1] = np.nextafter(np.nextafter(nodes[i, 1], np.inf), np.inf)
+    b = _with(try_msh, tmp_path / "b.msh", nodes)
+    assert vol.mesh_hash(a) != vol.mesh_hash(b)
+    assert vol.fingerprint_problems(vol.fingerprint(a), vol.fingerprint(b)) == []
+
+
+def test_format_2_catches_a_moved_node_a_swapped_element_and_a_renamed_group(try_msh,
+                                                                           tmp_path):
+    ref = vol.fingerprint(try_msh)
+    nodes = _nodes(try_msh)
+    nodes[len(nodes) // 2, 1] += 1e-6 * ref["size"]                  # one node, 1e-6 of the size
+    moved = vol.fingerprint_problems(ref, vol.fingerprint(_with(try_msh, tmp_path / "m.msh",
+                                                                nodes)))
+    assert moved and all("nodes moved" in x for x in moved)
+
+    def swap(text):                                    # two nodes of the first hexahedron
+        lines = text.split("\n")
+        i = next(n for n, x in enumerate(lines) if x.split()[1:2] == ["5"])
+        tok = lines[i].split()
+        tok[-1], tok[-2] = tok[-2], tok[-1]
+        lines[i] = " ".join(tok)
+        return "\n".join(lines)
+    swapped = vol.fingerprint_problems(ref, vol.fingerprint(_with(try_msh, tmp_path / "s.msh",
+                                                                  edit=swap)))
+    assert swapped and "topology" in swapped[0]
+    assert '"fluid_inlet"' in try_msh.read_text(encoding="utf-8")
+    rename = lambda t: t.replace('"fluid_inlet"', '"fluid_inflow"', 1)      # noqa: E731
+    renamed = vol.fingerprint_problems(ref, vol.fingerprint(_with(try_msh, tmp_path / "r.msh",
+                                                                  edit=rename)))
+    assert renamed and "topology" in renamed[0]
+
+
+def test_check_compares_format_2_and_records_a_platform_acceptance(try_msh, tmp_path,
+                                                                   stored_copy):
+    """``check`` compares a format-2 file with a tolerance; a format-1 file
+    whose hash differs is rejected naming the platform route, and
+    accepted by it, recorded in the merged level."""
+    fp = vol.fingerprint(try_msh)
+    contrib = _try_contribution()
+    contrib["mesh"] = vol.mesh_record(fp, contrib["mesh"]["check"])
+    path = tmp_path / "t.contrib.json"
+    path.write_text(json.dumps(contrib), encoding="utf-8")
+    nodes = _nodes(try_msh)
+    nodes[:, 1:] = _ulps(nodes[:, 1:], 4, 0)
+    other = vol.fingerprint(_with(try_msh, tmp_path / "o.msh", nodes))
+    ok, lines = vol.check(path, hasher=lambda case, level: other)
+    assert ok and any("fingerprint format 2" in x for x in lines), lines
+    refused, lines = vol.check(path, hasher=lambda case, level: other,
+                               accept_mesh_from={"platform": "x", "by": "y", "why": "z"})
+    assert not refused and "format-1 files" in lines[-1]
+
+    old = _contribution(stored_copy)                     # format 1, another platform's hash
+    ok, lines = _check(tmp_path, {**old, "mesh": {**old["mesh"], "sha256": "cd" * 32}},
+                       stored_copy)
+    assert not ok and any("another platform" in x and "--accept-mesh-from" in x
+                          for x in lines)
+    accept = {"platform": "Windows 11", "by": "A. Maintainer",
+              "why": "meshed there: the file's hash"}
+    ok, lines = _check(tmp_path, {**old, "mesh": {**old["mesh"], "sha256": "cd" * 32}},
+                       stored_copy, merge=True, accept_mesh_from=accept)
+    assert ok and any("accepted as meshed on Windows 11" in x for x in lines), lines
+    merged = next(lv for lv in json.loads(stored_copy.read_text(encoding="utf-8"))["levels"]
+                  if lv["name"] == LEVEL)
+    got = merged["environment"]["contributed"]["mesh_accepted_from"]
+    assert got == {**accept, "hash_here": HASH}
 
 
 # --- older tags (task 0206) -------------------------------------------------------------

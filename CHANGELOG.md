@@ -10,6 +10,18 @@ to volunteers now runs from one tag, `volunteer-3`, and
 The older tags (`volunteer-bend-2`, `volunteer-helical-*`) keep their
 own instructions, and `check` still accepts their contributions.
 
+**Development: a mesh fingerprint that holds across platforms** (task
+0207).  A volunteer's contribution now carries fingerprint format 2: the
+topology hashed exactly (physical names, node tags, elements), and per
+physical group the node count and the sums of x, y, z, x², y², z², xy,
+yz, zx, compared within 1e-9 of the mesh's size.  Format 1 rounded
+coordinates to a 1e-12 grid, so a coordinate that differs in its last
+bits between two platforms could flip.  `check` still reads format 1
+(the tags before `volunteer-3`); when its hash differs, a maintainer who
+meshed the level on the contributor's platform can accept it with
+`python3 -m validation.volunteer check --merge --accept-mesh-from
+PLATFORM --by NAME --why TEXT`, which the merged level records.
+
 **Documentation: the user guide is split into chapters** (task 0205).
 `docs/GUIDE.md` is now a one-screen entry with a learning path and an
 "I want to…" index; the content lives in `docs/guide/` (install, first
