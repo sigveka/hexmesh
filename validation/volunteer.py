@@ -921,7 +921,7 @@ def cmd_info(args) -> int:
 OLD_TAGS = ("volunteer-bend-2", "volunteer-helical-*")
 #: False until the cards' tag exists: it goes on the commit that carries
 #: task 0207's fingerprint, and the page says what to do meanwhile
-TAG_READY = True
+TAG_READY = False
 
 
 def _tag_pending(tag: str) -> list[str]:

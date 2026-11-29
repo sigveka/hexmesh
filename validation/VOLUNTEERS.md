@@ -10,6 +10,8 @@ Each validation case has levels: most run here, and some need more computer than
 
 Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-3`.  Each level's section below has its card in full.
 
+> **The tag `volunteer-3` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
+
 | case | level | cores | wall time | memory | disk | cells |
 |---|---|--:|--:|--:|--:|--:|
 | `turbulent_bend` | `transient_fixed_k3` | 4 | ~150 h | ~3 GB | 3.6 GB | 1,491,840 |
@@ -23,6 +25,8 @@ Started from an older tag (`volunteer-bend-2`, `volunteer-helical-*`)?  Its own 
 ### 1. Get the code (once)
 
 In a folder of your choice; on Windows, not under OneDrive.
+
+> **The tag `volunteer-3` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
 
 Linux and macOS:
 
