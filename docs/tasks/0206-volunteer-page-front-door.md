@@ -1,7 +1,7 @@
 # 0206 — The volunteer page teaches only the front door: one shared tag for every open level
 
-- **Status:** in progress (2026-11-29: steps 1-3 done; the push, promotion and
-  tag wait for the user's OK)
+- **Status:** in progress (2026-11-29: steps 1-3 done and pushed; the tag
+  waits for task 0207)
 - **Decision:** [0061](../decisions/0061-cli-ergonomics.md) (one story;
   `python3 -m validation`); [0044](../decisions/0044-volunteer-runs.md)
 - **Depends on:** 0203 promoted to `main`.
@@ -144,6 +144,13 @@ Per-case tags only made sense with per-case commands.
   `test_validation_cli` and `test_readme`, 101 passed, then 2 more
   (the open-levels and page tests).
 
+- **2026-11-29, the tag is held** (design, after follow-up 1): it goes on
+  the promoted commit that carries task 0207's format-2 fingerprint.
+  Until then the page says the tag is being prepared, and to clone
+  `main` with the same commands (`TAG_READY = False` in
+  `validation/volunteer.py`; set it to True in the commit that tags).
+  The user OK'd the push of this line ("push when ready").
+
 ## Questions for design
 
 ## Outcome
@@ -159,7 +166,7 @@ Per-case tags only made sense with per-case commands.
 - **Commits:** `f720936` (the page, cards, older tags) and `5d85478` (the
   newcomer pass's two fixes), plus this note.
 - **Tests:** `test_volunteer`, `test_validation_cli` and `test_readme`,
-  103 passed.
+  102 passed (an earlier "103" here double-counted the open-levels test).
 - **Measured:**
   - the try-out's fingerprint is identical with `volunteer-bend-2`'s
     code and today's;

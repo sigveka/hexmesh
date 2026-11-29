@@ -761,6 +761,16 @@ def cmd_info(args) -> int:
 #: the one tag every open level is run from (task 0206); the cards name it
 #: too.  Older tags' own instructions still work, and check accepts them
 OLD_TAGS = ("volunteer-bend-2", "volunteer-helical-*")
+#: False until the cards' tag exists: it goes on the commit that carries
+#: task 0207's fingerprint, and the page says what to do meanwhile
+TAG_READY = False
+
+
+def _tag_pending(tag: str) -> list[str]:
+    if TAG_READY:
+        return []
+    return [f"> **The tag `{tag}` is being prepared;** until it exists, clone `main` "
+            "(`git clone https://github.com/sigveka/hexmesh`) and use the same commands.", ""]
 
 
 def _both(unix: list[str], win: list[str]) -> list[str]:
@@ -850,6 +860,7 @@ def _open_section(tag: str) -> list[str]:
     out = ["## The open levels", "",
            f"Cheapest first; `~` marks an estimate.  All of them run from the tag "
            f"`{tag}`.  Each level's section below has its card in full.", "",
+           *_tag_pending(tag),
            "| case | level | cores | wall time | memory | disk | cells |",
            "|---|---|--:|--:|--:|--:|--:|"]
     for case, name, lv in rows:
@@ -882,6 +893,7 @@ def _try_section(tag: str) -> list[str]:
         "simplest (Docker Desktop or Rancher Desktop on Windows and macOS).", "",
         "### 1. Get the code (once)", "",
         "In a folder of your choice; on Windows, not under OneDrive.", "",
+        *_tag_pending(tag),
         *_both([clone, "cd hexmesh", "python3 -m venv .venv", "source .venv/bin/activate",
                 "pip install -e . jsonschema"],
                [clone, "cd hexmesh", "python -m venv .venv", r".venv\Scripts\Activate.ps1",

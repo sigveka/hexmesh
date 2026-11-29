@@ -592,6 +592,8 @@ def test_the_page_teaches_only_the_validation_command():
     assert "git clone --branch volunteer-3" in page and "--branch volunteer-3" in readme
     assert "```powershell" in page and "python -m validation doctor" in page
     assert "pip install -e . jsonschema" in page                # check needs it
+    # until the tag exists, the page says to clone main (task 0206)
+    assert ("is being prepared" in page) == (not vol.TAG_READY)
 
 
 def test_the_page_offers_the_levels_list_open_does():

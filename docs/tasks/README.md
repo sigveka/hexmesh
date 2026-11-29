@@ -200,7 +200,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0203](0203-validation-cli.md) | The validation command: one front door (`doctor`, `list`, `show`, `run`, `check`, `dev`), Markdown output, a next step after each command; "levels open to volunteers" | done (2026-11-29) | 0061, 0060 |
 | [0204](0204-hexmesh-cli.md) | The `hexmesh` command for people: a start-here screen, real help, `doctor`, `study`, `check`; Markdown by default, `--json` for agents | done (2026-11-29) | 0061, 0040 |
 | [0205](0205-guide-split.md) | The user guide split into chapters (`docs/guide/`), `GUIDE.md` as a one-screen entry with a learning path and an "I want to…" index; tightened, no fact lost | in progress (split done; tightening remains; before 1.0) | 0049, 0061 |
-| [0206](0206-volunteer-page-front-door.md) | The volunteer page teaches only `python3 -m validation`: one shared tag (`volunteer-3`) for every open level; old tags still accepted | in progress (steps 1-3 done; push, promote, tag wait for the user) | 0061, 0044 |
+| [0206](0206-volunteer-page-front-door.md) | The volunteer page teaches only `python3 -m validation`: one shared tag (`volunteer-3`) for every open level; old tags still accepted | in progress (steps 1-3 done; the tag waits for 0207) | 0061, 0044 |
 | [0207](0207-mesh-fingerprint-platform-robust.md) | A mesh fingerprint that doesn't depend on the platform: topology exact, coordinates by moments with a tolerance; before the `volunteer-3` tag | ready (before 1.0) | 0044, 0061 |
 
 ### Validation
