@@ -202,6 +202,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0205](0205-guide-split.md) | The user guide split into chapters (`docs/guide/`), `GUIDE.md` as a one-screen entry with a learning path and an "I want to…" index; tightened, no fact lost | in progress (split done; tightening remains; before 1.0) | 0049, 0061 |
 | [0206](0206-volunteer-page-front-door.md) | The volunteer page teaches only `python3 -m validation`: one shared tag (`volunteer-3`) for every open level; old tags still accepted | in progress (steps 1-3 done; the tag waits for 0207) | 0061, 0044 |
 | [0207](0207-mesh-fingerprint-platform-robust.md) | A mesh fingerprint that doesn't depend on the platform: topology exact, coordinates by moments with a tolerance; before the `volunteer-3` tag | done (push and tag wait for the user) | 0044, 0061 |
+| [0208](0208-windows-cleanup-and-synced-folders.md) | Volunteer runs on Windows: a failed clean-up (`WinError 5`) mustn't stop a run; record before tidying; `doctor` warns about OneDrive/Dropbox/iCloud work folders; a run folder can be moved | ready (before 1.0) | 0044, 0061 |
 
 ### Validation
 
