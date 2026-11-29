@@ -591,6 +591,17 @@ def test_the_page_teaches_only_the_validation_command():
     assert {c["hexmesh"]["tag"] for c in vol.cards().values()} == {"volunteer-3"}
     assert "git clone --branch volunteer-3" in page and "--branch volunteer-3" in readme
     assert "```powershell" in page and "python -m validation doctor" in page
+    assert "pip install -e . jsonschema" in page                # check needs it
+
+
+def test_the_page_offers_the_levels_list_open_does():
+    """A level already contributed (the helical pipe's, 2026-11-18) isn't
+    offered again, on the page as in ``list --open`` (task 0206)."""
+    from validation import cli
+    command = {(case, r["name"]) for case in vol.cards()
+               for r in cli.levels(case, vol.VALIDATION / case) if r["state"] == "open"}
+    page = {(case, n) for case, c in vol.cards().items() for n in vol._open_levels(case, c)}
+    assert page == command and ("helical_pipe", "re3000_n24") not in page
 
 
 # --- the bend's level 3 (task 0190) ------------------------------------------------------

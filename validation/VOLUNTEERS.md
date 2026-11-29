@@ -12,7 +12,6 @@ Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-
 
 | case | level | cores | wall time | memory | disk | cells |
 |---|---|--:|--:|--:|--:|--:|
-| `helical_pipe` | `re3000_n24` | 4 | ~12 h | 3.6 GB | 2.4 GB | 2,711,232 |
 | `turbulent_bend` | `transient_fixed_k3` | 4 | ~150 h | ~3 GB | 3.6 GB | 1,491,840 |
 
 Started from an older tag (`volunteer-bend-2`, `volunteer-helical-*`)?  Its own instructions still work, and `check` accepts its contributions.
@@ -32,7 +31,7 @@ git clone --branch volunteer-3 https://github.com/sigveka/hexmesh
 cd hexmesh
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -e . jsonschema
 ```
 
 Windows (PowerShell):
@@ -42,8 +41,10 @@ git clone --branch volunteer-3 https://github.com/sigveka/hexmesh
 cd hexmesh
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e .
+pip install -e . jsonschema
 ```
+
+`jsonschema` is for `check`, which reads the result file.
 
 If Windows refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then the line again.  Next time, only `cd` into `hexmesh` and activate (the fourth line).
 
@@ -145,7 +146,7 @@ Its message names the problem and the next command; `doctor` first.  If that isn
 
 ## Before you start
 
-- **Python 3.11 or later and git.**  `pip install -e .` brings hexmesh and gmsh.
+- **Python 3.11 or later and git.**  `pip install -e . jsonschema` brings hexmesh, gmsh and what `check` needs.
 - **OpenFOAM, in the version the card names**, by any one of: a cluster module (`module load …`), an installed OpenFOAM, [Apptainer or Singularity](https://apptainer.org/docs/user/latest/quick_start.html), or [Docker](https://docs.docker.com/get-started/get-docker/).  With Apptainer or Docker there is nothing else to install: the card's image downloads itself on the first run (OpenFOAM v2406's takes about 1.5 GB of disk).  `doctor` says which one `run` will use; `--runner path`, `--runner native`, `--runner docker:<image>` or `--runner apptainer:<image>` chooses.  A found OpenFOAM of another version than the card's is passed over for the card's image.
 - **Resources:** check the card's cores, memory, disk and wall time below against what you have before you start.
 - **Cores:** `run` uses the card's recommended cores, at most your physical cores; `--np N` changes that.
@@ -154,40 +155,6 @@ Its message names the problem and the next command; `doctor` first.  If that isn
 - **What is sent back:** the level's numbers, the versions used, the mesh's fingerprint and check, cores, wall time and peak memory, and the last 200 lines of the solver log.  No fields, no mesh: well under 1 MB.
 
 The general guide to running validation cases is [validation/README.md](README.md).
-
-## Laminar flow in a helical pipe (`helical_pipe`)
-
-Steady laminar flow through four turns of a helical coil (the SIET coil: 12.53 mm tube, 1 m helix diameter, 0.8 m pitch), meshed by hexmesh along a spline through the helix.  It checks that the friction factor converges as the mesh is refined and lands within 5 % of Ito's correlation.  Two of the three Reynolds numbers are done on the finest mesh; the last one, Re 3000, needs 9 to 12 hours on 4 cores and several GB of memory, which our one desktop can't spare.
-
-- **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
-- **hexmesh:** the tag `volunteer-3` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours)
-- **gmsh:** 4.12.1 (the version pip installs with hexmesh is fine: our test level's mesh check gives the same fingerprint with gmsh 4.12.1 and 4.15.2)
-
-### Level `re3000_n24`: Re 3000 on the finest mesh (n_arc 24)
-
-The run first solves the next-coarser mesh (n_arc 16, 0.8 million cells) and starts the fine one (2.7 million cells) from its mapped result, which shortens the fine solve.  Both stop when the solver converges (at most 5000 steps); the results are saved every 50 steps.
-
-```bash
-python3 -m validation run helical_pipe --level re3000_n24 --contribute --name "Your Name"
-```
-
-| requirement | value | basis | where it comes from |
-|---|---|---|---|
-| cores (MPI processes) | 4 | measured | our runs of this level at Re 1800 and 2400 used 4 processes on one 8-core desktop; any count from 1 works, more is faster |
-| wall time at 4 cores | 12 h | estimated | an upper bound from a measured start of this level at 4 processes (desktop, 2026-11-10): the coarse solve converged in 788 steps at 5.4 s/step (1.2 h); the first 50 fine steps took 70 s/step, while other jobs shared the machine; the fine solve's steps are scaled from Re 2400 (398 fine steps after 563 coarse ones) to about 560, so 10.8 h.  At Re 2400's fine rate (51 s/step) it would be about 9 h |
-| time to prepare (one core, no MPI) | 27 min | measured | making, converting and checking both meshes and preparing the coarse start: 27 min (desktop, 2026-11-10) |
-| peak memory | 3.6 GB | measured | the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-11-10): 2.6 GB preparing, 1.1 GB in the coarse solve, 1.8 GB mapping, 3.6 GB in the fine solve at 4 processes |
-| peak disk | 2.4 GB | measured | the run's directory, sampled every 20 s through preparing, the coarse solve, mapping and the first fine chunk (desktop, 2026-11-10): 2.4 GB at most; later chunks keep only the latest result, so it stays there |
-| cells | 2,711,232 | measured | the fine mesh's exact count (the coarse start has 803328) |
-
-**Pass/fail limits** (fixed before any run; a result is reported whether it passes or not):
-
-- the spline's distance from the exact helix (32 points per turn): within 0.1 % of $d$
-- Darcy friction factor $f$, finest level, at Re 1800, 2400 and 3000: within 5 % of Ito (1959)
-- mesh convergence of $f$ at each Re (n_arc 12, 16, 24): Richardson status converging; GCI reported
-- reported, not gated: the digitised measured points (Fig. 12); f per pair of consecutive turns: reported
-
-**Sent back:** one file, `helical_pipe-<level>.contrib.json`, about 100 kB
 
 ## Turbulent flow in a 90° bend (`turbulent_bend`)
 

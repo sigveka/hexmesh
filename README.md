@@ -441,7 +441,8 @@ git clone https://github.com/sigveka/hexmesh && cd hexmesh
 #   to volunteer: git clone --branch volunteer-3 …, the one tag every
 #   open level runs from
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e .              # hexmesh from this clone, with gmsh, numpy, scipy
+pip install -e . jsonschema   # hexmesh from this clone, with gmsh, numpy, scipy;
+                              # jsonschema for `check`
 ```
 
 **You get** everything in [Use hexmesh](#use-hexmesh), from the clone,

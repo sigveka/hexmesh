@@ -167,6 +167,16 @@ def _real_levels(c: dict) -> dict:
     return {n: lv for n, lv in c["levels"].items() if not lv.get("try")}
 
 
+def _open_levels(case: str, c: dict) -> dict:
+    """The real levels nobody has run yet: those ``results.json`` doesn't
+    hold.  The same rule as ``python3 -m validation list --open`` (task
+    0206: a contributed level isn't offered again)."""
+    path = VALIDATION / case / "results.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    stored = {lv.get("name") or lv.get("level") for lv in data.get("levels", [])}
+    return {n: lv for n, lv in _real_levels(c).items() if n not in stored}
+
+
 def _try_levels() -> list[tuple[str, str, dict]]:
     return [(case, n, lv) for case, c in cards().items()
             for n, lv in c["levels"].items() if lv.get("try")]
@@ -780,8 +790,8 @@ def render() -> str:
            "wrong (an issue) as well as what worked.", "",
            *_open_section(tag), *_try_section(tag),
            "## Before you start", "",
-           "- **Python 3.11 or later and git.**  `pip install -e .` brings hexmesh and "
-           "gmsh.",
+           "- **Python 3.11 or later and git.**  `pip install -e . jsonschema` brings "
+           "hexmesh, gmsh and what `check` needs.",
            "- **OpenFOAM, in the version the card names**, by any one of: a cluster module "
            "(`module load …`), an installed OpenFOAM, "
            "[Apptainer or Singularity](https://apptainer.org/docs/user/latest/quick_start.html), "
@@ -806,7 +816,7 @@ def render() -> str:
            "The general guide to running validation cases is "
            "[validation/README.md](README.md).", ""]
     for case, c in cards().items():
-        if not _real_levels(c):
+        if not _open_levels(case, c):
             continue
         out += [f"## {c['title']} (`{case}`)", "", c["summary"], "",
                 f"- **OpenFOAM:** {c['openfoam']['version']} (image "
@@ -814,7 +824,7 @@ def render() -> str:
                 f"- **hexmesh:** the tag `{c['hexmesh']['tag']}` "
                 f"({c['hexmesh']['note']})",
                 f"- **gmsh:** {c['gmsh']['version']} ({c['gmsh']['note']})", ""]
-        for name, lv in _real_levels(c).items():
+        for name, lv in _open_levels(case, c).items():
             out += [f"### Level `{name}`: {lv['title']}", "", lv["what"], "",
                     f"```bash\npython3 -m validation run {case} --level {name} "
                     f"--contribute --name \"Your Name\"\n```", "",
@@ -835,7 +845,7 @@ def _open_section(tag: str) -> list[str]:
     """The open levels across every case, cheapest first, as a table, with
     the line for those who started from an older tag."""
     rows = sorted(((case, name, lv) for case, c in cards().items()
-                   for name, lv in _real_levels(c).items()),
+                   for name, lv in _open_levels(case, c).items()),
                   key=lambda x: (x[2]["requirements"]["wall_time"]["value"], x[0]))
     out = ["## The open levels", "",
            f"Cheapest first; `~` marks an estimate.  All of them run from the tag "
@@ -873,9 +883,10 @@ def _try_section(tag: str) -> list[str]:
         "### 1. Get the code (once)", "",
         "In a folder of your choice; on Windows, not under OneDrive.", "",
         *_both([clone, "cd hexmesh", "python3 -m venv .venv", "source .venv/bin/activate",
-                "pip install -e ."],
+                "pip install -e . jsonschema"],
                [clone, "cd hexmesh", "python -m venv .venv", r".venv\Scripts\Activate.ps1",
-                "pip install -e ."]),
+                "pip install -e . jsonschema"]),
+        "`jsonschema` is for `check`, which reads the result file.", "",
         "If Windows refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope "
         "CurrentUser RemoteSigned` once, then the line again.  Next time, only `cd` into "
         "`hexmesh` and activate (the fourth line).", "",
