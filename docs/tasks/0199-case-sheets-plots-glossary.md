@@ -96,6 +96,12 @@ template to copy by hand.
 - The newcomer check is recorded.
 - Flow pictures listed (done or waiting, with the run they wait for).
 
+**Note (the design session, 2026-11-29): `show` reads its own way
+today.**  Task 0203's `python3 -m validation show` reads `case.json`, the
+card and `results.json` directly, because the sheet generator didn't
+exist yet.  This task's generator feeds `show`: one source for the
+sheet's content, the docs page and the terminal.
+
 ## Agent notes
 
 ## Questions for design
