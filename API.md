@@ -2402,26 +2402,32 @@ True
 **The scope:** calibrated on developed laminar flow in straight runs.
 Bends, junctions and switches may be less accurate at the same counts.
 
-**`hexmesh`**, the console script (`hexmesh.agent.cli:main`;
-`hexmesh-study` is unchanged).  `pip install` (`pip install -e .` from a
-checkout) creates it.  Without an install, run `python3 -m
-hexmesh.agent.cli COMMAND …` from the repository root, which is the same
-command:
+**`hexmesh`**, the console script (`hexmesh.agent.cli:main`).  `pip
+install` (`pip install -e .` from a checkout) creates it.  Without an
+install, run `python3 -m hexmesh.agent.cli COMMAND …` from the
+repository root, which is the same command.  `hexmesh` alone shows a
+start-here screen, and `hexmesh COMMAND --help` each command's arguments
+and examples (decision 0061, task 0204):
 
-| command | output (`result`) |
+| command | output (`result`, with `--json`) |
 |---------|-------------------|
-| `hexmesh manifest` | the manifest (below): read it first |
-| `hexmesh schema` | the JSON Schema |
-| `hexmesh validate NET` | `{ok, errors, warnings, complete}`; `complete` is false when validation stopped at its first error |
+| `hexmesh manifest` | the manifest (below): read it first; always JSON |
+| `hexmesh schema` | the JSON Schema; always JSON |
+| `hexmesh check NET` | `{ok, errors, warnings, notices, complete}`; `complete` is false when checking stopped at its first error |
+| `hexmesh validate NET` | the same: the old name of `check`, kept through 1.x |
 | `hexmesh estimate NET` | `{cells, exact, per_fitting}` |
 | `hexmesh describe NET` | `describe()` |
 | `hexmesh preview NET --out P.png` | `{path}` |
-| `hexmesh advise NET --inputs I.json` | the report |
-| `hexmesh apply NET --table T.json` | the description with the table applied |
-| `hexmesh build NET --out M.msh [--order 2]` | `{path, cells, order}`; the only command that needs GMSH; the `.msh` carries its recipe block |
+| `hexmesh advise NET --inputs I.json [--out T.json]` | the report; `--out` also writes its resolution table, for `apply --table` |
+| `hexmesh apply NET --table T.json [--out N.json]` | the description with the table applied; `--out` also writes it |
+| `hexmesh build NET --out M.msh [--order 2]` | `{path, cells, order, corrections}`; the only command that needs GMSH; the `.msh` carries its recipe block |
+| `hexmesh doctor` | `{ok, checks}`, each check `{name, ok, required, detail, fix}`: Python, gmsh (imported in a child process), the optional extras, `gmshToFoam`, temp space |
+| `hexmesh study run\|status\|export S.json` | the study runner (*Running studies* in the GUIDE); prints text, not the envelope. `hexmesh-study`, its old name, keeps working and says so |
 
-- *NET* is an `Assembly` description (`Assembly.save`), or a PCF file
-  (`.pcf`) with `--spec SPEC.json` (task 0066).
+- *NET* is an `Assembly` description (`Assembly.save`), `example` for
+  the network shipped in the package
+  (`hexmesh/examples/networks/example.json`), or a PCF file (`.pcf`)
+  with `--spec SPEC.json` (task 0066).
   - *SPEC* is a `PipeSpec` description (`PipeSpec.to_dict()`), used for
     every part, or a list of `{"nominal": metres, "spec": {...}}`, one
     per nominal size.
@@ -2433,11 +2439,19 @@ command:
     `where: {field: "insulation"}`.
   - A PCF to try it on ships with the package:
     `hexmesh.examples.applications.pcf_line.SAMPLE`.
-- stdout is one JSON object: `{version, command, ok, result}`, or
-  `{…, ok: false, error}`.  Keys are sorted and lines end in `\n`, so
-  the same input gives the same bytes.
-- Exit codes: 0 when `ok`; 1 for invalid input (including `validate`
-  errors); 2 for a failure, such as an unreachable budget.
+- **By default stdout is Markdown for people** (tables, lists, a
+  **Next:** block; colour only on a terminal, never with `NO_COLOR`).
+  Its layout isn't promised and may improve in 1.x.  Errors go to
+  stderr as the cause and its fix; `--debug` adds the traceback.
+- **With `--json`** (on any command, before or after it) **or
+  `HEXMESH_OUTPUT=json`**, stdout is one JSON object: `{version,
+  command, ok, result}`, or `{…, ok: false, error}`, on stdout for
+  errors too.  Keys are sorted and lines end in `\n`, so the same
+  input gives the same bytes.  This envelope is what 1.0 promises;
+  scripts and agents pass `--json`.
+- Exit codes, the same in both forms: 0 when `ok`; 1 for invalid input
+  (including `check` errors); 2 for a failure, such as an unreachable
+  budget or a failed required `doctor` check.
 
 ## Manifest (`hexmesh.agent.manifest`, `hexmesh manifest`)
 

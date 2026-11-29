@@ -177,7 +177,8 @@ For scripts and agents, `--json` (or `HEXMESH_OUTPUT=json` for a whole
 session) prints one JSON envelope instead, `{command, ok, result,
 version}`; `hexmesh manifest` describes every command's result.
 `hexmesh validate` is the old name of `check`, and `hexmesh-study` of
-`hexmesh study`; both keep working.
+`hexmesh study`; both keep working.  The commands, their results and
+exit codes are listed in [API.md](../API.md#resolution-advice-hexmeshagentadvise-apply-and-the-hexmesh-cli).
 
 The validation cases aren't part of the command: in a checkout, see
 `python3 -m validation`.
