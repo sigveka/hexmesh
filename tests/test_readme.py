@@ -276,7 +276,7 @@ def _cli(*argv) -> dict:
     out, real = _Out(), sys.stdout
     sys.stdout = out
     try:
-        cli.main([str(a) for a in argv])
+        cli.main([*(str(a) for a in argv), "--json"])
     finally:
         sys.stdout = real
     payload = json.loads(out.buffer.getvalue())
@@ -307,7 +307,7 @@ def _session(tmp: Path) -> dict:
                                   "flow": {"velocity": claims["the velocity, cm/s"] / 100},
                                   "accuracy": claims["the accuracy asked"],
                                   "budget": claims["the budget"]}), encoding="utf-8")
-    validated = _cli("validate", net)["result"]
+    validated = _cli("check", net)["result"]
     estimate = _cli("estimate", net)["result"]
     advice = _cli("advise", net, "--inputs", inputs)["result"]
     table.write_text(json.dumps(advice["table"]), encoding="utf-8")
@@ -320,7 +320,7 @@ def _session(tmp: Path) -> dict:
     return {
         "claims": claims, "asm": asm,
         "validated": validated, "advice": advice,
-        "revalidated": _cli("validate", applied)["result"],
+        "revalidated": _cli("check", applied)["result"],
         "values": {
             **{k: claims[k] for k in ("the budget", "the velocity, cm/s",
                                       "the accuracy asked")},
@@ -352,12 +352,12 @@ def test_the_primer_quotes_what_the_commands_return(got):
 
 def test_the_primer_s_validations_and_note(got):
     text = primer(README.read_text(encoding="utf-8"))
-    assert ("`hexmesh validate` (no errors; one warning: the wye's predicted "
+    assert ("`hexmesh check` (no errors; one warning: the wye's predicted "
             "non-orthogonality, 76°, at its crotch)") in text
     warned = got["validated"]["warnings"]                    # task 0104
     assert got["validated"]["ok"] and len(warned) == 1
     assert "Wye" in warned[0]["message"] and "non-orthogonality 76." in warned[0]["message"]
-    assert "`validate` passes again" in text and got["revalidated"]["ok"]
+    assert "`check` passes again" in text and got["revalidated"]["ok"]
     assert "calibrated on developed flow in straight runs" in text
     assert "advice_calibration_scope" in [n["code"] for n in got["advice"]["notes"]]
 

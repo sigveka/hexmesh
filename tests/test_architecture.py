@@ -81,7 +81,8 @@ AGENT_IMPORTS = {"hexmesh", "hexmesh.assembly", "hexmesh.interchange", "hexmesh.
                  "hexmesh.units",
                  "hexmesh.assembly.intent", "hexmesh.assembly.limits",   # FITTING_TYPES, LIMITS
                  "hexmesh.core.params", "hexmesh.core.shape",            # UNITS, SHAPES
-                 "hexmesh.core.grading"}          # advise: the first-cell solvers
+                 "hexmesh.core.grading",          # advise: the first-cell solvers
+                 "hexmesh.study.cli"}             # task 0204: `hexmesh study` runs it
 #: which capabilities may import ``io.writers``
 WRITERS_USERS = {"assembly", "study"}
 #: may import anything
@@ -1061,7 +1062,7 @@ if plant:
     exec("import gmsh", __import__(plant, fromlist=["_"]).__dict__)
 from hexmesh.agent import _commands, cli
 net, inputs = str(work / "net.json"), str(work / "inputs.json")
-args = {"validate": [net], "estimate": [net], "describe": [net],
+args = {"check": [net], "validate": [net], "estimate": [net], "describe": [net],
         "preview": [net, "--out", str(work / "view.png")],
         "advise": [net, "--inputs", inputs], "apply": [net, "--table", str(work / "table.json")],
         "build": [net, "--out", str(work / "mesh.msh")]}
@@ -1073,7 +1074,7 @@ for c in _commands.COMMANDS:
     if c == "build" and not block:
         continue                                   # it meshes: not a light command
     sys.stdout = Out()
-    cli.main([c, *args.get(c, [])])
+    cli.main([c, *args.get(c, []), "--json"])
     env, sys.stdout = json.loads(sys.stdout.buffer.getvalue()), real
     if c == "advise" and env["ok"]:
         (work / "table.json").write_text(json.dumps(env["result"]["table"]), encoding="utf-8")
@@ -1106,13 +1107,13 @@ def run_commands(work: Path, *, block: bool = False, plant: str = "") -> dict:
 
 
 def light_violations(runs: dict) -> list[str]:
-    """Light commands that loaded gmsh, or (validate, estimate) scipy."""
+    """Light commands that loaded gmsh, or (check, validate, estimate) scipy."""
     from hexmesh.agent._commands import NEEDS_GMSH
     bad = []
     for c, r in runs.items():
         if c not in NEEDS_GMSH and "gmsh" in r["heavy"]:
             bad.append(f"{c}: gmsh loaded")
-        if c in ("validate", "estimate") and "scipy" in r["heavy"]:
+        if c in ("check", "validate", "estimate") and "scipy" in r["heavy"]:
             bad.append(f"{c}: scipy loaded")
     return bad
 

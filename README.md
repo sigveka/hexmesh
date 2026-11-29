@@ -172,7 +172,7 @@ asm.write_openfoam("pcf_line.msh")
   `TORF`) build.
 
 The `hexmesh` commands take a PCF file directly, with a JSON file mapping
-each nominal size to its section: `hexmesh validate line.pcf --spec
+each nominal size to its section: `hexmesh check line.pcf --spec
 sizes.json`. An agent can go from a plant isometric to a checked cell
 count without writing a line of Python.
 
@@ -180,9 +180,10 @@ count without writing a line of Python.
 
 ## With an agent
 
-hexmesh can be driven by an AI agent as well as by hand. Every command
-returns JSON in one envelope (`{command, ok, result, version}`), and
-every error carries a stable code. `hexmesh manifest` describes the whole
+hexmesh can be driven by an AI agent as well as by hand. With `--json`
+(or `HEXMESH_OUTPUT=json`), every command returns JSON in one envelope
+(`{command, ok, result, version}`), and every error carries a stable
+code; without it, the commands print Markdown for people. `hexmesh manifest` describes the whole
 tool in one document: the commands and how they chain, what each fitting
 supports, the limits, the error codes, and what has been validated. An
 agent reads it first.
@@ -197,7 +198,7 @@ refines it:
 > 0.4 m legs, each followed by 0.3 m.
 >
 > **Agent:** Writes `header.json` (to `hexmesh schema`), and runs
-> `hexmesh validate` (no errors; one warning: the wye's predicted
+> `hexmesh check` (no errors; one warning: the wye's predicted
 > non-orthogonality, 76°, at its crotch) and `hexmesh estimate`:
 > 18 012 cells, exact. `hexmesh preview` draws it.
 >
@@ -209,15 +210,16 @@ refines it:
 > → 12, 536 432 cells), then fell back to medium: `n_arc` 12, `n_radial` 6,
 > 72 048 cells. It also notes that it was calibrated on developed flow in
 > straight runs, so the junctions may be less accurate. `hexmesh apply`
-> writes the counts in, `validate` passes again, and `hexmesh build`
+> writes the counts in, `check` passes again, and `hexmesh build`
 > writes the mesh.
 
 Every number above is what the commands return for that network. Under
 the conversation, the agent runs:
 
 ```bash
+export HEXMESH_OUTPUT=json                       # the envelope from every command
 hexmesh manifest                                 # the whole tool, as JSON: read first
-hexmesh validate header.json                     # errors and warnings, each with a code
+hexmesh check header.json                        # errors and warnings, each with a code
 hexmesh estimate header.json                     # the exact cell count, before meshing
 hexmesh advise header.json --inputs inputs.json  # counts for an accuracy class or a budget
 hexmesh apply header.json --table table.json     # write the counts in
@@ -225,6 +227,7 @@ hexmesh build header.json --out header.msh       # the only step that runs gmsh
 ```
 
 `python3 -m hexmesh.agent.cli <command>` works too, without installing.
+`validate`, the old name of `check`, keeps working.
 
 ---
 
@@ -364,9 +367,21 @@ pip install hexmesh           # once it is on PyPI (not yet)
 **You get** the `hexmesh` package: the assembly API, the writers
 (`.msh` for gmsh and OpenFOAM), the importers (PCF, bathymetry),
 `hexmesh.study` for parameter studies, and the 35 gallery examples as
-`hexmesh.examples`.  Two commands come with it: `hexmesh` (the agent
-tools: `schema`, `validate`, `estimate`, `build`, …) and
-`hexmesh-study`.
+`hexmesh.examples`, and the `hexmesh` command.  Run it with no
+arguments for where to start:
+
+```bash
+hexmesh                                    # what it does, and the commands to try
+hexmesh estimate example                   # the shipped example: its exact cell count
+hexmesh preview example --out view.png     # a drawing of it
+hexmesh build example --out mesh.msh       # its mesh
+hexmesh doctor                             # is this installation ready?
+```
+
+Each command prints Markdown (it pastes into an issue or an email) and
+ends with what to do next; `--json` gives JSON for scripts and agents.
+`hexmesh study` runs parameter studies (`hexmesh-study`, its old name,
+still works).
 
 **You don't get** the validation cases, the volunteer tool, the tests
 or the docs: they live in the repository, not in the package (see the

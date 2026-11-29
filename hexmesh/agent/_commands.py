@@ -10,9 +10,9 @@
 #    '-..     |     ..-'
 #        '---------'
 #
-"""The ``hexmesh`` command's table: its subcommands, their arguments and
-results, and the exit codes (task 0102).  A leaf: ``cli`` runs the
-commands and ``_manifest`` reports them, both from here.
+"""The ``hexmesh`` command's table: its subcommands, their purpose,
+arguments, examples and results, and the exit codes.  A leaf: ``cli``
+runs the commands and ``_manifest`` reports them, both from here.
 """
 
 from __future__ import annotations
@@ -20,16 +20,20 @@ from __future__ import annotations
 import argparse
 
 EXIT_OK, EXIT_INVALID, EXIT_FAILURE = 0, 1, 2
-COMMANDS = ("manifest", "schema", "validate", "estimate", "describe", "preview", "advise",
-            "apply", "build")
+#: In the help's order: a first run's commands first, the agents' JSON last.
+COMMANDS = ("estimate", "preview", "build", "check", "validate", "describe", "advise", "apply",
+            "doctor", "manifest", "schema")
+#: old name → the command it runs (kept through 1.x; decision 0061)
+ALIASES = {"validate": "check"}
 #: Each command's ``result`` (the manifest's ``commands``).
 RESULTS = {
     "manifest": "the manifest: commands, workflow, support, limits, errors, advise, "
                 "validation, conventions",
     "schema": "the JSON Schema (draft 2020-12) of an Assembly description",
-    "validate": "{ok, errors, warnings, notices, complete}; complete is false when validation "
-                "stopped at its first error; notices are facts, not faults (elements hexmesh "
-                "writes, decision 0046)",
+    "check": "{ok, errors, warnings, notices, complete}; complete is false when checking "
+             "stopped at its first error; notices are facts, not faults (elements hexmesh "
+             "writes, decision 0046)",
+    "validate": "the same as check (its old name, kept)",
     "estimate": "{cells, exact, per_fitting}: the exact cell count, per fitting index",
     "describe": "describe(): fittings, ports, materials, bounds, cells",
     "preview": "{path}: the PNG written (--out)",
@@ -37,20 +41,74 @@ RESULTS = {
     "apply": "the description with the resolution table written in",
     "build": "{path, cells, order, corrections}: the .msh written, with its recipe block; "
              "corrections, per fitting, what hexmesh changed in gmsh's mesh (decision 0046)",
+    "doctor": "{ok, checks}: each check {name, ok, required, detail, fix}; ok when every "
+              "required check passes",
 }
 NEEDS_GMSH = ("build",)
+#: The example network shipped with hexmesh: ``example`` as NETWORK.
+EXAMPLE = "example"
+
+#: command → (its purpose, examples).  No task or decision numbers here:
+#: this is the help people read (decision 0061).
+HELP = {
+    "manifest": ("Everything an agent needs to drive hexmesh, as JSON: read it first.",
+                 ["hexmesh manifest"]),
+    "schema": ("The JSON Schema of a network description.", ["hexmesh schema"]),
+    "check": ("Check a network description: errors, each with its code and fix, then warnings.",
+              ["hexmesh check example", "hexmesh check net.json"]),
+    "validate": ("Check a network description (the old name of check).",
+                 ["hexmesh validate net.json"]),
+    "estimate": ("Count the cells exactly, per fitting, before meshing.",
+                 ["hexmesh estimate example"]),
+    "describe": ("What a network is: its fittings, open ends, junctions and size.",
+                 ["hexmesh describe example"]),
+    "preview": ("Draw a network's centrelines and sections to a PNG.",
+                ["hexmesh preview example --out view.png"]),
+    "advise": ("Choose the mesh resolution for a flow: an accuracy class or a cell budget.",
+               ["hexmesh advise net.json --inputs inputs.json",
+                "hexmesh advise net.json --inputs inputs.json --out table.json"]),
+    "apply": ("Write an advised resolution into the description.",
+              ["hexmesh apply net.json --table table.json --out net-resolved.json"]),
+    "build": ("Mesh a network to a .msh file (needs gmsh).",
+              ["hexmesh build example --out mesh.msh",
+               "hexmesh build net.json --out mesh.msh --order 2"]),
+    "doctor": ("Check this installation: Python, gmsh, the optional extras, temp space.",
+               ["hexmesh doctor"]),
+}
+NETWORK_HELP = ("a network description (.json), a PCF file (.pcf, with --spec), "
+                "or 'example' for the one shipped with hexmesh")
+
+
+def _common(prefix: str = "") -> argparse.ArgumentParser:
+    """The options every command takes (decision 0061 rule 6).  Before the
+    command they get their own names (*prefix*): a subcommand's defaults
+    would overwrite them."""
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("--json", action="store_true", dest=f"{prefix}json",
+                   help="print the JSON envelope for agents and scripts "
+                        "(also HEXMESH_OUTPUT=json)")
+    p.add_argument("--debug", action="store_true", dest=f"{prefix}debug",
+                   help="show the traceback of an error")
+    return p
 
 
 def parser(description: str = "") -> argparse.ArgumentParser:
-    """The ``hexmesh`` argument parser: one subcommand per :data:`COMMANDS`."""
-    ap = argparse.ArgumentParser(prog="hexmesh", description=description)
-    sub = ap.add_subparsers(dest="command", required=True)
+    """The ``hexmesh`` argument parser: one subcommand per :data:`COMMANDS`,
+    and ``study`` (the parameter-study tool, its own arguments)."""
+    ap = argparse.ArgumentParser(prog="hexmesh", description=description,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter,
+                                 parents=[_common("top_")])
+    sub = ap.add_subparsers(dest="command", metavar="COMMAND", title="commands")
     for name in COMMANDS:
-        p = sub.add_parser(name)
-        if name in ("manifest", "schema"):
+        purpose, examples = HELP[name]
+        p = sub.add_parser(name, help=purpose, description=purpose, parents=[_common()],
+                           formatter_class=argparse.RawDescriptionHelpFormatter,
+                           epilog="examples:\n" + "\n".join(f"  {e}" for e in examples)
+                           + ("\n\nFor the validation cases, see `python3 -m validation` in a "
+                              "checkout." if name in ("check", "validate") else ""))
+        if name in ("manifest", "schema", "doctor"):
             continue
-        p.add_argument("network", help="an Assembly description (.json, Assembly.save), "
-                                       "or a PCF file (.pcf) with --spec")
+        p.add_argument("network", help=NETWORK_HELP)
         p.add_argument("--spec", help="for a .pcf network: a PipeSpec description, or a "
                                       'list of {"nominal", "spec"} (JSON)')
         p.add_argument("--insulation", action="store_true",
@@ -60,8 +118,15 @@ def parser(description: str = "") -> argparse.ArgumentParser:
             p.add_argument("--inputs", help="the advisor's inputs (JSON)")
         if name == "apply":
             p.add_argument("--table", help="a resolution table from advise (JSON)")
-        if name in ("preview", "build"):
-            p.add_argument("--out", help="the file to write")
+        if name in ("preview", "build", "apply", "advise"):
+            p.add_argument("--out", help={
+                "preview": "the PNG to write", "build": "the .msh to write",
+                "apply": "the description to write (without it, it is printed)",
+                "advise": "write the resolution table here, for apply --table"}[name])
         if name == "build":
-            p.add_argument("--order", type=int, default=1, choices=(1, 2))
+            p.add_argument("--order", type=int, default=1, choices=(1, 2),
+                           help="element order: 1 (linear, the default) or 2")
+    st = sub.add_parser("study", help="Run a parameter study: run, status, export "
+                                      "(hexmesh study --help).", add_help=False)
+    st.add_argument("rest", nargs=argparse.REMAINDER)
     return ap

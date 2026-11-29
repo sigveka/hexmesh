@@ -5,8 +5,24 @@
     "arguments": [
      {
       "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
       "default": null,
-      "help": "an Assembly description (.json, Assembly.save), or a PCF file (.pcf) with --spec",
+      "help": "a network description (.json), a PCF file (.pcf, with --spec), or 'example' for the one shipped with hexmesh",
       "name": "network",
       "positional": true,
       "required": true
@@ -34,6 +50,14 @@
       "name": "--inputs",
       "positional": false,
       "required": false
+     },
+     {
+      "choices": null,
+      "default": null,
+      "help": "write the resolution table here, for apply --table",
+      "name": "--out",
+      "positional": false,
+      "required": false
      }
     ],
     "needs_gmsh": false,
@@ -43,8 +67,24 @@
     "arguments": [
      {
       "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
       "default": null,
-      "help": "an Assembly description (.json, Assembly.save), or a PCF file (.pcf) with --spec",
+      "help": "a network description (.json), a PCF file (.pcf, with --spec), or 'example' for the one shipped with hexmesh",
       "name": "network",
       "positional": true,
       "required": true
@@ -72,6 +112,14 @@
       "name": "--table",
       "positional": false,
       "required": false
+     },
+     {
+      "choices": null,
+      "default": null,
+      "help": "the description to write (without it, it is printed)",
+      "name": "--out",
+      "positional": false,
+      "required": false
      }
     ],
     "needs_gmsh": false,
@@ -81,8 +129,24 @@
     "arguments": [
      {
       "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
       "default": null,
-      "help": "an Assembly description (.json, Assembly.save), or a PCF file (.pcf) with --spec",
+      "help": "a network description (.json), a PCF file (.pcf, with --spec), or 'example' for the one shipped with hexmesh",
       "name": "network",
       "positional": true,
       "required": true
@@ -106,7 +170,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "the file to write",
+      "help": "the .msh to write",
       "name": "--out",
       "positional": false,
       "required": false
@@ -117,7 +181,7 @@
        2
       ],
       "default": 1,
-      "help": null,
+      "help": "element order: 1 (linear, the default) or 2",
       "name": "--order",
       "positional": false,
       "required": false
@@ -126,12 +190,74 @@
     "needs_gmsh": true,
     "result": "{path, cells, order, corrections}: the .msh written, with its recipe block; corrections, per fitting, what hexmesh changed in gmsh's mesh (decision 0046)"
    },
+   "check": {
+    "arguments": [
+     {
+      "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": null,
+      "help": "a network description (.json), a PCF file (.pcf, with --spec), or 'example' for the one shipped with hexmesh",
+      "name": "network",
+      "positional": true,
+      "required": true
+     },
+     {
+      "choices": null,
+      "default": null,
+      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "name": "--spec",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "for a .pcf network: add the file's insulation where it says (to_assembly(insulation=True))",
+      "name": "--insulation",
+      "positional": false,
+      "required": false
+     }
+    ],
+    "needs_gmsh": false,
+    "result": "{ok, errors, warnings, notices, complete}; complete is false when checking stopped at its first error; notices are facts, not faults (elements hexmesh writes, decision 0046)"
+   },
    "describe": {
     "arguments": [
      {
       "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
       "default": null,
-      "help": "an Assembly description (.json, Assembly.save), or a PCF file (.pcf) with --spec",
+      "help": "a network description (.json), a PCF file (.pcf, with --spec), or 'example' for the one shipped with hexmesh",
       "name": "network",
       "positional": true,
       "required": true
@@ -156,12 +282,50 @@
     "needs_gmsh": false,
     "result": "describe(): fittings, ports, materials, bounds, cells"
    },
+   "doctor": {
+    "arguments": [
+     {
+      "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     }
+    ],
+    "needs_gmsh": false,
+    "result": "{ok, checks}: each check {name, ok, required, detail, fix}; ok when every required check passes"
+   },
    "estimate": {
     "arguments": [
      {
       "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
       "default": null,
-      "help": "an Assembly description (.json, Assembly.save), or a PCF file (.pcf) with --spec",
+      "help": "a network description (.json), a PCF file (.pcf, with --spec), or 'example' for the one shipped with hexmesh",
       "name": "network",
       "positional": true,
       "required": true
@@ -187,7 +351,24 @@
     "result": "{cells, exact, per_fitting}: the exact cell count, per fitting index"
    },
    "manifest": {
-    "arguments": [],
+    "arguments": [
+     {
+      "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     }
+    ],
     "needs_gmsh": false,
     "result": "the manifest: commands, workflow, support, limits, errors, advise, validation, conventions"
    },
@@ -195,8 +376,24 @@
     "arguments": [
      {
       "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
       "default": null,
-      "help": "an Assembly description (.json, Assembly.save), or a PCF file (.pcf) with --spec",
+      "help": "a network description (.json), a PCF file (.pcf, with --spec), or 'example' for the one shipped with hexmesh",
       "name": "network",
       "positional": true,
       "required": true
@@ -220,7 +417,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "the file to write",
+      "help": "the PNG to write",
       "name": "--out",
       "positional": false,
       "required": false
@@ -230,7 +427,24 @@
     "result": "{path}: the PNG written (--out)"
    },
    "schema": {
-    "arguments": [],
+    "arguments": [
+     {
+      "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     }
+    ],
     "needs_gmsh": false,
     "result": "the JSON Schema (draft 2020-12) of an Assembly description"
    },
@@ -238,8 +452,24 @@
     "arguments": [
      {
       "choices": null,
+      "default": false,
+      "help": "print the JSON envelope for agents and scripts (also HEXMESH_OUTPUT=json)",
+      "name": "--json",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "show the traceback of an error",
+      "name": "--debug",
+      "positional": false,
+      "required": false
+     },
+     {
+      "choices": null,
       "default": null,
-      "help": "an Assembly description (.json, Assembly.save), or a PCF file (.pcf) with --spec",
+      "help": "a network description (.json), a PCF file (.pcf, with --spec), or 'example' for the one shipped with hexmesh",
       "name": "network",
       "positional": true,
       "required": true
@@ -262,7 +492,7 @@
      }
     ],
     "needs_gmsh": false,
-    "result": "{ok, errors, warnings, notices, complete}; complete is false when validation stopped at its first error; notices are facts, not faults (elements hexmesh writes, decision 0046)"
+    "result": "the same as check (its old name, kept)"
    }
   },
   "envelope": {
@@ -285,8 +515,9 @@
    ]
   },
   "invocation": [
-   "hexmesh <command>",
-   "python3 -m hexmesh.agent.cli <command>"
+   "hexmesh <command> --json",
+   "python3 -m hexmesh.agent.cli <command> --json",
+   "HEXMESH_OUTPUT=json hexmesh <command>"
   ]
  },
  "codes": [

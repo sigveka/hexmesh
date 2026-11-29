@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+**Breaking: the CLI prints Markdown for people by default; pass `--json`
+(or `HEXMESH_OUTPUT=json`) for the envelope** (task 0204, decision
+0061).  Scripts and agents that read `hexmesh`'s stdout as JSON must add
+`--json`; with it, every command prints the envelope exactly as before.
+`manifest` and `schema` still print JSON, and the manifest's
+`invocation` says to pass `--json`.  For people the `hexmesh` command
+is rebuilt:
+- `hexmesh` alone shows a start-here screen: what it does, three
+  commands to try on `example`, a small network shipped in the package,
+  and the docs link;
+- every command's help has its purpose, its arguments in plain words
+  and examples;
+- every command prints Markdown (tables, lists, `code`) that pastes
+  into an editor, an issue or an email, with colour only on a terminal
+  (never with `NO_COLOR`), and ends with a **Next:** block;
+- errors go to stderr as the cause, the fix and the command to run;
+  `--debug` adds the traceback;
+- **`hexmesh check`** is the new name of `validate`, which keeps working;
+- **`hexmesh doctor`** checks Python, gmsh (importable, version 4.12 or
+  newer), the optional extras and temp space, each problem with its fix;
+- **`hexmesh study`** runs parameter studies; `hexmesh-study` keeps
+  working and says the new name;
+- `advise --out table.json` writes the resolution table for `apply
+  --table`, and `apply --out` writes the description;
+- `build` reports the mesh quality (worst minSICN) for people.
+
 **Fixed: under NumPy 2, numbers went into OpenFOAM text as
 `np.float64(…)`** (task 0196).  The bend's volunteer run stopped after
 its steady start: its probes were unreadable, so the first pimpleFoam

@@ -62,13 +62,14 @@ def test_every_registry_appears(m):
 
 def test_commands_come_from_the_parser(m):
     advise = {a["name"]: a for a in m["commands"]["advise"]["arguments"]}
-    assert set(advise) == {"network", "--spec", "--insulation", "--inputs"}
+    assert set(advise) == {"network", "--spec", "--insulation", "--inputs", "--out", "--json",
+                           "--debug"}
     assert advise["network"]["positional"] and not advise["--inputs"]["positional"]
     assert m["commands"]["build"]["needs_gmsh"] and not m["commands"]["manifest"]["needs_gmsh"]
     assert {a["name"]: a["choices"] for a in m["commands"]["build"]["arguments"]}["--order"] \
         == [1, 2]
     assert [s["command"] for s in m["workflow"] if s["command"]] == \
-        ["schema", "validate", "estimate", "describe", "advise", "apply", "build"]
+        ["schema", "check", "estimate", "describe", "advise", "apply", "build"]
     assert set(m["envelope"]["exit_codes"]) == {"0", "1", "2"}
 
 

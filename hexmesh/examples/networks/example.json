@@ -1,0 +1,99 @@
+{
+  "edges": [
+    {
+      "fitting": {
+        "axial_grading": 1.0,
+        "length": 0.4,
+        "n_layers": 8,
+        "stack_changes": [],
+        "twist": 0.0,
+        "type": "Straight"
+      },
+      "source": 0
+    },
+    {
+      "fitting": {
+        "angle": 90.0,
+        "branch_length": 0.1,
+        "branch_radius": 0.05,
+        "n_branch": 3,
+        "n_run": 3,
+        "n_turn": 2,
+        "offset": 0.0,
+        "roll": 0.0,
+        "run_length": 0.08900000000000005,
+        "type": "Tee"
+      },
+      "source": 1
+    },
+    {
+      "fitting": {
+        "angle": 90,
+        "axial_grading": 1.0,
+        "n_layers": 6,
+        "radius": 0.15,
+        "roll": -90.0,
+        "stack_changes": [],
+        "type": "Bend"
+      },
+      "source": 2
+    },
+    {
+      "fitting": {
+        "axial_grading": 1.0,
+        "length": 0.3,
+        "n_layers": 6,
+        "stack_changes": [],
+        "twist": 0.0,
+        "type": "Straight"
+      },
+      "source": 3
+    }
+  ],
+  "format": "hexmesh.assembly",
+  "inlet": {
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "spec": {
+      "arc_bump": 1.0,
+      "core": {
+        "layout": "oh",
+        "n_radial": 3,
+        "name": "fluid",
+        "radial_grading": 1.0,
+        "shape": {
+          "n_arc": 4,
+          "radius": 0.05,
+          "type": "circle"
+        }
+      },
+      "kind": "concentric",
+      "n_arc": 4,
+      "n_height": null,
+      "n_outer": 4,
+      "n_width": null,
+      "rot": 0.0,
+      "shells": []
+    },
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "names": {
+    "0": "inlet",
+    "2": "main",
+    "3": "branch"
+  },
+  "tail": 2,
+  "version": 4
+}

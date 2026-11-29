@@ -139,3 +139,15 @@ def test_console_command(venv, tmp_path):
                          capture_output=True, text=True)
     assert run.returncode == 0, run.stderr
     assert run.stdout.startswith("usage: hexmesh-study")
+
+
+def test_the_hexmesh_command_starts_from_the_shipped_example(venv, tmp_path):
+    """The start screen's first step works from an installed wheel: the
+    example network is package data (task 0204)."""
+    exe = str(venv / "bin" / "hexmesh")
+    start = subprocess.run([exe], cwd=tmp_path, capture_output=True, text=True)
+    assert start.returncode == 0 and "`hexmesh estimate example`" in start.stdout, start.stderr
+    run = subprocess.run([exe, "estimate", "example", "--json"], cwd=tmp_path,
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    assert json.loads(run.stdout)["result"]["cells"] == 2448

@@ -124,9 +124,9 @@ def test_the_cli_reports_notices_and_corrections(tmp_path, capsys):
     asm = _straight()
     net = tmp_path / "net.json"
     asm.save(net)
-    assert cli.main(["validate", str(net)]) == 0
+    assert cli.main(["validate", str(net), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["result"]["notices"] == []
-    assert cli.main(["build", str(net), "--out", str(tmp_path / "m.msh")]) == 0
+    assert cli.main(["build", str(net), "--out", str(tmp_path / "m.msh"), "--json"]) == 0
     out = json.loads(capsys.readouterr().out)["result"]
     assert set(out["corrections"]) == {e.name for e in asm.edges}
     assert all(c["wall_projection"] == "none" for c in out["corrections"].values())

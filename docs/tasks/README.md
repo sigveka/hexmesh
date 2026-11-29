@@ -198,7 +198,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0201](0201-validation-stages-remaining.md) | The remaining validation cases on stages, with bundles | ready (after 1.0) | 0060 |
 | [0202](0202-validation-vattenfall-stage-b-les.md) | Validation: the Vattenfall T-junction, stage (b): the LES by a volunteer, and the comparison | ready (after 0120; before 1.0) | 0012, 0044, 0042 |
 | [0203](0203-validation-cli.md) | The validation command: one front door (`doctor`, `list`, `show`, `run`, `check`, `dev`), Markdown output, a next step after each command; "levels open to volunteers" | ready (before 1.0) | 0061, 0060 |
-| [0204](0204-hexmesh-cli.md) | The `hexmesh` command for people: a start-here screen, real help, `doctor`, `study`, `check`; Markdown by default, `--json` for agents | ready (before 1.0) | 0061, 0040 |
+| [0204](0204-hexmesh-cli.md) | The `hexmesh` command for people: a start-here screen, real help, `doctor`, `study`, `check`; Markdown by default, `--json` for agents | done (2026-11-29) | 0061, 0040 |
 
 ### Validation
 

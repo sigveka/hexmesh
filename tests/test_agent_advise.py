@@ -322,7 +322,7 @@ class _Out:
 def _cli(monkeypatch, *argv):
     out = _Out()
     monkeypatch.setattr(sys, "stdout", out)
-    code = cli.main(list(argv))
+    code = cli.main([*argv, "--json"])
     return code, out.buffer.getvalue()
 
 
@@ -459,7 +459,7 @@ def test_every_network_command_takes_insulation():
     sub = next(a for a in parser("")._actions if a.dest == "command")
     takes = {name for name, p in sub.choices.items()
              if any("--insulation" in a.option_strings for a in p._actions)}
-    assert takes == set(sub.choices) - {"manifest", "schema"}
+    assert takes == set(sub.choices) - {"manifest", "schema", "doctor", "study"}
 
 
 def test_calibration_is_read_as_utf8():

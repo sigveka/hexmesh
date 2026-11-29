@@ -37,7 +37,8 @@ from .errors import GmshUnavailable
 
 #: the commands that work without gmsh: hexmesh.agent._commands.NEEDS_GMSH
 #: lists the rest
-WITHOUT_GMSH = "schema, manifest, validate, estimate, describe, preview, advise and apply"
+WITHOUT_GMSH = ("the hexmesh commands schema, manifest, check, estimate, describe, preview, "
+                "advise, apply and doctor")
 
 _module = None
 

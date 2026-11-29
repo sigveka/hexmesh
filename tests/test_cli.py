@@ -1,0 +1,323 @@
+"""The ``hexmesh`` command for people (decision 0061, task 0204): the
+start-here screen, help, Markdown per command against snapshots, the
+envelope under ``--json``, the aliases, ``doctor`` and errors.
+
+The snapshots are in ``tests/data/cli/``.  After an intended change to
+the Markdown, rewrite them with ``HEXMESH_UPDATE_SNAPSHOTS=1`` and read
+the diff.  The layout isn't promised (decision 0061); the envelope is.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+from hexmesh.agent import _commands, cli, output
+
+SNAPSHOTS = Path(__file__).parent / "data" / "cli"
+
+
+class _Out:
+    """stdout or stderr: text and bytes, as the command writes both."""
+
+    def __init__(self, tty=False):
+        self.buffer, self._tty = io.BytesIO(), tty
+
+    def write(self, s):
+        self.buffer.write(s.encode("utf-8"))
+
+    def flush(self):
+        pass
+
+    def isatty(self):
+        return self._tty
+
+    def text(self):
+        return self.buffer.getvalue().decode("utf-8")
+
+
+@pytest.fixture
+def run(monkeypatch):
+    """``run(*argv) → (exit code, stdout, stderr)``, with no colour and no
+    ``HEXMESH_OUTPUT`` from the caller's shell."""
+    monkeypatch.delenv("HEXMESH_OUTPUT", raising=False)
+    monkeypatch.delenv("NO_COLOR", raising=False)
+
+    def go(*argv, tty=False):
+        o, e = _Out(tty), _Out()
+        monkeypatch.setattr(sys, "stdout", o)
+        monkeypatch.setattr(sys, "stderr", e)
+        code = cli.main([str(a) for a in argv])
+        return code, o.text(), e.text()
+    return go
+
+
+def _snapshot(name: str, text: str) -> None:
+    path = SNAPSHOTS / f"{name}.md"
+    if os.environ.get("HEXMESH_UPDATE_SNAPSHOTS"):
+        SNAPSHOTS.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    assert path.exists(), f"no snapshot {path}; write it with HEXMESH_UPDATE_SNAPSHOTS=1"
+    assert text == path.read_text(encoding="utf-8"), f"{name}: Markdown changed (see {path})"
+
+
+# --- the output module ------------------------------------------------------
+
+def test_tables_align_and_escape():
+    doc = output.Doc().table(["name", "cells"], [["a|b", 1200], ["c", 3]])
+    assert doc.render() == ("| name | cells |\n"
+                            "|------|------:|\n"
+                            "| a\\|b | 1 200 |\n"
+                            "| c    |     3 |\n")
+
+
+def test_next_block_and_code_spans():
+    text = output.Doc().next([("hexmesh build x --out m.msh", "mesh it"), None]).render()
+    assert text == "**Next:**\n- `hexmesh build x --out m.msh`: mesh it\n"
+    assert output.code("a`b") == "`` a`b ``"
+
+
+def test_colour_only_on_a_terminal_and_never_with_no_color(monkeypatch):
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.delenv("TERM", raising=False)
+    assert not output.use_color(_Out(tty=False))
+    assert output.use_color(_Out(tty=True))
+    monkeypatch.setenv("NO_COLOR", "1")
+    assert not output.use_color(_Out(tty=True))
+    plain = output.Doc().h("x").p("`y`").render()
+    assert "\033" not in plain and "\033" in output.Doc().h("x").render(color=True)
+
+
+def test_json_mode_from_the_flag_or_the_environment(monkeypatch):
+    monkeypatch.delenv("HEXMESH_OUTPUT", raising=False)
+    assert output.json_mode(True) and not output.json_mode(False)
+    monkeypatch.setenv("HEXMESH_OUTPUT", "JSON")
+    assert output.json_mode(False)
+
+
+# --- the start screen and help ----------------------------------------------
+
+def test_no_arguments_gives_the_start_screen(run):
+    code, out, err = run()
+    assert code == 0 and err == ""
+    for step in ("hexmesh estimate example", "hexmesh preview example --out view.png",
+                 "hexmesh build example --out mesh.msh"):
+        assert f"`{step}`" in out
+    assert cli.DOCS in out and out.rstrip().splitlines()[-3] == "**Next:**"
+    for c in _commands.COMMANDS:
+        if c not in _commands.ALIASES:
+            assert f"`{c}`" in out, c
+
+
+def _helps():
+    ap = cli._parser()
+    sub = next(a for a in ap._actions if a.dest == "command")
+    return {"": ap.format_help(), **{n: p.format_help() for n, p in sub.choices.items()}}
+
+
+def test_help_reads_as_a_manual():
+    helps = _helps()
+    assert "estimate" in helps[""] and "Count the cells exactly" in helps[""]
+    for name in _commands.COMMANDS:
+        assert "examples:" in helps[name] and f"hexmesh {name}" in helps[name], name
+        assert _commands.HELP[name][0] in helps[name]
+    for name in ("check", "validate"):
+        assert "python3 -m validation" in helps[name]
+
+
+def test_no_task_or_decision_numbers_in_help_or_screens(run):
+    texts = list(_helps().values()) + [run()[1]]
+    for text in texts:
+        assert not re.search(r"\b(task|decision)s? \d{4}", text, re.I), text
+
+
+def test_the_example_ships_in_the_package():
+    assert cli.example_path().is_file()
+    assert '"hexmesh.examples.networks" = ["*.json"]' in Path(cli.__file__).parents[2].joinpath(
+        "pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_the_example_is_in_today_s_format():
+    """It is saved once: loading and saving it again gives the same
+    description, so a change to the format shows here."""
+    from hexmesh import Assembly
+    saved = json.loads(cli.example_path().read_text(encoding="utf-8"))
+    assert Assembly.from_dict(saved).to_dict() == saved
+
+
+# --- Markdown per command, against snapshots --------------------------------
+
+@pytest.mark.parametrize("command", ["estimate", "check", "validate", "describe"])
+def test_markdown_snapshots(run, command):
+    code, out, err = run(command, "example")
+    assert code == 0 and err == ""
+    _snapshot(command, out)
+
+
+def test_advise_and_apply_markdown(run, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Path("in.json").write_text(json.dumps({"fluid": "water", "flow": {"velocity": 0.5},
+                                           "accuracy": "coarse"}), encoding="utf-8")
+    code, out, _ = run("advise", "example", "--inputs", "in.json", "--out", "table.json")
+    assert code == 0
+    _snapshot("advise", out)
+    code, out, _ = run("apply", "example", "--table", "table.json", "--out", "net.json")
+    assert code == 0
+    _snapshot("apply", out)
+    code, out, _ = run("estimate", "net.json", "--json")
+    assert json.loads(out)["result"]["cells"] == 161136
+
+
+def test_build_markdown(run, tmp_path, monkeypatch):
+    pytest.importorskip("gmsh")
+    monkeypatch.chdir(tmp_path)
+    code, out, err = run("build", "example", "--out", "mesh.msh")
+    assert code == 0 and Path("mesh.msh").is_file()
+    assert "meshing 2 448 cells" in err                 # progress on stderr
+    assert "- cells: 2 448 hexahedra" in out and "- quality: worst minSICN" in out
+    assert "`gmshToFoam mesh.msh`" in out
+
+
+def test_preview_markdown(run, tmp_path, monkeypatch):
+    pytest.importorskip("matplotlib")
+    monkeypatch.chdir(tmp_path)
+    code, out, _ = run("preview", "example", "--out", "view.png")
+    assert code == 0 and Path("view.png").is_file()
+    _snapshot("preview", out)
+
+
+def test_markdown_has_colour_only_on_a_terminal(run, monkeypatch):
+    monkeypatch.delenv("TERM", raising=False)
+    assert "\033" in run("estimate", "example", tty=True)[1]
+    monkeypatch.setenv("NO_COLOR", "1")
+    assert "\033" not in run("estimate", "example", tty=True)[1]
+
+
+# --- the envelope -----------------------------------------------------------
+
+def test_json_gives_the_envelope_from_the_flag_and_the_environment(run, monkeypatch):
+    code, flag, _ = run("estimate", "example", "--json")
+    _, before, _ = run("--json", "estimate", "example")
+    monkeypatch.setenv("HEXMESH_OUTPUT", "json")
+    _, env, _ = run("estimate", "example")
+    assert code == 0 and flag == before == env
+    d = json.loads(flag)
+    assert set(d) == {"version", "command", "ok", "result"} and d["result"]["cells"] == 2448
+
+
+@pytest.mark.parametrize("command", ["manifest", "schema"])
+def test_manifest_and_schema_stay_json(run, command):
+    code, out, _ = run(command)
+    assert code == 0 and json.loads(out)["command"] == command
+
+
+def test_check_and_validate_give_the_same_result(run):
+    a = json.loads(run("check", "example", "--json")[1])
+    b = json.loads(run("validate", "example", "--json")[1])
+    assert (a["command"], b["command"]) == ("check", "validate")
+    assert a["result"] == b["result"] and a["result"]["ok"]
+
+
+def test_the_manifest_tells_agents_to_pass_json():
+    from hexmesh.agent import manifest
+    m = manifest()
+    assert all("--json" in i or "HEXMESH_OUTPUT=json" in i for i in m["invocation"])
+    assert any("--json" in c for c in m["conventions"])
+    assert {"check", "validate", "doctor"} <= set(m["commands"])
+
+
+# --- errors -----------------------------------------------------------------
+
+def test_an_error_says_what_and_how_on_stderr(run):
+    code, out, err = run("build", "example")
+    assert code == 1 and out == ""
+    assert err.startswith("## Error: build needs --out PATH.msh")
+    assert "- code: `cli_input_unreadable`" in err
+    assert "fix: run `hexmesh build example --out mesh.msh`" in err
+    assert "Traceback" not in err and "`--debug`" in err
+
+
+def test_debug_shows_the_traceback(run):
+    code, _, err = run("describe", "missing.json", "--debug")
+    assert code == 1 and "Traceback" in err
+
+
+def test_a_failed_check_lists_its_errors_and_exits_1(run, tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}", encoding="utf-8")
+    code, out, _ = run("check", bad)
+    assert code == 1 and "fails" in out.splitlines()[0]
+    assert "### Errors" in out and f"`hexmesh check {bad}`" in out
+
+
+# --- doctor -----------------------------------------------------------------
+
+def test_doctor_is_ready_here(run, monkeypatch):
+    monkeypatch.setattr(cli, "_gmsh_probe", lambda: ("4.12.1", None))
+    code, out, _ = run("doctor")
+    assert code == 0 and "| gmsh " in out and "Ready." in out
+
+
+def test_doctor_without_gmsh_gives_the_fix(run, monkeypatch):
+    monkeypatch.setattr(cli, "_gmsh_probe", lambda: (None, "ModuleNotFoundError: no gmsh"))
+    code, out, _ = run("doctor")
+    assert code == 2
+    assert "| gmsh       | FAIL" in out and "`pip install gmsh`" in out
+    assert "`hexmesh doctor`: after the fixes, check again" in out
+    d = json.loads(run("doctor", "--json")[1])["result"]
+    gmsh = next(c for c in d["checks"] if c["name"] == "gmsh")
+    assert d["ok"] is False and gmsh["required"] and "pip install gmsh" in gmsh["fix"]
+
+
+def test_doctor_flags_an_old_gmsh(monkeypatch):
+    checks = cli.doctor(gmsh_probe=lambda: ("4.11.1", None))
+    gmsh = next(c for c in checks if c["name"] == "gmsh")
+    assert not gmsh["ok"] and "--upgrade gmsh" in gmsh["fix"]
+
+
+def test_doctor_s_floors_are_pyproject_s():
+    text = Path(cli.__file__).parents[2].joinpath("pyproject.toml").read_text(encoding="utf-8")
+    low = ".".join(map(str, cli.GMSH_MIN))
+    assert f'"gmsh>={low}"' in text
+    assert f'requires-python = ">={".".join(map(str, cli.PYTHON_MIN))}"' in text
+
+
+def test_doctor_does_not_import_gmsh(monkeypatch):
+    """The probe runs in a child process: doctor stays a light command."""
+    monkeypatch.setitem(sys.modules, "gmsh", None)
+    checks = cli.doctor(gmsh_probe=lambda: ("4.12.1", None))
+    assert all(c["ok"] for c in checks if c["required"])
+
+
+# --- study ------------------------------------------------------------------
+
+def test_study_runs_under_hexmesh(run, tmp_path):
+    code, _, err = run("study", "status", tmp_path / "none.json")
+    assert code == 1 and "No such file" in err and "Traceback" not in err
+
+
+def test_hexmesh_study_is_an_alias_that_says_so(capsys, tmp_path):
+    from hexmesh.study.cli import main
+    assert main(["status", str(tmp_path / "none.json")], prog="hexmesh-study") == 1
+    assert "`hexmesh-study` is now `hexmesh study`" in capsys.readouterr().err
+    main(["status", str(tmp_path / "none.json")], prog="hexmesh study")
+    assert "is now" not in capsys.readouterr().err
+
+
+def test_a_missing_dependency_points_to_doctor(run, monkeypatch, tmp_path):
+    from hexmesh import _gmsh
+    from hexmesh.errors import GmshUnavailable
+
+    def no_gmsh():
+        raise GmshUnavailable("gmsh could not be imported", code="gmsh_unavailable",
+                              hint="pip install gmsh")
+    monkeypatch.setattr(_gmsh, "load", no_gmsh)
+    code, out, err = run("build", "example", "--out", tmp_path / "m.msh")
+    assert code == 1 and out == ""
+    assert "fix: pip install gmsh" in err and "- `hexmesh doctor`" in err

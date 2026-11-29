@@ -67,7 +67,7 @@ WORKFLOW = [
      "hands": "the JSON Schema of an Assembly description"},
     {"step": "write the network", "command": None,
      "hands": "an Assembly description (.json), or a PCF file with --spec"},
-    {"step": "check it", "command": "validate",
+    {"step": "check it", "command": "check",
      "hands": "errors (stops at the first) and warnings, each with a code"},
     {"step": "count it exactly, before meshing", "command": "estimate",
      "hands": "the cell count, per fitting"},
@@ -82,6 +82,9 @@ WORKFLOW = [
 ]
 
 CONVENTIONS = [
+    "Pass --json (or set HEXMESH_OUTPUT=json) for the envelope: without it every command but "
+    "manifest and schema prints Markdown for people.  validate is the old name of check; both "
+    "stay.",
     "Lengths are in metres (hexmesh.units has mm, cm, inch, …); a PCF's own units are read from it.",
     "Angles are in degrees (PipeSpec.rot, bend and wye angles, roll).",
     "Doubling every density parameter gives 8x the cells in 3-D, not 2x.",
@@ -145,7 +148,8 @@ def manifest() -> dict:
     return {
         "format": FORMAT, "manifest_version": VERSION, "version": __version__,
         "schema": {"format": DESCRIPTION_FORMAT, "version": DESCRIPTION_VERSION},
-        "invocation": ["hexmesh <command>", "python3 -m hexmesh.agent.cli <command>"],
+        "invocation": ["hexmesh <command> --json", "python3 -m hexmesh.agent.cli <command> --json",
+                       "HEXMESH_OUTPUT=json hexmesh <command>"],
         "envelope": {"keys": ["command", "ok", "result", "version"],
                      "on_error": ["command", "ok", "error", "version"],
                      "exit_codes": {str(_commands.EXIT_OK): "ok",
