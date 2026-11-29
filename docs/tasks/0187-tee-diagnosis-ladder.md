@@ -14,7 +14,8 @@ Ground rules for all tasks: [README](README.md#ground-rules).
 by changing one thing at a time (decision 0058).
 
 **Do.**  Use the level 0186 settles on as "the mid level" (k = 2 of
-the fixed-wall family, unless 0186 says otherwise).  Each run records
+the fixed-wall family, unless 0186 says otherwise).  Step 3's Δt pair
+runs at level 1, from 0186's kept state, as its checks did.  Each run records
 ξ_PG and ξ_MGb with both pressure methods, y⁺, `wall_s` and `cores`.
 1. **Step 2, setup:** one run per change, beside the base:
    - **inlet profile:** the precursor's developed profile vs. a uniform
@@ -37,6 +38,22 @@ the fixed-wall family, unless 0186 says otherwise).  Each run records
      which.
    - A ξ_PG within 0.02 of OpenFOAM's "rules out" the solver.  A gap of
      0.05 or more "explains part".
+   - **Added 2026-11-29 (from 0186 Q2–Q4):** OpenFOAM's time-accurate
+     ξ_PG at level 1 depends on Δt (0.653, 0.678, 0.760 at Co 1, 0.5,
+     0.25 with `ddtCorr` on; about 0.77, noisy, with it off).  The
+     fluctuation sits in the pressure level of the flow-rate branches
+     against the pressure outlet b.  So in code_saturne:
+     - run the same boundary pair (b at fixed pressure, c with a
+       fixed flow rate), time-accurately at Co ≈ 1 and at Co ≈ 0.25;
+     - report c's and a's time-mean pressure level against b's, beside
+       OpenFOAM's;
+     - **reading:** if code_saturne's ξ_PG doesn't move with Δt, the
+       dependence is OpenFOAM's flux interpolation on this boundary
+       pair; record it in `docs/integrations/openfoam.md`.  If it moves
+       too, it's in the case's set-up (the outlet pair), and step 2's
+       outlet condition becomes the lead;
+     - the value it settles on, set against OpenFOAM's 0.65–0.77,
+       is the step's result.
 3. **Step 4, model:** 0162 has realizable k–ε at refined(k)'s k = 2.
    Rerun it on the fixed-wall mid level so the comparison is like for
    like.  LES: write a volunteer card only if the case's card exists

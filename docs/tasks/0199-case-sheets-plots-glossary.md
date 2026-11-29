@@ -68,7 +68,11 @@ template to copy by hand.
    Write a one-sentence question and the boundary-condition lines for
    each case in its `case.json` (new fields, schema updated), so the
    sheet is data, not prose in the generator.
-4. **The flow pictures:** for the bend, the tee, the helical pipe, the
+4. **The flow pictures.**  Where the slices live (the design session,
+   2026-11-29): a level's slice is committed as compressed VTK in
+   `validation/<case>/slices/` if it is at most 2 MB.  A larger one keeps
+   only its rendered images, with the slice deleted.  The tee's level-1
+   slice is 0.2 MB.  The pictures: for the bend, the tee, the helical pipe, the
    square bend and the stenosis.  Use a slice from the finest level that
    runs next anyway (0186's level 2, 0197's levels), or the cheapest
    level that shows the feature, if it runs in under an hour.  Render it

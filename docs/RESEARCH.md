@@ -678,6 +678,43 @@ has the full tables.
     fifth of the 0.07 left after the wall treatment.
   - In the bend (§7.17) the two agreed.  In the tee they don't.  Since
     0186, the tee's levels are read from the time mean.
+- **The time mean depends on Δt; ξ_PG is unresolved at 0.65–0.77**
+  (task 0186 Q2–Q4, 2026-11-28/29; level 1 of the fixed-wall family,
+  each run 1.5 flow-throughs from the same state):
+
+  | Co | `ddtCorr` | ξ_PG | ξ_MGb | note |
+  |---|---|---|---|---|
+  | 1 | on | 0.653 | 0.451 | the base |
+  | 0.5 | on | 0.678 | 0.453 | |
+  | 0.25 | on | 0.760 | 0.457 | a 21 Hz oscillation on top, band 4.8 % |
+  | 1 | off | 0.774 | 0.453 | band 14 % |
+  | 0.5 | off | 0.765 | 0.471 | band 44 %; means wander ±2 % |
+
+  - **The cycle** is physical in the URANS sense: 0.378 Hz, St 0.038 on D
+    and U_a.  Its frequency holds within 3.8 % at half the Δt.
+  - **The mean doesn't converge in Δt** with `ddtCorr` on.  It rises
+    toward the `ddtCorr`-off values, which agree within about 1 % at the
+    two Δt but are noisy.  One reading, untested: the time-converged
+    ξ_PG is near 0.77, and `ddtCorr` at Co 1 biases it about 15 % low.
+  - **Where it enters:** the pressure level of a and c (fixed flow rates,
+    zero-gradient p) floats against b (fixed p).  Every station layer in
+    a or c has the same spread, and b's barely moves.  ξ_PG weights c
+    heavily; ξ_MGb has no c term and moves 1–4 %.
+  - **The pressure-outlet test** (c at its time-mean adjacent pressure):
+    c's flow rose to 1.20 (Co 1) and 1.14 (Co 0.25) of the set value and
+    was still creeping at 13 s.  **Inconclusive:** the outlet pair isn't
+    ruled out.  The imposed pressure didn't reproduce its own flow,
+    which points at the flow-rate outlet's pressure near c.
+  - **Decided (the user, Q4):** ξ_MGb is gated at Co 1 for the
+    fixed-wall family (0.451 at level 1, inside 0.437 ± 0.025, as is every
+    `ddtCorr`-on run; the noisy off run at Co 0.5 reads 0.471, outside).
+    ξ_PG is reported ungated with the five values above.  Level 2 runs at
+    Co 1.  Task 0187 runs the same boundary pair in code_saturne at two
+    Δt to separate OpenFOAM's flux interpolation from the set-up.
+  - **For users** (0188, once 0187 has the cause): a time-accurate
+    pimpleFoam run of a split-flow junction with flow-rate outlets can
+    move a loss coefficient by over 15 % with Δt alone, while the
+    residuals and the frequency look settled.  Check two Δt.
 - **Not run:** the other 19 points of the planned 20 (about 80 h at
   k = 2), the Com a convergence point and the Re check.  They would show
   the curves' shape, not change the verdict.
