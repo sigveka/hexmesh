@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**Volunteers: one tag and one command** (task 0206).  Every level open
+to volunteers now runs from one tag, `volunteer-3`, and
+`validation/VOLUNTEERS.md` teaches only `python3 -m validation`:
+`doctor`, the try-out (`run poiseuille`), `list --open`, `run <case>
+--level <level> --contribute`, `check`, for Linux, macOS and Windows.
+The older tags (`volunteer-bend-2`, `volunteer-helical-*`) keep their
+own instructions, and `check` still accepts their contributions.
+
 **Documentation: the user guide is split into chapters** (task 0205).
 `docs/GUIDE.md` is now a one-screen entry with a learning path and an
 "I want to…" index; the content lives in `docs/guide/` (install, first

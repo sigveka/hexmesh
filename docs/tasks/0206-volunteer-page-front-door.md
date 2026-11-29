@@ -1,6 +1,6 @@
 # 0206 — The volunteer page teaches only the front door: one shared tag for every open level
 
-- **Status:** ready (after 0203 is on `main`)
+- **Status:** in progress (2026-11-29; the push waits for 0203 on `main`)
 - **Decision:** [0061](../decisions/0061-cli-ergonomics.md) (one story;
   `python3 -m validation`); [0044](../decisions/0044-volunteer-runs.md)
 - **Depends on:** 0203 promoted to `main`.

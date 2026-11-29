@@ -215,7 +215,7 @@ def test_list_and_info_fit_a_terminal(capsys):
     assert vol.main(["list"]) == 0
     out = capsys.readouterr().out
     assert ("python3 -m validation.volunteer prepare helical_pipe re3000_n24 --dir run/" in out
-            and "git clone --branch volunteer-helical-" in out)
+            and "git clone --branch volunteer-3" in out)
 
 
 def test_help_shows_the_commands(capsys):
@@ -229,11 +229,12 @@ def test_help_shows_the_commands(capsys):
     assert "the directory `prepare --dir` made; job.sh calls this" in capsys.readouterr().out
 
 
-def test_card_note_and_five_commands_say_the_same():
-    """One instruction for the version: git clone --branch <tag> (task 0160)."""
+def test_card_note_and_the_page_say_the_same():
+    """One instruction for the version: git clone --branch <tag> (task 0160),
+    with the one tag every open level runs from (task 0206)."""
     c = vol.card("helical_pipe")
     assert "git clone --branch" in c["hexmesh"]["note"] and "checkout" not in c["hexmesh"]["note"]
-    assert "git clone --branch <tag>" in vol.render()
+    assert "git clone --branch volunteer-3 " in vol.render()
 
 # --- the mesh hash -------------------------------------------------------------------
 
@@ -494,7 +495,7 @@ def test_the_try_out_is_listed_first_and_not_as_a_case():
     assert lines[0].startswith("Try the workflow") and f"poiseuille {TRY}" in lines[1]
     assert not any(x.startswith("poiseuille:") for x in lines)
     md = vol.render()
-    assert md.index("## Step by step: try the workflow first") < md.index("## Before you start")
+    assert md.index("## Step by step") < md.index("## Before you start")
     assert "(`poiseuille`)" not in md                      # no case section for it
 
 
@@ -536,6 +537,60 @@ def test_collect_says_a_try_out_needn_t_be_sent(capsys, tmp_path, head, monkeypa
     capsys.readouterr()
     assert vol.main(["collect", str(d), "--out", str(tmp_path), "--delete"]) == 0
     assert "a try-out, so you needn't send it" in capsys.readouterr().out
+
+
+# --- older tags (task 0206) -------------------------------------------------------------
+
+def _helical_2(results_path) -> dict:
+    """A contribution as ``volunteer-helical-2``'s collect wrote it: the
+    names from before task 0166 (``nang``/``nrad``) and no
+    ``environment_from``, which came after (task 0182)."""
+    contrib = _contribution(results_path)
+    new_to_old = {v: k for k, v in vol.OLD_NAMES.items()}
+    contrib["results"] = {new_to_old.get(k, k): v for k, v in contrib["results"].items()}
+    contrib["environment"] = {**contrib["environment"], "hexmesh": "07b12bd"}
+    contrib["run"].pop("environment_from", None)
+    return contrib
+
+
+def _bend_2() -> dict:
+    """A contribution as ``volunteer-bend-2``'s collect wrote it: the
+    try-out, today's names, ``environment_from`` from prepare."""
+    contrib = _try_contribution()
+    contrib["environment"] = {**contrib["environment"], "hexmesh": "7488897"}
+    contrib["run"]["environment_from"] = "prepare"
+    return contrib
+
+
+@pytest.mark.parametrize("tag", ["volunteer-helical-2", "volunteer-bend-2"])
+def test_a_contribution_from_an_older_tag_is_accepted(tag, tmp_path, stored_copy,
+                                                      poiseuille_copy):
+    """The page teaches only ``volunteer-3`` and says the older tags'
+    contributions are still accepted: each tag's format passes the schema
+    and ``check``.  The mesh fingerprint is compared as for any file (here
+    stubbed; the measured comparison with today's code is in task 0206)."""
+    import jsonschema
+    contrib, results = ((_helical_2(stored_copy), stored_copy) if tag == "volunteer-helical-2"
+                        else (_bend_2(), poiseuille_copy))
+    jsonschema.validate(contrib, json.loads(vol.SCHEMA.read_text(encoding="utf-8")))
+    assert any(tag.startswith(t.rstrip("*")) for t in vol.OLD_TAGS)   # the page names it…
+    assert all(t.rstrip("*") in vol.render() for t in vol.OLD_TAGS)
+    ok, lines = _check(tmp_path, contrib, results)
+    assert ok, lines                                 # …and check accepts it
+    assert "mesh hash matches" in "\n".join(lines)
+
+
+def test_the_page_teaches_only_the_validation_command():
+    """Task 0206: VOLUNTEERS.md, every card and the README name one tag and
+    the front door; the old commands stay in the code for the old tags."""
+    page = vol.render()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for text in (page, readme):
+        assert "validation.volunteer" not in text
+        assert "python3 -m validation run" in text or text is readme
+    assert {c["hexmesh"]["tag"] for c in vol.cards().values()} == {"volunteer-3"}
+    assert "git clone --branch volunteer-3" in page and "--branch volunteer-3" in readme
+    assert "```powershell" in page and "python -m validation doctor" in page
 
 
 # --- the bend's level 3 (task 0190) ------------------------------------------------------

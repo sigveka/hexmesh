@@ -9,8 +9,8 @@
     "image": "opencfd/openfoam-default:2406"
   },
   "hexmesh": {
-    "tag": "volunteer-helical-2",
-    "note": "clone this tag with git clone --branch, as in the five commands: the mesh check needs the same meshing code as ours"
+    "tag": "volunteer-3",
+    "note": "clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours"
   },
   "gmsh": {
     "version": "4.12.1",

@@ -423,7 +423,7 @@ or `pip install -e ".[study]"` from a clone):
 ### Validate or volunteer
 
 > **To volunteer a run, start with the
-> [step-by-step guide](validation/VOLUNTEERS.md#step-by-step-try-the-workflow-first):**
+> [step-by-step guide](validation/VOLUNTEERS.md#step-by-step):**
 > every command from the clone to the checked result, for Linux, macOS
 > and Windows, with what each prints.  Its try-out takes about a minute.
 
@@ -431,15 +431,15 @@ The validation cases, and the levels
 [open to volunteers](validation/VOLUNTEERS.md), are **not in the
 package**.  They are 12 MB of case drivers, reference data and results
 in the repository's `validation/` folder.  A volunteer's mesh is also
-checked against the exact code of a tagged release.  So this setup needs
+checked against the exact code of a tag.  So this setup needs
 a clone, and every `validation` command runs **from the clone's top
 folder**.  After a plain `pip install`, `python3 -m validation…` fails
 with `ModuleNotFoundError: No module named 'validation'`.
 
 ```bash
 git clone https://github.com/sigveka/hexmesh && cd hexmesh
-#   to volunteer: git clone --branch <tag> …, the tag the case's card names
-#   (python3 -m validation show <case> prints the whole line)
+#   to volunteer: git clone --branch volunteer-3 …, the one tag every
+#   open level runs from
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .              # hexmesh from this clone, with gmsh, numpy, scipy
 ```

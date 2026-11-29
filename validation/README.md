@@ -153,7 +153,7 @@ date and names the command that refreshes it.
 
 - **A heavy level we can't run ourselves:** see
   [VOLUNTEERS.md](VOLUNTEERS.md), and start with its
-  [step-by-step guide](VOLUNTEERS.md#step-by-step-try-the-workflow-first),
+  [step-by-step guide](VOLUNTEERS.md#step-by-step),
   every command for Linux, macOS and Windows.  You send one small file,
   which is checked mechanically; you can run the same check yourself
   first.

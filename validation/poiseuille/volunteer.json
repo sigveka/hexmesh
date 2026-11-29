@@ -9,14 +9,14 @@
     "image": "opencfd/openfoam-default:2406"
   },
   "hexmesh": {
-    "tag": "volunteer-bend-2",
-    "note": "clone this tag with git clone --branch, as in the five commands: the mesh check needs the same meshing code as ours"
+    "tag": "volunteer-3",
+    "note": "clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours"
   },
   "gmsh": {
     "version": "4.12.1",
     "note": "the version our meshes were made with; if the mesh check fails, install gmsh 4.12.1"
   },
-  "returns": "nothing: `collect` writes `poiseuille-try_np2.contrib.json` (about 25 kB) for `check`, and it needn't be sent",
+  "returns": "nothing: `run` writes `poiseuille-try_np2.contrib.json` (about 25 kB) and checks it, and it needn't be sent",
   "levels": {
     "try_np2": {
       "try": true,
@@ -34,14 +34,14 @@
           "value": 2,
           "unit": "",
           "basis": "measured",
-          "how": "the level is decomposed into 2 slabs along the pipe; prepare --np changes it"
+          "how": "the level is decomposed into 2 slabs along the pipe; run --np changes it"
         },
         "wall_time": {
           "label": "wall time",
           "value": 0.05,
           "unit": "h",
           "basis": "measured",
-          "how": "prepare 4.6 s, bash job.sh 7.8 s, collect 1.9 s, check about 4 s on the desktop (2026-11-22), once the OpenFOAM image is downloaded; 3 min leaves room for a slower machine"
+          "how": "26-30 s for `python3 -m validation run poiseuille` on the desktop (2026-11-29; before: preparing 4.6 s, solving 7.8 s, collecting 1.9 s, checking about 4 s, 2026-11-22), once the OpenFOAM image is downloaded; 3 min leaves room for a slower machine"
         },
         "prepare_time": {
           "label": "time to prepare",
