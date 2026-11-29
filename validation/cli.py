@@ -267,10 +267,16 @@ def runner_checks(which=shutil.which, run=_run, version_of=_version_of) -> list[
         return _docker_checks(image, run)
     if spec.startswith("apptainer:"):
         return [_check("OpenFOAM runner", "ok", "Apptainer (pulls the card's image when run)")]
+    from hexmesh.study import openfoam as of
     got = version_of(spec)
+    where = f"`{spec}`"
+    if spec == "path":
+        where = f"OpenFOAM on PATH (`{which('gmshToFoam')}`)"
+        if not got and of.OPENFOAM_RC.exists():     # a distro package: no version in its env
+            got = version_of("native")
     if got.lstrip("vV") == want.lstrip("vV"):
-        return [_check("OpenFOAM runner", "ok", f"`{spec}`: OpenFOAM {got}")]
-    found = f"`{spec}` has OpenFOAM {got or '(version unknown)'}, the cases need {want}"
+        return [_check("OpenFOAM runner", "ok", f"{where}: OpenFOAM {got}")]
+    found = f"{where} is OpenFOAM {got or '(version unknown)'}, but the cases need {want}"
     if which("docker"):
         docker = _docker_checks(image, run)
         if docker[0]["ok"]:

@@ -745,6 +745,23 @@ All v1912, gmsh 4.12.1, 2026-10-25.
   - Fix: `timePrecision 17`.  A double then names itself exactly, and
     the name reads back the same.
 
+- **Ubuntu's `openfoam` package puts its programs on PATH without a
+  version in the environment** (apt `openfoam` 1912.200626-2build3,
+  Ubuntu, 2026-11-29, task 0203).  *Verified* on the desktop:
+  - `gmshToFoam`, `simpleFoam` and the rest are in `/usr/bin`, so the
+    `path` runner is found first (`pick_runner`'s order: PATH, the
+    native bashrc, Apptainer, Docker);
+  - but `$WM_PROJECT_VERSION` is unset until
+    `/usr/share/openfoam/etc/bashrc` is sourced, so the `path` runner
+    reports no version, and `require_version("v2406")` fails at
+    `prepare` with "runner 'path' has no OpenFOAM".  The `native` runner
+    (that bashrc) reports `v1912`.
+  - `python3 -m validation doctor` now asks the bashrc when `path` has no
+    version, and says which OpenFOAM it found and why it isn't used.
+    `run`, without `--runner`, falls back to Docker with the card's
+    image when the found runner's version isn't the card's.  An
+    explicit `--runner` or `HEXMESH_OPENFOAM` is never replaced.
+
 ## Gaps in hexmesh's OpenFOAM support
 
 - **`hexmesh/io/writers/openfoam.py` (`write_openfoam_case`)** — noted

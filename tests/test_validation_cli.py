@@ -174,7 +174,8 @@ def test_doctor_with_the_wrong_openfoam_on_path_uses_docker(monkeypatch):
     monkeypatch.setattr(vol.shutil, "which", lambda name: which.get(name))
     checks = vcli.runner_checks(which=which.get, run=_fake_run({"info": (0, "29")}),
                                 version_of=lambda spec: "v1912")
-    assert checks[0]["ok"] and "`path` has OpenFOAM v1912" in checks[0]["detail"]
+    assert checks[0]["ok"]
+    assert "OpenFOAM on PATH (`/usr/bin/gmshToFoam`) is OpenFOAM v1912" in checks[0]["detail"]
     assert "`run` uses Docker" in checks[0]["detail"]
 
 
