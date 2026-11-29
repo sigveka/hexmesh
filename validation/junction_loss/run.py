@@ -85,6 +85,7 @@ def _load(name: str, rel: str):
 
 conv = _load("convergence", "validation/tools/convergence.py")     # richardson() (task 0089)
 stored = _load("stored", "validation/tools/results.py")             # results.json (task 0093)
+house = _load("housekeeping", "validation/tools/housekeeping.py")     # clean-up that never stops a run (task 0208)
 tp = _load("turbulent_pipe", "validation/turbulent_pipe/run.py")   # the precursor's templates
 
 # --- physics -----------------------------------------------------------------
@@ -1106,9 +1107,13 @@ def _ta_chunk(case: Path, zones: dict, end: float, ft: float, co: float, n_proc:
     if float(last.name) <= t_before + 1e-9:
         raise SystemExit(f"[{case.parent.name}] the chunk from t = {t_before:g} wrote no time; "
                          f"see {case.name}/log.pimpleFoam.{n}")
-    for d in _times(case)[:-1]:                        # a restart needs the latest only
-        shutil.rmtree(d)
     return last, log
+
+
+def _tidy_times(case: Path) -> None:
+    """A restart needs the latest time only; after the chunk's record."""
+    for d in _times(case)[:-1]:
+        house.tidy(d)
 
 
 def _decimate(t: np.ndarray, *xs: np.ndarray, n: int = 4000) -> dict:
@@ -1148,7 +1153,7 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
         start = {"steps": len(re.findall(r"^Time = ", log, re.M)),
                  "converged": "solution converged in" in log}
         _ta_case(steady, case)
-        shutil.rmtree(steady)
+        house.tidy(steady)
         write_station_zones(case, station_zones(geometry(case)))
         h = {"point": point, "precursor": pre, "steady_start": start,
              "flow_through": flow_through(flows), "co": TA_CO, "means": [], "chunks": []}
@@ -1172,6 +1177,7 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
                             "steps": len(re.findall(r"^Time = ", log, re.M)),
                             "clock_s": float(clock[-1]) if clock else None})
         hist_path.write_text(json.dumps(h, indent=1), encoding="utf-8")
+        _tidy_times(case)
         st = ta_stop(h)
         m = h["means"][-1] if h["means"] else None
         print(f"[{root.name}] t = {float(last.name):g} s ({float(last.name) / ft:.2f} "
@@ -1294,6 +1300,7 @@ def cycle_check(config: str, q: float, k: int, work: Path, n_proc: int,
     for n in range(3):
         end = round(end + TA_CHUNK * ft, 9)
         _ta_chunk(check, zones, end, ft, co, n_proc, n, extra)
+        _tidy_times(check)
         print(f"[{check.name}] t = {end:g} s", flush=True)
     if pressure_outlet:
         q_set = abs(flows[pressure_outlet]) * U_TOTAL * math.pi * R ** 2

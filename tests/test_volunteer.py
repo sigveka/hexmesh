@@ -542,6 +542,39 @@ def test_collect_says_a_try_out_needn_t_be_sent(capsys, tmp_path, head, monkeypa
     assert "a try-out, so you needn't send it" in capsys.readouterr().out
 
 
+# --- moving a run folder (task 0208) ---------------------------------------------------
+
+def test_a_moved_run_folder_resumes_and_its_job_names_it(capsys, tmp_path, head, monkeypatch):
+    """Prepared in one folder, moved (out of OneDrive, say), and run there:
+    nothing but job.sh named the old folder, and run rewrites it."""
+    ran = []
+    drv = _Driver(head)
+    drv.run = lambda level, d, n_proc: ran.append(d)
+    monkeypatch.setattr(vol, "driver", lambda case: drv)
+    a, b = tmp_path / "synced" / "run", tmp_path / "local" / "run"
+    assert vol.main(["prepare", "helical_pipe", LEVEL, "--dir", str(a)]) == 0
+    assert str(a) in (a / "job.sh").read_text(encoding="utf-8")
+    state = (a / vol.STATE).read_text(encoding="utf-8")
+    assert str(a) not in state and str(tmp_path) not in state
+    b.parent.mkdir()
+    a.rename(b)
+    capsys.readouterr()
+    assert vol.main(["run", str(b)]) == 0
+    assert ran == [b.resolve()] and "was moved" in capsys.readouterr().out
+    job = (b / "job.sh").read_text(encoding="utf-8")
+    assert str(b.resolve()) in job and str(a) not in job
+
+
+def test_doctor_warns_about_a_synced_run_folder():
+    from validation import cli
+    rows = {c["name"]: c for c in cli.doctor(runner=[], free_gb=100, cores=4,
+                                             synced="OneDrive")}
+    row = rows["run folder"]
+    assert row["status"] == "warn" and row["ok"] and "OneDrive" in row["detail"]
+    assert "hexmesh-runs" in row["fix"]
+    assert cli.doctor(runner=[], free_gb=100, cores=4, synced=None)[-2]["status"] == "ok"
+
+
 # --- the format-2 fingerprint (task 0207) ----------------------------------------------
 
 @pytest.fixture(scope="module")

@@ -195,6 +195,16 @@ def _try_levels() -> list[tuple[str, str, dict]]:
             for n, lv in c["levels"].items() if lv.get("try")]
 
 
+def housekeeping():
+    """``validation/tools/housekeeping.py`` (task 0208), loaded by path as
+    the drivers load it."""
+    spec = importlib.util.spec_from_file_location("housekeeping",
+                                                  VALIDATION / "tools" / "housekeeping.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def gates(case: str) -> list[dict]:
     """The case's gates, quoted from its ``case.json``."""
     meta = json.loads((VALIDATION / case / "case.json").read_text(encoding="utf-8"))
@@ -553,11 +563,26 @@ def _dir_not_names(args, command: str) -> None:
                              f"{' '.join(words)!r}: {PROG} {command} run/")
 
 
+def _job_here(d: Path, state: dict) -> None:
+    """Rewrite ``job.sh`` for *d* if it names another folder: a run folder
+    can be moved (out of OneDrive, say) and resumed there (task 0208).
+    Nothing else in it holds its own path."""
+    job = d / "job.sh"
+    if job.exists() and shlex.quote(str(d)) not in job.read_text(encoding="utf-8"):
+        offered = offered_level(state["case"], state["level"])
+        job.write_text(job_script(state["case"], state["level"], d,
+                                  offered["requirements"] if offered else None,
+                                  state["n_proc"]), encoding="utf-8")
+        job.chmod(0o755)
+        print(f"note: {d} was moved; job.sh now names it", flush=True)
+
+
 def cmd_run(args) -> int:
     _dir_not_names(args, "run")
     d = args.dir.resolve()
     state = _state(d)
     c = card(state["case"])
+    _job_here(d, state)
     use_runner(state["runner"], c["openfoam"]["version"], state["allow_version"])
     n_proc = args.np or int(os.environ.get("SLURM_NTASKS", 0)) or state["n_proc"]
     state["n_proc_used"] = sorted(set(state.get("n_proc_used", [])) | {n_proc})
@@ -635,8 +660,8 @@ def cmd_collect(args) -> int:
               "https://github.com/sigveka/hexmesh/issues (see validation/VOLUNTEERS.md)")
     if args.delete or (not getattr(args, "keep", False) and sys.stdin.isatty() and
                        input(f"delete the run directory {d}? [y/N] ").strip().lower() == "y"):
-        shutil.rmtree(d)
-        print(f"deleted {d}")
+        if housekeeping().tidy(d):          # the file is written: a failed delete only warns
+            print(f"deleted {d}")
     else:
         print(f"kept {d}; delete it when the file is accepted")
     return 0
@@ -978,6 +1003,8 @@ def render() -> str:
            "- **Stopping and resuming:** the run saves its state every 50 solver steps.  "
            "Run the same command again after a stop (a time limit, Ctrl-C); it continues "
            "from the last save.",
+           "- **Moving a run folder** (out of a synced folder, say): stop the run, move the "
+           "folder, and run the same command with `--dir <new place>`; it continues there.",
            "- **What is sent back:** the level's numbers, the versions used, the mesh's "
            "fingerprint and check, cores, wall time and peak memory, and the last 200 lines "
            "of the solver log.  No fields, no mesh: well under 1 MB.", "",
@@ -1051,7 +1078,9 @@ def _try_section(tag: str) -> list[str]:
         "[Docker](https://docs.docker.com/get-started/get-docker/) running is the "
         "simplest (Docker Desktop or Rancher Desktop on Windows and macOS).", "",
         "### 1. Get the code (once)", "",
-        "In a folder of your choice; on Windows, not under OneDrive.", "",
+        "In a folder of your choice.  **Keep run folders outside OneDrive, Dropbox or "
+        "iCloud:** syncing slows a run, uploads gigabytes and can lock files (`doctor` "
+        "warns).  On Windows, a folder such as `C:\\hexmesh-runs` will do.", "",
         *_tag_pending(tag),
         *_both([clone, "cd hexmesh", "python3 -m venv .venv", "source .venv/bin/activate",
                 "pip install -e . jsonschema"],

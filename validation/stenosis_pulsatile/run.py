@@ -82,6 +82,7 @@ def _load(name: str, path: str):
 sten = _load("stenosis_run", "validation/stenosis/run.py")
 conv = _load("convergence", "validation/tools/convergence.py")       # task 0089
 stored = _load("stored", "validation/tools/results.py")              # task 0093
+house = _load("housekeeping", "validation/tools/housekeeping.py")    # task 0208
 wom = _load("womersley_run", "validation/womersley/run.py")
 
 REFERENCE_URL = ("https://engineering.purdue.edu/CFDLAB/DNS_stenoticflow_database/"
@@ -235,7 +236,7 @@ def write_inlet(case: Path, xi: np.ndarray, t0: float, t1: float) -> None:
     keep = {wom.time_name(max(i, 0) * h) for i in range(i0, i1 + 1)}
     for d in bd.iterdir():
         if d.is_dir() and d.name not in keep:
-            shutil.rmtree(d)
+            house.tidy(d)
     r = np.hypot(xi[:, 1], xi[:, 2])
     for i in range(max(i0, 0), i1 + 1):
         t = i * h
@@ -338,7 +339,7 @@ def prune(case: Path, keep: float) -> None:
     for d in case.iterdir():
         if d.is_dir() and re.fullmatch(r"[\d.e+-]+", d.name) and d.name != "0" \
                 and float(d.name) < keep - 1e-9:
-            shutil.rmtree(d)
+            house.tidy(d)
 
 
 # --- sampling ----------------------------------------------------------------

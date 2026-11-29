@@ -81,6 +81,7 @@ def _load(name: str, path: str):
 pois = _load("poiseuille_run", "validation/poiseuille/run.py")
 conv = _load("convergence", "validation/tools/convergence.py")       # task 0089
 stored = _load("stored", "validation/tools/results.py")              # task 0093
+house = _load("housekeeping", "validation/tools/housekeeping.py")    # task 0208
 
 REFERENCE_URL = ("https://engineering.purdue.edu/CFDLAB/DNS_stenoticflow_database/"
                  "Axi_stdy/Re500/vel.dat")
@@ -519,7 +520,7 @@ def prune(case: Path, keep: int) -> None:
         times = sorted((d for d in root.iterdir() if d.is_dir() and d.name != "0"
                         and re.fullmatch(r"[\d.e+-]+", d.name)), key=lambda d: float(d.name))
         for d in times[:-keep]:
-            shutil.rmtree(d)
+            house.tidy(d)
 
 
 def residuals(log: str) -> dict[str, list[float]]:

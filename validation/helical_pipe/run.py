@@ -84,6 +84,9 @@ _spec.loader.exec_module(conv)       # richardson() (task 0089)
 _spec = importlib.util.spec_from_file_location("stored", ROOT / "validation/tools/results.py")
 stored = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(stored)                # results.json (task 0093)
+_spec = importlib.util.spec_from_file_location("housekeeping", ROOT / "validation/tools/housekeeping.py")
+house = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(house)                 # clean-up that never stops a run (task 0208)
 
 # --- the SIET coil (De Amicis et al. 2014, Table 2) ---------------------------
 D = 12.53e-3                  # tube inner diameter [m]
@@ -391,8 +394,7 @@ def setup_level(case: Path, re_: float, n_arc: int, end_time: int,
     """Mesh level (re_, n_arc) into a new *case*, convert and check it, map
     *init_from*'s latest field if given, and write ``setup.json``, which
     marks the case as set up.  *keep_msh* keeps ``case/mesh.msh``."""
-    if case.exists():
-        shutil.rmtree(case)
+    house.remove(case)
     case.mkdir(parents=True)
     asm = assembly(n_arc)
     with Session(f"helix-{re_}-{n_arc}"):
@@ -479,7 +481,7 @@ def _purge(case: Path) -> None:
     latest = of.latest_time(case)
     for d in case.iterdir():
         if d.is_dir() and d != latest and d.name != "0" and re.fullmatch(r"[\d.e+-]+", d.name):
-            shutil.rmtree(d)
+            house.tidy(d)
 
 
 def _set_end_time(case: Path, end: int) -> None:
@@ -599,7 +601,7 @@ def _mapped_level(store, re_: int, n_arc: int, args) -> dict:
     finally:
         # the source is needed only until the target is mapped (setup.json)
         if not args.keep_work and (target / "setup.json").exists():
-            shutil.rmtree(src, ignore_errors=True)
+            house.tidy(src)
 
 
 # --- volunteer runs (validation/volunteer.py; decision 0044) -----------------
@@ -657,7 +659,7 @@ def run(level: str, d: Path, n_proc: int) -> None:
         (case / "setup.json").write_text(json.dumps(meta), encoding="utf-8")
         # cleanup only, as in main(): under OneDrive, Windows may refuse to
         # remove an emptied directory it has synced ([WinError 5]; task 0173)
-        shutil.rmtree(src, ignore_errors=True)
+        house.tidy(src)
     solve_level(case, re_, n_arc, END_TIME, n_proc)
 
 

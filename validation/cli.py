@@ -312,7 +312,8 @@ def _gmsh() -> dict:
     return _check("gmsh", "ok", version)
 
 
-def doctor(*, numpy_version=None, gmsh=None, runner=None, free_gb=None, cores=None) -> list[dict]:
+def doctor(*, numpy_version=None, gmsh=None, runner=None, free_gb=None, cores=None,
+           synced=False) -> list[dict]:
     """Is this machine ready to run the cheapest level?  The keywords stand
     in for what is measured here (tests)."""
     import numpy
@@ -340,6 +341,12 @@ def doctor(*, numpy_version=None, gmsh=None, runner=None, free_gb=None, cores=No
                          f"{free:.1f} GB here (the try-out needs about "
                          f"{_size({'value': need, 'unit': 'GB'})})",
                          "free some space, or run from a directory on another disk"))
+    house = vol.housekeeping()
+    synced = house.synced_folder(Path.cwd()) if synced is False else synced
+    checks.append(_check("run folder", "warn" if synced else "ok",
+                         f"here is inside {synced}" if synced else
+                         "not in a synced folder (OneDrive, Dropbox, iCloud, Google Drive)",
+                         house.synced_warning(synced) if synced else None, required=False))
     if cores is None:
         from hexmesh.study.openfoam import physical_cores
         cores = physical_cores()
@@ -544,6 +551,10 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
         from hexmesh.study.openfoam import physical_cores
         n_proc = max(1, min(n_proc, physical_cores()))
     d.parent.mkdir(parents=True, exist_ok=True)
+    house = vol.housekeeping()
+    synced = house.synced_folder(d)
+    if synced:                                             # a warning, not an error (task 0208)
+        out.progress(f"warning: {house.synced_warning(synced)}")
     ns = argparse.Namespace
     contrib = Path.cwd() / f"{args.case}-{level}.contrib.json"
     out.progress(f"{args.case} {level}: about {_req_hours(req['wall_time'])} on "

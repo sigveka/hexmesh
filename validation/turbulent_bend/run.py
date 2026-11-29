@@ -87,6 +87,7 @@ def _load(name: str, rel: str):
 
 conv = _load("convergence", "validation/tools/convergence.py")     # richardson() (task 0089)
 stored = _load("stored", "validation/tools/results.py")            # results.json (task 0093)
+house = _load("housekeeping", "validation/tools/housekeeping.py")     # clean-up that never stops a run (task 0208)
 tp = _load("turbulent_pipe_run", "validation/turbulent_pipe/run.py")   # task 0049's set-up
 
 # --- the rig --------------------------------------------------------------------
@@ -441,8 +442,7 @@ def setup(d: Path, k: int, end_time: int, fam: str = None) -> dict:
     """Mesh and set up the precursor (d/precursor) and the bend (d/bend)."""
     pre, bend = d / "precursor", d / "bend"
     for c in (pre, bend):
-        if c.exists():
-            shutil.rmtree(c)
+        house.remove(c)
         c.mkdir(parents=True)
     write_precursor(pre, end_time)
     fam = fam or REFINED
@@ -722,8 +722,7 @@ def write_transient(steady: Path, case: Path, k: int, avg_start: float, chunk: i
                     lts: bool = False, ddt_corr: bool = True) -> dict:
     """The pimpleFoam case: the steady bend's mesh and last fields as its
     time 0, the transient schemes and solution, the zones and probes."""
-    if case.exists():
-        shutil.rmtree(case)
+    house.remove(case)
     (case / "0").mkdir(parents=True)
     shutil.copytree(steady / "constant", case / "constant")
     (case / "system").mkdir()
@@ -973,9 +972,6 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
         steps = len(re.findall(r"^Time = ", log, re.M))
         cos = [float(v) for v in re.findall(r"^Courant Number mean: \S+ max: (\S+)", log, re.M)]
         last = of.latest_time(case)
-        for t in case.iterdir():                        # each chunk's state: about 120 MB at k = 2
-            if t != last and t.name != "0" and re.fullmatch(r"[\d.e+-]+", t.name):
-                shutil.rmtree(t)
         h = histories(case, f)
         if h is None:                                   # it ran, yet wrote nothing to judge
             raise SystemExit(f"[{d.name}] the chunk from t = {begin} wrote no "
@@ -986,6 +982,9 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
                        "wall_s": time.monotonic() - c0, "co_max": max(cos) if cos else None,
                        "k_band": conv["k_band"], "w_band": conv["w_band"]})
         chunks_path.write_text(json.dumps(chunks), encoding="utf-8")
+        for t in case.iterdir():         # each chunk's state, about 120 MB at k = 2; after the record
+            if t != last and t.name != "0" and re.fullmatch(r"[\d.e+-]+", t.name):
+                house.tidy(t)
         print(f"[{d.name}] t {float(last.name):.4g} ({float(last.name) / FLOW_THROUGH:.2f} FT): "
               f"{steps} steps, {chunks[-1]['wall_s'] / 60:.1f} min, K now {h['k_bend'][-1]:.4f}; "
               f"last window: K band {conv['k_band']}, w band {conv['w_band']}", flush=True)
@@ -1245,7 +1244,7 @@ def run(level: str, d: Path, n_proc: int) -> None:
                 "wall_s": r["steady_wall_s"] + r["transient_wall_s"]})), encoding="utf-8")
             src = d / "source" / "transient"
         transient_run(d / "level", acc, FIXED, n_proc, init_from=src, **kw)
-        shutil.rmtree(d / "source", ignore_errors=True)
+        house.tidy(d / "source")
         return
     k, _ = _parse(level)
     (d / "level.json").write_text(json.dumps(solve(d, k, END_TIME, n_proc)), encoding="utf-8")
@@ -1339,7 +1338,7 @@ def main(argv=None) -> dict:
                           max_ft=args.max_flow_throughs, max_hours=args.max_hours)
             store.put_extra(name, r)
             if not args.keep_work:
-                shutil.rmtree(args.work / f"{level_name(k, args.family)}_{kind}{tail}")
+                house.tidy(args.work / f"{level_name(k, args.family)}_{kind}{tail}")
             sp, mean = r["spectrum"], r["final"]
             peak = ("no peak" if sp["peak_strouhal"] is None else
                     f"peak St {sp['peak_strouhal']:.3f}, x{sp['peak_over_median']:.0f} the median")

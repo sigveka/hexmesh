@@ -10,6 +10,17 @@ to volunteers now runs from one tag, `volunteer-3`, and
 The older tags (`volunteer-bend-2`, `volunteer-helical-*`) keep their
 own instructions, and `check` still accepts their contributions.
 
+**Fixed: a failed clean-up no longer stops a validation run** (task
+0208).  On Windows, a run folder inside OneDrive (or under an antivirus
+scan) can refuse a delete for a while (`[WinError 5] Access is denied`).
+Housekeeping now retries, clears read-only attributes, and if it still
+can't delete, warns and goes on.  The bend's and the tee's chunk records
+are written before their old time directories are tidied, so a chunk's
+time is never lost.  `python3 -m validation doctor` and `run` warn when
+the run folder is inside OneDrive, Dropbox, Google Drive or iCloud
+Drive.  A run folder can be moved and resumed with `run --dir <new
+place>`, which also rewrites its `job.sh`.
+
 **Development: a mesh fingerprint that holds across platforms** (task
 0207).  A volunteer's contribution now carries fingerprint format 2: the
 topology hashed exactly (physical names, node tags, elements), and per

@@ -144,6 +144,28 @@ f-string, the same quote inside (PEP 701, Python 3.12).  Local tests on
 - `tools/local_check.py` step s runs it at the floor read from
   `requires-python`.
 
+### Windows: a delete under a synced folder fails with WinError 5 — *observed*
+2026-11-29, task 0208.  The user's volunteer run of the bend's level 3
+(tag `volunteer-bend-2`, Windows, OpenFOAM in Docker) stopped after its
+first chunk: `shutil.rmtree` of an older time directory raised
+`PermissionError: [WinError 5] Access is denied` on `os.rmdir` of
+`<time>/uniform/functionObjects`.  The run folder was inside a
+OneDrive-synced folder.  Task 0173 met the same error in the same
+setting (2026-11-18) on an emptied mapped-source folder.
+- On Windows a delete fails while another program holds a handle.
+  OneDrive syncing, an antivirus scan, and Docker Desktop's file sharing
+  just after a container exits each hold new files and folders for a
+  while.  A read-only attribute fails the same way, and `rmtree` doesn't
+  clear it.  Which one held this folder wasn't established.
+- What hexmesh does (`validation/tools/housekeeping.py`):
+  - it clears read-only attributes and retries with a back-off;
+  - housekeeping (`tidy`) then warns and goes on;
+  - a fresh start (`remove`) stops, naming the cause;
+  - `doctor` and `run` warn when the run folder is inside OneDrive
+    (`OneDrive*` environment variables), Dropbox, Google Drive or iCloud
+    Drive (their usual roots under the home folder; on macOS,
+    `~/Library/CloudStorage`).
+
 ## Open questions
 
 - The gallery's rendering on Windows is untested (task 0092, out of

@@ -69,6 +69,9 @@ _spec.loader.exec_module(conv)
 _spec = importlib.util.spec_from_file_location("stored", HERE.parent / "tools/results.py")
 stored = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(stored)                # results.json (task 0093)
+_spec = importlib.util.spec_from_file_location("housekeeping", HERE.parent / "tools/housekeeping.py")
+house = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(house)                 # clean-up that never stops a run (task 0208)
 
 # --- physics -----------------------------------------------------------------
 D = 0.02                  # pipe diameter [m]
@@ -313,8 +316,7 @@ def setup_case(case: Path, name: str, factor: int, end_time: int, keep_msh: bool
     """Mesh level *factor* into a new *case*, write the dictionaries,
     convert, checkMesh and topoSet.  Returns the mesh's values, which
     :func:`level_values` completes after the solve."""
-    if case.exists():
-        shutil.rmtree(case)
+    house.remove(case)
     case.mkdir(parents=True)
     with Session(f"poiseuille-{name}"):
         asm = assembly(factor)
@@ -581,7 +583,7 @@ def run(level: str, d: Path, n_proc: int) -> None:
     for t in case.iterdir():                   # an earlier attempt's times and processors
         if t.is_dir() and (t.name.startswith("processor")
                            or (t.name != "0" and re.fullmatch(r"[\d.e+-]+", t.name))):
-            shutil.rmtree(t)
+            house.remove(t)               # leftovers would change where the solver starts
     run_solver(case, "simpleFoam", n_proc=n_proc, log="log.simpleFoam")
 
 

@@ -67,6 +67,9 @@ _spec.loader.exec_module(conv)                  # richardson() (task 0089)
 _spec = importlib.util.spec_from_file_location("stored", HERE.parent / "tools/results.py")
 stored = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(stored)                # results.json (task 0093)
+_spec = importlib.util.spec_from_file_location("housekeeping", HERE.parent / "tools/housekeeping.py")
+house = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(house)                 # clean-up that never stops a run (task 0208)
 
 # --- physics (the stenosis paper's inlet, varghese_and_frankel_etal_2007b eq. 2.1) --
 D = 1.0
@@ -454,7 +457,7 @@ def run_periods(name, factor, case, n_proc, dt_factor, steps, dt, start, warm=Fa
         periods.append({"period": p, "rows": rows, "phases": ph})
         # keep the last written time for the restart, drop the rest
         for d in written[:-1]:
-            shutil.rmtree(d)
+            house.tidy(d)
         if p >= 2:
             prev, cur = periods[-2]["phases"], periods[-1]["phases"]
             change = max(max(abs(a["u_axis"] - b["u_axis"]) / U_C,
