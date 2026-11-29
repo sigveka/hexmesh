@@ -22,7 +22,7 @@ mesh, preprocess (setup case), run case, postprocess, visualize".
      version, arguments).  A stage is skipped when the stamp matches and
      rerun when it doesn't.  Test that changing an input reruns
      exactly the stages after it;
-   - **the command:** `python3 -m validation run <case> [--level L]
+   - **the command** (in decision 0061's form, task 0203's conventions): `python3 -m validation run <case> [--level L]
      [--stage S | --from S --to S] [--np N] [--keep]`, and `list`.  Take
      over 0179's spec for `run` (reproduce table, exit status, never
      writing the committed `results.json` unless `--store`).

@@ -273,3 +273,11 @@ top.
 
 **Applied** (2026-11-08, the user: "yes"): task 0107 is done;
 DESIGN §3.1 lists `_gmsh` with the shared leaves and states the rule.
+
+## Note (2026-11-29): `--json` for agents; Markdown for people by default
+
+Decision 0061 (the user): the `hexmesh` command prints Markdown for
+people by default.  The envelope is unchanged and comes with `--json` or
+`HEXMESH_OUTPUT=json`.  The manifest's `invocation` says so.  `validate`
+gets the name `check`, with `validate` kept as an alias through 1.x.  The
+manifest and `schema` stay JSON.  Task 0204.

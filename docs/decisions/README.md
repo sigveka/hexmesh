@@ -75,6 +75,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0058](0058-diagnosis-ladder-and-user-hints.md) | When a validation case misses: a diagnosis ladder (converged, setup, solver, model, discretisation), and its findings as user hints; before 1.0 | accepted |
 | [0059](0059-after-1-0-roadmap.md) | After 1.0: F (mesh quality), then C's additive part (vascular, pipe-in-pipe), then B (geometry) in 1.x; the general section makes 2.0; D (agent SDK, surrogate suite) after it | accepted (open items) |
 | [0060](0060-validation-readable-and-solver-neutral.md) | Validation people can read and other solvers can run: a case sheet, standard plots, a staged pipeline (mesh, setup, run, extract, evaluate, plot), bundles | accepted |
+| [0061](0061-cli-ergonomics.md) | Two clear front doors (`hexmesh`, `python3 -m validation`), Markdown output with `--json` for agents, a next step after every command; validation and volunteer levels as one story; before 1.0 | accepted |
 
 ## Future expansions
 
