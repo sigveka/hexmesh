@@ -1,7 +1,7 @@
 # 0186 — The tee benchmark with the wall cell fixed: is its order 1.9 a mesh convergence?
 
-- **Status:** blocked (2026-11-29: Q4, the stop rule; Q3's test rules out
-  the outlet condition; Q2 and Q3 answered and run; Q1 answered 2026-11-28, option A;
+- **Status:** in progress (2026-11-29: Q4 answered by the user, the stop
+  rule: ξ_MGb gated, ξ_PG reported; level 2 at Co 1; Q2 and Q3 answered and run; Q1 answered 2026-11-28, option A;
   level 3 moves to the volunteer card, task 0168)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md),
   judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md);
@@ -276,12 +276,15 @@ other 19 points of 0162's sweep (both in task 0168's card).
     flow-rate condition, c takes 14-20 % more, still creeping after 13
     s.  So the ξ values aren't comparable with the q 0.6 runs, nor with
     the design session's 0.77.  They are computed with the nominal flows.
-  - **The test's reading:** at the same fixed pressure, the two Δt drive
-    different splits (1.20 against 1.14).  So Δt changes the tee's
-    pressure-flow relation itself: at a fixed flow it moved the pressure
-    level (Q2), and at a fixed pressure it moves the flow.  **The outlet
-    condition isn't the cause.**  The dependence is in the solution
-    (the junction's or the branches' resistance).
+  - **The test's reading: inconclusive; the outlet isn't ruled out.**
+    Both runs were still creeping at 13 s, so 1.20 against 1.14 may be
+    two points on the way to one value, not a Δt effect.  And the
+    flow-rate outlet's own time-mean adjacent pressure drove 20 % more
+    flow than the flow it came from: that pressure isn't consistent with
+    its flow.  This hints at a pressure artefact near the zeroGradient-p,
+    fixed-flux outlet, which stays a suspect (the design session's
+    reading, 2026-11-29; my first wording, "the outlet condition isn't
+    the cause", overstated it).
   - Not retuned: hitting q 0.6 needs a pressure per Δt found by trial,
     each run slow to settle (over 13 s here), and it wouldn't change the
     reading.
@@ -398,20 +401,38 @@ other 19 points of 0162's sweep (both in task 0168's card).
   - **C. The steady plateau** (0162's way) for both levels, with the
     time-accurate set as a reported spread.
   ξ_PG's verdict doesn't flip in any run (0.65-0.77 against 0.50 ±
-  0.03); ξ_MGb passes in every run (0.451-0.471 against 0.437 ± 0.025).
+  0.03).  ξ_MGb (0.437 ± 0.025, so 0.412-0.462) passes at Co 1 and in
+  every ddtCorr-on run (0.451, 0.453, 0.457) and off at Co 1 (0.453); the
+  noisy ddtCorr-off Co 0.5 run (band 44 %, means wandering ±2 %) reads
+  0.471, outside.
   Level 2 waits.
 
   **Answer (the user, 2026-11-29: "option A").**  The coding session runs
   level 1 from its kept state, with c a pressure outlet at the run's
   time-mean pressure there (q measured every step), at Co 1 and Co 0.25.
 
-- **Q4 (2026-11-29, coding session).  Q3's test rules out the outlet
-  condition: at a fixed pressure the split itself moves with Δt.  The
+- **Q4 (2026-11-29, coding session).  Q3's test is inconclusive: the
+  outlet isn't ruled out, and its runs didn't settle.  The
   design session proposed a stop rule for this case (message,
   2026-11-29, waiting on the user's OK): gate ξ_MGb at Co 1, report
   ξ_PG's 0.65-0.77 range as unresolved with the cause so far, and move
   to 0187, where code_saturne is the cross-check.  Apply it?**  If so,
   level 2 runs at Co 1 (about 30 h), and the levels' ξ_PG is reported
   with the level-1 Δt range beside it.
+
+
+  **Answer (the user, 2026-11-29: "Apply the stop rule").**
+  - ξ_MGb is gated for the fixed-wall family at Co 1, judged at level 2.
+  - ξ_PG is reported with every level-1 value and its condition, and not
+    gated: 0.653, 0.678 and 0.760 with ddtCorr on at Co 1, 0.5 and 0.25;
+    0.774 and 0.765 with it off at Co 1 and 0.5.  Q3's 0.793 and 0.845
+    ran at the wrong split and are left out.  The cause so far:
+    Δt-dependent, through the pressure level of the flow-rate branches;
+    the outlet isn't ruled out.
+  - Level 2 runs at Co 1 (projected ~30 h; the first chunk is measured).
+  - Then 0187: code_saturne SST on the same mesh, with the same boundary
+    pair at Co ≈ 1 and the Co 0.25 equivalent, reporting c's pressure
+    level against b's (the design session, 2026-11-29).
+  - Level 2 writes a mid-plane slice (VTK) for 0199's flow pictures.
 
 ## Outcome

@@ -1181,6 +1181,9 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
                  f"{st['xi_PG_change']}, {st['xi_MGb_change']}" if m else ""), flush=True)
     last = _times(case)[-1]
     p_mean = of.read_internal(last / "pMean", 1).ravel()
+    slice_vtp = write_slice(case, work / f"{root.name}_midplane.vtp")
+    print(f"[{root.name}] slice {slice_vtp.name}: {slice_vtp.stat().st_size / 1e6:.1f} MB",
+          flush=True)
     t, pg, mgb = monitored(case, g, zones, flows, total, reynolds)
     t_avg = TA_SETTLE * ft
     on = t >= t_avg - 1e-9
@@ -1201,6 +1204,44 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
             "history": _decimate(t, pg, mgb),
             "profile": profile(g, p_mean, flows, reynolds),
             **({"precursor": h["precursor"]} if h["precursor"] else {})}
+
+
+SLICE = """functions
+{
+    slice
+    {
+        type            surfaces;
+        libs            (sampling);
+        surfaceFormat   vtk;
+        fields          (U p pMean);
+        interpolate     false;
+        surfaces
+        {
+            midplane
+            {
+                type            cuttingPlane;
+                point           (0 0 0);
+                normal          (0 1 0);
+                interpolate     false;
+            }
+        }
+    }
+}
+"""
+
+
+def write_slice(case: Path, out: Path) -> Path:
+    """The mid-plane y = 0 (the three branch axes lie in it), U, p and pMean
+    at the last time, as VTK at *out*: 0199's flow picture (decision 0060)."""
+    (case / "system/slice").write_text(H("dictionary", "slice", "system") + SLICE,
+                                       encoding="utf-8")
+    of.foam("postProcess -latestTime -dict system/slice", case, "log.slice")
+    got = sorted((case / "postProcessing/slice").glob("*/midplane.vtp"))
+    if not got:
+        raise SystemExit(f"{case}: no slice written; see log.slice")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(got[-1], out)
+    return out
 
 
 def cycle_check(config: str, q: float, k: int, work: Path, n_proc: int,
@@ -1336,7 +1377,8 @@ def recheck(data: dict) -> list[dict]:
             if n:
                 out.append(stored.row(f"{LABEL[config]} {coef}: points passing",
                                       value=f"{n_pass} of {n}"))
-    out += fixed_rows(levels, rows, tol)
+    out += fixed_rows(levels, rows, tol,
+                      next(iter(data.get("extra", {}).get("cycle_check", {}).values()), {}))
     for name, rich in data.get("extra", {}).get("richardson", {}).items():
         for coef in ("xi_PG", "xi_MGb"):
             r = rich[coef]
@@ -1347,7 +1389,30 @@ def recheck(data: dict) -> list[dict]:
     return out
 
 
-def fixed_rows(levels: list[dict], rows: list[dict], tol: dict) -> list[dict]:
+#: gated in the fixed-wall family (design answer Q4, the user, 2026-11-29):
+#: ξ_PG's time mean moves with Δt at level 1, so it is reported with that
+#: range (``extra.cycle_check``), not gated
+FIXED_GATED = ("xi_MGb",)
+
+
+def dt_range(checks: dict) -> str:
+    """ξ_PG's level-1 means per Courant number and ddtCorr, from the stored
+    checks, the pressure-outlet ones left out (they ran at another split)."""
+    runs = [v for v in checks.values() if isinstance(v, dict) and "run" in v
+            and not v.get("pressure_outlet")]
+    if not runs:
+        return ""
+    ref = runs[0]["reference"]["xi_PG"]["mean"]
+    parts = [f"{ref:.3f} (Co {runs[0]['reference_co']:g})"]
+    on = lambda v: v.get("ddt_corr", True)          # the first check predates the key
+    parts += [f"{v['run']['xi_PG']['mean']:.3f} (Co {v['co']:g}"
+              + ("" if on(v) else ", ddtCorr off") + ")"
+              for v in sorted(runs, key=lambda v: (not on(v), -v["co"]))]
+    return "k = 1 by Δt: " + ", ".join(parts)
+
+
+def fixed_rows(levels: list[dict], rows: list[dict], tol: dict,
+               checks: dict | None = None) -> list[dict]:
     """The fixed-wall family at FIXED_POINT (task 0186): its precursor's f
     per level (task 0049's gate), its coefficients against 0162's limits at
     its finest level, and their change between levels.  No GCI until a
@@ -1380,6 +1445,11 @@ def fixed_rows(levels: list[dict], rows: list[dict], tol: dict) -> list[dict]:
                 unc = top.get("time_mean", {}).get(coef, {}).get("uncertainty")
                 note = (f"time mean ± {unc:.4f} (batch means); " if unc is not None
                         else "")
+                if coef not in FIXED_GATED:
+                    out.append(stored.row(name, value=f"{top[coef]:.3f}",
+                                          note=note + "not gated: its time mean moves with "
+                                          "Δt (task 0186 Q4); " + dt_range(checks or {})))
+                    continue
                 if top["k"] < FIXED_LEVELS[-1]:          # judged at level 2 (task 0186)
                     out.append(stored.row(name, value=f"{top[coef]:.3f}",
                                           note=note + f"gated at k = {FIXED_LEVELS[-1]}"))
