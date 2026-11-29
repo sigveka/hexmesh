@@ -4,7 +4,6 @@ the synced-folder warning (task 0208)."""
 import importlib.util
 import os
 import pathlib
-import sys
 
 import pytest
 
@@ -59,10 +58,14 @@ def test_a_fresh_start_that_cannot_clear_its_folder_says_why(tmp_path, monkeypat
         house.remove(t, wait=0)
 
 
-@pytest.mark.skipif(sys.platform == "win32" or os.geteuid() == 0,
-                    reason="POSIX permissions; root ignores them")
+@pytest.mark.skipif(getattr(os, "geteuid", lambda: 1)() == 0, reason="root ignores permissions")
 def test_a_read_only_folder_is_made_writable_and_removed(tmp_path):
+    """Read-only folders and files: on Windows ``chmod(0o555)`` sets the
+    read-only attribute, which makes ``rmdir`` fail with WinError 5, as
+    a folder written through Docker Desktop's share may (task 0208); on
+    POSIX a read-only folder stops deleting what is inside it."""
     t = _tree(tmp_path)
+    (t / "uniform" / "functionObjects" / "functionObjectProperties").chmod(0o444)
     for p in (t / "uniform" / "functionObjects", t / "uniform", t):
         p.chmod(0o555)
     try:
