@@ -179,7 +179,7 @@ in degrees. The thresholds are data, in `hexmesh.assembly.limits`.
 |---|---|
 | `mesh(dim=3, *, order=1, incomplete=False, walls_by_fitting=False)` | Build faces, fill all fittings, write physical groups, and mesh. Between the surface and volume mesh, junction wall nodes are projected onto their analytic walls (decision 0029); `projection_report` holds each fitting's largest move, absolute and in local wall radii, and its cells' min corner scaled Jacobian. A move beyond `limits.WALL_PROJECTION_WARN_MOVE` (1) wall radii warns; a folded cell (corner SJ ≤ 0) in a projected fitting or its neighbours raises `AssemblyError`, naming the fitting. An OCC or GMSH error inside a fitting's fill also becomes an `AssemblyError` naming the fitting and quoting the original message. Projected nodes keep stale parametric coordinates, so leave GMSH's mesh optimisers off. Walls are `{layer}_wall`, after the layer outermost where they are, plus `{layer}_end` for the end faces of a terminated layer. With `walls_by_fitting`, each is split per fitting, `{group}_{name}`; *name* is the fitting's label or `<Type><index>` (`Bend3`). *order* 2 (task 0076) raises the checked linear mesh to second order: Hex27, or Hex20 with *incomplete*.  High-order nodes on projected walls are projected too, and a bend's high-order nodes between stations are placed exactly on its arcs (gmsh leaves interior axial edges straight, which folds thin shells in tight bends).  gmsh's high-order optimisers are never run.  A hex whose Jacobian determinant is ≤ 0 at one of its nodes or Gauss4 points raises `AssemblyError` (`second_order_inverted`), naming the fitting.  A `Wye` is rejected before meshing (`second_order_unsupported`): its hexes at the creases invert.  On an `n_outer = 8` `Transition` the mid-face nodes differ from the 4-corner mesh's by up to 4e-4 R (both lie on an approximate OCC filling; task 0088).  `mesh_order` records the order; `cell_count()` is unchanged (cells, not nodes).  Once per session (task 0163): `mesh()` again with the same `dim`, `order` and `incomplete` does nothing, so writing an assembly again (another format, another `scale`) is cheap, and a different `walls_by_fitting` rewrites only the physical groups; other options raise `AssemblyError` (`remesh_with_other_options`): build it again in a new `Session`.  Second order is verified with FEniCSx (task 0077, [RESEARCH §7.15](docs/RESEARCH.md)) on straights, bends and tees, Hex27; not for wyes and equal tees (rejected), second-order OpenFOAM output, or flow |
 | `to_mesh(*, dim=3, order=1, incomplete=False)` | A `Mesh` of a copy of the assembly, with no `Session` (see Meshing without a Session) |
-| `write(path, *, dim=3, order=1, incomplete=False, walls_by_fitting=False, provenance=True, scale=1.0)` | Outside a `Session`: `to_mesh(...).write(...)`, the same bytes.  In one: `mesh()`, then `gmsh.write(path)`; the format follows the extension.  *scale* multiplies the written nodes, once (gmsh's `Mesh.ScalingFactor`); the model keeps its size, and the recipe block's write line adds `scale=…`; not positive and finite: `AssemblyError` (`value_not_positive`).  A `.msh` carries the recipe block (see below) unless `provenance=False`, which writes exactly gmsh's file.  *order*, *incomplete*: as for `mesh()`; `.msh` 2.2 and 4.1 both carry Hex27 and the physical groups, and the recipe block's write line adds `order=2 incomplete=…`  Other extensions are **experimental**: `.unv` (code_saturne), `.su2` (SU2) and `.cgns` (where gmsh has CGNS) keep the group names and hex cells (export checks, decision 0057; the GUIDE's *Other solvers*); not checked in Fluent or STAR-CCM+, and a Fluent `.msh` is a different format |
+| `write(path, *, dim=3, order=1, incomplete=False, walls_by_fitting=False, provenance=True, scale=1.0)` | Outside a `Session`: `to_mesh(...).write(...)`, the same bytes.  In one: `mesh()`, then `gmsh.write(path)`; the format follows the extension.  *scale* multiplies the written nodes, once (gmsh's `Mesh.ScalingFactor`); the model keeps its size, and the recipe block's write line adds `scale=…`; not positive and finite: `AssemblyError` (`value_not_positive`).  A `.msh` carries the recipe block (see below) unless `provenance=False`, which writes exactly gmsh's file.  *order*, *incomplete*: as for `mesh()`; `.msh` 2.2 and 4.1 both carry Hex27 and the physical groups, and the recipe block's write line adds `order=2 incomplete=…`  Other extensions are **experimental**: `.unv` (code_saturne), `.su2` (SU2) and `.cgns` (where gmsh has CGNS) keep the group names and hex cells (export checks, decision 0057; the guide's [*Other solvers*](docs/guide/solvers.md#other-solvers-experimental)); not checked in Fluent or STAR-CCM+, and a Fluent `.msh` is a different format |
 | `write_openfoam(path, *, interfaces=False, walls_by_fitting=False, provenance=True, order=1, scale=1.0)` | Outside a `Session`, through `to_mesh()`, as `write`.  In one: `mesh()`, then write a `.msh` for `gmshToFoam` (*scale* as for `write`): MSH 2.2 ASCII, without the material-interface groups unless `interfaces=True` (the split rebuilds them as `mappedWall`; kept, they become faceZones); the GMSH options and groups are restored afterwards.  Also writes the role manifest `<stem>.roles.json`.  The recipe block as for `write`; `gmshToFoam` skips it.  *order* other than 1 raises `AssemblyError` (`openfoam_needs_order_1`): `gmshToFoam` reads first-order elements only |
 | `group_roles()` | Physical-group name → role (`volume`, `open_end`, `wall`, `interface`), from the graph, as last written by `mesh()` |
 | `check_quality(quality_name="minSICN", *, threshold=None, by="material")` | `QualityReport` per material, or per fitting with `by="fitting"` (see Quality) |
@@ -315,6 +315,16 @@ A builder for a concentric layer stack.
 | `rot` | rotation of the O-H corners, in degrees; for a rectangle, of the whole rectangle |
 | `n_outer` | structural corners: 4, or 8, the 4-corner face cut along its middle grid lines (the same mesh; sweeps only, see below) |
 
+**`n_outer = 8`** (decision 0005, task 0088) is the 4-corner mesh cut
+along its middle grid lines: 8 corners, the centre square in four, each
+ring patch in two.  Every node and cell is the `n_outer = 4` mesh's, so
+it changes the blocks, not the resolution; each side's cell count must
+be even.  It works on every sweep (`Straight`, `Bend`, `Elbow`,
+`MiterBend`, `SplinePipe`, `Closure`, `Reducer`, `Transition`), with
+circular and O-H rectangular layers.  Junctions (`Tee`, duct taps,
+`Wye`) and the H layout need `n_outer = 4`.  `Assembly.corrections`
+records the nodes hexmesh sets on these faces (`sub_partition`).
+
 `PipeSpec.KIND` is `"concentric"`: the section kind every spec saves
 (decision 0053).  Pipe-in-pipe and multi-core sections (decision 0035
 stage B) will be other kinds.
@@ -327,7 +337,7 @@ instead of `radius=`; so can a circle with per-arc counts,
 the circle, and `radial_grading` the radial progression (above 1 refines toward the
 inner side).  `n_radial` is **one per network**, per layer: a connected
 fitting can't change it, while `radial_grading` and `first_cell` may change along a
-`Reducer` (GUIDE, *One density per network*).
+`Reducer` ([guide, *One density per network*](docs/guide/sections.md#one-density-per-network)).
 
 `first_cell` replaces `radial_grading` with the largest radial height of a cell at
 the circle, the pipe wall. The core ring is thickest at mid-arc, 0.491 R
@@ -614,7 +624,7 @@ frozenset applies to every port pair; a tuple gives one per outlet.
 
   Its hint: "keep n_arc and each layer's n_radial (and arc_bump) as the inlet's:
   hexmesh meshes a network at one density; radial grading (radial_grading,
-  first_cell) may change along a Reducer (GUIDE, 'One density per
+  first_cell) may change along a Reducer (docs/guide/sections.md, 'One density per
   network')".
 
 `Assembly.validate` rejects an undeclared class before GMSH, naming the
@@ -993,11 +1003,25 @@ a block layout.
   `run_length=None` resolves the length the cube needs (1.27 R bare, 1.58 R
   under insulation 0.25 R thick); a shorter one is `run_length_too_short`,
   a shorter branch `branch_length_too_short`. The meshed min corner SJ is
-  checked at `mesh()` (0.511, 0.399, 0.305, 0.293 at `n_arc` 8, 16, 48,
-  64); above `limits.EQUAL_TEE_N_ARC_CLEAN` (48) `validate()` warns
-  (`fitting_quality_warning`) before gmsh, naming the measured value, or
-  that it is unmeasured above `n_arc` 64.  The crease misses the wall by
-  3.7 % R at `n_arc` 8, 1.1 % at 32.
+  checked at `mesh()`; above `limits.EQUAL_TEE_N_ARC_CLEAN` (48)
+  `validate()` warns (`fitting_quality_warning`) before gmsh, naming the
+  measured value, or that it is unmeasured above `n_arc` 64.  Measured on
+  a 0.1 m pipe, single layer (shelled: the same scaled Jacobian, within
+  0.4 % R of crease and 2° of non-orthogonality):
+
+  | `n_arc` | min scaled Jacobian | max non-orthogonality | crease miss |
+  |---|---|---|---|
+  | 8 | 0.511 | 46° | 3.7 % R |
+  | 16 | 0.399 | 47° | 2.0 % R |
+  | 32 | 0.330 | 52° | 1.1 % R |
+  | 48 | 0.305 | 58° | 0.7 % R |
+  | 64 | 0.293 | 66° | 0.5 % R |
+
+  The quality falls as `n_arc` rises: projection moves the side blocks'
+  wall nodes up to 0.18 R whatever the cell size.  The crease where
+  branch and main meet crosses the cube's faces beside the branch, so its
+  chord error falls only as fast as the cells shrink.  `n_arc` 64 needs
+  about 5 GB of memory.
   `mesh(order=2)` rejects it (`second_order_unsupported`), as it does the
   wye.
 - **Duct taps** (decision 0033, task 0070). On a rectangular main the tee
@@ -1047,7 +1071,8 @@ a block layout.
     full-width, either face, an H main. The hole is the branch section cut
     by the face: stretched by 1/sin α along the main and centred b·cot α
     downstream, where b is the face's distance from the axis (an exact
-    ellipse for a round branch). Inside the main the layout is the
+    ellipse for a round branch).  There is no option yet to place the
+    hole itself: place the junction point accordingly. Inside the main the layout is the
     perpendicular one on that hole; the branch run leans, so every wall
     stays exact (planes, and the cylinder, to 1e-15). The room checks
     measure the hole's acute end:
@@ -2422,7 +2447,7 @@ and examples (decision 0061, task 0204):
 | `hexmesh apply NET --table T.json [--out N.json]` | the description with the table applied; `--out` also writes it |
 | `hexmesh build NET --out M.msh [--order 2]` | `{path, cells, order, corrections}`; the only command that needs GMSH; the `.msh` carries its recipe block |
 | `hexmesh doctor` | `{ok, checks}`, each check `{name, ok, required, detail, fix}`: Python, gmsh (imported in a child process), the optional extras, `gmshToFoam`, temp space |
-| `hexmesh study run\|status\|export S.json` | the study runner (*Running studies* in the GUIDE); prints text, not the envelope. `hexmesh-study`, its old name, keeps working and says so |
+| `hexmesh study run\|status\|export S.json` | the study runner (the guide's [*Running studies*](docs/guide/studies.md)); prints text, not the envelope. `hexmesh-study`, its old name, keeps working and says so |
 
 - *NET* is an `Assembly` description (`Assembly.save`), `example` for
   the network shipped in the package

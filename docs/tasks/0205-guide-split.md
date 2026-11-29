@@ -1,7 +1,6 @@
 # 0205 — The user guide split into chapters, with `GUIDE.md` as the entry point, and tightened
 
-- **Status:** in progress (2026-11-29: the split, entry page, links, site
-  order and tests done; the tightening pass is what remains)
+- **Status:** done (2026-11-30)
 - **Decision:** none needed: documentation structure.
   [0049](../decisions/0049-docs-site-from-markdown.md) (the docs site)
   and [0061](../decisions/0061-cli-ergonomics.md) (the CLI's pages) bear
@@ -154,6 +153,36 @@ argues otherwise, and record why in *Agent notes*):
   snap-tolerance parts) saved only 2-5 % without dropping any.  A real
   cut needs a pass per chapter, deciding what moves to API.md.  That is
   the remaining step.
+- **Tightening pass, 2026-11-29.**  Each chapter was read against
+  API.md.  Where the chapter restates reference detail that API.md
+  holds, it keeps the teaching (the example, the reason, the one number
+  that matters) and links to the API.md section.  Facts that were only
+  in the guide moved to API.md before the chapter dropped them:
+  - `n_outer = 8`'s detail (each side's count even, the sweeps it works
+    on, junctions and H need 4, `sub_partition`), in *Cross-section
+    specification*;
+  - the shoe tap's "no option yet to place the hole", in `Tee`;
+  - the equal tee's measured table (SJ, non-orthogonality, crease miss
+    at `n_arc` 8–64), the cause of its falling quality, and the 5 GB at
+    `n_arc` 64, in `Tee`.
+
+  API.md's `GUIDE, *…*` mentions now link to the chapter.  Words, before
+  → after:
+
+  | Chapter | Before | After |
+  |---|--:|--:|
+  | `sections.md` | 2 009 | 1 672 |
+  | `networks.md` | 1 011 | 784 |
+  | `plant-data.md` | 1 516 | 1 440 |
+  | `solvers.md` | 913 | 896 |
+  | the other seven | 3 342 | 3 342 |
+  | **chapters** | **8 791** | **8 134** (−7.5 %) |
+
+  The others (first-network, what-to-watch, limitations, studies, cli,
+  install, examples) were read and left: they hold little that API.md
+  has, and first-network's corrections table isn't in API.md.  The
+  8× rule stays prominent (the opening of `sections.md` and its boxed
+  note).
 - **Tests run** (targeted, alongside level 2):
   - `test_readme` (the link check over every chapter, and the new site
     test), `test_examples` and `test_local_check`: 83 passed and 6
@@ -164,3 +193,26 @@ argues otherwise, and record why in *Agent notes*):
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `docs/GUIDE.md` (the entry, 102 lines); `docs/guide/*.md`
+  (11 chapters); `API.md` (the facts moved in, links to the chapters);
+  `docs/site.py` (the order); `tests/test_readme.py`,
+  `tests/test_examples.py`; links in README, API, WHY, `cli.py`'s quick
+  start, the error hints; CHANGELOG.
+- **Words:** the chapters 8 791 → 8 134 after tightening (−7.5 %; per
+  page in *Agent notes*), the entry 835.  Most of the text is facts
+  (numbers, codes, limits), so the cut came from reference detail moving
+  to API.md links, mainly in `sections.md` (−17 %) and `networks.md`
+  (−22 %).
+- **No fact lost:** the section-by-section list in *Agent notes*; three
+  facts moved to API.md before the chapters dropped them (`n_outer = 8`'s
+  detail, the shoe tap's hole placement, the equal tee's table).
+- **Tests:** the full suite passes, 2026-11-30, run in foreground batches
+  of files (the harness ended background runs under memory pressure):
+  every file passed; `test_install` is opt-in (`slow`).  The slowest:
+  `test_fitting_conformance` 1 052 in 544 s at `-n 4`;
+  `test_msh_recipe`'s subsea round trip alone takes 937 s.
+- **Surprise:** that one test, 937 s here, is most of `test_msh_recipe`'s
+  time, which may be worth a look (a `slow` mark, or a smaller
+  subsea example).
+- **Follow-ups:** none required.

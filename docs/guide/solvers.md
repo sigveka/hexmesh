@@ -35,14 +35,11 @@ asm = Assembly(insulated)
 asm.add(Straight(1.0, n_layers=10, stack_changes=((3, bare), (7, insulated))))
 ```
 
-Cells 3–6 are bare.  The rules:
-- only outermost layers may stop or start;
-- the remaining layers keep their names, radii, `n_radial` and grading (to
-  change those, use a `Reducer`);
-- changes sit inside the fitting (`0 < i < n_layers`), never at a port.
-
-The outlet port carries the last stack.  The cell count counts each layer
-only where it is present.
+Cells 3–6 are bare.  Only outermost layers may stop or start, the
+others keep everything (to change those, use a `Reducer`), and a change
+sits inside the fitting, never at a port.  The ending layer's annulus
+becomes the `insulation_end` patch.  The rules in full:
+[API.md, *Layer termination*](../../API.md#fittings).
 
 ### OpenFOAM
 

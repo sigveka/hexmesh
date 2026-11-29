@@ -1,7 +1,8 @@
 # 0208 — Volunteer runs on Windows: a failed clean-up mustn't stop a run, and `doctor` warns about synced folders
 
-- **Status:** done (2026-11-29; the push, and the `volunteer-3` tag on the promoted
-  commit, wait for the user's OK)
+- **Status:** done (2026-11-29; pushed, `main` promoted to babe7aa and
+  tagged `volunteer-3`; follow-up a5229a9 runs the read-only test on
+  Windows, not pushed yet)
 - **Decision:** [0044](../decisions/0044-volunteer-runs.md);
   [0061](../decisions/0061-cli-ergonomics.md) (`doctor`)
 - **Depends on:** none.
@@ -158,4 +159,16 @@ The failing operation was `os.rmdir` on
   - for the user's stopped bend run: move it out of OneDrive and rerun.
     On `volunteer-bend-2` the old code still deletes as before, so the
     move is what helps there; from `volunteer-3` the run warns and goes
-    on.
+    on.  (2026-11-29: the second failure was outside OneDrive, so it wasn't
+    the only cause; the design session told the user to resume on
+    `volunteer-3`.  A level prepared on bend-2 resumes there: the case
+    files and state keys are identical between the tags, and the
+    contribution stays stamped with bend-2's commit and a format-1
+    mesh record);
+  - **collect should record the code that ran the last chunk** (design
+    session, 2026-11-29).  Today `environment` is prepare's stamp
+    (`run.environment_from = "prepare"`), so a level resumed under a
+    newer tag doesn't say so.  Add something like
+    `run.code_at_collect` = the hexmesh commit (and tag, if any) at
+    collect, beside `environment_from`, with the schema and a test.  A
+    follow-up on `main`; not a reason to re-tag.

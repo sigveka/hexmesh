@@ -1,7 +1,8 @@
 # 0206 — The volunteer page teaches only the front door: one shared tag for every open level
 
-- **Status:** in progress (2026-11-29: steps 1-3 done and pushed; the tag
-  waits for task 0207)
+- **Status:** done (2026-11-29: `main` promoted to babe7aa, CI run
+  46275572608 green on all 7 jobs, and the annotated tag `volunteer-3`
+  pushed on it)
 - **Decision:** [0061](../decisions/0061-cli-ergonomics.md) (one story;
   `python3 -m validation`); [0044](../decisions/0044-volunteer-runs.md)
 - **Depends on:** 0203 promoted to `main`.

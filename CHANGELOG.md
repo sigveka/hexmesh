@@ -38,7 +38,9 @@ PLATFORM --by NAME --why TEXT`, which the merged level records.
 "I want to…" index; the content lives in `docs/guide/` (install, first
 network, networks, sections, solvers, plant data, studies, the command,
 what to watch, examples, limitations), in that order on the docs site.
-Old links to `GUIDE.md#…` land on a "moved sections" table.
+Old links to `GUIDE.md#…` land on a "moved sections" table.  The
+chapters are tightened (8 791 → 8 134 words): reference detail lives in
+`API.md`, with links, and facts only the guide held moved there.
 
 **The validation cases have one front door: `python3 -m validation`**
 (`py -m validation` on Windows; task 0203, decision 0061).  In a

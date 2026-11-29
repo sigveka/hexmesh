@@ -1,7 +1,7 @@
 # 0207 — A mesh fingerprint that doesn't depend on the platform, before the `volunteer-3` tag
 
-- **Status:** done (2026-11-29; the push, promotion and `volunteer-3` tag wait for
-  the user's OK)
+- **Status:** done (2026-11-29; pushed, `main` promoted to babe7aa and
+  tagged `volunteer-3`)
 - **Decision:** [0044](../decisions/0044-volunteer-runs.md) (the
   mechanical check); [0061](../decisions/0061-cli-ergonomics.md)
 - **Depends on:** none.

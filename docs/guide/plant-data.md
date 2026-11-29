@@ -148,20 +148,12 @@ m.snap_tolerance = 0.5e-3                          # change it later
 asm = ix.build(m, pipe, tol=1e-3)                  # one build only; wins over both
 ```
 
-`read_pcf` records its value in the model's import log, so
-`m.replay(...)` and `m.undo()` keep it.  An older log without it re-reads
-with the default.
-
-**How to see what was used.**  After a build, `model.report["tolerance"]`
-holds the value (metres) and `model.report["tol_source"]` where it came
-from:
-- `"reader pcf"`: the model's own, from its reader;
-- `"default"`: a model no reader made;
-- `"relative"`: 1e-4 of the model's diagonal, larger than the model's;
-- `"given"`: `tol=`.
-
-`describe(model)` (`hexmesh.agent`) shows the model's value and source
-before you build.
+`read_pcf` records its value in the import log, so `replay` and `undo`
+keep it.  After a build, `model.report["tolerance"]` holds the value
+used and `model.report["tol_source"]` where it came from (the reader,
+the default, 1e-4 of the diagonal, or `tol=`;
+[API.md, `build`](../../API.md#network-interchange-hexmeshinterchange)).
+`describe(model)` (`hexmesh.agent`) shows both before you build.
 
 Pipeline routes from `hexmesh.interchange.read_bathymetry` bend at
 their vertices without fittings, so build them with
@@ -188,18 +180,17 @@ sheet = ix.NetworkModel.merge(ix.read_pcf("sheet1.pcf").to_model(),
 ```
 
 - **select** chooses parts to build: by id, by network, or everything
-  reachable from a port (`up_to=` stops at ports or parts).
-- **cut** / **cut_at** disconnect ports that meet.  Both sides become
-  open ends, named by `names=` or `<network>_<port id>`.
-- **join** connects two open ports.  It checks their distance, that they
-  face each other and that their sections match, and gives the numbers
-  when they don't.
-- **merge** unites two models.  Clashing ids are an error unless
-  `prefix=` renames the second model's.  `infer=True` connects the ends
-  that meet.
-- Each cut, join and merge is logged in `m.log`, after the importer's
-  entry.  `m.replay(fresh)` re-applies the log to a new import of the
-  same file, and `m.undo()` reverts the last operation.
+  reachable from a port.
+- **cut** / **cut_at** disconnect ports that meet; both sides become
+  open ends.
+- **join** connects two open ports, checking their distance, facing and
+  sections.
+- **merge** unites two models; `prefix=` renames the second model's ids.
+- Each operation is logged in `m.log`: `m.replay(fresh)` re-applies the
+  log to a new import of the same file, and `m.undo()` reverts the last.
+
+Every method and its errors:
+[API.md, *The model*](../../API.md#the-model-hexmeshinterchangemodel).
 
 Two sheets of one isometric merge into the same assembly as reading
 both files together only if their components carry
