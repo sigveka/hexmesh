@@ -25,3 +25,7 @@ validation/exports/*/work/
 
 # nox sessions (task 0159)
 .nox/
+
+# python3 -m validation run: run directories and contribution files (task 0203)
+/runs/
+/*.contrib.json

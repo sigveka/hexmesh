@@ -1,0 +1,716 @@
+#        _.-------._
+#    .-''     |     ''-.
+#  .'  \      |      /  '.     _                                         _
+# /     +-----+-----+     \   | |__   ___  __  __  _ __ ___   ___  ___  | |__
+# |     |     |     |     |   | '_ \ / _ \ \ \/ / | '_ ` _ \ / _ \/ __| | '_ \
+# |-----+-----+-----+-----|   | | | |  __/  >  <  | | | | | |  __/\__ \ | | | |
+# |     |     |     |     |   |_| |_|\___| /_/\_\ |_| |_| |_|\___||___/ |_| |_|
+# \     +-----+-----+     /
+#  '.  /      |      \  .'    structured all-hex meshes for pipe networks
+#    '-..     |     ..-'
+#        '---------'
+#
+"""
+The validation command (decision 0061, task 0203): one front door to the
+validation cases, in a checkout.  From the repository root::
+
+    python3 -m validation                      # where to start
+    python3 -m validation doctor               # is this machine ready to run a case?
+    python3 -m validation list [--open]        # every case; --open: levels open to volunteers
+    python3 -m validation show <case>          # a case's sheet
+    python3 -m validation run <case> [--level L] [--np N] [--contribute]
+    python3 -m validation check <file>         # a contribution, as the maintainers check it
+    python3 -m validation dev <tool> …         # docs, recheck, plots, summary, local-check
+
+(``py -m validation`` on Windows.)  A case has levels; each runs here, as
+a try-out, or is open to volunteers.  ``run`` takes the cheapest level by
+default, resumes when rerun, and ends with the verdict.
+
+Output is Markdown for people (``hexmesh.agent.output``); ``--json`` (or
+``HEXMESH_OUTPUT=json``) gives the envelope ``{version, command, ok,
+result}`` instead.  Exit 0 when ok, 1 for a failed check or input, 2 when
+the machine isn't ready, 130 when stopped.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import difflib
+import importlib
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import traceback
+from pathlib import Path
+
+from hexmesh import __version__
+from hexmesh.agent import output as out
+
+from . import volunteer as vol
+
+ROOT = Path(__file__).resolve().parents[1]
+VALIDATION = ROOT / "validation"
+PROG = "py -m validation" if os.name == "nt" else "python3 -m validation"
+OTHER = "python3 -m validation" if os.name == "nt" else "py -m validation"
+EXIT_OK, EXIT_INVALID, EXIT_NOT_READY, EXIT_STOPPED = 0, 1, 2, 130
+DEV = {"docs": "regenerate validation/VOLUNTEERS.md",
+       "recheck": "recompute every case's gates from its stored results",
+       "plots": "redraw the cases' figures",
+       "summary": "regenerate the validation summary the manifest reports",
+       "local-check": "the maintainers' local check (OpenFOAM tests, try-out, coarsest levels)"}
+
+
+class CliError(Exception):
+    """A person's mistake: one line, its fix, the command to run."""
+
+    def __init__(self, message: str, fix: str | None = None, command: str | None = None):
+        super().__init__(message)
+        self.fix, self.command = fix, command
+
+
+def cases_module():
+    return vol._load("cases", VALIDATION / "tools" / "cases.py")
+
+
+def _json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+# --- what the cases hold ----------------------------------------------------
+
+def _level_name(lv: dict, i: int) -> str:
+    for key in ("name", "level", "case"):
+        if isinstance(lv.get(key), str):
+            return lv[key]
+    if lv.get("k") is not None:
+        return f"k{lv['k']}"
+    return f"#{i + 1}"
+
+
+def _hours(h: float | None) -> str:
+    if h is None:
+        return "not measured"
+    if h < 1 / 60:
+        return f"{h * 3600:.0f} s"
+    if h < 1:
+        return f"{h * 60:.0f} min"
+    return f"{h:.1f} h"
+
+
+def _req_hours(req: dict) -> str:
+    return ("~" if req.get("basis") == "estimated" else "") + _hours(req["value"])
+
+
+def levels(name: str, path: Path) -> list[dict]:
+    """Every level of a case, with where it runs: ``{name, cells, state,
+    by, date, hours, basis, offered}``.  ``state`` is ``here`` (run and
+    stored by the maintainers), ``contributed`` (by a named volunteer),
+    ``try-out`` or ``open`` (offered to volunteers, not run yet)."""
+    out_, seen = [], set()
+    data = _json(path / "results.json") or {"levels": []}
+    for i, lv in enumerate(data.get("levels", [])):
+        lname = _level_name(lv, i)
+        env = lv.get("environment") or {}
+        given = env.get("contributed")
+        wall = lv.get("wall_s")
+        out_.append({"name": lname, "cells": lv.get("cells") if isinstance(lv.get("cells"), int)
+                     else None,
+                     "state": "contributed" if given else "here",
+                     "by": (given or {}).get("name"), "date": env.get("date"),
+                     "hours": wall / 3600 if isinstance(wall, (int, float)) else None,
+                     "basis": "measured" if isinstance(wall, (int, float)) else None,
+                     "offered": False})
+        seen.add(lname)
+    card = vol.cards().get(name)
+    for lname, lv in (card or {}).get("levels", {}).items():
+        req = lv["requirements"]
+        row = {"name": lname, "cells": req.get("cells", {}).get("value"),
+               "state": "try-out" if lv.get("try") else "open", "by": None, "date": None,
+               "hours": req["wall_time"]["value"], "basis": req["wall_time"]["basis"],
+               "offered": True, "requirements": req}
+        if lname in seen:                                   # stored and still offered
+            old = next(r for r in out_ if r["name"] == lname)
+            old.update(offered=True, requirements=req)
+            if old["hours"] is None:
+                old.update(hours=row["hours"], basis=row["basis"])
+            continue
+        out_.append(row)
+    return out_
+
+
+def case_info(name: str, path: Path) -> dict:
+    meta = _json(path / "case.json") or {}
+    lv = levels(name, path)
+    runnable = [r for r in lv if r["offered"]]
+    cheapest = min(runnable, key=lambda r: r["hours"] if r["hours"] is not None else 1e9,
+                   default=None)
+    return {"case": name, "kind": meta.get("kind", "validation"),
+            "title": meta.get("title", name), "headline": meta.get("headline"),
+            "verdict": meta.get("status", "no case.json"), "category": meta.get("category"),
+            "gates": meta.get("gates", []), "checks": meta.get("checks", []),
+            "lessons": meta.get("lessons", []), "levels": lv,
+            "cheapest": cheapest and cheapest["name"],
+            "rel": path.relative_to(ROOT).as_posix()}
+
+
+def all_cases() -> dict[str, dict]:
+    return {n: case_info(n, p) for n, p in cases_module().found(ROOT).items()}
+
+
+def _case(name: str) -> dict:
+    found = cases_module().found(ROOT)
+    if name not in found:
+        raise CliError(_unknown("case", name, sorted(found)), f"`{PROG} list` shows them",
+                       f"{PROG} list")
+    return case_info(name, found[name])
+
+
+def _unknown(what: str, name: str, options: list[str]) -> str:
+    near = difflib.get_close_matches(name, options, n=1)
+    return f"no {what} {name!r}" + (f"; did you mean {near[0]!r}?" if near else "")
+
+
+def _size(req: dict) -> str:
+    """A memory or disk requirement in a readable unit; ``~`` an estimate."""
+    v, unit = req["value"], req.get("unit", "GB")
+    text = f"{v * 1000:.0f} MB" if unit == "GB" and v < 0.1 else f"{v:g} {unit}"
+    return ("~" if req.get("basis") == "estimated" else "") + text
+
+
+def _state_word(r: dict) -> str:
+    if r["state"] == "contributed":
+        return f"contributed by {r['by'] or 'a volunteer'}" + (
+            f" ({str(r['date'])[:10]})" if r["date"] else "")
+    return {"here": "run here", "try-out": "try-out", "open": "open to volunteers"}[r["state"]]
+
+
+def _levels_word(lv: list[dict]) -> str:
+    counts = {}
+    for r in lv:
+        key = "contributed" if r["state"] == "contributed" else r["state"]
+        counts[key] = counts.get(key, 0) + 1
+    words = {"here": "run here", "contributed": "contributed", "try-out": "try-out",
+             "open": "open"}
+    return ", ".join(f"{n} {words[k]}" for k, n in counts.items()) or "none stored"
+
+
+# --- doctor -----------------------------------------------------------------
+
+def _check(name, status, detail, fix=None, required=True) -> dict:
+    """*status*: ``ok``, ``warn`` or ``fail``."""
+    return {"name": name, "status": status, "ok": status != "fail", "required": required,
+            "detail": detail, "fix": None if status == "ok" else fix}
+
+
+def _run(argv, timeout=30) -> tuple[int, str]:
+    try:
+        p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError:
+        return 127, "not found"
+    except subprocess.TimeoutExpired:
+        return 124, f"no answer in {timeout} s"
+    return p.returncode, (p.stderr or p.stdout).strip()
+
+
+def _try_card() -> dict:
+    return next((c for c in vol.cards().values()
+                 if any(lv.get("try") for lv in c["levels"].values())),
+                next(iter(vol.cards().values())))
+
+
+def _version_of(spec: str) -> str:
+    """The OpenFOAM version runner *spec* reports ("" when none)."""
+    from hexmesh.study import openfoam as of
+    of.set_runner(spec)
+    return of.require_version("any", allow_other=True)
+
+
+def _docker_checks(image: str, run) -> list[dict]:
+    code, text = run(["docker", "info", "--format", "{{.ServerVersion}}"])
+    if code != 0:
+        if "permission denied" in text.lower():
+            return [_check("Docker", "fail", "installed, but this user can't reach it",
+                           "add yourself to the docker group (`sudo usermod -aG docker $USER`) "
+                           "and log in again")]
+        return [_check("Docker", "fail", "installed, but not running",
+                       "start Docker Desktop (Windows, macOS) or `sudo systemctl start docker` "
+                       "(Linux), then run doctor again")]
+    checks = [_check("Docker", "ok", f"running (server {text.splitlines()[-1] if text else '?'})")]
+    code, _ = run(["docker", "image", "inspect", image])
+    checks.append(_check("OpenFOAM image", "ok" if code == 0 else "warn",
+                         f"`{image}`" + (" present" if code == 0 else
+                                         " not downloaded yet: the first run pulls it "
+                                         "(about 1 GB)"),
+                         f"`docker pull {image}` now, or let the first run do it",
+                         required=False))
+    return checks
+
+
+def runner_checks(which=shutil.which, run=_run, version_of=_version_of) -> list[dict]:
+    """How OpenFOAM would run the try-out here: the runner ``run`` picks
+    (on PATH, native, Apptainer, Docker), and whether its version is the
+    card's; when it isn't, Docker with the card's image instead."""
+    c = _try_card()
+    want, image = c["openfoam"]["version"], c["openfoam"]["image"]
+    try:
+        spec = vol.pick_runner(c, None)
+    except vol.VolunteerError:
+        return [_check("OpenFOAM runner", "fail", "no OpenFOAM, Apptainer or Docker found",
+                       "install Docker (https://docs.docker.com/get-docker/) and start it; or "
+                       "load OpenFOAM (`module load …`) or set HEXMESH_OPENFOAM_RC to its "
+                       "bashrc")]
+    if spec.startswith("docker:"):
+        return _docker_checks(image, run)
+    if spec.startswith("apptainer:"):
+        return [_check("OpenFOAM runner", "ok", "Apptainer (pulls the card's image when run)")]
+    got = version_of(spec)
+    if got.lstrip("vV") == want.lstrip("vV"):
+        return [_check("OpenFOAM runner", "ok", f"`{spec}`: OpenFOAM {got}")]
+    found = f"`{spec}` has OpenFOAM {got or '(version unknown)'}, the cases need {want}"
+    if which("docker"):
+        docker = _docker_checks(image, run)
+        if docker[0]["ok"]:
+            return [_check("OpenFOAM runner", "ok", f"{found}: `run` uses Docker")] + docker
+        return [_check("OpenFOAM runner", "fail", found, docker[0]["fix"])] + docker[1:]
+    return [_check("OpenFOAM runner", "fail", found,
+                   f"install Docker, or load OpenFOAM {want}")]
+
+
+def resolve_runner(c: dict, given: str | None) -> str:
+    """The runner ``run`` uses: *given*, else the one found; when the found
+    one has another OpenFOAM version, Docker with the card's image."""
+    from hexmesh.study.definition import StudyError
+    spec = vol.pick_runner(c, given)
+    try:
+        vol.use_runner(spec, c["openfoam"]["version"], False)
+        return spec
+    except StudyError as e:
+        alt = f"docker:{c['openfoam']['image']}"
+        if given or spec == alt or not shutil.which("docker"):
+            raise
+        out.progress(f"{e}; using {alt}")
+        return alt
+
+
+def _gmsh() -> dict:
+    from hexmesh.agent import cli as hcli
+    version, error = hcli._gmsh_probe()
+    if version is None:
+        return _check("gmsh", "fail", f"not importable ({error})",
+                      "`pip install gmsh` (on Linux also libglu1-mesa, libxrender1, "
+                      "libxcursor1, libxft2 and libxinerama1)")
+    return _check("gmsh", "ok", version)
+
+
+def doctor(*, numpy_version=None, gmsh=None, runner=None, free_gb=None, cores=None) -> list[dict]:
+    """Is this machine ready to run the cheapest level?  The keywords stand
+    in for what is measured here (tests)."""
+    import numpy
+    py = sys.version_info
+    checks = [_check("Python", "ok" if py[:2] >= (3, 11) else "fail",
+                     f"{py.major}.{py.minor}.{py.micro}", "install Python 3.11 or newer")]
+    nv = numpy_version or numpy.__version__
+    checks.append(_check(
+        "NumPy", "ok" if int(nv.split(".")[0]) >= 2 else "warn",
+        nv + ("" if int(nv.split(".")[0]) >= 2 else
+              ": pip gives volunteers NumPy 2, so a run here may differ from theirs"),
+        "`pip install \"numpy>=2\"` in a venv, so this machine runs what a volunteer runs",
+        required=False))
+    checks.append(gmsh or _gmsh())
+    checks.append(_check("jsonschema", "ok" if importlib.util.find_spec("jsonschema") else "fail",
+                         "found" if importlib.util.find_spec("jsonschema") else
+                         "not installed: `check` needs it",
+                         "`pip install jsonschema`"))
+    checks += runner if runner is not None else runner_checks()
+    need = max((r["requirements"]["peak_disk"]["value"] for c in vol.cards().values()
+                for r in [{"requirements": lv["requirements"]} for lv in c["levels"].values()
+                          if lv.get("try")]), default=1.0)
+    free = free_gb if free_gb is not None else shutil.disk_usage(Path.cwd()).free / 1e9
+    checks.append(_check("free disk", "ok" if free >= need else "fail",
+                         f"{free:.1f} GB here (the try-out needs about "
+                         f"{_size({'value': need, 'unit': 'GB'})})",
+                         "free some space, or run from a directory on another disk"))
+    if cores is None:
+        from hexmesh.study.openfoam import physical_cores
+        cores = physical_cores()
+    checks.append(_check("physical cores", "ok", f"{cores}: `run` uses up to the level's "
+                                                 "cores, capped here", required=False))
+    return checks
+
+
+# --- the commands -----------------------------------------------------------
+
+def cmd_start(args) -> tuple[bool, dict, out.Doc]:
+    doc = out.Doc().h("hexmesh validation", 1)
+    doc.p("The validation cases: each asks whether hexmesh's meshes give the right answer "
+          "for a flow with a known one, and says how close.  A case has levels; each runs "
+          "here, as a try-out on your machine, or is open to volunteers with more cores.")
+    doc.h("Try it", 2)
+    doc.table(["step", "command", "does"],
+              [[1, out.code(f"{PROG} doctor"), "check this machine can run a case"],
+               [2, out.code(f"{PROG} list"), "every case, its verdict and levels"],
+               [3, out.code(f"{PROG} run poiseuille"), "the try-out: a few minutes, with Docker"]],
+              align="rll")
+    doc.h("Commands", 2)
+    doc.table(["command", "does"], [
+        [out.code("doctor"), "Python, NumPy, gmsh, the OpenFOAM runner, disk, cores"],
+        [out.code("list [--open]"), "every case; `--open`: the levels open to volunteers"],
+        [out.code("show <case>"), "a case's sheet: verdict, gates, levels, the commands"],
+        [out.code("run <case>"), "run its cheapest level (`--level`, `--np`, `--contribute`)"],
+        [out.code("check <file>"), "check a contribution, as the maintainers will"],
+        [out.code("dev …"), "the maintainers' tools"]])
+    doc.p(f"Help on one: `{PROG} <command> --help`.  On Windows: `py -m validation`.")
+    doc.next([(f"{PROG} doctor", "start here"), (f"{PROG} list", "see the cases")])
+    return True, {"commands": ["doctor", "list", "show", "run", "check", "dev"]}, doc
+
+
+def cmd_doctor(args) -> tuple[bool, dict, out.Doc]:
+    checks = doctor()
+    ok = all(c["ok"] for c in checks if c["required"])
+    doc = out.Doc().h("validation doctor", 2)
+    doc.table(["check", "status", "detail"],
+              [[c["name"], {"ok": "ok", "warn": "warn", "fail": "FAIL"}[c["status"]],
+                c["detail"]] for c in checks])
+    fixes = [f"**{c['name']}**: {c['fix']}" for c in checks if c["fix"]]
+    if fixes:
+        doc.h("To fix", 3).bullets(fixes)
+    if ok:
+        doc.p("Ready to run the try-out.")
+        doc.next([(f"{PROG} run poiseuille", "the try-out, a few minutes"),
+                  (f"{PROG} list", "every case")])
+    else:
+        doc.p("Not ready: fix the FAIL rows.")
+        doc.next([(f"{PROG} doctor", "after the fixes, check again")])
+    return ok, {"ok": ok, "checks": checks}, doc
+
+
+def cmd_list(args) -> tuple[bool, dict, out.Doc]:
+    cases = all_cases()
+    doc = out.Doc()
+    if args.open:
+        rows = sorted(((n, r) for n, c in cases.items() for r in c["levels"]
+                       if r["state"] in ("open", "try-out")),
+                      key=lambda x: (x[1]["hours"] or 1e9, x[0]))
+        doc.h("Levels open to volunteers", 2)
+        doc.p("Cheapest first; `~` marks an estimate.  A try-out validates nothing: it checks "
+              "your setup before a long run.")
+        doc.table(["case", "level", "cores", "wall time", "memory", "disk", "run it"],
+                  [[n, r["name"] + (" (try-out)" if r["state"] == "try-out" else ""),
+                    vol._short(r["requirements"]["cores"]), _req_hours(r["requirements"]["wall_time"]),
+                    _size(r["requirements"]["peak_memory"]),
+                    _size(r["requirements"]["peak_disk"]),
+                    out.code(f"{PROG} run {n} --level {r['name']}")] for n, r in rows])
+        real = next((x for x in rows if x[1]["state"] == "open"), None)
+        trial = next((x for x in rows if x[1]["state"] == "try-out"), None)
+        doc.next([real and (f"{PROG} run {real[0]} --level {real[1]['name']} --contribute "
+                            "--name \"Your Name\"", "the cheapest level that needs you"),
+                  real and (f"{PROG} show {real[0]}", "its sheet"),
+                  trial and (f"{PROG} run {trial[0]}", "first, the try-out: a few minutes")])
+        return True, {"open": [{"case": n, **{k: r[k] for k in ("name", "state", "hours",
+                                                                 "basis")}}
+                               for n, r in rows]}, doc
+    val = {n: c for n, c in cases.items() if c["kind"] != "export"}
+    exp = {n: c for n, c in cases.items() if c["kind"] == "export"}
+    doc.h("Validation cases", 2)
+    doc.table(["case", "verdict", "levels", "cheapest you can run"],
+              [[n, c["verdict"], _levels_word(c["levels"]),
+                f"{c['cheapest']} ({_hours(_cheap(c)['hours'])})" if c["cheapest"] else "—"]
+               for n, c in val.items()])
+    if exp:
+        doc.h("Export checks", 3)
+        doc.table(["check", "verdict", "levels"],
+                  [[n, c["verdict"], _levels_word(c["levels"])] for n, c in exp.items()])
+    runnable = sorted((c for c in cases.values() if c["cheapest"]),
+                      key=lambda c: _cheap(c)["hours"] or 1e9)
+    first = runnable[0]["case"] if runnable else next(iter(val), None)
+    doc.p("Every level runs here, as a try-out, or is open to volunteers: "
+          f"`{PROG} list --open` lists those.")
+    doc.next([first and (f"{PROG} show {first}", "its sheet"),
+              runnable and (f"{PROG} run {first}", "run its cheapest level"),
+              (f"{PROG} list --open", "levels open to volunteers")])
+    return True, {"cases": {n: {k: c[k] for k in ("kind", "title", "verdict", "cheapest")}
+                            | {"levels": [{k: r[k] for k in ("name", "state", "by", "hours")}
+                                          for r in c["levels"]]}
+                            for n, c in cases.items()}}, doc
+
+
+def _cheap(c: dict) -> dict:
+    return next(r for r in c["levels"] if r["name"] == c["cheapest"])
+
+
+def cmd_show(args) -> tuple[bool, dict, out.Doc]:
+    c = _case(args.case)
+    doc = out.Doc().h(f"{c['case']}: {c['title']}", 2)
+    facts = [f"verdict: **{c['verdict']}**"]
+    if c["headline"]:
+        facts.append(f"result: {c['headline']}")
+    if c["category"]:
+        facts.append(f"category: {c['category']}")
+    doc.bullets(facts)
+    if c["gates"]:
+        doc.h("Gates (fixed before any run)", 3)
+        doc.table(["quantity", "limit"], [[g["quantity"], g["limit"]] for g in c["gates"]])
+    if c["checks"]:
+        doc.h("Checks", 3).bullets(c["checks"] if isinstance(c["checks"][0], str)
+                                   else [json.dumps(x) for x in c["checks"]])
+    doc.h("Levels", 3)
+    doc.table(["level", "cells", "where", "wall time", "command"],
+              [[r["name"], r["cells"], _state_word(r),
+                (("~" if r["basis"] == "estimated" else "") + _hours(r["hours"]))
+                if r["hours"] is not None else "—",
+                out.code(f"{PROG} run {c['case']} --level {r['name']}") if r["offered"] else
+                "maintainers' driver"]
+               for r in c["levels"]], align="lrlll")
+    if c["lessons"]:
+        doc.h("What to watch", 3).bullets(
+            l if isinstance(l, str) else l.get("text", json.dumps(l)) for l in c["lessons"])
+    links = [f"`{c['rel']}/{f}`" for f in ("README.md", "RESULTS.md")
+             if (ROOT / c["rel"] / f).exists()]
+    if links:
+        doc.p("More: " + ", ".join(links) + ".")
+    opens = [r for r in c["levels"] if r["state"] == "open"]
+    steps = [c["cheapest"] and (f"{PROG} run {c['case']}", f"its cheapest level, {c['cheapest']}")]
+    if opens:
+        steps.append((f"{PROG} list --open", "levels open to volunteers"))
+    if not c["cheapest"]:
+        steps.append((f"{PROG} list", "a case you can run here"))
+    doc.next(steps)
+    return True, {k: c[k] for k in c if k != "rel"} | {"path": c["rel"]}, doc
+
+
+def _contrib_doc(ok: bool, lines: list[str], title: str) -> out.Doc:
+    doc = out.Doc().h(f"{title}: {'accepted' if ok else 'not accepted'}", 2)
+    doc.bullets(l.strip() for l in lines if l.strip() not in ("accepted", "rejected:"))
+    return doc
+
+
+def cmd_check(args) -> tuple[bool, dict, out.Doc]:
+    path = Path(args.file)
+    if not path.is_file():
+        raise CliError(f"no file {str(path)!r}", "give the .contrib.json that `run` wrote",
+                       f"{PROG} check <case>-<level>.contrib.json")
+    ok, lines = vol.check(path)
+    doc = _contrib_doc(ok, lines, path.name)
+    doc.next([(f"{PROG} list --open", "another level") if ok else
+              (f"{PROG} doctor", "check the setup, then run the level again")])
+    return ok, {"ok": ok, "report": lines}, doc
+
+
+class _Progress:
+    """The stages' own lines, to stderr, without their ``next:`` hints:
+    the front door says what comes next."""
+
+    def write(self, text: str) -> int:
+        for line in text.splitlines(keepends=True):
+            if "next:" in line:
+                line = line[:line.index("next:")].rstrip(" ;")
+                line = line + "\n" if line.strip() else ""
+            sys.stderr.write(line)
+        return len(text)
+
+    def flush(self) -> None:
+        sys.stderr.flush()
+
+
+def _stage(i: int, n: int, text: str) -> None:
+    out.progress(f"[{i}/{n}] {text}")
+
+
+def cmd_run(args) -> tuple[bool, dict, out.Doc]:
+    c = _case(args.case)
+    offered = {r["name"]: r for r in c["levels"] if r["offered"]}
+    if not offered:
+        raise CliError(f"{args.case} has no level that runs from here yet",
+                       "its levels are run by the maintainers' driver; pick a case with a "
+                       "level to run", f"{PROG} list")
+    level = args.level or c["cheapest"]
+    if level not in offered:
+        raise CliError(_unknown(f"level of {args.case}", level, sorted(offered)),
+                       f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
+    req = offered[level]["requirements"]
+    d = (Path(args.dir) if args.dir else Path("runs") / f"{args.case}-{level}").resolve()
+    n_proc = args.np or req["cores"]["value"]
+    if not args.np:
+        from hexmesh.study.openfoam import physical_cores
+        n_proc = max(1, min(n_proc, physical_cores()))
+    d.parent.mkdir(parents=True, exist_ok=True)
+    ns = argparse.Namespace
+    contrib = Path.cwd() / f"{args.case}-{level}.contrib.json"
+    out.progress(f"{args.case} {level}: about {_req_hours(req['wall_time'])} on "
+                 f"{req['cores']['value']} cores (the card's); in {d}")
+    with contextlib.redirect_stdout(_Progress()):          # the stages' own lines: progress
+        if not (d / vol.STATE).exists():
+            _stage(1, 4, "prepare: mesh, OpenFOAM case, job script")
+            runner = resolve_runner(vol.card(args.case), args.runner)
+            vol.cmd_prepare(ns(case=args.case, level=level, dir=d, mesh_only=False,
+                               runner=runner, np=n_proc, allow_version=False))
+        else:
+            _stage(1, 4, f"prepare: done before, in {d}")
+        _stage(2, 4, "run: the solver (rerun the same command to continue if stopped)")
+        vol.cmd_run(ns(dir=d, extra=[], np=n_proc))
+        _stage(3, 4, "collect: the contribution file")
+        vol.cmd_collect(ns(dir=d, extra=[], name=args.name, machine=args.machine,
+                           out=Path.cwd(), delete=not args.keep, keep=args.keep))
+        _stage(4, 4, "check: as the maintainers will")
+        ok, lines = vol.check(contrib)
+    trial = vol.is_try(args.case, level)
+    doc = _contrib_doc(ok, lines, f"{args.case} {level}")
+    doc.p(f"Contribution: `{contrib.name}`." + (" A try-out: nothing to send." if trial else ""))
+    if args.contribute and ok and not trial:
+        doc.p("Send it: attach the file to an issue labelled `volunteer-run` at "
+              "https://github.com/sigveka/hexmesh/issues.")
+    steps = [(f"{PROG} show {args.case}", "the case's sheet")]
+    if trial and ok:
+        steps.append((f"{PROG} list --open", "a level that needs volunteers"))
+    elif not args.contribute and not trial and ok:
+        steps.append((f"{PROG} run {args.case} --level {level} --contribute "
+                      "--name \"Your Name\"", "credit and the file to send"))
+    if not ok:
+        steps.insert(0, (f"{PROG} doctor", "check the setup"))
+    doc.next(steps)
+    return ok, {"case": args.case, "level": level, "ok": ok, "report": lines,
+                "contribution": contrib.name, "dir": str(d) if args.keep else None}, doc
+
+
+def cmd_dev(args) -> int:
+    """The maintainers' tools, each with its own arguments and output."""
+    rest = args.rest
+    if args.tool == "docs":
+        return vol.cmd_docs(argparse.Namespace())
+    if args.tool == "local-check":
+        spec = importlib.util.spec_from_file_location("local_check", ROOT / "tools" / "local_check.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.main(rest)
+    mod = importlib.import_module(f"validation.tools.{args.tool}")
+    return mod.main(rest) if args.tool != "summary" else mod.main()
+
+
+COMMANDS = {"doctor": cmd_doctor, "list": cmd_list, "show": cmd_show, "run": cmd_run,
+            "check": cmd_check}
+
+
+def _common(prefix: str = "") -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("--json", action="store_true", dest=f"{prefix}json",
+                   help="print the JSON envelope (also HEXMESH_OUTPUT=json)")
+    p.add_argument("--debug", action="store_true", dest=f"{prefix}debug",
+                   help="show the traceback of an error")
+    return p
+
+
+def _examples(*lines: str) -> str:
+    return "examples:\n" + "\n".join(f"  {PROG} {l}" for l in lines) + \
+        f"\n\nOn Windows (PowerShell) write `{'py' if os.name != 'nt' else 'python3'} -m " \
+        "validation` for the same."
+
+
+def parser() -> argparse.ArgumentParser:
+    raw = argparse.RawDescriptionHelpFormatter
+    ap = argparse.ArgumentParser(
+        prog=PROG, formatter_class=raw, parents=[_common("top_")],
+        description="The validation cases: does hexmesh give the right answer, and how close?",
+        epilog=_examples("doctor", "list", "run poiseuille"))
+    sub = ap.add_subparsers(dest="command", metavar="COMMAND", title="commands")
+
+    def add(name, purpose, *examples):
+        return sub.add_parser(name, help=purpose, description=purpose, parents=[_common()],
+                              formatter_class=raw, epilog=_examples(*examples))
+    add("doctor", "Check this machine can run a case: Python, NumPy, gmsh, the OpenFOAM "
+                  "runner (Docker), free disk, cores.", "doctor")
+    p = add("list", "Every case: its verdict, levels and the cheapest to run.", "list",
+            "list --open")
+    p.add_argument("--open", action="store_true", help="only the levels open to volunteers, "
+                                                       "cheapest first")
+    p = add("show", "A case's sheet: verdict, gates, levels and the command for each.",
+            "show poiseuille")
+    p.add_argument("case", help="the case, as `list` names it")
+    p = add("run", "Run a case's level: prepare, solve, collect, check.  Rerun the same "
+                   "command to continue.", "run poiseuille",
+            "run helical_pipe --level re3000_n24 --np 64 --contribute --name \"Ada L.\"")
+    p.add_argument("case", help="the case, as `list` names it")
+    p.add_argument("--level", help="the level (default: the cheapest)")
+    p.add_argument("--np", type=int, help="MPI processes (default: the level's, capped at "
+                                          "this machine's physical cores)")
+    p.add_argument("--runner", help="native, path, docker:IMAGE or apptainer:IMAGE "
+                                    "(default: found, as doctor reports)")
+    p.add_argument("--dir", help="the run directory (default: runs/<case>-<level>)")
+    p.add_argument("--keep", action="store_true", help="keep the run directory afterwards")
+    p.add_argument("--contribute", action="store_true",
+                   help="for a level open to volunteers: say where to send the file")
+    p.add_argument("--name", help="your name, for the credit")
+    p.add_argument("--machine", help="the machine, e.g. 'cluster X, 2x EPYC 7763'")
+    p = add("check", "Check a contribution file, as the maintainers will.",
+            "check poiseuille-try_np2.contrib.json")
+    p.add_argument("file", help="the .contrib.json that run wrote")
+    p = sub.add_parser("dev", help="The maintainers' tools: " + ", ".join(DEV) + ".",
+                       description="The maintainers' tools.", formatter_class=raw,
+                       epilog="tools:\n" + "\n".join(f"  {k:12s} {v}" for k, v in DEV.items()))
+    p.add_argument("tool", choices=list(DEV))
+    p.add_argument("rest", nargs=argparse.REMAINDER, help="the tool's own arguments")
+    return ap
+
+
+def _emit(payload: dict) -> None:
+    out.write(json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False, default=str)
+              + "\n")
+
+
+def _error_doc(e, command, debug: str | None) -> out.Doc:
+    doc = out.Doc().h(f"Error: {e}", 2)
+    fix = getattr(e, "fix", None) or getattr(e, "hint", None)
+    doc.bullets([f"fix: {fix}"] if fix else [])
+    if debug:
+        doc.code_block(debug)
+    else:
+        doc.p("Add `--debug` for the details.")
+    steps = [getattr(e, "command", None)]
+    if command:
+        steps.append(f"{PROG} {command} --help")
+    return doc.next(steps)
+
+
+def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    args = parser().parse_args(argv)
+    if args.command == "dev":
+        return cmd_dev(args)
+    as_json = out.json_mode(getattr(args, "json", False) or args.top_json)
+    debug = getattr(args, "debug", False) or args.top_debug
+    head = {"version": __version__, "command": args.command}
+    from hexmesh.study.definition import StudyError
+    try:
+        ok, result, doc = (COMMANDS[args.command] if args.command else cmd_start)(args)
+    except KeyboardInterrupt:
+        out.write(f"\nStopped.  Rerun the same command to continue: {PROG} "
+                  f"{' '.join(argv)}\n", sys.stderr)
+        return EXIT_STOPPED
+    except (CliError, vol.VolunteerError, StudyError) as e:
+        if as_json:
+            _emit({**head, "ok": False, "error": {"message": str(e),
+                                                   "fix": getattr(e, "fix", None)}})
+        else:
+            out.write(_error_doc(e, args.command, traceback.format_exc() if debug else None)
+                      .render(color=out.use_color(sys.stderr)), sys.stderr)
+        return EXIT_INVALID
+    except Exception as e:                                    # noqa: BLE001
+        message = f"{type(e).__name__}: {e}"
+        if as_json:
+            _emit({**head, "ok": False, "error": {"message": message, "fix": None}})
+        else:
+            err = CliError(message, "run `doctor`; if it is ready, report this with --debug's "
+                                    "output", f"{PROG} doctor")
+            out.write(_error_doc(err, args.command, traceback.format_exc() if debug else None)
+                      .render(color=out.use_color(sys.stderr)), sys.stderr)
+        return EXIT_NOT_READY
+    if as_json:
+        _emit({**head, "ok": ok, "result": result})
+    else:
+        out.write(doc.render(color=out.use_color()))
+    if ok:
+        return EXIT_OK
+    return EXIT_NOT_READY if args.command == "doctor" else EXIT_INVALID

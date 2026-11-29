@@ -1,0 +1,285 @@
+"""The validation command, ``python3 -m validation`` (decision 0061, task
+0203): the start screen, ``list``, ``show``, ``doctor``'s diagnoses, ``run``
+as stages (mocked: the real try-out is the local check's), ``check``, the
+envelope under ``--json``, and the old ``validation.volunteer`` names.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from validation import cli as vcli          # noqa: E402
+from validation import volunteer as vol     # noqa: E402
+
+P = vcli.PROG
+
+
+class _Out:
+    def __init__(self):
+        self.buffer = io.BytesIO()
+
+    def write(self, s):
+        self.buffer.write(s.encode("utf-8"))
+        return len(s)
+
+    def flush(self):
+        pass
+
+    def isatty(self):
+        return False
+
+    def text(self):
+        return self.buffer.getvalue().decode("utf-8")
+
+
+@pytest.fixture
+def run(monkeypatch):
+    monkeypatch.delenv("HEXMESH_OUTPUT", raising=False)
+
+    def go(*argv):
+        o, e = _Out(), _Out()
+        monkeypatch.setattr(sys, "stdout", o)
+        monkeypatch.setattr(sys, "stderr", e)
+        code = vcli.main([str(a) for a in argv])
+        return code, o.text(), e.text()
+    return go
+
+
+# --- the start screen and help ----------------------------------------------
+
+def test_no_arguments_gives_the_start_screen(run):
+    code, out, err = run()
+    assert code == 0 and err == ""
+    for step in ("doctor", "list", "run poiseuille"):
+        assert f"`{P} {step}`" in out
+    assert "**Next:**" in out and "py -m validation" in out
+
+
+def _helps():
+    ap = vcli.parser()
+    sub = next(a for a in ap._actions if a.dest == "command")
+    return [ap.format_help()] + [p.format_help() for p in sub.choices.values()]
+
+
+def test_help_has_examples_in_both_forms_and_no_task_numbers(run):
+    for text in _helps() + [run()[1]]:
+        assert not re.search(r"\b(task|decision)s? \d{4}", text, re.I), text
+    for text in _helps()[1:-1]:                        # every command but dev
+        assert "examples:" in text and "PowerShell" in text
+
+
+# --- list and show ----------------------------------------------------------
+
+def test_list_has_every_case_and_where_its_levels_run(run):
+    code, out, _ = run("list")
+    assert code == 0
+    for name in vcli.cases_module().found(ROOT):
+        assert f"| {name} " in out, name
+    assert "1 try-out" in out and "### Export checks" in out
+    assert f"`{P} show poiseuille`" in out             # the cheapest case first
+
+
+def test_list_open_is_cheapest_first_with_the_command(run):
+    code, out, _ = run("list", "--open")
+    rows = [l for l in out.splitlines() if l.startswith("| ") and "run it" not in l]
+    assert code == 0 and rows[0].startswith("| poiseuille ")
+    assert f"`{P} run poiseuille --level try_np2`" in rows[0]
+    nxt = out.split("**Next:**")[1]
+    assert f"`{P} run turbulent_bend --level transient_fixed_k3 --contribute" in nxt
+    assert f"`{P} run poiseuille`: first, the try-out" in nxt
+
+
+def test_show_is_the_case_sheet(run):
+    code, out, _ = run("show", "poiseuille")
+    assert code == 0 and out.startswith("## poiseuille: ")
+    assert "verdict: **accepted**" in out and "### Gates" in out
+    assert "| try_np2 " in out and "try-out" in out and "run here" in out
+    assert "`validation/poiseuille/README.md`" in out
+    assert f"`{P} run poiseuille`: its cheapest level, try_np2" in out
+
+
+def test_a_contributed_level_names_where_it_ran(run):
+    out = run("show", "helical_pipe")[1]
+    assert "contributed by" in out
+
+
+def test_an_unknown_case_suggests_the_near_one(run):
+    code, out, err = run("show", "helical")
+    assert code == 1 and out == ""
+    assert "no case 'helical'; did you mean 'helical_pipe'?" in err
+    assert f"`{P} list`" in err and "Traceback" not in err
+
+
+def test_json_gives_the_envelope(run, monkeypatch):
+    code, out, _ = run("show", "poiseuille", "--json")
+    d = json.loads(out)
+    assert code == 0 and set(d) == {"version", "command", "ok", "result"}
+    assert d["result"]["cheapest"] == "try_np2"
+    monkeypatch.setenv("HEXMESH_OUTPUT", "json")
+    assert json.loads(run("list")[1])["result"]["cases"]["poiseuille"]["verdict"] == "accepted"
+
+
+# --- doctor -----------------------------------------------------------------
+
+def _fake_run(answers):
+    def run(argv, timeout=30):
+        return answers.get(argv[1], (0, ""))
+    return run
+
+
+def _no_found_runner(monkeypatch, docker: bool):
+    monkeypatch.delenv("HEXMESH_OPENFOAM", raising=False)
+    from hexmesh.study import openfoam as of
+    monkeypatch.setattr(of, "OPENFOAM_RC", Path("/nonexistent/bashrc"))
+    which = {"docker": "/usr/bin/docker"} if docker else {}
+    monkeypatch.setattr(vol.shutil, "which", lambda name: which.get(name))
+    return lambda name: which.get(name)
+
+
+def test_doctor_without_docker_says_install_it(monkeypatch):
+    which = _no_found_runner(monkeypatch, docker=False)
+    [c] = vcli.runner_checks(which=which, run=_fake_run({}))
+    assert c["status"] == "fail" and "install Docker" in c["fix"]
+
+
+def test_doctor_with_docker_stopped_says_start_it(monkeypatch):
+    which = _no_found_runner(monkeypatch, docker=True)
+    checks = vcli.runner_checks(which=which, run=_fake_run(
+        {"info": (1, "Cannot connect to the Docker daemon. Is the docker daemon running?")}))
+    assert checks[0]["name"] == "Docker" and checks[0]["status"] == "fail"
+    assert "start Docker Desktop" in checks[0]["fix"]
+
+
+def test_doctor_with_docker_running_and_no_image_warns(monkeypatch):
+    which = _no_found_runner(monkeypatch, docker=True)
+    checks = vcli.runner_checks(which=which, run=_fake_run(
+        {"info": (0, "29.1.3"), "image": (1, "No such image")}))
+    assert [c["status"] for c in checks] == ["ok", "warn"]
+    assert "docker pull" in checks[1]["fix"]
+
+
+def test_doctor_with_the_wrong_openfoam_on_path_uses_docker(monkeypatch):
+    monkeypatch.delenv("HEXMESH_OPENFOAM", raising=False)
+    which = {"gmshToFoam": "/usr/bin/gmshToFoam", "docker": "/usr/bin/docker"}
+    monkeypatch.setattr(vol.shutil, "which", lambda name: which.get(name))
+    checks = vcli.runner_checks(which=which.get, run=_fake_run({"info": (0, "29")}),
+                                version_of=lambda spec: "v1912")
+    assert checks[0]["ok"] and "`path` has OpenFOAM v1912" in checks[0]["detail"]
+    assert "`run` uses Docker" in checks[0]["detail"]
+
+
+def test_doctor_warns_on_numpy_1(monkeypatch):
+    checks = vcli.doctor(numpy_version="1.26.4", gmsh=vcli._check("gmsh", "ok", "4.12.1"),
+                         runner=[], free_gb=10, cores=4)
+    numpy = next(c for c in checks if c["name"] == "NumPy")
+    assert numpy["status"] == "warn" and not numpy["required"]
+    assert "pip gives volunteers NumPy 2" in numpy["detail"]
+    assert 'pip install "numpy>=2"' in numpy["fix"]
+
+
+def test_doctor_not_ready_exits_2_with_the_fixes(run, monkeypatch):
+    real = vcli.doctor
+    monkeypatch.setattr(vcli, "doctor", lambda: real(
+        numpy_version="2.1.0", gmsh=vcli._check("gmsh", "ok", "4.12.1"),
+        runner=[vcli._check("Docker", "fail", "installed, but not running", "start Docker")],
+        free_gb=10, cores=4))
+    code, out, _ = run("doctor")
+    assert code == 2 and "| Docker " in out and "FAIL" in out
+    assert "**Docker**: start Docker" in out and f"`{P} doctor`: after the fixes" in out
+
+
+# --- run --------------------------------------------------------------------
+
+@pytest.fixture
+def stages(monkeypatch, tmp_path):
+    """``run``'s stages, recorded instead of run."""
+    monkeypatch.chdir(tmp_path)
+    done = []
+    monkeypatch.setattr(vcli, "resolve_runner", lambda c, given: "docker:img")
+    monkeypatch.setattr(vol, "cmd_prepare", lambda a: done.append(("prepare", a.level, a.np))
+                        or (Path(a.dir).mkdir(parents=True) or
+                            (Path(a.dir) / vol.STATE).write_text("{}", encoding="utf-8")))
+    monkeypatch.setattr(vol, "cmd_run", lambda a: done.append(("run",)) or
+                        print("finished; next: python3 -m validation.volunteer collect x"))
+    monkeypatch.setattr(vol, "cmd_collect", lambda a: done.append(("collect", a.delete)))
+    monkeypatch.setattr(vol, "check", lambda p: (True, ["poiseuille try_np2: OpenFOAM v2406",
+                                                        "a try-out: nothing is stored",
+                                                        "accepted"]))
+    return done
+
+
+def test_run_takes_the_cheapest_level_and_ends_with_the_verdict(run, stages):
+    code, out, err = run("run", "poiseuille", "--np", "2")
+    assert code == 0
+    assert stages == [("prepare", "try_np2", 2), ("run",), ("collect", True)]
+    assert out.startswith("## poiseuille try_np2: accepted")
+    assert "A try-out: nothing to send." in out and f"`{P} list --open`" in out
+    assert "[1/4] prepare" in err and "[4/4] check" in err
+    assert "next: python3 -m validation.volunteer" not in err + out     # the old hints
+
+
+def test_run_resumes_a_prepared_level(run, stages, tmp_path):
+    d = tmp_path / "runs" / "poiseuille-try_np2"
+    d.mkdir(parents=True)
+    (d / vol.STATE).write_text("{}", encoding="utf-8")
+    code, _, err = run("run", "poiseuille")
+    assert code == 0 and stages[0] == ("run",) and "prepare: done before" in err
+
+
+def test_ctrl_c_says_rerun_the_same_command(run, stages, monkeypatch):
+    def stop(a):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(vol, "cmd_run", stop)
+    code, _, err = run("run", "poiseuille")
+    assert code == 130 and f"Rerun the same command to continue: {P} run poiseuille" in err
+
+
+def test_run_on_a_case_without_runnable_levels(run):
+    code, _, err = run("run", "heated_pipe")
+    assert code == 1 and "has no level that runs from here yet" in err
+
+
+def test_run_an_unknown_level(run):
+    code, _, err = run("run", "poiseuille", "--level", "nope")
+    assert code == 1 and f"`{P} show poiseuille`" in err
+
+
+# --- check, dev and the old names -------------------------------------------
+
+def test_check_a_missing_file(run):
+    code, _, err = run("check", "missing.contrib.json")
+    assert code == 1 and "no file 'missing.contrib.json'" in err
+
+
+def test_dev_holds_the_maintainers_tools():
+    sub = next(a for a in vcli.parser()._actions if a.dest == "command")
+    tool = next(a for a in sub.choices["dev"]._actions if a.dest == "tool")
+    assert list(tool.choices) == ["docs", "recheck", "plots", "summary", "local-check"]
+
+
+def test_the_old_volunteer_names_say_the_new_command(capsys):
+    assert vol.main(["list"]) == 0
+    assert "`python3 -m validation list --open`" in capsys.readouterr().err
+    assert set(vol.NEW_NAMES) == {"list", "info", "check", "docs"}   # not prepare, run, collect
+
+
+def test_every_command_has_its_envelope(run, monkeypatch, stages):
+    real = vcli.doctor
+    monkeypatch.setattr(vcli, "doctor", lambda: real(
+        numpy_version="2.1.0", gmsh=vcli._check("gmsh", "ok", "4.12.1"), runner=[],
+        free_gb=10, cores=4))
+    for argv, ok in ((["doctor"], True), (["list", "--open"], True), (["show", "poiseuille"], True),
+                     (["run", "poiseuille"], True), (["check", "nope.json"], False), ([], True)):
+        d = json.loads(run(*argv, "--json")[1])
+        assert d["ok"] is ok and set(d) == {"version", "command", "ok",
+                                            "result" if ok else "error"}, argv

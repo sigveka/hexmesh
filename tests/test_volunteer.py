@@ -161,9 +161,12 @@ def no_runner(monkeypatch):
 
 
 def _cli(capsys, *argv) -> tuple[int, str]:
+    """The exit code and stderr, without the notice the old names print
+    (decision 0061; tested in test_validation_cli)."""
     code = vol.main([str(a) for a in argv])
     out = capsys.readouterr()
-    return code, out.err.strip()
+    return code, "\n".join(l for l in out.err.strip().splitlines()
+                            if not l.startswith("note: the validation command is now"))
 
 
 @pytest.mark.parametrize("argv, says", [

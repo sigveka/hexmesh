@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+**The validation cases have one front door: `python3 -m validation`**
+(`py -m validation` on Windows; task 0203, decision 0061).  In a
+checkout:
+- `python3 -m validation` shows where to start;
+- `doctor` checks Python, NumPy (a warning on NumPy 1, since pip gives
+  volunteers NumPy 2), gmsh, the OpenFOAM runner, free disk and cores,
+  each problem with its fix.  It tells a stopped Docker from a missing
+  one, and an OpenFOAM of the wrong version from none;
+- `list` shows every case, its verdict and where each level runs (here,
+  try-out, open to volunteers, contributed by whom); `list --open` shows
+  the levels open to volunteers, cheapest first;
+- `show <case>` shows a case's sheet: verdict, gates, levels, the command
+  for each;
+- `run <case>` runs the cheapest level (`--level`, `--np`, `--contribute`)
+  as stages, resumes when rerun, and ends with the verdict.  When the
+  OpenFOAM it finds is the wrong version, it uses Docker with the
+  card's image;
+- `check <file>` checks a contribution; `dev` holds the maintainers'
+  tools (`docs`, `recheck`, `plots`, `summary`, `local-check`).
+
+Output is Markdown with a **Next:** block, as for `hexmesh`; `--json`
+gives the envelope.  `python3 -m validation.volunteer …` keeps working,
+and its `list`, `info`, `check` and `docs` name the new command.
+`VOLUNTEERS.md` opens with the help-wanted table of open levels.  Its
+step-by-step guide keeps the tagged release's commands, which work in a
+clone of that tag.
+
 **Breaking: the CLI prints Markdown for people by default; pass `--json`
 (or `HEXMESH_OUTPUT=json`) for the envelope** (task 0204, decision
 0061).  Scripts and agents that read `hexmesh`'s stdout as JSON must add

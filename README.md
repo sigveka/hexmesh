@@ -427,8 +427,8 @@ or `pip install -e ".[study]"` from a clone):
 > every command from the clone to the checked result, for Linux, macOS
 > and Windows, with what each prints.  Its try-out takes about a minute.
 
-The validation cases, and `validation.volunteer` for
-[volunteer runs](validation/VOLUNTEERS.md), are **not in the
+The validation cases, and the levels
+[open to volunteers](validation/VOLUNTEERS.md), are **not in the
 package**.  They are 12 MB of case drivers, reference data and results
 in the repository's `validation/` folder.  A volunteer's mesh is also
 checked against the exact code of a tagged release.  So this setup needs
@@ -439,15 +439,14 @@ with `ModuleNotFoundError: No module named 'validation'`.
 ```bash
 git clone https://github.com/sigveka/hexmesh && cd hexmesh
 #   to volunteer: git clone --branch <tag> …, the tag the case's card names
-#   (python3 -m validation.volunteer list prints the whole line)
+#   (python3 -m validation show <case> prints the whole line)
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .              # hexmesh from this clone, with gmsh, numpy, scipy
 ```
 
 **You get** everything in [Use hexmesh](#use-hexmesh), from the clone,
-plus the cases' drivers (`validation/<case>/run.py`), the tools
-(`python3 -m validation.tools.recheck`, `…plots`) and the volunteer
-command (`python3 -m validation.volunteer`).  **You also need
+plus the cases and their one front door, `python3 -m validation`
+(`py -m validation` on Windows).  **You also need
 OpenFOAM v2406.**  The easiest way is
 [Docker](https://docs.docker.com/get-started/get-docker/): the image
 downloads itself on the first run (about 1.5 GB).  Apptainer and an
@@ -456,21 +455,20 @@ installed OpenFOAM work too ([validation/README.md](validation/README.md#what-yo
 **Check it works**, from the clone's top folder:
 
 ```bash
-python3 -m validation.volunteer list      # the volunteer cases: no OpenFOAM needed
-python3 validation/poiseuille/run.py --levels coarse --no-trend \
-    --openfoam docker:opencfd/openfoam-default:2406 --json check.json
+python3 -m validation                    # where to start
+python3 -m validation doctor             # Python, NumPy, gmsh, Docker, disk: each problem with its fix
+python3 -m validation run poiseuille     # the try-out: about 30 s once the image is downloaded
 ```
 
-The first command lists each volunteer case, with what it costs and the
-`prepare` command to copy.  The second meshes and solves the coarsest
-Poiseuille pipe with OpenFOAM in Docker: about 15 s once the image is
-downloaded.  It prints a table whose `e(Δp), circle` column is about
-+0.45 %.  `--json check.json` keeps the stored results untouched.
-Delete `check.json` afterwards.
+`run` meshes and solves the coarse Poiseuille pipe with OpenFOAM in
+Docker on 2 processes, checks the result as the maintainers would, and
+ends with the verdict and what to do next.  Rerun the same command to
+continue after a stop.  `python3 -m validation list` shows every case,
+and `show <case>` its sheet.
 
 **Windows:**
-- The volunteer's `job.sh` needs bash.  Run the same step with
-  `python -m validation.volunteer run run\` in its place.
+- Write `py -m validation` for `python3 -m validation`.  On a cluster,
+  a level's `job.sh` needs bash; on Windows, `run` does the same.
 - Set a runner for every case with `$env:HEXMESH_OPENFOAM = "docker:opencfd/openfoam-default:2406"`
   (PowerShell's form of `export HEXMESH_OPENFOAM=…`).
 - Start the Docker engine first (Docker Desktop, or Rancher Desktop

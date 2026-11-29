@@ -11,6 +11,21 @@ The gallery's [Validation page](../docs/gallery/VALIDATION.md) shows
 every case with its mesh and verdict, and which hexmesh features each one
 covers.  This page is about running them yourself.
 
+**Start here**, from the repository root (`py -m validation` on Windows):
+
+```bash
+python3 -m validation                    # where to start
+python3 -m validation doctor             # is this machine ready? each problem with its fix
+python3 -m validation list               # every case: verdict, levels, the cheapest to run
+python3 -m validation show <case>        # a case's sheet: gates, levels, the command for each
+python3 -m validation run poiseuille     # the try-out; run <case> --level L for another level
+```
+
+Each command ends with what to do next.  A case has levels, and each
+level runs here (by the maintainers), as a try-out, or is open to
+volunteers (`list --open`).  The drivers' own options below are the
+maintainers' tools.
+
 **Contents:** [What you need](#what-you-need) ·
 [The cases](#the-cases) · [Running a case](#running-a-case) ·
 [Reading the results](#reading-the-results) ·
@@ -111,8 +126,8 @@ and the environment it ran in (date, hexmesh commit, gmsh, OpenFOAM,
 runner), taken when the run started.  Then:
 
 ```bash
-python3 -m validation.tools.recheck poiseuille   # the verdict table, from results.json
-python3 -m validation.tools.plots poiseuille     # the graphs in RESULTS.md and the gallery
+python3 -m validation dev recheck poiseuille   # the verdict table, from results.json
+python3 -m validation dev plots poiseuille     # the graphs in RESULTS.md and the gallery
 ```
 
 `recheck` prints one row per gate:
@@ -156,9 +171,15 @@ date and names the command that refreshes it.
 From the repository root, with no OpenFOAM and no gmsh:
 
 ```bash
-python3 -m validation.tools.recheck [case …]   # the gates, recomputed from results.json
-python3 -m validation.tools.plots [case …]     # figure.png, img/*.png and RESULTS.md's graphs
+python3 -m validation dev recheck [case …]   # the gates, recomputed from results.json
+python3 -m validation dev plots [case …]     # figure.png, img/*.png and RESULTS.md's graphs
+python3 -m validation dev summary            # the summary the manifest reports
+python3 -m validation dev docs               # regenerate VOLUNTEERS.md
+python3 -m validation dev local-check        # what CI doesn't run (tools/local_check.py)
 ```
+
+The old module paths (`python3 -m validation.tools.recheck`, …) keep
+working.
 
 Regenerate the graphs whenever a case's `results.json` changes, then
 commit them, and rebuild the gallery's text:
