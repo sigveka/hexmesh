@@ -63,9 +63,12 @@ def saved():
         yield
     finally:
         ends, kind, loops, discarded, in_build = state
-        _ends.clear(), _ends.update(ends)
-        _kind.clear(), _kind.update(kind)
-        _loops.clear(), _loops.update(loops)
+        _ends.clear()
+        _ends.update(ends)
+        _kind.clear()
+        _kind.update(kind)
+        _loops.clear()
+        _loops.update(loops)
         _discarded[:] = discarded
 
 

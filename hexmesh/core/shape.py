@@ -96,7 +96,7 @@ from typing import Protocol, runtime_checkable
 
 import numpy as np
 
-from ..errors import InternalError, SpecError
+from ..errors import InternalError, SpecError, required
 from .params import param
 
 
@@ -183,7 +183,7 @@ class CircleShape:
             raise SpecError("give a CircleShape n_arc or arcs, not both",
                             code="arcs_with_n_arc", where={"field": "arcs"}, value=self.n_arc,
                             hint="leave out n_arc: arcs carries every arc's count")
-        arcs = tuple(self.arcs)
+        arcs = tuple(required(self.arcs, "CircleShape.arcs (_set_arcs runs when given)"))
         if len(arcs) != 4 or not all(isinstance(n, int) and not isinstance(n, bool)
                                      for n in arcs):
             raise SpecError(f"arcs must be four whole counts, one per quadrant arc, got "
@@ -202,7 +202,11 @@ class CircleShape:
     @property
     def side_counts(self) -> tuple[int, int, int, int]:
         """Divisions of each quadrant arc, corner *k* → *k* + 1."""
-        return self.arcs if self.arcs is not None else (self.n_arc,) * 4
+        if self.arcs is not None:
+            a = self.arcs
+            return a[0], a[1], a[2], a[3]
+        n = required(self.n_arc, "CircleShape.n_arc (arcs or n_arc, after __post_init__)")
+        return n, n, n, n
 
     @property
     def max_extent(self) -> float:
@@ -223,7 +227,7 @@ class CircleShape:
     def angular_counts(self) -> dict[str, int]:
         if self.arcs is not None:       # opposite arcs equal, or PipeSpec rejects it
             return {"n_width": self.arcs[0], "n_height": self.arcs[1]}
-        return {"n_arc": self.n_arc}
+        return {"n_arc": required(self.n_arc, "CircleShape.n_arc (arcs or n_arc)")}
 
     # -- outline protocol (decision 0026) ---------------------------------
 
@@ -509,6 +513,37 @@ def outline(shape, k: int, s) -> np.ndarray:
     raise InternalError(f"no outline for {type(shape).__name__}")
 
 
+def as_outline(shape: Shape, what: str) -> CircleShape | RectShape:
+    """*shape* as a layer outline, a :class:`CircleShape` or
+    :class:`RectShape`, as the caller's invariant says (a ``BlendShape`` is
+    only ever a station's): an :class:`InternalError` naming *what* if it
+    isn't.  What only outlines have (``grown``, ``to_dict``) is read through
+    it (task 0211)."""
+    if not isinstance(shape, (CircleShape, RectShape)):
+        raise InternalError(f"{what}: expected a CircleShape or RectShape, "
+                            f"got {type(shape).__name__}")
+    return shape
+
+
+def as_circle(shape: Shape, what: str) -> CircleShape:
+    """*shape* as the :class:`CircleShape` the caller's invariant says it
+    is (a pipe tee's main, after ``circle_radius`` checked it): an
+    :class:`InternalError` naming *what* if it isn't (task 0211)."""
+    if not isinstance(shape, CircleShape):
+        raise InternalError(f"{what}: expected a CircleShape, got {type(shape).__name__}")
+    return shape
+
+
+def as_rect(shape: Shape, what: str) -> RectShape:
+    """*shape* as the :class:`RectShape` the caller's invariant says it is
+    (an H core, decision 0036; a duct's main): an :class:`InternalError`
+    naming *what* if it isn't.  The typed form of that invariant (task
+    0211)."""
+    if not isinstance(shape, RectShape):
+        raise InternalError(f"{what}: expected a RectShape, got {type(shape).__name__}")
+    return shape
+
+
 @dataclass(frozen=True)
 class BlendShape:
     """Station shape of a ``Transition`` (task 0029): the fraction *u* of
@@ -526,8 +561,8 @@ class BlendShape:
     ones are the layout's, ``sections.oh.outline``).
     """
 
-    inlet:  object
-    outlet: object
+    inlet:  CircleShape | RectShape
+    outlet: CircleShape | RectShape
     u:      float
     corners_in:  tuple | None = None
     corners_out: tuple | None = None
@@ -588,7 +623,8 @@ class BlendShape:
         """Point(s) at fraction *s* along outer side *k* (corner k → k+1)."""
         if self.corners_in is None:
             return self.outline(k, s)
-        ci, co = self.corners_in, self.corners_out
+        ci = self.corners_in
+        co = required(self.corners_out, "BlendShape.corners_out (given with corners_in)")
         j = (k + 1) % len(ci)
         a = self.inlet.side(np.asarray(ci[k]), np.asarray(ci[j]), s)
         b = self.outlet.side(np.asarray(co[k]), np.asarray(co[j]), s)

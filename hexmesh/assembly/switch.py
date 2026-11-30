@@ -62,6 +62,7 @@ import numpy as np
 from .errors import AssemblyError
 from ..core.grading import bump
 from ..core.params import param
+from ..core.shape import as_outline, as_rect
 from ..core.spec import PipeSpec
 from ..sections import h, layout_of, oh
 from . import limits
@@ -81,7 +82,8 @@ def wall_shift(o_spec: PipeSpec, h_spec: PipeSpec) -> float:
         fo, fh = bump(n, o_spec.arc_bump), h.side_fractions(h_spec, k)
         for o, c in zip(h_spec.outlines, corners):
             a, b = c[k], c[(k + 1) % 4]
-            d = o.side(a, b, fo) - o.side(a, b, fh)
+            ol = as_outline(o, "Switch: an H stack's outline")
+            d = ol.side(a, b, fo) - ol.side(a, b, fh)
             out = max(out, float(np.max(np.linalg.norm(d, axis=-1))))
     return out
 
@@ -90,7 +92,7 @@ def min_length(o_spec: PipeSpec, h_spec: PipeSpec) -> tuple[float, float, float]
     """(shortest switch length, ring thickness t, Δ_max) between the two
     faces (pure): ``max(SWITCH_MIN_LENGTH · t, Δ_max / SWITCH_MAX_SHEAR,
     t + Δ_max / SWITCH_MAX_CORE_SHEAR)``."""
-    sh = h_spec.core_shape
+    sh = as_rect(h_spec.core_shape, "Switch: the H face's core")
     t = oh.ring_thickness(sh.half_w, sh.half_h)
     d = wall_shift(o_spec, h_spec)
     if not d:
@@ -175,7 +177,7 @@ class Switch:
             raise AssemblyError("Switch from an H inlet needs outlet= (the O-H spec, "
                                 "with its n_radial)",
                                 code="switch_needs_outlet", where={"field": "outlet"})
-        sh = spec.core_shape
+        sh = as_rect(spec.core_shape, "Switch: the inlet's core (_check_rectangle passed)")
         out = PipeSpec(n_width=sh.n_width, n_height=sh.n_height, arc_bump=spec.arc_bump,
                        rot=spec.rot).core(spec.layer_names[0], shape=sh, layout="h")
         for s in spec.shells:
@@ -197,7 +199,7 @@ class Switch:
         return (spec, out) if spec.layout == "oh" else (out, spec)
 
     def cap_depth(self, spec: PipeSpec) -> float:
-        sh = spec.core_shape
+        sh = as_rect(spec.core_shape, "Switch: the core")
         return oh.ring_thickness(sh.half_w, sh.half_h)
 
     # -- checks (pure) --------------------------------------------------
@@ -219,7 +221,8 @@ class Switch:
                                 f"{spec.layout!r} at the inlet and {out.layout!r} at the outlet",
                                 code="switch_needs_oh_and_h", where={"field": "outlet"},
                                 value=out.layout, limit="the other layout")
-        a, b = spec.core_shape, out.core_shape
+        a = as_rect(spec.core_shape, "Switch: the inlet's core (_check_rectangle passed)")
+        b = as_rect(out.core_shape, "Switch: the outlet's core (_check_rectangle passed)")
         if (a.half_w, a.half_h) != (b.half_w, b.half_h) or spec.rot != out.rot:
             raise AssemblyError("Switch keeps the rectangle: the outlet's half_w, half_h and rot "
                                 "must be the inlet's (use Reducer or Transition to change them)",

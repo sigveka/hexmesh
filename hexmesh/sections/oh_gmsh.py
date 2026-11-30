@@ -43,14 +43,14 @@ from .. import _occ
 from dataclasses import dataclass, field
 
 from ..core.cross_section import CrossSection, BoundaryType
-from ..core.shape import CircleShape, RectShape
+from ..core.shape import CircleShape, RectShape, as_outline
 from . import oh
 from ._gmsh_helpers import (
     add_point, add_conic_arc, add_line, add_line_loop, add_surface,
     plane, set_transfinite_curve, set_transfinite_line, set_transfinite_line_bump,
     set_transfinite_surface, set_recombine_surface,
 )
-from ..errors import InternalError, SpecError
+from ..errors import InternalError, SpecError, required
 
 # Interior samples per spline curve; the spline through them stands for the
 # station shape (one axial layer per slab, so no surface carries nodes).
@@ -163,7 +163,8 @@ def build_oh_circle(
 
     set_transfinite_line([r1, r2, r3, r4], n_radial, radial_grading)
     if shape.arcs is None:
-        set_transfinite_line_bump([a1, a2, a3, a4, a5, a6, a7, a8], shape.n_arc, arc_bump)
+        set_transfinite_line_bump([a1, a2, a3, a4, a5, a6, a7, a8],
+                                  required(shape.n_arc, "a uniform circle's n_arc"), arc_bump)
     else:                                  # each arc its own count (task 0147)
         for k, pair in enumerate(([a1, a2], [a3, a4], [a5, a6], [a7, a8])):
             set_transfinite_line_bump(pair, shape.side_count(k, 4), arc_bump)
@@ -251,6 +252,8 @@ def build_oh_split(
     center = add_point(cx, cy, cz)
     O = [add_point(*xyz(p)) for p in outer]
     I = [add_point(*xyz(p)) for p in inner]
+    out_c: list | None
+    in_c: list | None
     if kind == "arc":
         c_xyz = (cx, cy, cz)
         out_c = [(center, c_xyz)] * 4
@@ -457,7 +460,8 @@ def build_annulus(
     if dR <= 0:
         raise SpecError(f"dR must be positive, got {dR!r}", code="size_not_positive",
                         where={"field": "dR"}, value=dR, limit={"min_exclusive": 0})
-    return build_ring(inner, inner.shape.grown(dR), n_radial, radial_grading, arc_bump, rot, stretch)
+    outline = as_outline(inner.shape, "build_annulus: the inner layer's outline").grown(dR)
+    return build_ring(inner, outline, n_radial, radial_grading, arc_bump, rot, stretch)
 
 
 def _ring_sides(outer, corners: list[int], center: int, xyz, rot: float, stretch,
@@ -514,15 +518,17 @@ def build_ring(
     """
     n = inner.n_outer          # 4 or 8
     cx, cy, cz = inner.cx, inner.cy, inner.cz
-    center = getattr(inner, "center", 0) or center     # reuse — no new centre point
+    center = required(getattr(inner, "center", 0) or center,   # reuse — no new centre point
+                      "build_ring: a centre point (the inner layer's, or given)")
     si = inner.outer_points     # n inner corner tags
     ia = inner.outer_curves     # n inner side tags (CCW, k → k+1)
     xyz = plane(cx, cy, cz, inner.h_axis, inner.v_axis, stretch)
 
     # The inner corners' directions, as the inner layer recorded them (rot
     # included); the default layout for CrossSections made by hand in tests.
-    if getattr(inner, "corner_angles", None):
-        angles = list(inner.corner_angles)
+    recorded = getattr(inner, "corner_angles", None)   # an H core's is set by build_face
+    if recorded:
+        angles = list(recorded)
     else:
         angles = [d + rot for d in oh.core_directions(CircleShape(1.0, n_arc=4), n)]
     corners, angles_out = oh.ring_corners(outer, angles, rot)
@@ -753,19 +759,19 @@ def place_partition_nodes(faces, stage: int) -> list[tuple[object, np.ndarray, n
             put(msh.getNodes(0, core.center)[0][0], G[hu, hv], 0, 0, edge_len(G))
         else:                           # the sub-patch interiors
             for surfs, g in grids:
-                pts = g[1:-1, 1:-1].reshape(-1, 3)
+                interior = g[1:-1, 1:-1].reshape(-1, 3)
                 h = edge_len(g)
                 for s in surfs:
                     tags, x, _ = msh.getNodes(2, s, includeBoundary=False)
                     x = x.reshape(-1, 3)
                     if not len(x):          # one cell across: no interior nodes
                         continue
-                    d = np.linalg.norm(x[:, None, :] - pts[None, :, :], axis=2)
+                    d = np.linalg.norm(x[:, None, :] - interior[None, :, :], axis=2)
                     near = d.argmin(axis=1)
-                    if d[np.arange(len(x)), near].max() > 0.25 * h:
+                    if np.max(d[np.arange(len(x)), near]) > 0.25 * h:
                         raise InternalError(f"partitioned face: surface {s}'s nodes are not "
                                             f"on the 4-corner grid (task 0088)")
                     for tag, i in zip(tags, near):
-                        put(tag, pts[i], 2, s, h)
+                        put(tag, interior[i], 2, s, h)
         out.append((face, np.array(moves), np.array(spacing)))
     return out

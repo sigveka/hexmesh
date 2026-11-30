@@ -66,11 +66,12 @@ import math
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from ..core.spec import PipeSpec
-from ..errors import InternalError
+from ..errors import InternalError, required
 from .blocks import ArcAbout, BlockLayout, LayoutError, Spline, face_patches, face_vertices
 from .errors import AssemblyError
 from .interface import Frame, outer_radius, rolled
@@ -83,6 +84,9 @@ from .limits import (EQUAL_LATERAL_ANGLE_MIN, EQUAL_TEE_N_ARC_CLEAN, PREDICTED_S
 #: see this fall, so validate() reads it here: measured values only.
 _MEASURED_SJ = {8: 0.511, 16: 0.399, 24: 0.353, 32: 0.330, 48: 0.305, 64: 0.293}
 from .projection import Tube, TubeUnion
+
+if TYPE_CHECKING:                       # tee.py imports this module
+    from .tee import Tee
 
 _SIDES = [(i, s) for i in range(3) for s in (1, -1)]          # (axis, sign)
 _PERMS = None                                                 # assignments, built on first use
@@ -200,7 +204,7 @@ class CubeTee:
     (``Tee`` delegates here when the branch is as wide as the main).
     *hub* and *station* override :func:`shape` (measurements only)."""
 
-    tee: object
+    tee: Tee
     hub: float | None = None
     station: float | None = None
 
@@ -269,7 +273,7 @@ class CubeTee:
             others = [tubes["E"]] if p != "E" else [tubes["B"]]
             sc = 0.0
             while sc < 20 * R:
-                if min(float((t.distance(o + sc * d + ring) - t.radius).min())
+                if min(float(np.min(t.distance(o + sc * d + ring) - t.radius))
                        for t in others) > 0.02 * R:
                     break
                 sc += 0.01 * R
@@ -302,12 +306,12 @@ class CubeTee:
                 hint="equal laterals aren't supported yet; a reduced branch "
                      "(branch_radius <= TEE_MAX_RATIO R) builds at this angle")
         run, branch = self.run_needed(spec)
-        if tee.run_length <= run:
+        if required(tee.run_length, "Tee.run_length (Tee.check requires it)") <= run:
             raise AssemblyError(f"run_length must exceed the equal tee's stations {run:.4g}",
                                 code="run_length_too_short", where={"field": "run_length"},
                                 value=tee.run_length, limit={"min_exclusive": run},
                                 hint=f"run_length > {run:.4g}, or run_length=None to resolve it")
-        if tee.branch_length <= branch:
+        if required(tee.branch_length, "Tee.branch_length (required at construction)") <= branch:
             raise AssemblyError(f"branch_length must exceed the equal tee's branch station "
                                 f"{branch:.4g}",
                                 code="branch_length_too_short", where={"field": "branch_length"},
@@ -368,8 +372,8 @@ class CubeTee:
             for lvl in (0, *levels):
                 for k in range(4):
                     lay.edge((p, lvl, k), ("S" + p, lvl, k), divisions=counts[p])
-            for mat, cyc in face_patches(p, spec):
-                lay.block(list(cyc) + [("S" + p, lv, k) for (_, lv, k) in cyc], mat)
+            for mat, patch in face_patches(p, spec):
+                lay.block(list(patch) + [("S" + p, lv, k) for (_, lv, k) in patch], mat)
 
         for c in signs:
             lay.vertex(("F", 0, c), o + hub * (C[(1, c)] - o))
@@ -400,9 +404,9 @@ class CubeTee:
             j, k = (i + 1) % 3, (i + 2) % 3
             cyc = []
             for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
-                c = [0, 0, 0]
-                c[i], c[j], c[k] = s, a, b
-                cyc.append(tuple(c))
+                xyz = [0, 0, 0]
+                xyz[i], xyz[j], xyz[k] = s, a, b
+                cyc.append(tuple(xyz))
             for l in levels:                       # the side's cube edges on the wall
                 for m in range(4):
                     c0, c1 = cyc[m], cyc[(m + 1) % 4]
@@ -411,16 +415,16 @@ class CubeTee:
                     drawn.add((l, frozenset((c0, c1))))
                     lay.edge(Cv(c0, l), Cv(c1, l),
                              on_wall([C[(l, c0)] + f * (C[(l, c1)] - C[(l, c0)]) for f in frac], l))
-            p = port_of.get((i, s))
-            if p is None:                          # a wall side: one block, and its shells
+            port = port_of.get((i, s))
+            if port is None:                          # a wall side: one block, and its shells
                 lay.block([F(c) for c in cyc] + [Cv(c, 1) for c in cyc], fluid)
                 for l, mat in zip(levels[1:], names[1:]):
                     lay.block([Cv(c, l - 1) for c in cyc] + [Cv(c, l) for c in cyc], mat)
                 continue
-            d = rays[p]
+            d = rays[port]
             # pair the side's corners with the station's, in the same turn about d
-            sp = "S" + p
-            centre = o + st[p] * d
+            sp = "S" + port
+            centre = o + st[port] * d
             ref = lay.coords[(sp, 1, 0)] - centre
             ref2 = np.cross(d, ref)
             ang = lambda v: math.atan2(float(v @ ref2), float(v @ ref)) % (2 * math.pi)

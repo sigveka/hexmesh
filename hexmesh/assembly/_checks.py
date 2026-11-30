@@ -43,7 +43,7 @@ def _require_session() -> None:
                                  "one with `with Session(...):`")
 
 
-def _check_projection(asm, moved: dict[int, tuple[np.ndarray, np.ndarray]]) -> None:
+def _check_projection(asm, moved: dict[int, tuple[np.ndarray, ...]]) -> None:
     """Record each projected fitting's largest move (absolute, and in
     local wall radii) and, after volume meshing, its cells' min corner
     scaled Jacobian (its cells and its neighbours'), in
@@ -106,12 +106,12 @@ def _check_second_order(asm) -> None:
                 t = int(t)
                 props = msh.getElementProperties(t)
                 gauss, _ = msh.getIntegrationPoints(t, "Gauss4")
-                worst = None
+                lows = []           # per element, at the nodes and the Gauss points
                 for local in (np.asarray(props[4]), gauss):
                     _, det, _ = msh.getJacobians(t, local, tag=v)
-                    det = det.reshape(len(tags), -1).min(axis=1)
-                    worst = det if worst is None else np.minimum(worst, det)
-                bad += int((worst <= 0).sum())
+                    lows.append(det.reshape(len(tags), -1).min(axis=1))
+                worst = np.minimum(*lows)
+                bad += int(np.count_nonzero(worst <= 0))
                 total += len(tags)
         if bad:
             raise AssemblyError(

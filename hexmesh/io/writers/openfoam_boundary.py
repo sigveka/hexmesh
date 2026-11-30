@@ -45,7 +45,7 @@ import tempfile
 import warnings
 from pathlib import Path
 
-from ...errors import HexmeshError, HexmeshWarning, ReaderError
+from ...errors import HexmeshError, HexmeshWarning, ReaderError, required
 
 FORMAT = 1
 ROLES = ("volume", "open_end", "wall", "interface")
@@ -157,7 +157,7 @@ def _as_wall(body: str) -> str:
             body = (body[:g.start("n")] + f"{len(items)}({' '.join(items)})"
                     + body[g.end():])
     else:
-        m = _TYPE.search(body)
+        m = required(_TYPE.search(body), "the entry's type line (found above)")
         line_end = body.index("\n", m.end()) + 1 if "\n" in body[m.end():] else len(body)
         # keep the value column of the 'type' line (OpenFOAM pads keywords to 16)
         gap = " " * max(1, len("type") + len(m.group("gap")) - len("inGroups"))
@@ -220,7 +220,7 @@ def apply_boundary_roles(case_dir, roles, region: str | None = None) -> list[str
     return retyped
 
 
-def apply_boundary_roles_to_regions(case_dir, roles) -> dict[str, list[str]]:
+def apply_boundary_roles_to_regions(case_dir, roles) -> dict[str | None, list[str]]:
     """:func:`apply_boundary_roles` for every region under ``constant/``.
 
     After ``splitMeshRegions`` that is each ``constant/<region>``; for an

@@ -29,6 +29,8 @@ assembly is conformal by construction (DESIGN.md P2).
 
 from __future__ import annotations
 
+from typing import Literal
+
 from . import _gmsh
 from ._gmsh import gmsh
 
@@ -67,7 +69,7 @@ class Session:
         _gmsh.sessions.append(self)
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
+    def __exit__(self, exc_type, exc_val, exc_tb) -> Literal[False]:
         _gmsh.sessions.remove(self)
         for m in list(_gmsh.open_meshes):
             if m._session is self:

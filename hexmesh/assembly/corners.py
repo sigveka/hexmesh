@@ -39,6 +39,7 @@ from ..core.spec import PipeSpec
 from ..sections import oh
 from .interface import Frame
 from ..errors import InternalError
+from ..sections.oh_gmsh import OHCrossSection
 
 
 def curve_endpoints(curve: int) -> tuple[int, int]:
@@ -130,8 +131,17 @@ def canonical_geom(cs: CrossSection) -> dict:
               'ic': [_oriented(c, ip[k], ip[(k + 1) % n]) for k, c in enumerate(e["ic"])],
               'rc': [_oriented(c, ip[k], op[k]) for k, c in enumerate(e["rc"])]}
     if "cut" in e:          # a partitioned core: centre → odd inner corner (task 0088)
-        g['cut'] = [_oriented(c, cs.center, ip[k]) if c else 0 for k, c in enumerate(e["cut"])]
+        centre = _oh(cs).center
+        g['cut'] = [_oriented(c, centre, ip[k]) if c else 0 for k, c in enumerate(e["cut"])]
     return g
+
+
+def _oh(cs: CrossSection) -> OHCrossSection:
+    """*cs* as the O-H face it must be here (an inner boundary, corner
+    lines, maybe a centre)."""
+    if not isinstance(cs, OHCrossSection):
+        raise InternalError(f"an O-H face was expected, got a {type(cs).__name__}")
+    return cs
 
 
 def side_counts(cs: CrossSection) -> tuple[int, ...]:
@@ -190,7 +200,7 @@ def connect_layer(in_cs: CrossSection, out_cs: CrossSection, n_layers: int,
     in_core = list(in_cs.surfaces[:off])
     out_core = [out_cs.surfaces[(c + offset * off // n) % off] for c in range(off)]
     return connect_aligned(
-        in_cs, out_cs, g_in, g_out, in_quads, out_quads, n_layers,
+        _oh(in_cs), _oh(out_cs), g_in, g_out, in_quads, out_quads, n_layers,
         in_core=in_core, out_core=out_core, **kwargs,
     )
 
@@ -227,8 +237,8 @@ def connect_patch(in_cs: CrossSection, out_cs: CrossSection, g_in: dict, g_out: 
 
 
 def connect_aligned(
-    in_cs:    CrossSection,
-    out_cs:   CrossSection,
+    in_cs:    OHCrossSection,
+    out_cs:   OHCrossSection,
     g_in:     dict,
     g_out:    dict,
     in_quad_surfs:  "list[int]",
@@ -241,7 +251,7 @@ def connect_aligned(
     side_surface: "Callable[[int], int] | None" = None,
     in_core: "list[int] | None" = None,
     out_core: "list[int] | None" = None,
-) -> "tuple[list[int], list[int], list[int]]":
+) -> "tuple[list[int], list[int], list[int], dict]":
     """Build one layer's hex slab once corner correspondence is fixed.
 
     ``g_in`` / ``g_out`` hold signed entity tags ``ip, op, ic, oc, rc``

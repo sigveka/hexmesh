@@ -39,7 +39,7 @@ from typing import Iterable
 import numpy as np
 
 from .. import _gmsh
-from ..errors import HexmeshNotice
+from ..errors import HexmeshNotice, required
 from .errors import AssemblyError
 from ..core.spec import PipeSpec
 from . import intent
@@ -102,7 +102,7 @@ class Assembly:
         #: mesh() (decision 0046 rule 5, task 0123): :meth:`_record_corrections`
         self.corrections: dict[str, dict] = {}
         self._faces_built = False
-        self._nozzle = None          # (drum, nozzle name) for from_nozzle()
+        self._nozzle: tuple | None = None    # (drum, nozzle name) for from_nozzle()
         self._group_roles: dict[str, str] = {}
         self._meshed = False
         self._mesh_options: dict | None = None      # what mesh() meshed with (task 0163)
@@ -425,11 +425,11 @@ class Assembly:
         Not thread-safe: run builds in parallel in a process pool."""
         return _mesh.to_mesh(self, dim, order, incomplete)
 
-    def _revolve_high_order(self, e, arc: Arc) -> None:
+    def _revolve_high_order(self, e, arc: Arc) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         # kept on the class: called or patched from outside (task 0136)
         return _realise._revolve_high_order(self, e, arc)
 
-    def _project_walls(self) -> dict[int, tuple[np.ndarray, np.ndarray]]:
+    def _project_walls(self) -> dict[int, tuple[np.ndarray, ...]]:
         # kept on the class: called or patched from outside (task 0136)
         return _realise._project_walls(self)
 
@@ -513,7 +513,7 @@ class Assembly:
     def volumes(self) -> dict[str, list[int]]:
         """Volume tags per material (after build)."""
         self.build()
-        return {k: list(v) for k, v in self._fill.volumes.items()}
+        return {k: list(v) for k, v in required(self._fill, "Assembly._fill (built)").volumes.items()}
 
     def fitting_volumes(self) -> dict[int, list[int]]:
         """Volume tags per fitting, keyed by edge index (after build)."""

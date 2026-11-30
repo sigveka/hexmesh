@@ -52,12 +52,12 @@ import dataclasses
 import json
 import math
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from .errors import AssemblyError, AssemblyTypeError
-from ..core.shape import SHAPES, shape_from_dict
+from ..core.shape import SHAPES, as_outline, shape_from_dict
 from ..core.spec import PipeSpec
 from . import limits
 from .fittings import (
@@ -92,8 +92,8 @@ def _plain(v):
     """Numbers, tuples, arrays and specs as JSON-native values."""
     if isinstance(v, PipeSpec):
         return v.to_dict()
-    if isinstance(v, tuple(SHAPES.values())):     # a duct tap's branch
-        return v.to_dict()
+    if any(isinstance(v, kind) for kind in SHAPES.values()):     # a duct tap's branch
+        return as_outline(v, "a fitting's shape field").to_dict()
     if isinstance(v, np.generic):
         return v.item()
     if isinstance(v, (tuple, list, np.ndarray)):
@@ -131,7 +131,7 @@ def fitting_to_dict(fitting) -> dict:
     if FITTING_TYPES.get(name) is not type(fitting):
         raise AssemblyTypeError(f"cannot serialise fitting type {name}",
                                 code="fitting_not_serialisable", value=name)
-    d = {"type": name}
+    d: dict[str, Any] = {"type": name}
     for f in dataclasses.fields(fitting):
         v = getattr(fitting, f.name)
         if f.metadata.get("input") and v is None:
@@ -150,7 +150,7 @@ def fitting_from_dict(d: dict):
                             f"{', '.join(sorted(FITTING_TYPES))}",
                             code="fitting_type_unknown", value=name,
                             limit=sorted(FITTING_TYPES)) from None
-    kw = {}
+    kw: dict[str, Any] = {}
     for f in dataclasses.fields(cls):
         if f.name not in d:
             continue
@@ -171,7 +171,7 @@ def to_dict(asm: "Assembly") -> dict:
     first = asm.interfaces[0]
     edges = []
     for edge in asm.edges:
-        e = {"fitting": fitting_to_dict(edge.fitting)}
+        e: dict[str, Any] = {"fitting": fitting_to_dict(edge.fitting)}
         if edge.label is not None:
             e["label"] = edge.label
         src, *outs = edge.ports

@@ -90,7 +90,7 @@ class SectionLayout(Protocol):
     def levels(self, spec) -> list: ...
     def patches(self, spec) -> list[tuple[str, tuple[tuple[int, int], ...]]]: ...
     def corner0_angle(self, spec) -> float: ...
-    def side_counts(self, shape, n_outer: int = 4) -> tuple[int, ...]: ...
+    def side_counts(self, shape, n_outer: int) -> tuple[int, ...]: ...
     def section_cells(self, spec) -> int: ...
     def node_grids(self, spec) -> list[tuple[int, np.ndarray]]: ...
 
@@ -126,22 +126,24 @@ def build_face(spec, position, h_axis, v_axis,
     direction ``b`` (miter cut faces).
     """
     if spec.layout == "h":
-        cs = h.build_h_rect(spec, position, h_axis, v_axis, stretch)
-        layers = [(spec.layer_names[0], cs)]
+        h_core = h.build_h_rect(spec, position, h_axis, v_axis, stretch)
+        layers = [(spec.layer_names[0], h_core)]
         if spec.shells:     # rings on the core's corners (task 0086); a centre for arcs
             center = add_point(*(float(c) for c in position))
             rot = math.radians(spec.rot)
-            cs.corner_angles = [rot + float(np.arctan2(p[1], p[0]))
-                                for p in (spec.core_shape.corner(k) for k in range(4))]
+            h_core.corner_angles = [  # type: ignore[attr-defined]  # read by build_ring
+                rot + float(np.arctan2(p[1], p[0]))
+                for p in (spec.core_shape.corner(k) for k in range(4))]
             grading = [h.side_grading(spec, k) for k in range(4)]
+            ring: CrossSection = h_core
             for shell, outline in zip(spec.shells, spec.outlines[1:]):
-                cs = build_ring(inner=cs, outer=outline, n_radial=shell.n_radial,
-                                radial_grading=shell.radial_grading, rot=rot, stretch=stretch, center=center,
-                                side_grading=grading)
-                layers.append((shell.name, cs))
+                ring = build_ring(inner=ring, outer=outline, n_radial=shell.n_radial,
+                                  radial_grading=shell.radial_grading, rot=rot, stretch=stretch,
+                                  center=center, side_grading=grading)
+                layers.append((shell.name, ring))
         return LayeredCrossSection(layers)
     cx, cy, cz = (float(c) for c in position)
-    core_name, core_shape = spec._core
+    core_name, core_shape = spec._defined_core
     if spec.n_outer == 8:           # the 4-corner face, cut (task 0088)
         builder = build_oh_split
     elif isinstance(core_shape, RectShape):

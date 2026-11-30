@@ -32,6 +32,7 @@ import os
 import sys
 import weakref
 from contextlib import contextmanager
+from typing import Any
 
 from .errors import GmshUnavailable
 
@@ -40,7 +41,9 @@ from .errors import GmshUnavailable
 WITHOUT_GMSH = ("the hexmesh commands schema, manifest, check, estimate, describe, preview, "
                 "advise, apply and doctor")
 
-_module = None
+# gmsh, once imported (None before; it may be unavailable), and untyped:
+# gmsh ships no stubs, so Any (task 0211)
+_module: Any = None
 
 
 def load():

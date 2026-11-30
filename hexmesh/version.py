@@ -29,7 +29,9 @@ def _version() -> str:
     if pyproject.is_file():
         text = pyproject.read_text(encoding="utf-8")
         if re.search(r'^name\s*=\s*"hexmesh"', text, re.M):
-            return re.search(r'^version\s*=\s*"([^"]+)"', text, re.M).group(1)
+            m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
+            if m:
+                return m.group(1)
     from importlib.metadata import PackageNotFoundError, version
     try:
         return version("hexmesh")

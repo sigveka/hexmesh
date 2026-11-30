@@ -2011,6 +2011,7 @@ Checks of hexmesh's own invariants, which no input should reach, stay plain
 | `openfoam_boundary_unparsable` | an OpenFOAM boundary file that can't be parsed | `ReaderError` |
 | `openfoam_command_failed` | an OpenFOAM command that exited with an error | `FoamCommandFailed` |
 | `openfoam_needs_order_1` | write_openfoam asked for a second-order mesh | `AssemblyError` |
+| `openfoam_output_unparsable` | an OpenFOAM log or file that can't be parsed | `ReaderError` |
 | `openfoam_patches_unmapped` | OpenFOAM patches not in the role manifest (warning) | `HexmeshWarning` |
 | `openfoam_value_uniform` | an OpenFOAM field read as a list holds a uniform value | `StudyError` |
 | `openfoam_version_mismatch` | the runner's OpenFOAM version differs from the one required | `StudyError` |
@@ -2022,6 +2023,7 @@ Checks of hexmesh's own invariants, which no input should reach, stay plain
 | `parameter_not_finite` | a study parameter value that is not finite | `StudyError` |
 | `parameter_not_json` | a study parameter value that is not JSON data | `StudyError` |
 | `part_kind_unsupported` | a network part of a kind the builder can't place | `AssemblyError` |
+| `part_position_missing` | a network part with a port that has no position | `AssemblyError` |
 | `part_rejected` | a network part the importer marked unbuildable | `AssemblyError` |
 | `pcf_component_incomplete` | a PCF component with fewer than two end points, skipped (warning) | `HexmeshWarning` |
 | `pcf_component_unsupported` | a PCF component type hexmesh does not read, skipped (warning) | `HexmeshWarning` |

@@ -19,7 +19,7 @@ import math
 import re
 from dataclasses import dataclass, replace
 from pathlib import PurePath
-from typing import Iterable
+from typing import Any, Iterable
 
 from .errors import AssemblyError, AssemblyTypeError
 from ..core.spec import PipeSpec
@@ -46,7 +46,9 @@ class Edge:
     is never saved (``to_dict``, the ``.msh`` recipe) or compared."""
 
     index:   int
-    fitting: object
+    # a fitting: DESIGN §6's contract, which Sweep, Tee, Wye and Switch
+    # implement without a shared base class, so Any to the type checker
+    fitting: Any
     ports:   list[Interface]
     kind:    str = "add"     # "add", "close" or "prepend": how it entered the graph
     label:   str | None = None

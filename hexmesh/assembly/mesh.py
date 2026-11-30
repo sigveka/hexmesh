@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import itertools
 import weakref
+from typing import Any, Literal
 
 import numpy as np
 
@@ -104,7 +105,7 @@ class Mesh:
         self._assembly = assembly
         self._model = model
         self._description = description
-        self._options = {"dim": dim, "order": order, "incomplete": incomplete}
+        self._options: dict[str, Any] = {"dim": dim, "order": order, "incomplete": incomplete}
         self._session = _gmsh.sessions[-1] if _gmsh.sessions else None
         self._arrays: tuple | None = None
         self._closed = False
@@ -135,7 +136,7 @@ class Mesh:
     def __enter__(self) -> "Mesh":
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
+    def __exit__(self, exc_type, exc_val, exc_tb) -> Literal[False]:
         self.close()
         return False
 

@@ -24,6 +24,7 @@ from __future__ import annotations
 import copy
 import math
 from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -34,10 +35,11 @@ from .. import _occ
 from ..core.cross_section import LayeredCrossSection
 from ..core.spec import PipeSpec
 from ..sections import h, layout_of
+from ..sections.oh_gmsh import OHCrossSection
 from .corners import canonical_geom, connect_layer, curve_endpoints, frame_offset
 from .interface import Frame, build_face, outer_radius, roll_mismatch
 from .signature import check_port_pairs, classify, signature
-from ..errors import InternalError
+from ..errors import InternalError, required
 
 
 @dataclass(frozen=True)
@@ -82,7 +84,7 @@ def face_grading(face: LayeredCrossSection, spec: PipeSpec) -> dict[int, tuple[s
     """
     if spec.layout == "h":            # every layer's sides as the core's (task 0086)
         side = [h.side_grading(spec, k) for k in range(4)]
-        out = {}
+        out: dict[int, tuple[str, float]] = {}
         for i, (_, cs) in enumerate(face.layers):
             g = canonical_geom(cs)
             out.update((abs(c), s) for c, s in zip(g['oc'], side) if s)
@@ -92,13 +94,14 @@ def face_grading(face: LayeredCrossSection, spec: PipeSpec) -> dict[int, tuple[s
                     out[abs(c)] = ("Progression", radial_grading if c > 0 else 1.0 / radial_grading)
         return out
     radial_gradings = [spec._core_radial_grading] + [getattr(sh, "radial_grading", 1.0) for sh in spec.shells]
-    out: dict[int, tuple[str, float]] = {}
+    out = {}
     for (_, cs), radial_grading in zip(face.layers, radial_gradings):
         g = canonical_geom(cs)
         if spec.arc_bump != 1.0:
             # a partitioned face: the bump is on its 4-corner sides; their
             # nodes are copied onto the halves (task 0088)
-            sides = (cs.full_outer + cs.full_inner if getattr(cs, "full_outer", None)
+            sides = (cs.full_outer + cs.full_inner
+                     if isinstance(cs, OHCrossSection) and cs.full_outer
                      else g['oc'] + g['ic'])
             for c in sides:
                 out[abs(c)] = ("Bump", spec.arc_bump)
@@ -353,7 +356,8 @@ def _fill_slab(in_face: LayeredCrossSection, out_face: LayeredCrossSection,
     for (a, _), (b, _) in pairs:
         if a != b:
             raise InternalError(f"slab would join layer `{a}` to layer `{b}`")
-    prev_axial = prev_side = None
+    prev_axial = None
+    prev_side: list[int] | None = None
     for idx, ((name, in_cs), (_, out_cs)) in enumerate(pairs):
         vols, side, axial, deferred = connect_layer(
             in_cs, out_cs, n_layers, offset,
@@ -373,8 +377,9 @@ def _fill_slab(in_face: LayeredCrossSection, out_face: LayeredCrossSection,
         result.surfaces.extend(deferred["surfaces"])
         result.mesh_vols.extend(deferred["volumes"])
         prev_axial, prev_side = axial, side
-    result.walls.extend(prev_side)
-    result.wall_groups.update((w, f"{pairs[-1][0][0]}_wall") for w in prev_side)
+    last = required(prev_side, "_fill_slab: the outermost layer's side (a slab has a layer)")
+    result.walls.extend(last)
+    result.wall_groups.update((w, f"{pairs[-1][0][0]}_wall") for w in last)
     return result
 
 
@@ -446,6 +451,18 @@ class Sweep:
     axial_grading = 1.0     # fittings that support grading declare a field
     port_names = ("outlet",)
 
+    if TYPE_CHECKING:       # what every subclass declares (its dataclass fields)
+        n_layers: int | None
+        length: float       # the default centreline_length's; others override it
+
+        def ports(self, inlet: Frame, spec: PipeSpec) -> list: ...
+
+    @property
+    def _n_layers(self) -> int:
+        """``n_layers`` as resolved by :meth:`resolve` (``Assembly.add``)."""
+        return required(self.n_layers, f"{type(self).__name__}.n_layers (resolved by "
+                                        "Assembly.add)")
+
     def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell: float | None = None,
                 outlet: Frame | None = None):
         """This fitting with its input-only fields resolved from the inlet
@@ -475,7 +492,7 @@ class Sweep:
                 raise AssemblyError(f"no layer count up to {MAX_RESOLVED_LAYERS} passes",
                                     code="n_layers_unresolvable", where={"field": "n_layers"},
                                     limit="MAX_RESOLVED_LAYERS")
-        return replace(self, n_layers=n)
+        return replace(self, n_layers=n)  # type: ignore[type-var]  # every Sweep is a dataclass
 
     def centreline_length(self, inlet: Frame, spec: PipeSpec,
                           outlet: Frame | None = None) -> float:
@@ -511,7 +528,7 @@ class Sweep:
         ``radius`` sets it (task 0129)."""
         return None
 
-    def validate(self, frames: list[Frame], spec: PipeSpec) -> None:
+    def validate(self, frames: list[Frame], spec: PipeSpec) -> list[str] | None:
         self.check(spec)
         a, b = frames
         if self.places_outlet:
@@ -553,6 +570,7 @@ class Sweep:
                         value=float(turn), limit="MAX_CHORD_TURN", hint="use more axial layers"
                     )
         path.offsets(spec)   # raises if any correspondence is undefined
+        return None
 
     # Smallest centreline radius a path may have: the section's extent
     # toward the centre of curvature.  Where the bend plane is not fixed
@@ -575,7 +593,7 @@ class Sweep:
         ``(i, spec)`` in ``stack_changes`` from cell *i* on."""
         out, cur = [], spec
         changes = dict(self.stack_changes)
-        for j in range(self.n_layers):
+        for j in range(self._n_layers):
             cur = changes.get(j, cur)
             out.append(cur)
         return out
@@ -592,13 +610,13 @@ class Sweep:
         """
         name = type(self).__name__
         idx = [i for i, _ in self.stack_changes]
-        if idx != sorted(set(idx)) or any(not 1 <= i < self.n_layers for i in idx):
+        if idx != sorted(set(idx)) or any(not 1 <= i < self._n_layers for i in idx):
             raise AssemblyError(
                 f"{name}: stack_changes must be at increasing cell boundaries "
-                f"1 … {self.n_layers - 1} (layers end inside the fitting, never "
+                f"1 … {self._n_layers - 1} (layers end inside the fitting, never "
                 f"at a port), got {idx}",
                 code="stack_changes_invalid", where={"field": "stack_changes"}, value=list(idx),
-                limit={"min": 1, "max": self.n_layers - 1})
+                limit={"min": 1, "max": self._n_layers - 1})
         prev = spec
         for i, nxt in self.stack_changes:
             _check_termination(name, i, prev, nxt)

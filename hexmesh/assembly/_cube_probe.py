@@ -187,7 +187,7 @@ class CubeProbe(WyeProbe):
             sc = 0.0
             while sc < 20 * R:
                 pts = o + sc * d + ring
-                if min(float((t.distance(pts) - t.radius).min()) for t in others) > 0.02 * R:
+                if min(float(np.min(t.distance(pts) - t.radius)) for t in others) > 0.02 * R:
                     break
                 sc += 0.01 * R
             out[p] = max(far, sc) + self.station * rho[p]
@@ -249,8 +249,8 @@ class CubeProbe(WyeProbe):
             for lvl in (0, *levels):
                 for k in range(4):
                     lay.edge((p, lvl, k), ("S" + p, lvl, k), divisions=count)
-            for mat, cyc in face_patches(p, specs[p]):
-                lay.block(list(cyc) + [("S" + p, lv, k) for (_, lv, k) in cyc], mat)
+            for mat, patch in face_patches(p, specs[p]):
+                lay.block(list(patch) + [("S" + p, lv, k) for (_, lv, k) in patch], mat)
 
         for c in signs:
             lay.vertex(("F", 0, c), o + self.hub * (C[(1, c)] - o))
@@ -281,9 +281,9 @@ class CubeProbe(WyeProbe):
             j, k = (i + 1) % 3, (i + 2) % 3
             cyc = []
             for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
-                c = [0, 0, 0]
-                c[i], c[j], c[k] = s, a, b
-                cyc.append(tuple(c))
+                xyz = [0, 0, 0]
+                xyz[i], xyz[j], xyz[k] = s, a, b
+                cyc.append(tuple(xyz))
             for l in levels:                       # the side's cube edges on the wall
                 for m in range(4):
                     c0, c1 = cyc[m], cyc[(m + 1) % 4]
@@ -292,16 +292,16 @@ class CubeProbe(WyeProbe):
                     drawn.add((l, frozenset((c0, c1))))
                     lay.edge(Cv(c0, l), Cv(c1, l),
                              on_wall([C[(l, c0)] + f * (C[(l, c1)] - C[(l, c0)]) for f in frac], l))
-            p = port_of.get((i, s))
-            if p is None:                          # a wall side: one block, and its shells
+            port = port_of.get((i, s))
+            if port is None:                          # a wall side: one block, and its shells
                 lay.block([F(c) for c in cyc] + [Cv(c, 1) for c in cyc], fluid)
                 for l, mat in zip(levels[1:], names[1:]):
                     lay.block([Cv(c, l - 1) for c in cyc] + [Cv(c, l) for c in cyc], mat)
                 continue
-            d = rays[p]
+            d = rays[port]
             # pair the side's corners with the station's, in the same turn about d
-            sp = "S" + p
-            centre = o + st[p] * d
+            sp = "S" + port
+            centre = o + st[port] * d
             ref = lay.coords[(sp, 1, 0)] - centre
             ref2 = np.cross(d, ref)
             ang = lambda v: math.atan2(float(v @ ref2), float(v @ ref)) % (2 * math.pi)

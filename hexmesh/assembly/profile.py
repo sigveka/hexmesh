@@ -48,6 +48,7 @@ constructor with named parameters, and a form in :class:`RadiusProfile`.
 from __future__ import annotations
 import inspect
 import math
+from typing import TYPE_CHECKING, Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -135,7 +136,8 @@ def _check_table(points) -> dict:
 
 
 #: kind → its fields' check, which returns them normalised
-KINDS = {"cosine": _check_cosine, "venturi": _check_venturi, "table": _check_table}
+KINDS: dict[str, Callable[..., dict]] = {"cosine": _check_cosine, "venturi": _check_venturi,
+                                         "table": _check_table}
 
 
 @dataclass(frozen=True, init=False, repr=False)
@@ -152,6 +154,12 @@ class Profile:
 
     kind: str
     _fields: tuple
+
+    if TYPE_CHECKING:       # set per kind in __init__ (its _fields)
+        s0: float
+        beta: float
+        divergent: float
+        points: tuple
 
     def __init__(self, kind: str, **fields):
         if kind not in KINDS:
@@ -256,7 +264,7 @@ class RadiusProfile:
         self._r = lambda q: np.interp(q, s, x)
 
     def _table(self, p: Profile) -> None:
-        pts = np.array(p.points, dtype=float)
+        pts = np.asarray(p.points, dtype=float)
         s, r = pts[:, 0], pts[:, 1]
         m = _pchip_slopes(s, r)
 

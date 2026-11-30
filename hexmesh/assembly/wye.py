@@ -74,7 +74,8 @@ from .junction_quality import WYE_BLOCKS, WYE_HINT, _layout_key, nonorth_tiers, 
 from .projection import Tube, TubeUnion
 from .signature import check_port_pairs
 from .tee import thicknesses
-from ..errors import InternalError
+from ..errors import InternalError, required
+from ..sections import circle_radius
 
 _SAMPLES = 9            # interior points per spline edge
 ANGLE_RANGE = (limits.WYE_ANGLE_MIN, limits.WYE_ANGLE_MAX)   # registered, task 0095
@@ -274,7 +275,7 @@ class Wye:
         probe.check(spec)
         frames = [inlet] + [f for f, _ in probe.ports(inlet, spec)]
         lengths = probe.layout(frames, spec).edge_lengths().values()
-        h = 0.5 * math.pi * spec.core_shape.max_extent / spec.n_arc
+        h = 0.5 * math.pi * spec.core_shape.max_extent / required(spec.n_arc, "a wye's n_arc")
         if axial_cell is not None:
             h = min(h, axial_cell)
         counts = {n: max(1, math.ceil(max(L for L, d in lengths if d == _SENTINELS[n]) / h - 1e-9))
@@ -399,7 +400,7 @@ class Wye:
                 limit="WYE_SHELL_MIN_ANGLE",
                 hint=f"angle >= {limits.WYE_SHELL_MIN_ANGLE:g}°, or no shells")
         R = spec.core_shape.max_extent
-        T = spec.outlines[-1].radius - R
+        T = circle_radius(spec.outlines[-1]) - R
         h = math.radians(self.angle) / 2
         allowed = R * min(limits.WYE_SHELL_TAN_FACTOR * math.tan(h), limits.WYE_SHELL_MAX)
         if T > allowed:

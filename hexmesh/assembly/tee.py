@@ -92,8 +92,8 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from .errors import AssemblyError, AssemblyTypeError
-from ..errors import jsonable
-from ..core.shape import CircleShape, RectShape
+from ..errors import jsonable, required
+from ..core.shape import CircleShape, RectShape, as_circle
 from ..core.params import param
 from ..core.spec import PipeSpec
 from ..sections import circle_radius, oh
@@ -125,7 +125,7 @@ _BOTTOM_SHIFT = 0.25
 def thicknesses(spec: PipeSpec) -> list[float]:
     """Cumulative shell thickness at each level ≥ 1 (0 at the wall)."""
     R = circle_radius(spec.core_shape)
-    return [o.radius - R for o in spec.outlines]
+    return [circle_radius(o) - R for o in spec.outlines]
 
 
 def main_radii(spec: PipeSpec) -> tuple[float, float]:
@@ -139,11 +139,11 @@ def branch_spec(spec: PipeSpec, radius: float, radial_grading: float | None = No
     (names, thicknesses, ``n_radial``, ``radial_grading``).  The core's grading is the
     main's unless *radial_grading* or *first_cell* gives the branch its own (task
     0131)."""
-    name, shape = spec._core
+    name, shape = spec._defined_core
     if radial_grading is None and first_cell is None:
         radial_grading = spec._core_radial_grading
     out = (PipeSpec(n_arc=spec.n_arc, n_outer=spec.n_outer, rot=spec.rot, arc_bump=spec.arc_bump)
-           .core(name, shape=CircleShape(radius=radius, n_arc=shape.n_arc),
+           .core(name, shape=CircleShape(radius=radius, n_arc=as_circle(shape, "Tee: the main's core").n_arc),
                  n_radial=spec._core_n_radial, radial_grading=radial_grading, first_cell=first_cell))
     T = thicknesses(spec)
     for sh, t0, t1 in zip(spec.shells, T, T[1:]):
@@ -429,19 +429,21 @@ class Tee:
             self._check_branch_grading(spec)
             return tpl.resolve(inlet, spec)
         if self.branch is not None and self.branch.is_round:   # the shorthand's long form
-            if self.branch.n_arc != spec.core_shape.n_arc:
-                raise AssemblyError(f"Tee: branch n_arc {self.branch.n_arc} must be the main's "
-                                    f"{spec.core_shape.n_arc}",
+            branch = as_circle(self.branch, "Tee: a round branch")
+            main_n_arc = as_circle(spec.core_shape, "Tee: the main's core").n_arc
+            if branch.n_arc != main_n_arc:
+                raise AssemblyError(f"Tee: branch n_arc {branch.n_arc} must be the main's "
+                                    f"{main_n_arc}",
                                     code="counts_mismatch", where={"field": "branch"},
-                                    value=self.branch.n_arc, limit=spec.core_shape.n_arc,
-                                    hint=f"give the branch n_arc={spec.core_shape.n_arc}")
-            self = replace(self, branch_radius=circle_radius(self.branch), branch=None)
+                                    value=branch.n_arc, limit=main_n_arc,
+                                    hint=f"give the branch n_arc={main_n_arc}")
+            self = replace(self, branch_radius=circle_radius(branch), branch=None)
         tee = junction_toward(self, inlet, spec, self.toward_offset)  # counts keep defaults
         tee._check_branch_grading(spec)
         if tee.branch_first_cell is not None:     # stored as its radial_grading, which nests (task 0131)
             _check_circle(spec)
             tee = replace(tee, branch_first_cell=None, branch_radial_grading=branch_spec(
-                spec, tee.branch_radius, first_cell=tee.branch_first_cell)._core_radial_grading)
+                spec, tee._branch_r, first_cell=tee.branch_first_cell)._core_radial_grading)
         if tee._is_equal(spec):
             tee = replace(tee, branch_radius=spec.core_shape.max_extent)   # exactly the main's
             if tee.run_length is None:
@@ -449,7 +451,7 @@ class Tee:
             return tee
         if tee.run_length is None:
             _check_circle(spec)
-            R, r, T = circle_radius(spec.core_shape), tee.branch_radius, thicknesses(spec)[-1]
+            R, r, T = circle_radius(spec.core_shape), tee._branch_r, thicknesses(spec)[-1]
             run = (max(tip_reach(R + T, r + T, tee.angle, tee._hy())) if r < R
                    else r + T) + 0.5 * R
             if r < R:              # else check() rejects it, naming the radius
@@ -474,7 +476,7 @@ class Tee:
         corner scaled Jacobian reaches *tier*; ``None`` if no length does:
         the branch ratio limits the junction core.  Bisection on the pure
         layout; the SJ rises with the run up to a plateau about 1.5 R long."""
-        (R, T), r = main_radii(spec), self.branch_radius
+        (R, T), r = main_radii(spec), self._branch_r
         lo = max(tip_reach(R + T, r + T, self.angle, self._hy()))
         hi = lo + 2 * R
         if self.predicted_sj(inlet, spec, run_length=hi) < tier:
@@ -526,7 +528,7 @@ class Tee:
             need = self.shortest_run(inlet, spec, tier=tier)
             if need is None:
                 hint = (f"no run length reaches it: the branch ratio r/R "
-                        f"{self.branch_radius / circle_radius(spec.core_shape):.3g} limits the "
+                        f"{self._branch_r / circle_radius(spec.core_shape):.3g} limits the "
                         f"junction core")
                 if self.angle != 90:
                     q = self.smallest_ratio(inlet, spec, tier=tier)
@@ -556,6 +558,12 @@ class Tee:
         o = inlet.position + self.run_length * ex
         return o, ex, ey, ez
 
+    @property
+    def _branch_r(self) -> float:
+        """``branch_radius``, which :meth:`resolve` sets (from ``branch=``
+        too)."""
+        return required(self.branch_radius, "Tee.branch_radius (resolve() sets it)")
+
     def _hy(self) -> float:
         """The offset as the layout's y (along ``ey`` = −right)."""
         return -self.offset
@@ -584,7 +592,7 @@ class Tee:
         return [(main, spec), (branch, self._branch_port_spec(spec))]
 
     def _branch_port_spec(self, spec: PipeSpec) -> PipeSpec:
-        return branch_spec(spec, self.branch_radius, radial_grading=self.branch_radial_grading,
+        return branch_spec(spec, self._branch_r, radial_grading=self.branch_radial_grading,
                            first_cell=self.branch_first_cell)
 
     # -- topology -----------------------------------------------------
@@ -608,7 +616,7 @@ class Tee:
                                 "add the fitting to an assembly",
                                 code="fitting_not_resolved", where={"field": "run_length"},
                                 hint="add the fitting to an assembly")
-        R, r = circle_radius(spec.core_shape), self.branch_radius
+        R, r = circle_radius(spec.core_shape), self._branch_r
         T = thicknesses(spec)[-1]
         _check_rot_n_outer(spec)
         if self.toward is not None:
@@ -671,7 +679,7 @@ class Tee:
                                 value=self.run_length, limit={"min_exclusive": reach},
                                 hint=f"run_length > {reach:.4g}, or run_length=None to resolve it")
         z1 = turning_height(R, r, T, self.angle)
-        if self.branch_length <= z1:
+        if required(self.branch_length, "Tee.branch_length (required at construction)") <= z1:
             where = ("height" if self.angle == 90 else "distance along the branch axis")
             raise AssemblyError(
                 f"branch_length must exceed the turning station's {where} {z1:.4g} "
@@ -700,7 +708,7 @@ class Tee:
         # Declared in the rolled frame; fill() binds the main ports' faces
         # (built in the unrolled one) with the corner shift between them.
         A, B, E = rolled(frames[0], self.roll), rolled(frames[1], self.roll), frames[2]
-        R, r = circle_radius(spec.core_shape), self.branch_radius
+        R, r = circle_radius(spec.core_shape), self._branch_r
         bspec = branch_spec(spec, r)
         o, ex, ey, ez = self._origin_basis(frames[0])
         ob, d, u = self._branch_axes(frames[0])
@@ -829,8 +837,8 @@ class Tee:
                 lay.edge(("Z", lvl, k), ("E", lvl, k), divisions=self.n_branch)
 
         fluid = names[0]
-        sa = lambda l, k: ("Sa", l, k)
-        sd = lambda l, k: ("Sd", l, k)
+        at_sa = lambda l, k: ("Sa", l, k)
+        at_sd = lambda l, k: ("Sd", l, k)
 
         # Approach and departure slabs: port patch → station patch.
         for port, st in (("A", "Sa"), ("B", "Sd")):
@@ -840,16 +848,16 @@ class Tee:
         # Junction: core C, rings one per layer (between levels l − 1 and l),
         # branch core, turn blocks per layer.  Block order fixes the curve
         # order, so a single-layer tee keeps its node numbering.
-        lay.block([sa(0, 3), sd(0, 3), sd(0, 2), sa(0, 2),
-                   sa(0, 0), sd(0, 0), sd(0, 1), sa(0, 1)], fluid)            # C
+        lay.block([at_sa(0, 3), at_sd(0, 3), at_sd(0, 2), at_sa(0, 2),
+                   at_sa(0, 0), at_sd(0, 0), at_sd(0, 1), at_sa(0, 1)], fluid)            # C
         for l, material in zip(levels, names):
             i = l - 1
-            lay.block([sa(i, 2), sd(i, 2), sd(l, 2), sa(l, 2),
-                       sa(i, 1), sd(i, 1), sd(l, 1), sa(l, 1)], material)    # S+
-            lay.block([sa(i, 3), sd(i, 3), sd(l, 3), sa(l, 3),
-                       sa(i, 0), sd(i, 0), sd(l, 0), sa(l, 0)], material)    # S−
-            lay.block([sa(i, 3), sd(i, 3), sd(i, 2), sa(i, 2),
-                       sa(l, 3), sd(l, 3), sd(l, 2), sa(l, 2)], material)    # Bb
+            lay.block([at_sa(i, 2), at_sd(i, 2), at_sd(l, 2), at_sa(l, 2),
+                       at_sa(i, 1), at_sd(i, 1), at_sd(l, 1), at_sa(l, 1)], material)    # S+
+            lay.block([at_sa(i, 3), at_sd(i, 3), at_sd(l, 3), at_sa(l, 3),
+                       at_sa(i, 0), at_sd(i, 0), at_sd(l, 0), at_sa(l, 0)], material)    # S−
+            lay.block([at_sa(i, 3), at_sd(i, 3), at_sd(i, 2), at_sa(i, 2),
+                       at_sa(l, 3), at_sd(l, 3), at_sd(l, 2), at_sa(l, 2)], material)    # Bb
         lay.block(q_of + [("Z", 0, k) for k in range(4)], fluid)             # branch core
         for l, material in zip(levels, names):
             i = l - 1
@@ -879,7 +887,7 @@ class Tee:
         self.check(spec)
         check_port_pairs(self, [spec] + [s for _, s in self.ports(frames[0], spec)])
         check_port_frames(self, [f for f, _ in self.ports(frames[0], spec)], frames[1:],
-                          self.run_length)
+                          required(self.run_length, "Tee.run_length (check() requires it)"))
         tpl = self._template(spec)
         if tpl is not None:
             return tpl.validate(frames, spec)

@@ -42,12 +42,13 @@ import math
 import re
 import warnings
 from dataclasses import KW_ONLY, dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from ..errors import SpecError, SpecTypeError, SpecUsageError
+from ..errors import SpecError, SpecTypeError, SpecUsageError, required
 from .grading import bump_for_first_cell, bump_for_ratio, progression_for_first_cell
 from .params import describe
-from .shape import (LAYOUTS, CircleShape, RectShape, Shape, longest_radial, core_wall_span,
+from .shape import (LAYOUTS, CircleShape, RectShape, Shape, as_circle, as_outline, as_rect,
+                    longest_radial, core_wall_span,
                     ring_corners, shape_from_dict)
 from .region import MaterialGraph
 
@@ -152,7 +153,10 @@ class LayerSpec:
 
     def outline(self, inner: Shape) -> Shape:
         """This layer's outline, around *inner* (the previous one)."""
-        return self.outer if self.outer is not None else inner.grown(self.dR)
+        if self.outer is not None:
+            return self.outer
+        return as_outline(inner, "LayerSpec.outline: a dR shell's inner outline").grown(
+            required(self.dR, "LayerSpec.dR (set when outer isn't)"))
 
 
 class PipeSpec:
@@ -428,6 +432,7 @@ class PipeSpec:
                     n_width=self._n_width, n_height=self._n_height,
                 )
 
+        shape = required(shape, "PipeSpec.core: the shape (given, or from radius/half_w/half_h)")
         self._validate_shape_n_arc(shape)
         default = layout is None
         if default:                    # H for a rectangle (0.4.0, decision 0036 item 1)
@@ -464,20 +469,23 @@ class PipeSpec:
                 raise SpecTypeError("pass one of radial_grading=, first_cell= or wall_bump=",
                                     code="grading_args_conflict", where={"label": name})
             if first_cell is not None:             # each side's coefficient
-                wall_bump = tuple(
-                    bump_for_first_cell(math.dist(shape.corner(k), shape.corner(k + 1)),
-                                        shape.side_count(k, 4), first_cell)
-                    for k in (0, 1))
+                fc, sh = first_cell, shape
+                wall_bump = (bump_for_first_cell(math.dist(sh.corner(0), sh.corner(1)),
+                                                 sh.side_count(0, 4), fc),
+                             bump_for_first_cell(math.dist(sh.corner(1), sh.corner(2)),
+                                                 sh.side_count(1, 4), fc))
             elif radial_grading is not None and radial_grading != 1.0:   # a wall ratio, per side
-                wall_bump = tuple(bump_for_ratio(shape.side_count(k, 4), radial_grading) for k in (0, 1))
+                wall_bump = (bump_for_ratio(shape.side_count(0, 4), radial_grading),
+                             bump_for_ratio(shape.side_count(1, 4), radial_grading))
             radial_grading = None                            # the grading is wall_bump, or uniform
             if wall_bump is not None:
-                wall_bump = tuple(float(c) for c in wall_bump)
-                if len(wall_bump) != 2 or not all(c > 0 for c in wall_bump):
+                wb = tuple(float(c) for c in wall_bump)
+                if len(wb) != 2 or not all(c > 0 for c in wb):
                     raise SpecError(f"wall_bump must be two positive coefficients, "
-                                     f"got {wall_bump!r}",
+                                     f"got {wb!r}",
                                     code="wall_bump_invalid",
-                                    where={"label": name, "field": "wall_bump"}, value=wall_bump)
+                                    where={"label": name, "field": "wall_bump"}, value=wb)
+                wall_bump = (wb[0], wb[1])
             self._layout = "h"
             self._core_wall_bump = wall_bump
             first_cell = None                      # the wall grading, not radial_grading
@@ -584,7 +592,7 @@ class PipeSpec:
         self._check_counts(name, outline)
         if first_cell is not None:
             if outer is None and type(inner).side_curve == "arc":
-                span = dR                       # every radial is dR long
+                span = required(dR, "shell: dR (set when outer isn't)")   # every radial is dR long
             else:
                 corners = self.corners()[-1]
                 span = longest_radial(inner, corners, outline,
@@ -614,7 +622,7 @@ class PipeSpec:
         """This spec with core radius ``radii[0]`` and shell thicknesses
         ``radii[1:]``, and, if given, radial gradings *radial_gradings* (core first).
         Circular stacks of ``dR`` shells only."""
-        name, shape = self._core
+        name, shape = self._defined_core
         if any(sh.dR is None for sh in self.shells):
             raise SpecError("PipeSpec.with_radii needs dR shells",
                             code="with_radii_needs_dr_shells")
@@ -622,7 +630,8 @@ class PipeSpec:
             radial_gradings = [self._core_radial_grading] + [sh.radial_grading for sh in self.shells]
         out = (PipeSpec(n_arc=self.n_arc, n_width=self.n_width, n_height=self.n_height,
                         n_outer=self.n_outer, rot=self.rot, arc_bump=self.arc_bump)
-               .core(name, shape=shape.resized(radii[0]),
+               .core(name, shape=as_circle(shape, "PipeSpec.with_radii: a circular stack's core")
+                     .resized(radii[0]),
                      n_radial=self._core_n_radial, radial_grading=radial_gradings[0]))
         for sh, dR, m in zip(self.shells, radii[1:], radial_gradings[1:]):
             out = out.shell(sh.name, dR=dR, n_radial=sh.n_radial, radial_grading=m)
@@ -682,11 +691,17 @@ class PipeSpec:
         return [self._core[0]] + [s.name for s in self._shells]
 
     @property
-    def core_shape(self) -> Shape:
+    def _defined_core(self) -> tuple[str, Shape]:
+        """(name, shape) of the core: a ``spec_no_core`` error before
+        ``.core()`` (task 0211: the typed form of ``_core``)."""
         if self._core is None:
             raise SpecUsageError("PipeSpec has no core defined.", code="spec_no_core",
                                  hint="call .core(name, shape, n_radial=…) first")
-        return self._core[1]
+        return self._core
+
+    @property
+    def core_shape(self) -> Shape:
+        return self._defined_core[1]
 
     @property
     def shells(self) -> list[LayerSpec]:
@@ -846,13 +861,14 @@ class PipeSpec:
         if "n_arc" in counts:
             # Enforce n_arc % (n_outer // 4) == 0 once n_arc is resolved.
             divisor = self._n_outer // 4
-            if self._n_arc % divisor != 0:
+            n_arc = required(self._n_arc, "PipeSpec._n_arc (just set from the shape)")
+            if n_arc % divisor != 0:
                 raise SpecError(
                     f"PipeSpec n_arc={self._n_arc} must be divisible by "
                     f"n_outer//4={divisor} (n_outer={self._n_outer}).",
                     code="n_arc_not_divisible", where={"field": "n_arc"},
                     value=self._n_arc, limit={"multiple_of": divisor},
-                    hint=_n_arc_hint(self._n_arc, divisor))
+                    hint=_n_arc_hint(n_arc, divisor))
 
     # ------------------------------------------------------------------
     # Serialisation (docs/tasks/0006)
@@ -873,14 +889,14 @@ class PipeSpec:
             raise SpecTypeError(f"cannot serialise core shape {type(shape).__name__}",
                                 code="shape_not_serialisable")
         shape_d = shape.to_dict()
-        shells = []
+        shells: list[dict[str, Any]] = []
         for sh in self._shells:
             if sh.outer is None:
                 shells.append({"type": "shell", "name": sh.name, "dR": sh.dR,
                                "n_radial": sh.n_radial, "radial_grading": sh.radial_grading})
             else:
                 shells.append({"type": "shell", "name": sh.name,
-                               "outer": sh.outer.to_dict(),
+                               "outer": as_outline(sh.outer, "a shell's outer").to_dict(),
                                "n_radial": sh.n_radial, "radial_grading": sh.radial_grading})
         return {
             "kind": SECTION_KIND,
@@ -986,12 +1002,12 @@ class BundleSpec:
     @property
     def pitch_w(self) -> float:
         """Cell width  (2 × the outer shell's half_w)."""
-        return 2 * self.pipe.outlines[-1].half_w
+        return 2 * as_rect(self.pipe.outlines[-1], "BundleSpec: the pipe's outer").half_w
 
     @property
     def pitch_h(self) -> float:
         """Cell height (2 × the outer shell's half_h)."""
-        return 2 * self.pipe.outlines[-1].half_h
+        return 2 * as_rect(self.pipe.outlines[-1], "BundleSpec: the pipe's outer").half_h
 
     @property
     def graph(self) -> MaterialGraph:

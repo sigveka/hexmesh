@@ -120,7 +120,7 @@ class SwitchClass:
 
 def signature(spec: PipeSpec) -> Signature:
     """Connectivity signature of *spec* (pure Python, hashable)."""
-    name, _ = spec._core
+    name, _ = spec._defined_core
     if spec.layout == "h":
         layers = [LayerSig(name, h.CORE_KIND, 0, spec.wall_grading)]
     else:
@@ -181,7 +181,7 @@ def classify(a: Signature, b: Signature) -> SwitchClass:
 def _count_differences(a: Signature, b: Signature, common: int) -> list[Difference]:
     out = []
     if a.n_width == a.n_height and b.n_width == b.n_height:
-        fields = ("arc_bump",)           # one count per side on both: say ``n_arc``
+        fields: tuple[str, ...] = ("arc_bump",)    # one count per side on both: say ``n_arc``
         if a.n_width != b.n_width:
             out.append(Difference("n_arc", a.n_width, b.n_width))
     else:

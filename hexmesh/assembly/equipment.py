@@ -50,11 +50,12 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Sequence
 from dataclasses import KW_ONLY, dataclass, field
 
 import numpy as np
 
-from ..errors import HexmeshError, InternalError
+from ..errors import HexmeshError, InternalError, required
 from ..core.params import param
 from ..core.spec import PipeSpec
 from .interface import Frame, outer_radius
@@ -140,7 +141,7 @@ class Drum:
                                          default=None, exclusiveMinimum=0)
     knuckle_radius: float | None = param("length", "torispherical heads: knuckle radius",
                                          default=None, exclusiveMinimum=0)
-    nozzles:   tuple = param("-", "the drum's nozzles", default=())
+    nozzles:   Sequence = param("-", "the drum's nozzles", default=())    # stored as a tuple
     _frame:    Frame = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -248,8 +249,13 @@ class Drum:
         """
         if self.head != "torispherical":
             return self.radius
-        R, L, r = self.radius, self.crown_radius, self.knuckle_radius
+        R, (L, r) = self.radius, self._torispherical()
         return (R - r) * L / (L - r)
+
+    def _torispherical(self) -> tuple[float, float]:
+        """(crown radius, knuckle radius): set for a torispherical head."""
+        return (required(self.crown_radius, "Drum.crown_radius (a torispherical head's)"),
+                required(self.knuckle_radius, "Drum.knuckle_radius (a torispherical head's)"))
 
     def head_height(self, rho: float) -> float:
         """Height of the head surface above its tangent plane at radius *rho*."""
@@ -261,7 +267,7 @@ class Drum:
             return 0.5 * R * math.sqrt(max(0.0, 1.0 - (rho / R) ** 2))
         if self.head == "hemispherical":
             return math.sqrt(max(0.0, R * R - rho * rho))
-        L, r = self.crown_radius, self.knuckle_radius
+        L, r = self._torispherical()
         if rho <= self.crown_limit:
             z0 = -math.sqrt((L - r) ** 2 - (R - r) ** 2)   # crown centre, inside the drum
             return z0 + math.sqrt(L * L - rho * rho)

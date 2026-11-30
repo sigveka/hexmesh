@@ -47,7 +47,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .._gmsh import gmsh
-from ..errors import HexmeshError, InternalError
+from ..errors import HexmeshError, InternalError, required
 from .. import _occ
 from ..sections import layout_of
 from ..core.cross_section import interface_group_name
@@ -354,9 +354,9 @@ class BlockLayout:
                     f"edge {_show(k)} has no division count (its parallel class "
                     f"reaches no edge with a fixed count)"
                 )
-            e = self.edges.get(k)
-            if e is not None and e.own_grading:
-                result[k] = (root_count[r][0], e.grading)
+            own = self.edges.get(k)
+            if own is not None and own.own_grading:
+                result[k] = (root_count[r][0], own.grading)
                 continue
             g = root_grading.get(r, (("Progression", 1.0), None))[0]
             result[k] = (root_count[r][0], to_root(g, parity[k]))
@@ -375,7 +375,7 @@ class BlockLayout:
         """Node fractions along edge *a* → *b*: its grading is oriented from
         ``start`` (``_edge_starts``)."""
         from ..core.grading import bump, progression
-        kind, coef = self._classes[_key(a, b)][1]
+        kind, coef = required(self._classes, "BlockLayout._classes (resolved first)")[_key(a, b)][1]
         f = np.asarray(bump(n, coef) if kind == "Bump" else progression(n, coef))
         return f if start[_key(a, b)] == a else 1.0 - f[::-1]
 
@@ -455,11 +455,11 @@ class BlockLayout:
                              axis=3).reshape(-1, 8, 3)
             verts.append(hexes)
             block.append(np.full(len(hexes), bi))
-        verts = np.concatenate(verts)
-        scale = float(np.ptp(verts.reshape(-1, 3), axis=0).max()) or 1.0
-        _, conn = np.unique(np.round(verts.reshape(-1, 3) / scale, 9), axis=0,
+        cells = np.concatenate(verts)
+        scale = float(np.max(np.ptp(cells.reshape(-1, 3), axis=0))) or 1.0
+        _, conn = np.unique(np.round(cells.reshape(-1, 3) / scale, 9), axis=0,
                             return_inverse=True)
-        return verts, conn.reshape(-1, 8), np.concatenate(block)
+        return cells, conn.reshape(-1, 8), np.concatenate(block)
 
     def predicted_nonorth(self) -> tuple[float, int]:
         """Largest non-orthogonality of :meth:`cells`, degrees, by
@@ -672,8 +672,8 @@ class BlockLayout:
     def _coplanar(self, cyc) -> bool:
         p = [self.coords[v] for v in cyc]
         n = np.cross(p[1] - p[0], p[3] - p[0])
-        scale = max(np.linalg.norm(p[2] - p[0]), 1e-30)
-        return abs(np.dot(n / max(np.linalg.norm(n), 1e-30), p[2] - p[0])) < 1e-9 * scale
+        scale = max(float(np.linalg.norm(p[2] - p[0])), 1e-30)
+        return abs(np.dot(n / max(float(np.linalg.norm(n)), 1e-30), p[2] - p[0])) < 1e-9 * scale
 
     def realise(self, layer_order: list[str] | None = None) -> FillResult:
         """Build every entity in GMSH and return the fill result.
@@ -706,12 +706,13 @@ class BlockLayout:
             result.volumes.setdefault(material, []).append(vol)
             result.mesh_vols.append(vol)
 
-        for k, (n, (kind, coef)) in self._classes.items():
+        for k, (n, (kind, coef)) in required(self._classes, "BlockLayout._classes").items():
             e = self.edges[k]
             if kind == "Progression" and e.start != e.a:
                 coef = 1.0 / coef
-            result.curves.append(CurveMesh(e.tag, n + 1, kind, coef))
-        materials = {}
+            result.curves.append(CurveMesh(required(e.tag, "a realised edge's tag"), n + 1,
+                                           kind, coef))
+        materials: dict[frozenset, list[str]] = {}
         for _bi, (ids, material) in enumerate(self.blocks):
             for f in _FACES:
                 materials.setdefault(_key(*(ids[i] for i in f)), []).append(material)

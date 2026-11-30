@@ -96,7 +96,7 @@ class Frame:
 
 def port_type(spec: PipeSpec) -> tuple:
     """Hashable type key of *spec* (rule A4)."""
-    core_name, core_shape = spec._core
+    core_name, core_shape = spec._defined_core
     return (
         spec.n_outer, spec.rot, spec.n_arc, spec.n_width, spec.n_height, spec.arc_bump,
         core_name, repr(core_shape), spec._core_n_radial, spec._core_radial_grading,

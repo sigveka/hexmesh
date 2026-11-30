@@ -128,7 +128,8 @@ def read_recipe(path) -> dict | None:
     there is no block or no recipe.  The lines between the markers are
     joined (a gmsh re-save breaks them) and parsed as JSON.  The file is
     read in binary, line by line, only up to the block's end."""
-    parts, in_block, in_recipe = [], False, False
+    parts: list[str] = []
+    in_block = in_recipe = False
     with open(path, "rb") as f:
         for raw in f:
             line = raw.rstrip(b"\r\n")

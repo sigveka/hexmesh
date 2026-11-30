@@ -50,7 +50,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..core.spec import PipeSpec
-from ..errors import InternalError
+from ..errors import InternalError, required
 from ..sections import oh
 from . import limits, wye as W
 from .blocks import (ArcAbout, BlockLayout, Polyline, Spline, face_patches, face_vertices)
@@ -137,7 +137,7 @@ class WyeProbe(W.Wye):
         if q == 1.0:
             return spec
         R = spec.core_shape.max_extent
-        return spec.with_radii([q * R] + [sh.dR for sh in spec.shells])
+        return spec.with_radii([q * R] + [required(sh.dR, "a shell's dR") for sh in spec.shells])
 
     def placement(self, radius: float, inlet_radius: float | None = None) -> dict[str, float]:
         """``Wye.placement`` about the bisector: *radius* the daughters',
@@ -254,19 +254,19 @@ class WyeProbe(W.Wye):
                 lay.edge(("F", 0, k) if l == 1 else ("W", l - 1, k), ("W", l, k))
 
         P = lambda v: lay.coords[v]
-        s_ = lambda name: (lambda l, k: (name, l, k))
-        a, l_, r_ = s_("Sa"), s_("SL"), s_("SR")
+        named = lambda name: (lambda l, k: (name, l, k))
+        s_a, l_, r_ = named("Sa"), named("SL"), named("SR")
         F = lambda k: ("F", 0, k)
         Wv = lambda k, l=1: ("W", l, k)
 
         for (d, st, outer, crotch_k) in ((dr, r_, ((0, 0), (3, 3)), ((0, 1), (3, 2))),
                                          (dl, l_, ((1, 1), (2, 2)), ((1, 0), (2, 3)))):
             for ka, ks in outer:
-                lay.edge(a(0, ka), st(0, ks), Spline(tuple(map(tuple, W._hermite(
-                    P(a(0, ka)), P(st(0, ks)), n, d)))), divisions=self.n_split)
+                lay.edge(s_a(0, ka), st(0, ks), Spline(tuple(map(tuple, W._hermite(
+                    P(s_a(0, ka)), P(st(0, ks)), n, d)))), divisions=self.n_split)
                 for l in levels:
-                    lay.edge(a(l, ka), st(l, ks), sk.curve(W._hermite(
-                        P(a(l, ka)), P(st(l, ks)), n, d), radii[l]))
+                    lay.edge(s_a(l, ka), st(l, ks), sk.curve(W._hermite(
+                        P(s_a(l, ka)), P(st(l, ks)), n, d), radii[l]))
             for kf, ks in crotch_k:
                 lay.edge(F(kf), st(0, ks))
                 for l in levels:
@@ -274,8 +274,8 @@ class WyeProbe(W.Wye):
 
         for l in levels:
             for k in range(4):
-                lay.edge(a(l, k), Wv(k, l), sk.curve(
-                    np.linspace(P(a(l, k)), P(Wv(k, l)), W._SAMPLES + 2)[1:-1], radii[l]))
+                lay.edge(s_a(l, k), Wv(k, l), sk.curve(
+                    np.linspace(P(s_a(l, k)), P(Wv(k, l)), W._SAMPLES + 2)[1:-1], radii[l]))
 
         def on_daughter(d, side, t_, phi, rho):
             return o + t_ * d + rho * (math.cos(phi) * side + math.sin(phi) * u)
@@ -304,24 +304,24 @@ class WyeProbe(W.Wye):
 
         fluid = names[0]
         for mat, cyc in face_patches("A", spec):
-            lay.block(list(cyc) + [a(lv, k) for (_, lv, k) in cyc], mat)
+            lay.block(list(cyc) + [s_a(lv, k) for (_, lv, k) in cyc], mat)
         for st, port in ((l_, "L"), (r_, "R")):
             for mat, cyc in face_patches(port, ds):
                 lay.block([st(lv, k) for (_, lv, k) in cyc] + list(cyc), mat)
 
-        lay.block([a(0, 0), a(0, 1), a(0, 2), a(0, 3), F(0), F(1), F(2), F(3)], fluid)
-        lay.block([a(0, 0), a(0, 3), F(3), F(0), r_(0, 0), r_(0, 3), r_(0, 2), r_(0, 1)], fluid)
-        lay.block([a(0, 1), a(0, 2), F(2), F(1), l_(0, 1), l_(0, 2), l_(0, 3), l_(0, 0)], fluid)
+        lay.block([s_a(0, 0), s_a(0, 1), s_a(0, 2), s_a(0, 3), F(0), F(1), F(2), F(3)], fluid)
+        lay.block([s_a(0, 0), s_a(0, 3), F(3), F(0), r_(0, 0), r_(0, 3), r_(0, 2), r_(0, 1)], fluid)
+        lay.block([s_a(0, 1), s_a(0, 2), F(2), F(1), l_(0, 1), l_(0, 2), l_(0, 3), l_(0, 0)], fluid)
 
         def lift(v, l):
             return (v[0], l, v[2]) if v[0] in ("Sa", "SL", "SR") else Wv(v[2], l)
         rings = [
-            (a(0, 0), a(0, 1), F(1), F(0)), (a(0, 3), a(0, 2), F(2), F(3)),
+            (s_a(0, 0), s_a(0, 1), F(1), F(0)), (s_a(0, 3), s_a(0, 2), F(2), F(3)),
             (F(0), F(1), F(2), F(3)),
-            (a(0, 0), a(0, 3), r_(0, 3), r_(0, 0)), (a(0, 0), F(0), r_(0, 1), r_(0, 0)),
-            (F(0), F(3), r_(0, 2), r_(0, 1)), (a(0, 3), F(3), r_(0, 2), r_(0, 3)),
-            (a(0, 1), a(0, 2), l_(0, 2), l_(0, 1)), (a(0, 1), F(1), l_(0, 0), l_(0, 1)),
-            (F(1), F(2), l_(0, 3), l_(0, 0)), (a(0, 2), F(2), l_(0, 3), l_(0, 2)),
+            (s_a(0, 0), s_a(0, 3), r_(0, 3), r_(0, 0)), (s_a(0, 0), F(0), r_(0, 1), r_(0, 0)),
+            (F(0), F(3), r_(0, 2), r_(0, 1)), (s_a(0, 3), F(3), r_(0, 2), r_(0, 3)),
+            (s_a(0, 1), s_a(0, 2), l_(0, 2), l_(0, 1)), (s_a(0, 1), F(1), l_(0, 0), l_(0, 1)),
+            (F(1), F(2), l_(0, 3), l_(0, 0)), (s_a(0, 2), F(2), l_(0, 3), l_(0, 2)),
         ]
         for quad in rings:
             lay.block(list(quad) + [lift(v, 1) for v in quad], fluid)

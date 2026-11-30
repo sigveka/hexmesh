@@ -88,12 +88,12 @@ def _quad_edges(quads: np.ndarray, surfs) -> np.ndarray:
     """The shortest edge of each quad of *surfs* (node tags, (n, 4)), at
     the nodes' current positions."""
     msh = gmsh.model.mesh
-    ids, xyz = [], []
+    id_parts, xyz = [], []
     for s in surfs:
         nt, nx, _ = msh.getNodes(2, s, includeBoundary=True)
-        ids.append(nt.astype(int))
+        id_parts.append(nt.astype(int))
         xyz.append(nx.reshape(-1, 3))
-    ids, first = np.unique(np.concatenate(ids), return_index=True)
+    ids, first = np.unique(np.concatenate(id_parts), return_index=True)
     q = np.vstack(xyz)[first][np.searchsorted(ids, quads)]
     return np.linalg.norm(q - np.roll(q, -1, axis=1), axis=2).min(axis=1)
 
@@ -346,7 +346,7 @@ def mesh(asm, dim: int = 3, *, order: int = 1, incomplete: bool = False,
     asm._mesh_options, asm._mesh_walls_by_fitting = options, walls_by_fitting
 
 
-def _split_moves(asm, split) -> dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]]:
+def _split_moves(asm, split) -> dict[int, tuple[np.ndarray, ...]]:
     """Per fitting index, the moves of ``place_partition_nodes`` on its
     partitioned faces (ports and stations), as :meth:`_project_walls`'s:
     lengths, the face's radius (its outline's largest extent), the local
@@ -364,7 +364,7 @@ def _split_moves(asm, split) -> dict[int, tuple[np.ndarray, np.ndarray, np.ndarr
     return out
 
 
-def _project_walls(asm) -> dict[int, tuple[np.ndarray, np.ndarray]]:
+def _project_walls(asm) -> dict[int, tuple[np.ndarray, ...]]:
     """Move the nodes of every projected surface, its curves and its
     points onto the fitting's analytic surface, between surface and
     volume meshing (decision 0029).  Returns, per fitting index, the
@@ -379,13 +379,13 @@ def _project_walls(asm) -> dict[int, tuple[np.ndarray, np.ndarray]]:
                 ents, combined=False, oriented=False, recursive=False)]
             ents += [(0, abs(t)) for _, t in gmsh.model.getBoundary(
                 [(2, s) for s in surfs], combined=False, oriented=False, recursive=True)]
-            tags, x = [], []
+            tag_parts, x_parts = [], []
             for d, t in dict.fromkeys(ents):
                 nt, nx, _ = msh.getNodes(d, t, includeBoundary=False)
-                tags.append(nt)
-                x.append(nx.reshape(-1, 3))
-            tags, first = np.unique(np.concatenate(tags), return_index=True)
-            x = np.vstack(x)[first]
+                tag_parts.append(nt)
+                x_parts.append(nx.reshape(-1, 3))
+            tags, first = np.unique(np.concatenate(tag_parts), return_index=True)
+            x = np.vstack(x_parts)[first]
             edge = _wall_edges(surfs, tags)
             with _located(e, HexmeshError):
                 y = project(x)
@@ -444,7 +444,7 @@ def _second_order(asm, incomplete: bool, faces: list) -> tuple[dict, dict, list]
             arcs, split)
 
 
-def _revolve_high_order(asm, e, arc: Arc) -> None:
+def _revolve_high_order(asm, e, arc: Arc) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Place every high-order node of a bend's hexes that lies between
     two stations exactly: its counterpart on the hex's first station
     (the corner, edge node or face node with the same in-station

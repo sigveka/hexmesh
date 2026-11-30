@@ -334,7 +334,7 @@ def levels(spec) -> list[Level]:
     for o in outlines[1:]:
         corners, angles = ring_corners(o, angles, rot)
         pts.append([rotated(p, rot) for p in corners])
-    polar = [None] * len(pts)
+    polar: list[tuple | None] = [None] * len(pts)
     if n == 8:              # the centre, on level 0 (task 0088)
         pts[0] = list(pts[0]) + [np.zeros(2)]
     if all(isinstance(o, CircleShape) for o in outlines):
@@ -369,6 +369,7 @@ def patches(spec) -> list[tuple[str, tuple[tuple[int, int], ...]]]:
     centre patch, then each layer's ring patches."""
     n = spec.n_outer
     names = spec.layer_names
+    out: list[tuple[str, tuple[tuple[int, int], ...]]]
     if n == 8:              # four core sub-patches around the centre (task 0088)
         out = [(names[0], ((0, (c - 1) % n), (0, c), (0, c + 1), (0, CENTRE)))
                for c in range(0, n, 2)]

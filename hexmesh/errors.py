@@ -47,6 +47,9 @@ report.
 from __future__ import annotations
 
 import math
+from typing import TYPE_CHECKING, TypeVar
+
+_T = TypeVar("_T")
 
 __all__ = ["HexmeshError", "HexmeshWarning", "HexmeshNotice", "SpecError", "SpecTypeError", "SpecUsageError",
            "ReaderError", "ReaderFileNotFound", "GmshUnavailable", "InternalError", "CODES",
@@ -78,6 +81,9 @@ def jsonable(x):
 
 class _Fields:
     """The fields :class:`HexmeshError` and :class:`HexmeshWarning` share."""
+
+    if TYPE_CHECKING:       # from the exception class it is mixed into
+        args: tuple
 
     def _set(self, code, where, value, limit, hint):
         if code not in CODES:
@@ -164,6 +170,17 @@ class InternalError(_Fields, RuntimeError):
         super().__init__(f"{message} (an internal check failed: this is a bug in hexmesh; "
                          f"please report it, with the input that caused it, at {ISSUES})")
         self._set(code="internal_invariant", where=where, value=value, limit=None, hint=None)
+
+
+def required(value: _T | None, what: str) -> _T:
+    """*value*, which the caller's invariant says is set by now (a default
+    resolved earlier, a tunable filled by ``tuned``): an
+    :class:`InternalError` naming *what* if it isn't.  The typed form of
+    that invariant (task 0211), where a bare use would be ``float | None``
+    to the type checker."""
+    if value is None:
+        raise InternalError(f"{what} is unset where it must be set")
+    return value
 
 
 class HexmeshWarning(_Fields, UserWarning):
@@ -385,6 +402,7 @@ CODES: dict[str, str] = {
     "openfoam_boundary_unparsable": "an OpenFOAM boundary file that can't be parsed",
     "openfoam_command_failed": "an OpenFOAM command that exited with an error",
     "openfoam_needs_order_1": "write_openfoam asked for a second-order mesh",
+    "openfoam_output_unparsable": "an OpenFOAM log or file that can't be parsed",
     "openfoam_patches_unmapped": "OpenFOAM patches not in the role manifest (warning)",
     "openfoam_value_uniform": "an OpenFOAM field read as a list holds a uniform value",
     "openfoam_version_mismatch": "the runner's OpenFOAM version differs from the one required",
@@ -396,6 +414,7 @@ CODES: dict[str, str] = {
     "parameter_not_finite": "a study parameter value that is not finite",
     "parameter_not_json": "a study parameter value that is not JSON data",
     "part_kind_unsupported": "a network part of a kind the builder can't place",
+    "part_position_missing": "a network part with a port that has no position",
     "part_rejected": "a network part the importer marked unbuildable",
     "pcf_component_incomplete":
         "a PCF component with fewer than two end points, skipped (warning)",

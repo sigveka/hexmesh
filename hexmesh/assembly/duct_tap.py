@@ -66,18 +66,23 @@ At 90° every coordinate is computed as before, bit for bit.
 from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from .errors import AssemblyError
+from ..errors import InternalError, required
 from .junction_quality import TAP_BLOCKS, TAP_HINT, nonorth_tiers, predicted_angle
-from ..core.shape import CircleShape, RectShape
+from ..core.shape import CircleShape, RectShape, as_rect
 from ..core.spec import PipeSpec
 from ..sections import h, oh
 from . import limits
 from .blocks import ArcAbout, BlockLayout, LayoutError, bind_face, face_patches, face_vertices
 from .interface import Frame, lean
 from .limits import PREDICTED_SJ_MIN, PREDICTED_SJ_WARN
+
+if TYPE_CHECKING:                       # tee.py imports this module
+    from .tee import Tee
 
 _LABS = ((1, 1), (-1, 1), (-1, -1), (1, -1))       # CCW in the (first, second) plane
 
@@ -166,7 +171,8 @@ class DuctTap:
             return self
         best = None
         for values in itertools.product(*(self.TUNING[k] for k in free)):
-            tap = replace(self, **dict(zip(free, values)))
+            changes: dict[str, Any] = dict(zip(free, values))
+            tap = replace(self, **changes)
             try:
                 frames = [inlet] + [f for f, _ in tap.ports(inlet, spec)]
                 sj = tap.predicted_sj(frames, spec)
@@ -182,7 +188,7 @@ class DuctTap:
     # -- geometry -------------------------------------------------------
 
     def _basis(self, inlet: Frame, spec: PipeSpec):
-        sh = spec.core_shape
+        sh = as_rect(spec.core_shape, "DuctTap: the main duct's core")
         R, U = inlet.right, inlet.up
         wide_is_U = sh.half_w >= sh.half_h          # the ±U faces are hw wide
         on_U = wide_is_U == (self.face == "wide")
@@ -200,25 +206,27 @@ class DuctTap:
         ca, sa = lean(self.angle)
         return ca * ex + sa * ez, sa * ex - ca * ez, 1.0 / sa, b * ca / sa
 
-    def _hole(self):
+    def _hole(self) -> tuple[float, float]:
         if self.radius is not None:
             r = self.radius / math.sqrt(2)
             return r, r
-        return self.along, self.across
+        return required(self.along, "DuctTap.along"), required(self.across, "DuctTap.across")
 
     def branch(self, inlet: Frame, spec: PipeSpec):
         """(frame, spec) of the branch port: the main's counts per side."""
         o, ex, ey, ez, a, b, on_U = self._basis(inlet, spec)
         d, u, *_ = self._lean(ex, ez, b)
-        sh = spec.core_shape
+        sh = as_rect(spec.core_shape, "DuctTap: the main duct's core")
         # across ∥ R (main n_width) when the tap is on a U face
         up = u if on_U else ey
         frame = Frame(o + self.branch_length * d, d, up)
+        shape: CircleShape | RectShape
         if self.radius is not None:
             shape = CircleShape(radius=self.radius, n_arc=sh.n_width)
             out = PipeSpec(n_arc=sh.n_width)
         else:
-            hw, hh = (self.across, self.along) if on_U else (self.along, self.across)
+            along, across = self._hole()
+            hw, hh = (across, along) if on_U else (along, across)
             shape = RectShape(hw, hh, n_width=sh.n_width, n_height=sh.n_height)
             out = PipeSpec(n_width=sh.n_width, n_height=sh.n_height)
         return frame, out.core(spec.layer_names[0], shape=shape, n_radial=spec._core_n_radial, layout="oh",
@@ -234,13 +242,16 @@ class DuctTap:
     def layout(self, frames: list[Frame], spec: PipeSpec) -> BlockLayout:
         o, ex, ey, ez, a, b, on_U = self._basis(frames[0], spec)
         p, q = self._hole()
-        sh = spec.core_shape
+        sh = as_rect(spec.core_shape, "DuctTap: the main duct's core")
+        margin = required(self.margin, "DuctTap.margin (tuned() fills it)")
+        dome = required(self.dome, "DuctTap.dome (tuned() fills it)")
+        sheet = required(self.sheet, "DuctTap.sheet (tuned() fills it)")
         t = oh.ring_thickness(a, b)
         iw, ih = a - t, b - t
         _, u, kx, xc = self._lean(ex, ez, b)
         # the hole's reach along x from its centre xc
         extent = (self.radius if self.radius is not None else p) * kx
-        s = extent + self.margin * t
+        s = extent + margin * t
         name = spec.layer_names[0]
         bframe, bspec = self.branch(frames[0], spec)
 
@@ -287,8 +298,8 @@ class DuctTap:
         else:
             pc, qc = p - tb, q - tb
         f = iw / a
-        zd = ih - self.dome * 2 * ih                 # K_c's bottom
-        zdc = ih - (1 - self.sheet) * (ih - zd)      # the dome core's bottom
+        zd = ih - dome * 2 * ih                      # K_c's bottom
+        zdc = ih - (1 - sheet) * (ih - zd)           # the dome core's bottom
         # a round hole's footprint at the core top is a circle (r·f): arc to
         # arc, else the face from the wall's arc to a chord bulges and folds
         fc = f if self.radius is not None else 1.0
@@ -364,7 +375,7 @@ class DuctTap:
         corners: cells about as long as the branch's along the main.  Not
         linear in the counts (a ceiling), so ``Tee`` stores it resolved and
         refinement scales it (task 0070)."""
-        sh = spec.core_shape
+        sh = as_rect(spec.core_shape, "DuctTap: the main duct's core")
         on_U = (sh.half_w >= sh.half_h) == (self.face == "wide")
         a, b = (sh.half_w, sh.half_h) if on_U else (sh.half_h, sh.half_w)
         t = oh.ring_thickness(a, b)
@@ -373,7 +384,8 @@ class DuctTap:
         extent = (self.radius if self.radius is not None else p) * k
         n_y, n_z = (sh.n_width, sh.n_height) if on_U else (sh.n_height, sh.n_width)
         n_j = n_z if self.radius is None else n_y
-        return max(2, math.ceil(n_j * (extent + self.margin * t - p * k) / (2 * p * k) - 1e-9))
+        margin = required(self.margin, "DuctTap.margin (tuned() fills it)")
+        return max(2, math.ceil(n_j * (extent + margin * t - p * k) / (2 * p * k) - 1e-9))
 
     def predicted_sj(self, frames: list[Frame], spec: PipeSpec) -> float:
         return float(self.layout(frames, spec).corner_jacobians().min())
@@ -403,7 +415,7 @@ class FullWidthTap(DuctTap):
     def layout(self, frames: list[Frame], spec: PipeSpec) -> BlockLayout:
         o, ex, ey, ez, a, b, on_U = self._basis(frames[0], spec)
         p, _ = self._hole()
-        sh = spec.core_shape
+        sh = as_rect(spec.core_shape, "FullWidthTap: the main duct's core")
         t = oh.ring_thickness(a, b)
         iw, ih = a - t, b - t
         d, u, kx, xc = self._lean(ex, ez, b)
@@ -508,7 +520,7 @@ class TapTemplate:
     port; the legs come out of ``run_length`` and ``branch_length``, so
     the ports stay where the tee puts them.  A round branch stays O-H."""
 
-    tee: object
+    tee: Tee
 
     def geometry(self, spec: PipeSpec):
         """(on_U, a, b, along, across, reach_x, reach_y): the face's
@@ -518,7 +530,7 @@ class TapTemplate:
         w, h = (float(x) for x in spec.core_shape.corner(0))
         on_U = (w >= h) == (face == "wide")
         a, b = (w, h) if on_U else (h, w)
-        br = self.tee.branch
+        br = self._branch
         if br.is_round:
             r = br.max_extent
             return on_U, a, b, None, None, r, r
@@ -529,7 +541,15 @@ class TapTemplate:
     def full_width(self, spec: PipeSpec) -> bool:
         """A rectangular tap as wide as its face across (task 0057)."""
         _, a, _, _, _, _, reach_y = self.geometry(spec)
-        return not self.tee.branch.is_round and abs(reach_y / a - 1) < 1e-9
+        return not self._branch.is_round and abs(reach_y / a - 1) < 1e-9
+
+    @property
+    def _branch(self) -> CircleShape | RectShape:
+        """The tee's branch section, resolved when the tee was added."""
+        br = self.tee.branch
+        if br is None:
+            raise InternalError("TapTemplate: the tee's branch is unset where it must be set")
+        return br
 
     def tap(self, inlet: Frame, spec: PipeSpec, **tuning) -> DuctTap:
         """The layout engine with the tee's fields (``FullWidthTap`` for a
@@ -537,16 +557,19 @@ class TapTemplate:
         tee = self.tee
         _, _, _, along, across, _, _ = self.geometry(spec)
         side = 1 if abs(math.remainder(tee.roll, 360.0)) < 1e-9 else -1
+        run = required(tee.run_length, "TapTemplate: the tee's run_length")
+        blen = required(tee.branch_length, "TapTemplate: the tee's branch_length")
         if self.full_width(spec):
-            return FullWidthTap(run_length=tee.run_length, branch_length=tee.branch_length,
+            return FullWidthTap(run_length=run, branch_length=blen,
                                 along=along, across=across, face=tee.face or "wide",
                                 side=side, angle=tee.angle, n_run=tee.n_run,
                                 n_branch=tee.n_branch, n_turn=tee.n_turn)
-        kw = {k: getattr(tee, k) for k in _TUNABLES}
+        kw: dict[str, Any] = {k: getattr(tee, k) for k in _TUNABLES}
         kw.update(tuning)
-        return DuctTap(run_length=tee.run_length, branch_length=tee.branch_length,
+        br = self._branch
+        return DuctTap(run_length=run, branch_length=blen,
                        along=along, across=across,
-                       radius=tee.branch.max_extent if tee.branch.is_round else None,
+                       radius=br.max_extent if br.is_round else None,
                        face=tee.face or "wide", side=side, angle=tee.angle, n_run=tee.n_run,
                        n_branch=tee.n_branch, **kw)
 
@@ -906,14 +929,15 @@ class TapTemplate:
         lm, lb = self.legs(spec)
         tee = self.tee
         run = None if tee.run_length is None else tee.run_length - lm
-        return TapTemplate(replace(tee, run_length=run, branch_length=tee.branch_length - lb,
+        blen = required(tee.branch_length, "TapTemplate: the tee's branch_length")
+        return TapTemplate(replace(tee, run_length=run, branch_length=blen - lb,
                                    n_radial=None, radial_grading=None))
 
     def _h_branch(self, bspec: PipeSpec, spec: PipeSpec) -> PipeSpec:
         """A rectangular branch's H port: the inner branch spec's
         rectangle, graded as the main (the same ``Bump`` per side count,
         as the branch keeps the main's counts per side)."""
-        sh = bspec.core_shape
+        sh = as_rect(bspec.core_shape, "TapTemplate: a rectangular branch's core")
         wall = spec.wall_grading
         return PipeSpec(n_width=sh.n_width, n_height=sh.n_height, arc_bump=bspec.arc_bump,
                         rot=bspec.rot).core(bspec.layer_names[0], shape=sh, layout="h",

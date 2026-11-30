@@ -31,12 +31,14 @@ from __future__ import annotations
 import math
 import warnings
 from dataclasses import KW_ONLY, dataclass, replace
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from ..errors import HexmeshWarning
+from ..errors import HexmeshWarning, required
 from .errors import AssemblyError, AssemblyTypeError
-from ..core.shape import BlendShape
+from ..core.shape import BlendShape, as_outline, as_rect
 from ..core.params import param
 from ..core.spec import PipeSpec
 from .interface import (Frame, check_outlines, half_extent, outer_radius, roll_mismatch,
@@ -56,6 +58,11 @@ class _Toward:
     ``roll`` from the inlet frame by :meth:`resolve` (decision 0024).
     :meth:`resolve` also warns on an angle that looks like radians."""
 
+    if TYPE_CHECKING:       # the fields of the fittings it mixes into
+        toward: tuple | None
+        roll: float
+        angle: float
+
     def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell: float | None = None,
                 outlet: Frame | None = None):
         fitting = self
@@ -69,8 +76,9 @@ class _Toward:
                                     f"angle turns away from it), got {self.angle!r}",
                                     code="toward_needs_positive_angle", where={"field": "angle"},
                                     value=self.angle, limit={"min_exclusive": 0})
-            fitting = replace(self, roll=toward_roll(inlet, self.toward), toward=None)
-        fitting = super(_Toward, fitting).resolve(inlet, spec, axial_cell, outlet)
+            # every class _Toward mixes into is a dataclass, and Sweep follows it in its bases
+            fitting = replace(self, roll=toward_roll(inlet, self.toward), toward=None)  # type: ignore[type-var]
+        fitting = super(_Toward, fitting).resolve(inlet, spec, axial_cell, outlet)  # type: ignore[misc]
         if 0 < abs(fitting.angle) < RADIANS_WARNING_BELOW:
             # stacklevel: here, _graph._resolved, _graph.add/close, Assembly.add/close,
             # the caller (task 0136)
@@ -163,7 +171,7 @@ class Straight(Sweep):
     def layer_twist(self, n: int | None = None) -> float:
         """The largest roll of one axial layer, degrees: the longest layer's,
         when graded (the roll is linear in the axial distance)."""
-        u = self.fractions(self.n_layers if n is None else n)
+        u = self.fractions(self._n_layers if n is None else n)
         return abs(self.twist) * float(np.diff(u).max())
 
     def layers_for(self, roll: float) -> int:
@@ -187,7 +195,7 @@ class Straight(Sweep):
         them (only a longer run or a smaller twist lowers it).  Raises below
         the error tiers; returns the warnings."""
         from .section_quality import section_quality, twist_quality
-        u = np.diff(self.fractions(self.n_layers))
+        u = np.diff(self.fractions(self._n_layers))
         k = int(np.argmax(u))
         sj, nonorth, _ = twist_quality(spec, self.twist * u[k], self.length * u[k])
         layers = section_quality(spec)
@@ -286,17 +294,17 @@ class Straight(Sweep):
     def path(self, a: Frame, b: Frame, spec: PipeSpec) -> Path:
         if self.twist:
             # a station per layer, rolled in proportion to its distance
-            u = self.fractions(self.n_layers)
+            u = self.fractions(self._n_layers)
             frames = [a] + [rolled(Frame(a.position + (b.position - a.position) * f,
                                          a.normal, a.up), self.twist * f)
                             for f in u[1:-1]] + [b]
-            return self.stacked(Path(frames, [1] * self.n_layers, twisted=True), spec)
+            return self.stacked(Path(frames, [1] * self._n_layers, twisted=True), spec)
         if not self.stack_changes:
-            return Path([a, b], [self.n_layers], axial_grading=self.axial_grading)
+            return Path([a, b], [self._n_layers], axial_grading=self.axial_grading)
         # A station at each change; graded sub-slabs continue the same
         # progression, so the nodes are those of the unsplit run.
         cuts = [0] + [i for i, _ in self.stack_changes] + [self.n_layers]
-        u = self.fractions(self.n_layers)
+        u = self.fractions(self._n_layers)
         frames = [a] + [Frame(a.position + (b.position - a.position) * u[i],
                               a.normal, a.up) for i in cuts[1:-1]] + [b]
         path = Path(frames, list(np.diff(cuts)), axial_grading=self.axial_grading)
@@ -413,7 +421,7 @@ class Bend(_Toward, Sweep):
                                 value=self.angle, limit={"min_exclusive": 0, "max_exclusive": 360})
 
     def path(self, a: Frame, b: Frame, spec: PipeSpec) -> Path:
-        n = self.n_layers
+        n = self._n_layers
         u = self.fractions(n)
         inner = [self._rotated(a, self.angle * u[k]) for k in range(1, n)]
         axis, centre = self._axis_centre(a)
@@ -564,7 +572,7 @@ class MiterBend(_Toward, Sweep):
             seg = arc._rotated(a, self.cut_angle * j)
             t0 = 0.0 if j == 0 else -beta / 2        # tilt at the segment ends
             t1 = 0.0 if j == n else beta / 2
-            m = self.n_layers * (1 if j in (0, n) else 2)
+            m = self._n_layers * (1 if j in (0, n) else 2)
             for k in range(m + 1):
                 if k == 0 and j > 0:
                     continue                         # shared with the previous segment
@@ -667,8 +675,12 @@ def _blend_layers(a: PipeSpec, b: PipeSpec, u: float) -> list:
     """Layer sizes *u* of the way from *a* to *b*: shapes ``lerp``, ``dR``
     linearly; a shell given by ``dR`` on one side and ``outer`` on the
     other blends its outlines."""
-    out = [a.core_shape.lerp(b.core_shape, u)]
-    oa, ob = a.outlines, b.outlines
+    # CircleShape or RectShape (a BlendShape is only ever a station's, never
+    # an end's): each lerps with its own kind, which Shape doesn't promise
+    core: Any = a.core_shape
+    out = [core.lerp(b.core_shape, u)]
+    oa: list[Any] = a.outlines
+    ob = b.outlines
     for i, (x, y) in enumerate(zip(a.shells, b.shells), start=1):
         if x.dR is not None and y.dR is not None:
             out.append(x.dR + (y.dR - x.dR) * u)
@@ -686,7 +698,7 @@ def _with_layers(spec: PipeSpec, layers: list, radial_gradings: list[float],
     """*spec* with every layer's size replaced (``_layers`` form, core
     first) and radial gradings *radial_gradings*: a station of a ``Reducer``.  An H
     core takes *wall_bump* (``None``: uniform)."""
-    name, _ = spec._core
+    name, _ = spec._defined_core
     out = PipeSpec(n_arc=spec.n_arc, n_width=spec.n_width, n_height=spec.n_height,
                    n_outer=spec.n_outer, rot=spec.rot, arc_bump=spec.arc_bump)
     if spec.layout == "h":            # its shells as an O-H core's (task 0086)
@@ -715,6 +727,10 @@ class _AxialOutlet(Sweep):
     """A straight two-port fitting with an ``outlet`` spec: the outlet
     frame *length* along the inlet's axis, and the positive-length check
     (``Reducer``, ``Transition``; task 0135)."""
+
+    if TYPE_CHECKING:       # the subclasses' fields
+        length: float
+        outlet: PipeSpec
 
     def ports(self, inlet: Frame, spec: PipeSpec) -> list[tuple[Frame, PipeSpec]]:
         out = Frame(inlet.position + self.length * inlet.normal,
@@ -829,7 +845,8 @@ class Reducer(_AxialOutlet):
             self._check_profile(spec)
 
     def _profile(self, spec: PipeSpec) -> RadiusProfile:
-        return RadiusProfile(self.profile, self.length, spec.core_shape.max_extent)
+        return RadiusProfile(required(self.profile, "Reducer.profile"), self.length,
+                             spec.core_shape.max_extent)
 
     def _check_profile(self, spec: PipeSpec) -> None:
         prof = self._profile(spec)
@@ -843,13 +860,13 @@ class Reducer(_AxialOutlet):
                     f"(r({s:g}) = {float(prof(s)):.6g} × the inlet's), but the {end} "
                     f"spec has {list(want)}; every radius scales with the profile",
                     code="profile_radii_mismatch", where={"field": "profile"})
-        gaps = prof.chord_gaps(prof.stations(self.fractions(self.n_layers)))
+        gaps = prof.chord_gaps(prof.stations(self.fractions(self._n_layers)))
         if gaps.max() > self.chord_tol:
             k = int(np.argmax(gaps))
 
             def ok(n):
                 return prof.chord_gaps(prof.stations(self.fractions(n))).max() <= self.chord_tol
-            lo, hi = self.n_layers, 2 * self.n_layers       # fewest layers that pass:
+            lo, hi = self._n_layers, 2 * self._n_layers       # fewest layers that pass:
             while not ok(hi) and hi < 100_000:               # double, then bisect
                 lo, hi = hi, 2 * hi
             while hi - lo > 1:
@@ -864,7 +881,7 @@ class Reducer(_AxialOutlet):
                 value=float(gaps[k]), limit=self.chord_tol, hint=f"use n_layers >= {n}")
 
     def path(self, a: Frame, b: Frame, spec: PipeSpec) -> Path:
-        n = self.n_layers
+        n = self._n_layers
         u = self.fractions(n)
         m0, m1 = _radial_gradings(spec), _radial_gradings(self.outlet)
         if self.profile is None:
@@ -1038,7 +1055,7 @@ class Transition(_AxialOutlet):
         h_spec, o_spec = (spec, self.outlet) if end == "inlet" else (self.outlet, spec)
         if o_spec.layout == "h":
             raise AssemblyError(_BOTH_H, code="transition_both_h", hint="use Reducer")
-        sh = h_spec.core_shape
+        sh = as_rect(h_spec.core_shape, "Transition: the H end's core")
         out = PipeSpec(n_width=sh.n_width, n_height=sh.n_height, arc_bump=o_spec.arc_bump,
                        rot=o_spec.rot).core(o_spec.layer_names[0], shape=sh,
                                             n_radial=o_spec._core_n_radial, radial_grading=o_spec._core_radial_grading,
@@ -1055,7 +1072,7 @@ class Transition(_AxialOutlet):
         blend = self._blend_spec(spec)
         h_spec = spec if self._h_end(spec) == "inlet" else self.outlet
         need, _, _ = min_length(blend, h_spec)
-        n = self.n_layers
+        n = self._n_layers
         m = max(1, math.ceil(need * n / self.length - 1e-9))
         if m >= n:
             raise AssemblyError(
@@ -1078,11 +1095,11 @@ class Transition(_AxialOutlet):
         lb = self.length - ls
         if end == "outlet":
             mid = Frame(a.position + lb * a.normal, a.normal, a.up)
-            return [(Transition(blend, length=lb, n_layers=self.n_layers - m, axial_grading=self.axial_grading), (a, mid), spec),
+            return [(Transition(blend, length=lb, n_layers=self._n_layers - m, axial_grading=self.axial_grading), (a, mid), spec),
                     (Switch(length=ls, n_layers=m, outlet=self.outlet), (mid, b), blend)]
         mid = Frame(a.position + ls * a.normal, a.normal, a.up)
         return [(Switch(length=ls, n_layers=m, outlet=blend), (a, mid), spec),
-                (Transition(self.outlet, length=lb, n_layers=self.n_layers - m, axial_grading=self.axial_grading),
+                (Transition(self.outlet, length=lb, n_layers=self._n_layers - m, axial_grading=self.axial_grading),
                  (mid, b), blend)]
 
     def validate(self, frames: list[Frame], spec: PipeSpec) -> list[str] | None:
@@ -1100,7 +1117,7 @@ class Transition(_AxialOutlet):
                 or np.dot(want.normal, frames[1].normal) < 1 - 1e-9):
             raise AssemblyError("outlet interface does not match Transition geometry",
                                 code="outlet_frame_mismatch")
-        found = []
+        found: list[str] = []
         for part, fr, s in self._parts(frames, spec):
             found += part.validate(list(fr), s) or []
         return found
@@ -1146,17 +1163,20 @@ class Transition(_AxialOutlet):
         b = self.outlet
         ca, cb = spec.corners(), b.corners()
         oa, ob = spec.outlines, b.outlines
-        name, shape = spec._core
+        name, shape = spec._defined_core
         out = PipeSpec(rot=spec.rot, arc_bump=spec.arc_bump, n_outer=spec.n_outer).core(
-            name, shape=BlendShape(shape, b.core_shape, u),
+            name, shape=BlendShape(as_outline(shape, "Transition: the inlet's core"),
+                                   as_outline(b.core_shape, "Transition: the outlet's core"), u),
             n_radial=spec._core_n_radial, radial_grading=spec._core_radial_grading)
         for i, sh in enumerate(spec.shells, start=1):
-            blend = BlendShape(oa[i], ob[i], u, _points(ca[i]), _points(cb[i]))
+            blend = BlendShape(as_outline(oa[i], "Transition: an inlet shell"),
+                               as_outline(ob[i], "Transition: an outlet shell"), u,
+                               _points(ca[i]), _points(cb[i]))
             out = out.shell(sh.name, outer=blend, n_radial=sh.n_radial, radial_grading=sh.radial_grading)
         return out
 
     def _blend_path(self, a: Frame, b: Frame, spec: PipeSpec) -> Path:
-        n = self.n_layers
+        n = self._n_layers
         u = self.fractions(n)
         frames = [a] + [Frame(a.position + (b.position - a.position) * u[k],
                               a.normal, a.up) for k in range(1, n)] + [b]
@@ -1344,7 +1364,7 @@ class SplinePipe(Sweep):
 
     strategies = frozenset({0})   # switch classes it bridges (DESIGN A4)
 
-    points:      tuple = param(
+    points:      Sequence = param(      # any sequence; stored as a tuple of float triples
         "length", "curve points, at least two; the first is the inlet position")
     n_layers:    int | None = param(
         "cells", "axial layers (stations) along the curve; None resolves from axial_cell",
@@ -1393,7 +1413,7 @@ class SplinePipe(Sweep):
                 f"points[0] {P[0]} is not the inlet position {inlet.position}",
                 code="spline_start_mismatch", where={"field": "points"}
             )
-        if np.linalg.norm(np.diff(P, axis=0), axis=1).min() < 1e-12 * scale:
+        if np.min(np.linalg.norm(np.diff(P, axis=0), axis=1)) < 1e-12 * scale:
             raise AssemblyError("consecutive points coincide",
                                 code="spline_points_coincide", where={"field": "points"})
         if self.end_tangent is not None and np.linalg.norm(self.end_tangent) < 1e-12:
@@ -1402,8 +1422,8 @@ class SplinePipe(Sweep):
 
     def ports(self, inlet: Frame, spec: PipeSpec) -> list[tuple[Frame, PipeSpec]]:
         self._check_points(inlet)
-        frames, _ = _transported_stations(self._curve(inlet), self.n_layers, inlet,
-                                          fractions=self.fractions(self.n_layers))
+        frames, _ = _transported_stations(self._curve(inlet), self._n_layers, inlet,
+                                          fractions=self.fractions(self._n_layers))
         return [(frames[-1], spec)]
 
     def tight_spot(self, a: Frame, b: Frame, spec: PipeSpec, R: float):
@@ -1437,10 +1457,10 @@ class SplinePipe(Sweep):
     def path(self, a: Frame, b: Frame, spec: PipeSpec) -> Path:
         self._check_points(a)
         curve = self._curve(a)
-        frames, _ = _transported_stations(curve, self.n_layers, a,
-                                          fractions=self.fractions(self.n_layers))
+        frames, _ = _transported_stations(curve, self._n_layers, a,
+                                          fractions=self.fractions(self._n_layers))
         frames[-1] = b
-        return Path(frames, [1] * self.n_layers, min_radius=_min_radius(curve))
+        return Path(frames, [1] * self._n_layers, min_radius=_min_radius(curve))
 
 
 # ---------------------------------------------------------------------------
@@ -1534,9 +1554,9 @@ class Closure(Sweep):
     def stations(self, a: Frame, b: Frame, period: float) -> tuple[list[Frame], float]:
         """Station frames (inclusive of both ends) and the absorbed twist,
         for a section of symmetry period *period* (radians)."""
-        return _transported_stations(self._curve(a, b), self.n_layers, a,
+        return _transported_stations(self._curve(a, b), self._n_layers, a,
                                      end=b, period=period,
-                                     fractions=self.fractions(self.n_layers))
+                                     fractions=self.fractions(self._n_layers))
 
     def path(self, a: Frame, b: Frame, spec: PipeSpec) -> Path:
         if np.linalg.norm(b.position - a.position) < 1e-12:
@@ -1550,5 +1570,5 @@ class Closure(Sweep):
                 f"symmetry period ({spec.period_deg:.4g}°), so it is "
                 f"ambiguous which way to twist; roll one end",
                 code="roll_mismatch_ambiguous", value=math.degrees(twist), hint="roll one end")
-        return Path(frames, [1] * self.n_layers,
+        return Path(frames, [1] * self._n_layers,
                     min_radius=self._min_bend_radius(a, b))

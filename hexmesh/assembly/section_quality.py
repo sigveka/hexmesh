@@ -123,12 +123,12 @@ def section_quality(spec: PipeSpec) -> list[LayerQuality]:
     if spec.n_outer != 4:
         spec = copy.copy(spec)
         spec._n_outer = 4
-    quads, layer = [], []
+    quads, layers = [], []
     for i, grid in layout_of(spec).node_grids(spec):
         q = _quads(grid)
         quads.append(q)
-        layer.append(np.full(len(q), i))
-    q, layer = np.concatenate(quads), np.concatenate(layer)
+        layers.append(np.full(len(q), i))
+    q, layer = np.concatenate(quads), np.concatenate(layers)
     sj = _corner_sines(q)
     centre = _centroids(q)
 
