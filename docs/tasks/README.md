@@ -207,7 +207,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0210](0210-contributor-reading-map.md) | A reading map in CONTRIBUTING.md: what a human reads first, what is history, a map of the code | done | 0062 |
 | [0211](0211-mypy-public-modules.md) | mypy in CI on the modules behind the public API, widened by a list; `py.typed` | done | 0062 |
 | [0212](0212-long-geometry-functions.md) | The six longest geometry functions split into named steps with docstrings; fingerprints unchanged | done | 0062 |
-| [0213](0213-validation-driver-interface.md) | One validation driver interface on 0198's stages: shared parts once, all 14 drivers ported; recheck unchanged | ready (after 0198; the tee after 0186; before 1.0) | 0062, 0060 |
+| [0213](0213-validation-driver-interface.md) | One validation driver interface on 0198's stages: shared parts once, all 14 drivers ported; recheck unchanged | in progress | 0062, 0060 |
 
 ### Validation
 

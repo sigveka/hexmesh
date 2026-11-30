@@ -249,8 +249,9 @@ def test_evaluate_from_hand_written_samples_gives_the_stored_verdict(tmp_path):
     for lv in data["levels"]:
         d = tmp_path / lv["name"]
         _hand_written(d, lv)
-        stages = run.stages("none")
-        st.run(stages, run.level(lv["name"], d), only=("evaluate",), say=lambda s: None)
+        iface = _load("driver", "validation/tools/driver.py")
+        st.run(iface.stages(run), iface.level(run, lv["name"], d), only=("evaluate",),
+               say=lambda s: None)
         got = json.loads((d / "level.json").read_text(encoding="utf-8"))
         for key in ("dp", "u_max", "dp_err", "u_max_err", "dp_err_mesh", "area_err_signed"):
             assert got[key] == pytest.approx(lv[key], rel=1e-9, abs=1e-15), (lv["name"], key)
@@ -259,3 +260,41 @@ def test_evaluate_from_hand_written_samples_gives_the_stored_verdict(tmp_path):
     want = [(r["quantity"], r["verdict"]) for r in run.recheck(data)]
     got = [(r["quantity"], r["verdict"]) for r in run.recheck({**data, "levels": levels})]
     assert got == want and all(v == "pass" for _, v in got)
+
+
+# --- the driver interface (task 0213) -------------------------------------------------
+
+iface = _load("driver", "validation/tools/driver.py")
+#: the drivers on the interface; 0213 ports the rest one by one
+PORTED = ("poiseuille",)
+
+
+def _drivers_on_the_interface():
+    return sorted(p.parent.name for p in (ROOT / "validation").glob("*/run.py")
+                  if "LEVEL_ARGS" in p.read_text(encoding="utf-8"))
+
+
+def test_the_ported_drivers_are_the_ones_on_the_interface():
+    assert tuple(_drivers_on_the_interface()) == tuple(sorted(PORTED))
+
+
+@pytest.mark.parametrize("case", PORTED)
+def test_a_ported_driver_has_everything_the_interface_asks(case):
+    drv = _load(f"{case}_run_iface", f"validation/{case}/run.py")
+    assert iface.problems(drv) == []
+    for name, (reads, writes) in drv.FILES.items():
+        for path in drv.SOURCES.get(name, ()):
+            assert Path(path).is_file(), (name, path)
+    for stage in iface.STAGES[1:]:                     # every read is some stage's write
+        written = {w for s in iface.STAGES for w in drv.FILES[s][1]}
+        assert set(drv.FILES[stage][0]) <= written, stage
+
+
+def test_a_module_without_the_names_is_not_a_driver():
+    import types
+    bad = types.SimpleNamespace(CASE="x", LEVEL_ARGS={"a": {}}, FILES={}, OPTIONAL={},
+                                SOURCES={}, MSH="m", recheck=None,
+                                **{s: None for s in iface.STAGES})
+    got = iface.problems(bad)
+    assert "FILES has no mesh" in got and "LEVEL_ARGS['a'] has no 'level'" in got
+    assert iface.problems(types.SimpleNamespace()) [:2] == ["no CASE", "no LEVEL_ARGS"]

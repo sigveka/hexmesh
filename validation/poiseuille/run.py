@@ -80,6 +80,7 @@ def _load(name: str, path: Path):
     return module
 
 
+drv_ = _load("driver", HERE.parent / "tools/driver.py")             # the interface (0213)
 conv = _load("convergence", HERE.parent / "tools/convergence.py")   # Richardson, GCI (0089)
 stored = _load("stored", HERE.parent / "tools/results.py")          # results.json (0093)
 house = _load("housekeeping", HERE.parent / "tools/housekeeping.py")  # clean-up (0208)
@@ -102,59 +103,60 @@ read_patch_faces, read_points = foam_.read_patch_faces, foam_.read_points
 PROBLEM = qty.PROBLEM
 
 
-# --- the stages ------------------------------------------------------------------
+# --- the driver interface (validation/tools/driver.py, task 0213) ------------------
 
-def _factor(level: st.Level) -> int:
-    return level.args["factor"]
-
-
-def stages(runner_spec: str | None = None) -> dict:
-    """The six stages of a level (``level.args``: ``level`` and
-    ``factor``).  *runner_spec*: the OpenFOAM runner, which enters the
-    solver stages' stamps (default: the current one)."""
-    spec = runner_spec or runner()
-    problem = HERE / "problem.json"
-    of_code = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", problem)
-    samples = tuple(f"samples/{n}.csv" for n in PROBLEM["samples"])
-
-    def with_runner(level):
-        return {**level.args, "runner": spec}
-    return {s.name: s for s in (
-        st.Stage("mesh", lambda lv: mesh_.mesh(lv.dir, _factor(lv)),
-                 writes=(mesh_.MSH, "mesh.json"),
-                 sources=st.code(HERE / "mesh.py", ROOT / "hexmesh")),
-        st.Stage("setup", lambda lv: foam_.setup(lv.dir, PROBLEM, house.remove),
-                 reads=(mesh_.MSH, "mesh.json"), writes=("case/", "setup.json"),
-                 sources=of_code, args=with_runner),
-        st.Stage("run", lambda lv: foam_.run(lv.dir, lv.n_proc, house.remove),
-                 reads=("case/", "setup.json"), writes=(foam_.LOG,),
-                 sources=of_code, args=with_runner),
-        st.Stage("extract", lambda lv: foam_.extract(lv.dir, PROBLEM, st.write_samples),
-                 reads=("case/", foam_.LOG, "setup.json"), writes=(*samples, "solver.json"),
-                 sources=of_code, args=with_runner),
-        st.Stage("evaluate", lambda lv: qty.evaluate(lv.dir, lv.args["level"], _factor(lv),
-                                                     st.read_samples),
-                 reads=(*samples, "mesh.json"), optional=("solver.json",),
-                 writes=("level.json",),
-                 sources=st.code(HERE / "quantities.py", problem)),
-        st.Stage("plot", lambda lv: qty.plot(lv.dir, st.read_samples),
-                 reads=("samples/planeM.csv",), writes=("plots/profile.png",),
-                 sources=st.code(HERE / "quantities.py", problem)),
-    )}
+CASE = "poiseuille"
+TRY = {"try_np2": "coarse"}      # volunteer level → the stored level whose mesh it solves
+#: every level's arguments, the try-out's included
+LEVEL_ARGS = {**{n: {"level": n, "factor": f} for n, f in LEVELS.items()},
+              **{n: {"level": n, "factor": LEVELS[m]} for n, m in TRY.items()}}
+MSH = mesh_.MSH
+_SAMPLES = tuple(f"samples/{n}.csv" for n in PROBLEM["samples"])
+FILES = {
+    "mesh": ((), (MSH, "mesh.json")),
+    "setup": ((MSH, "mesh.json"), ("case/", "setup.json")),
+    "run": (("case/", "setup.json"), (foam_.LOG,)),
+    "extract": (("case/", foam_.LOG, "setup.json"), (*_SAMPLES, "solver.json")),
+    "evaluate": ((*_SAMPLES, "mesh.json"), ("level.json",)),
+    "plot": (("samples/planeM.csv",), ("plots/profile.png",)),
+}
+OPTIONAL = {"evaluate": ("solver.json",)}
+_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json")
+SOURCES = {"mesh": st.code(HERE / "mesh.py", ROOT / "hexmesh"),
+           "setup": _OF, "run": _OF, "extract": _OF,
+           "evaluate": st.code(HERE / "quantities.py", HERE / "problem.json"),
+           "plot": st.code(HERE / "quantities.py", HERE / "problem.json")}
 
 
-def level(name: str, d: Path, n_proc: int = 1) -> st.Level:
-    """Level *name* (a stored level, or the try-out) in directory *d*."""
-    factor = LEVELS[TRY.get(name, name)]
-    return st.Level("poiseuille", name, Path(d), {"level": name, "factor": factor}, n_proc)
+def _self():
+    """This driver as the interface's functions take it (a module loaded
+    by path isn't in ``sys.modules``)."""
+    import types
+    return types.SimpleNamespace(**globals())
 
 
-def run_level(name: str, factor: int, work: Path) -> dict:
-    """Level *name* (refinement *factor*), every stage, in ``work/name``;
-    its values.  The iteration cap is ``problem.json``'s."""
-    lv = st.Level("poiseuille", name, work / name, {"level": name, "factor": factor})
-    st.run(stages(), lv)
-    return json.loads((lv.dir / "level.json").read_text(encoding="utf-8"))
+def mesh(lv) -> None:
+    mesh_.mesh(lv.dir, lv.args["factor"])
+
+
+def setup(lv) -> None:
+    foam_.setup(lv.dir, PROBLEM, house.remove)
+
+
+def run(lv) -> None:
+    foam_.run(lv.dir, lv.n_proc, house.remove)
+
+
+def extract(lv) -> None:
+    foam_.extract(lv.dir, PROBLEM, st.write_samples)
+
+
+def evaluate(lv) -> None:
+    qty.evaluate(lv.dir, lv.args["level"], lv.args["factor"], st.read_samples)
+
+
+def plot(lv) -> None:
+    qty.plot(lv.dir, st.read_samples)
 
 
 def orders(rows: list[dict], key: str) -> list[float]:
@@ -282,9 +284,7 @@ def main(argv=None) -> list[dict]:
     store.put_extra("exact", {"dp": DP_EXACT, "u_max": U_MAX_EXACT})
     rows = []
     for name in args.levels:
-        r = stored.run_level(store, name,
-                             lambda n=name: run_level(n, LEVELS[n], args.work),
-                             args.work / name, args.keep_work)
+        r = drv_.run_level(_self(), store, name, args.work, args.keep_work)
         print(json.dumps({k: v for k, v in r.items() if k != "profile"}), flush=True)
         rows.append(r)
     print(f"\nexact: dp = {DP_EXACT:.6e}, u_max = {U_MAX_EXACT:.6e}\n")
@@ -341,7 +341,6 @@ def recheck(data: dict) -> list[dict]:
 # stages: prepare is mesh and setup, run is run, collect is extract and
 # evaluate (decision 0060).
 
-TRY = {"try_np2": "coarse"}      # level → the stored level whose mesh it solves
 #: ``python3 -m validation run poiseuille --level L``: a re-run reproduces the
 #: stored level when these are within these relative tolerances (the stored
 #: levels hold 7 digits; the try-out's 1e-5 across platforms, task 0176)
@@ -356,29 +355,6 @@ def check_level(level: str) -> None:
         raise ValueError(f"poiseuille has no volunteer level {level!r} (levels: {', '.join(TRY)})")
 
 
-def prepare(level_name: str, d: Path, mesh_only: bool = False) -> dict:
-    """The mesh and setup stages of *level_name* in *d*, or with
-    *mesh_only* the mesh stage alone.  Returns ``{"msh": path, "check":
-    …}``; the tool fingerprints the mesh and deletes it."""
-    check_level(level_name)
-    lv = level(level_name, d)
-    st.run(stages(), lv, only=("mesh",) if mesh_only else ("mesh", "setup"))
-    msh = lv.dir / mesh_.MSH
-    if mesh_only:
-        return {"msh": msh, "check": None}
-    facts = json.loads((lv.dir / "setup.json").read_text(encoding="utf-8"))
-    return {"msh": msh, "check": {k: facts[k] for k in ("mesh_ok", "cells_foam",
-                                                        "max_non_orthogonality",
-                                                        "max_skewness")}}
-
-
-def run(level_name: str, d: Path, n_proc: int) -> None:
-    """The run stage of *level_name* on *n_proc* processes.  A run cut
-    short starts again from the initial fields: it takes seconds."""
-    check_level(level_name)
-    st.run(stages(), level(level_name, d, n_proc), only=("run",))
-
-
 def solve_s(level_name: str, d: Path) -> float | None:
     """The run's solver time (task 0175): ``log.simpleFoam``'s last
     ``ClockTime``.  A run cut short starts again and overwrites the log,
@@ -386,20 +362,6 @@ def solve_s(level_name: str, d: Path) -> float | None:
     check_level(level_name)
     log = Path(d) / foam_.LOG
     return stored.clock_s(log.read_text(encoding="utf-8", errors="replace")) if log.exists() else None
-
-
-def collect(level_name: str, d: Path) -> dict:
-    """The extract and evaluate stages: the solved level's values.
-    Refuses a level that hasn't run or converged."""
-    check_level(level_name)
-    if not (Path(d) / foam_.LOG).exists():
-        raise ValueError(f"{level_name} hasn't run: run the job first")
-    lv = level(level_name, d)
-    st.run(stages(), lv, only=("extract", "evaluate"))
-    values = json.loads((lv.dir / "level.json").read_text(encoding="utf-8"))
-    if not values["converged"]:
-        raise ValueError(f"{level_name} didn't converge in {values['iterations']} iterations")
-    return {"values": {**values, "steps": values["iterations"]}, "extra": {}}   # the schema's name
 
 
 def recompute(values: dict) -> dict:

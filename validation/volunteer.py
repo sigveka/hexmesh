@@ -137,8 +137,48 @@ def machine_module():
     return _load("machine", VALIDATION / "tools" / "machine.py")
 
 
+class _Hooks:
+    """A driver on the interface (``tools/driver.py``, task 0213) as the
+    volunteer tool calls it: ``prepare``, ``run`` and ``collect`` are its
+    stages, each refusing a level the driver doesn't offer volunteers
+    (``check_level``).  Every other name is the module's own; the module
+    itself is ``.module``."""
+
+    def __init__(self, module, interface):
+        self.module, self._i = module, interface
+
+    def __getattr__(self, name):
+        return getattr(self.module, name)
+
+    def prepare(self, level: str, d: Path, mesh_only: bool = False) -> dict:
+        self.module.check_level(level)
+        return self._i.prepare(self.module, level, d, mesh_only)
+
+    def run(self, level: str, d: Path, n_proc: int) -> None:
+        self.module.check_level(level)
+        self._i.run(self.module, level, d, n_proc)
+
+    def collect(self, level: str, d: Path) -> dict:
+        self.module.check_level(level)
+        return self._i.collect(self.module, level, d)
+
+
+def driver_interface():
+    """``validation/tools/driver.py``: the driver interface (task 0213)."""
+    return _load("driver", VALIDATION / "tools" / "driver.py")
+
+
 def driver(case: str):
-    return _load(f"{case}_run", VALIDATION / case / "run.py")
+    """*case*'s ``run.py``; one on the driver interface wrapped so that its
+    volunteer hooks are its stages (:class:`_Hooks`)."""
+    module = _load(f"{case}_run", VALIDATION / case / "run.py")
+    if hasattr(module, "LEVEL_ARGS"):
+        interface = driver_interface()
+        bad = interface.problems(module)
+        if bad:
+            raise VolunteerError(f"{case}'s run.py isn't a driver: {'; '.join(bad)}")
+        return _Hooks(module, interface)
+    return module
 
 
 # --- cards --------------------------------------------------------------------

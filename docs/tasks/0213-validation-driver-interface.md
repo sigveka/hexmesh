@@ -1,6 +1,6 @@
 # 0213 — One validation driver interface: the shared parts once, all 14 drivers ported
 
-- **Status:** ready (after 0198; the tee's driver after 0186's level 2)
+- **Status:** in progress
 - **Decision:** [0062](../decisions/0062-maintainability-before-1-0.md) (item 5);
   [0060](../decisions/0060-validation-readable-and-solver-neutral.md) (the stages)
 - **Depends on:** 0198 (the stage pipeline, proved on Poiseuille).
@@ -53,6 +53,40 @@ the tee repeated the bend's record-order bug.
 - Adding a case is documented against the interface.
 
 ## Agent notes
+
+**The interface** is `validation/tools/driver.py`'s `Driver`, a
+`Protocol`, not a base class.  Drivers are modules loaded by path
+(`volunteer.driver`), and a module satisfies a Protocol as it is: there
+is nothing to inherit or instantiate, and `import`-time behaviour is
+unchanged.  A driver declares the following, and nothing else:
+- `CASE`;
+- `LEVEL_ARGS`: level → its arguments.  Not `LEVELS`, which most
+  drivers already use with their own shapes;
+- `FILES`: stage → (reads, writes), plus `OPTIONAL` and `SOURCES`;
+- `MSH`;
+- the six stage functions, each of a `stages.Level`;
+- `recheck(data)`.
+
+`problems(module)` names what a module lacks.
+
+**Shared, once:**
+- `stages(drv, runner)` and `level(drv, name, d)`;
+- `run_stages`;
+- `run_level`: a level stored with its wall time, its directory
+  deleted unless `--keep-work`;
+- the volunteer hooks `prepare`, `run` and `collect`.
+
+`volunteer.driver(case)` wraps an interface driver (`_Hooks`), so the
+tool and the cards call the stages.  `check_level` still limits which
+levels volunteers run, and older drivers are returned as they were.
+Contributions from older tags are checked by today's fingerprint and
+`recompute`, as before.
+
+**Ported:**
+- **poiseuille** (1/14): stage functions over `mesh.py`, `openfoam.py`
+  and `quantities.py`; `main()` uses `run_level`; its own hooks are
+  gone.  `recheck` is unchanged.  The try-out gives the card's `dp`
+  exactly, the mesh matches, and coarse reproduces (+3.0e-08, −3.6e-08).
 
 ## Questions for design
 

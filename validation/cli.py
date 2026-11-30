@@ -569,12 +569,13 @@ def _staged(args, offered: dict):
         drv = vol.driver(args.case)
     except FileNotFoundError:
         return None
-    if not hasattr(drv, "stages"):
+    if not hasattr(drv, "module"):                    # not on the driver interface (0213)
         if given:
             raise CliError(f"{args.case} doesn't run as stages yet (Poiseuille does)",
                            "run it without the stage options", f"{PROG} run {args.case}")
         return None
-    levels = [*drv.LEVELS, *getattr(drv, "TRY", {})]
+    drv = drv.module
+    levels = list(drv.LEVEL_ARGS)
     if args.level not in levels:
         raise CliError(_unknown(f"level of {args.case}", args.level, levels),
                        f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
@@ -608,8 +609,9 @@ def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
     stages in its directory, each skipped when its stamp is current; with
     ``evaluate``, the comparison with the stored level and the gates'
     verdict.  ``results.json`` is written only with ``--store``."""
-    st = drv.st
-    names = tuple(drv.stages("-"))
+    iface = vol.driver_interface()
+    st = iface.st
+    names = iface.STAGES
     try:
         only = st.select(names, stage=args.stage, start=args.from_, stop=args.to)
     except st.StageError as e:
@@ -622,8 +624,8 @@ def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
         card = vol.card(args.case)
         vol.use_runner(resolve_runner(card, args.runner), card["openfoam"]["version"],
                        args.allow_version)
-    stages = drv.stages(current())
-    lv = drv.level(level, d, args.np or 1)
+    stages = iface.stages(drv, current())
+    lv = iface.level(drv, level, d, args.np or 1)
     out.progress(f"{args.case} {level}: stages {', '.join(only)} in {d}")
     try:
         with contextlib.redirect_stdout(_Progress()):
