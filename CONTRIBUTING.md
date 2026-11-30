@@ -6,6 +6,43 @@ does follows the rules in [DESIGN.md](DESIGN.md), and a change to those
 rules is written down before it is coded.  This page says how to report a
 problem, how to ask for something, and how changes are made here.
 
+## Where to start reading
+
+Most of the documents here are the project's record, not reading.  These
+are the few that matter, in order:
+
+| Read | What it gives you | When |
+|---|---|---|
+| [README](README.md) | what hexmesh does, and a first network | first |
+| [DESIGN.md](DESIGN.md) §§ [1–3](DESIGN.md#1-purpose-and-scope) and [4, the assembly rules](DESIGN.md#4-assembly-rules) | the principles every change follows | first |
+| [The user guide](docs/GUIDE.md) | how hexmesh is used, chapter by chapter | first, as far as you need |
+| [API.md](API.md) | every public signature | as a reference, not to read through |
+| [RESEARCH.md](docs/RESEARCH.md): [bends](docs/RESEARCH.md#2-bends), [tees](docs/RESEARCH.md#3-tee-and-lateral-the-intersection-curve), [wyes](docs/RESEARCH.md#4-y-junctions-and-n-furcations-published-block-topologies) | a fitting's geometry and its sources | when you touch that fitting |
+| [gmsh notes](docs/integrations/gmsh.md) | gmsh behaviour found by version, with evidence | when you touch gmsh calls |
+| [validation/README.md](validation/README.md), then the case's own `README.md` | how cases run; one case's setup and gates | when you touch validation |
+
+**History, read when cited.**  [docs/tasks/](docs/tasks/README.md) and
+[docs/decisions/](docs/decisions/README.md) record what was done and why:
+open one when a commit or a page names it, not front to back.
+RESEARCH.md is reference, by section.  CLAUDE.md is for the AI coding
+sessions.
+
+**The code**, one package per line, with the module to open first:
+
+| Package | Open first | What it holds |
+|---|---|---|
+| `hexmesh/core` | `spec.py` | `PipeSpec`: a cross-section's layers, topology and density |
+| `hexmesh/sections` | `oh.py` | the 5-patch O-H face as data; `h.py` is the one-patch layout; `oh_gmsh.py` builds faces in gmsh |
+| `hexmesh/assembly` | `assembler.py` | the `Assembly` pipeline; the fitting contract in `fittings.py` and `sweep.py` |
+| `hexmesh/interchange` | `model.py` | the format-neutral network model; `importers/` read files, `_build.py` makes an `Assembly` |
+| `hexmesh/study` | `definition.py` | the study file; `stages.py` runs its stages |
+| `hexmesh/agent` | `cli.py` | the `hexmesh` command, on the public API only |
+| `hexmesh/io` | `writers/openfoam.py` | an OpenFOAM case's scaffolding beside the mesh |
+
+`errors.py` (the coded errors every package shares) and `session.py` (the
+gmsh session) sit at the top of the package.  `validation/` is not part
+of it.
+
 ## Reporting a bug
 
 Open an [issue](https://github.com/sigveka/hexmesh/issues) with:

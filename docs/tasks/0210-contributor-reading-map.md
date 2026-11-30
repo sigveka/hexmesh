@@ -1,6 +1,6 @@
 # 0210 — A reading map for human contributors in CONTRIBUTING.md
 
-- **Status:** ready
+- **Status:** done
 - **Decision:** [0062](../decisions/0062-maintainability-before-1-0.md) (item 2)
 - **Depends on:** none.  Coordinate with 0205 (the guide split), which
   changes the guide's links.
@@ -39,6 +39,35 @@ which few pages matter.
 
 ## Agent notes
 
+- The guide's entry page after 0205's split is `docs/GUIDE.md` (its
+  learning path links the chapters), so the map links that, not a
+  chapter.
+- "That fitting's RESEARCH section" is given as three anchored links
+  (§2 bends, §3 tees and laterals, §4 wyes) rather than a list of every
+  section; §5 onward is reached from those.
+- The case sheet is each case's `README.md` today (0199's sheets aren't
+  written yet); every case folder has one.
+- Entry modules checked against the tree and their docstrings.  `io`'s
+  only writer module of its own is the OpenFOAM scaffolding; the mesh's
+  names are written by `assembly/_output.py`, which the map doesn't need.
+- The link test didn't cover CONTRIBUTING.md: added to `DOCS` in
+  `tests/test_readme.py`, so its links and anchors are checked.
+
 ## Questions for design
 
 ## Outcome
+
+Done 2026-11-30 (coding session).
+
+- **Files:** CONTRIBUTING.md (*Where to start reading*: 38 lines, after
+  the introduction: a reading table of 7 rows, what is history, a code
+  map of 7 packages); `tests/test_readme.py` (CONTRIBUTING.md in the
+  link test).
+- **Tests:** `tests/test_readme.py` 27 passed; the link test's new case
+  checks every link and anchor in CONTRIBUTING.md.
+- **Surprises:** none.  `hexmesh/spec/` is an empty directory (only a
+  stale `__pycache__`), left out of the map; untracked, so nothing to
+  remove in git.
+- **Follow-ups:** when 0199's case sheets exist, the validation row
+  points at them.
+

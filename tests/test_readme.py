@@ -41,7 +41,8 @@ from hexmesh.interchange import read_pcf
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 DOCS = [README, ROOT / "docs" / "WHY.md", ROOT / "docs" / "GUIDE.md",
-        *sorted((ROOT / "docs" / "guide").glob("*.md"))]          # task 0205: the chapters
+        *sorted((ROOT / "docs" / "guide").glob("*.md")),          # task 0205: the chapters
+        ROOT / "CONTRIBUTING.md"]                                   # task 0210: the reading map
 
 
 def first_python_block(text: str) -> str:
