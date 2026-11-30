@@ -111,9 +111,9 @@ def test_if_touched_says_not_needed(monkeypatch, capsys):
     assert "not needed" in capsys.readouterr().out
 
 
-def test_python_files_outside_the_watched_paths_run_step_s_only(monkeypatch, capsys):
+def test_python_files_outside_the_watched_paths_run_steps_s_and_l_only(monkeypatch, capsys):
     """ce6de5f broke CI's 3.11 jobs from docs/gallery/build.py, which no
-    OpenFOAM step watches (task 0194)."""
+    OpenFOAM step watches (task 0194); the lint runs there too (task 0209)."""
     monkeypatch.setattr(lc.sys, "stdin", io.StringIO("README.md\ndocs/gallery/build.py\n"))
     monkeypatch.setattr(lc, "pick_runner", lambda: None)
     ran = []
@@ -121,8 +121,8 @@ def test_python_files_outside_the_watched_paths_run_step_s_only(monkeypatch, cap
         (k, t, lambda *a, k=k: ran.append(k) or (lc.PASS, "ran"), needs)
         for k, t, _, needs in lc.STEPS))
     assert lc.main(["--if-touched"]) == 0
-    assert ran == ["s"]
-    assert "docs/gallery/build.py; step s only" in capsys.readouterr().out
+    assert ran == ["s", "l"]
+    assert "docs/gallery/build.py; steps s and l only" in capsys.readouterr().out
 
 
 # --- step s: syntax at the Python floor (task 0194) ---------------------------------
@@ -186,6 +186,50 @@ def test_the_hook_passes_the_pushed_files(tmp_path):
     out = subprocess.run(["sh", "tools/hooks/pre-push"], cwd=repo, capture_output=True, text=True,
                          input=f"refs/heads/main {head} refs/heads/next {base}\n")
     assert out.returncode == 0 and "GOT ['validation/x.py']" in out.stdout
+
+
+# --- step l: the lint (task 0209) -------------------------------------------------------
+
+def test_the_lint_reads_pyproject_rules_on_the_four_areas():
+    """Not ``--isolated`` (step s's): the rules and ignores are
+    ``pyproject.toml``'s, which CI's lint job reads too."""
+    if lc.ruff_argv() is None:
+        pytest.skip("ruff isn't installed (dev)")
+    argv = lc.lint_argv()
+    assert "--isolated" not in argv and "--select" not in argv
+    assert argv[-4:] == ["hexmesh", "validation", "tools", "tests"]
+    rules = lc.tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert rules["tool"]["ruff"]["lint"]["select"] == ["F", "B"]
+
+
+def test_ci_lints_what_the_local_check_lints():
+    """CI's lint job and step l check the same paths, and the job installs
+    the ruff that ``dev`` pins (one pin in pyproject.toml)."""
+    ci = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+    assert f"ruff check --output-format github {' '.join(lc.LINT_PATHS)}" in ci
+    assert "grep -o 'ruff==[0-9.]*' pyproject.toml" in ci
+    pins = [x for x in lc.tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+            ["project"]["optional-dependencies"]["dev"] if x.startswith("ruff")]
+    assert len(pins) == 1 and pins[0].startswith("ruff==")
+
+
+def test_lint_failure_names_the_findings(monkeypatch):
+    out = ("hexmesh/x.py:1:8: F401 [*] `os` imported but unused\n"
+           "tests/y.py:3:1: B007 Loop control variable `i` not used within loop body\n"
+           "Found 2 errors.\n[*] 1 fixable with the `--fix` option.\n")
+    monkeypatch.setattr(lc, "ruff_argv", lambda: ["ruff"])
+    monkeypatch.setattr(lc.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
+        a[0], 1, stdout=out, stderr=""))
+    status, detail = lc.step_lint(None, None, None)
+    assert status == lc.FAIL
+    assert detail.startswith("hexmesh/x.py:1:8: F401") and "tests/y.py:3:1: B007" in detail
+    assert "Found" not in detail
+
+
+@needs_ruff
+def test_the_code_passes_the_lint():
+    status, detail = lc.step_lint(None, None, None)
+    assert status == lc.PASS, detail
 
 
 # --- comparing a level with its stored values -------------------------------------------

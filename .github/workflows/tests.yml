@@ -13,6 +13,21 @@ on:
   pull_request:
 
 jobs:
+  lint:
+    # ruff's pyflakes and bugbear rules (decision 0062, task 0209), with
+    # pyproject.toml's ignores and their reasons; ruff at the dev extra's pin
+    name: lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install ruff (the dev extra's pin)
+        run: python -m pip install "$(grep -o 'ruff==[0-9.]*' pyproject.toml)"
+      - name: Lint
+        run: ruff check --output-format github hexmesh validation tools tests
+
   suite:
     name: ${{ matrix.os }}, Python ${{ matrix.python }}${{ matrix.gmsh && format(', gmsh {0}', matrix.gmsh) || '' }}
     runs-on: ${{ matrix.os }}

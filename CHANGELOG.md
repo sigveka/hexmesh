@@ -21,6 +21,16 @@ the run folder is inside OneDrive, Dropbox, Google Drive or iCloud
 Drive.  A run folder can be moved and resumed with `run --dir <new
 place>`, which also rewrites its `job.sh`.
 
+**Development: a lint with a ratchet** (task 0209, decision 0062).
+ruff's pyflakes (`F`) and bugbear (`B`) rules now run on `hexmesh`,
+`validation`, `tools` and `tests`: in CI's new `lint` job, in the local
+check's step `l`, and in the suite.  The first sweep found 317 findings
+and fixed 93.  The other 224 come from two rules, listed in
+`pyproject.toml` with their reasons: B905, and B023 in nine files.  It
+found one real bug: an
+interchange file whose bend has a bad corner point raised `NameError`
+instead of `bend_geometry_invalid`.  Nothing else changes for users.
+
 **Development: a mesh fingerprint that holds across platforms** (task
 0207).  A volunteer's contribution now carries fingerprint format 2: the
 topology hashed exactly (physical names, node tags, elements), and per

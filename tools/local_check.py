@@ -21,14 +21,16 @@ repository root::
     python3 tools/local_check.py --require    # no OpenFOAM runner is a failure
 
 ``tools/hooks/pre-push`` (opt-in) runs it before a push whose commits
-touch :data:`WATCHED`, and step s alone before one that touches other
-Python files: ``git config core.hooksPath tools/hooks``.
+touch :data:`WATCHED`, and steps s and l alone before one that touches
+other Python files: ``git config core.hooksPath tools/hooks``.
 
 Steps:
 
 s. every Python file parses at the oldest supported Python
    (``requires-python``), by ruff's version-aware syntax errors (task
    0194): syntax newer than the floor fails here, not in CI's oldest job;
+l. the lint, ``ruff check`` on :data:`LINT_PATHS` with ``pyproject.toml``'s
+   rules (pyflakes and bugbear; decision 0062, task 0209), as CI runs it;
 a. the ``openfoam``-marked runner and recipe tests (what CI's OpenFOAM
    job ran);
 b. the volunteer try-out end to end: ``prepare``, ``run``, ``collect``
@@ -109,6 +111,15 @@ def ruff_argv() -> list[str] | None:
     if importlib.util.find_spec("ruff"):
         return [sys.executable, "-m", "ruff"]
     return ["ruff"] if shutil.which("ruff") else None
+
+
+#: what the lint covers (task 0209); CI's lint job runs the same
+LINT_PATHS = ("hexmesh", "validation", "tools", "tests")
+
+
+def lint_argv() -> list[str]:
+    """``ruff check`` on :data:`LINT_PATHS` with ``pyproject.toml``'s rules."""
+    return [*ruff_argv(), "check", "--no-cache", "--output-format", "concise", *LINT_PATHS]
 
 
 def syntax_errors(files: list[str]) -> tuple[int, str]:
@@ -239,6 +250,19 @@ def step_syntax(runner: str | None, tmp: Path, args) -> tuple[str, str]:
         (f" (and {len(errors) - 3} more)" if len(errors) > 3 else "")
 
 
+def step_lint(runner: str | None, tmp: Path, args) -> tuple[str, str]:
+    if ruff_argv() is None:
+        return FAIL, "ruff isn't installed: pip install -e \".[dev]\""
+    p = subprocess.run(lint_argv(), cwd=ROOT, capture_output=True, text=True)
+    if p.returncode == 0:
+        return PASS, f"ruff check {' '.join(LINT_PATHS)}: no findings"
+    found = [line for line in p.stdout.splitlines() if line[:1] not in ("", " ") and ": " in line
+             and not line.startswith(("Found", "["))]
+    return FAIL, "; ".join(found[:3] or (p.stdout + p.stderr).strip().splitlines()[-3:]) + \
+        (f" (and {len(found) - 3} more)" if len(found) > 3 else "") + \
+        f"; ruff check {' '.join(LINT_PATHS)} lists them"
+
+
 def step_tests(runner: str, tmp: Path, args) -> tuple[str, str]:
     log = tmp / "a-tests.log"
     rc = _run([sys.executable, "-m", "pytest", "-q", "-n", "0", "-p", "no:cacheprovider",
@@ -351,6 +375,7 @@ def step_exports(runner: str | None, tmp: Path, args) -> tuple[str, str]:
 
 
 STEPS = (("s", "syntax at the Python floor", step_syntax, False),
+         ("l", "lint (ruff: pyflakes, bugbear)", step_lint, False),
          ("a", "OpenFOAM runner and recipe tests", step_tests, True),
          ("b", "volunteer try-out end to end", step_try, True),
          ("c", "every fitting (MMS k = 1)", step_fittings, True),
@@ -367,7 +392,7 @@ def main(argv=None) -> int:
     ap.add_argument("--require", action="store_true",
                     help="fail, rather than skip, when there is no OpenFOAM runner")
     ap.add_argument("--no-exports", action="store_true", help="leave out step e")
-    ap.add_argument("--steps", default="sabcde", help="the steps to run (default %(default)s)")
+    ap.add_argument("--steps", default="slabcde", help="the steps to run (default %(default)s)")
     ap.add_argument("--jobs", type=int, default=physical_cores(),
                     help="levels run at once in step c (default: the physical cores, "
                          "%(default)s); check for other runs first")
@@ -375,7 +400,7 @@ def main(argv=None) -> int:
     ap.add_argument("--if-touched", action="store_true",
                     help="read the pushed files from stdin, one per line (the pre-push "
                          "hook), and run only if one is under " + ", ".join(WATCHED)
-                         + "; step s alone if only other Python files are")
+                         + "; steps s and l alone if only other Python files are")
     args = ap.parse_args(argv)
     args.record = {}
     if args.if_touched:
@@ -389,8 +414,8 @@ def main(argv=None) -> int:
         if not hits:
             print(f"local check: the push changes {python[0]}"
                   + (f" and {len(python) - 1} more" if len(python) > 1 else "")
-                  + "; step s only", flush=True)
-            args.steps = "s"
+                  + "; steps s and l only", flush=True)
+            args.steps = "sl"
         else:
             print(f"local check: the push changes {hits[0]}"
                   + (f" and {len(hits) - 1} more" if len(hits) > 1 else ""), flush=True)
@@ -420,7 +445,7 @@ def main(argv=None) -> int:
         print(f"   {status}: {detail} ({rows[-1][3]:.0f} s)", flush=True)
     total = time.monotonic() - t0
     print("\nlocal check:")
-    for key, title, status, secs, detail in rows:
+    for key, title, status, secs, _detail in rows:
         print(f"  {status:7} {key}. {title} ({secs:.0f} s)")
     failed = [r for r in rows if r[2] == FAIL]
     print(f"  total {total:.0f} s: {'FAILED' if failed else 'passed'}"

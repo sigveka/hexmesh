@@ -40,7 +40,7 @@ dev = [
     "pytest-xdist>=3",
     "jsonschema>=4.10", # case.json and hexmesh.agent schema tests (skipped without)
     "matplotlib>=3.5",  # hexmesh.agent.preview tests (skipped without)
-    "ruff==0.17.6",     # syntax at the Python floor (tools/local_check.py step s; task 0194)
+    "ruff==0.17.6",     # syntax at the Python floor (local_check step s; task 0194) and the lint (step l, CI; task 0209)
 ]
 
 [project.scripts]
@@ -68,3 +68,31 @@ markers = [
     "subprocess: starts a fresh Python to check what importing hexmesh loads (about 2 s each); the pre-commit hook leaves these out, CI runs them",
     "slow: long runs: the package built and installed into a venv (tests/test_install.py), the README's example meshed (tests/test_readme.py); opt-in with -m slow",
 ]
+
+# Lint (decision 0062, task 0209): pyflakes (F) and bugbear (B) on hexmesh,
+# validation, tools and tests; `ruff check` in CI and tools/local_check.py.
+# Every ignore below has its reason, and the list only shrinks.  No import
+# sorting or formatter (decision 0062).
+[tool.ruff.lint]
+select = ["F", "B"]
+ignore = [
+    # zip() without strict=: 202 calls at the start, about 46 of them
+    # deliberately offset (zip(rows, rows[1:])); the sweep found no length
+    # bug among the rest, so strict= would be churn (the user, 2026-11-30)
+    "B905",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# B023, a closure using its loop's variable: each of these closures is
+# called within the iteration that defines it (a sort key, a re.sub
+# callback, a helper for that iteration's records), never stored, so it
+# sees that iteration's value
+"hexmesh/agent/output.py" = ["B023"]
+"hexmesh/assembly/blocks.py" = ["B023"]
+"hexmesh/assembly/_cube_probe.py" = ["B023"]
+"hexmesh/assembly/cube.py" = ["B023"]
+"hexmesh/interchange/importers/pcf.py" = ["B023"]
+"hexmesh/interchange/insulation.py" = ["B023"]
+"hexmesh/sections/oh_gmsh.py" = ["B023"]
+"hexmesh/study/openfoam.py" = ["B023"]
+"tests/test_architecture.py" = ["B023"]

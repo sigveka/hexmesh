@@ -92,6 +92,10 @@ Before a pull request:
   an entry under *Unreleased* in [CHANGELOG.md](CHANGELOG.md).
 - **Cell counts stay exact:** `Assembly.cell_count()` must equal the
   meshed count for anything you add.
+- **The lint passes:** `ruff check hexmesh validation tools tests`
+  (pyflakes and bugbear; CI's `lint` job).  Fix a finding, or add a
+  `noqa` with its reason on the same line; the ignores in
+  `pyproject.toml` only shrink.
 
 **An optional pre-commit hook** runs `tests/test_architecture.py`
 (about 10 s here; the three tests that start a fresh Python, marked

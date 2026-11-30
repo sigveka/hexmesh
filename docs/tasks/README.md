@@ -203,7 +203,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0206](0206-volunteer-page-front-door.md) | The volunteer page teaches only `python3 -m validation`: one shared tag (`volunteer-3`) for every open level; old tags still accepted | done (`volunteer-3` on babe7aa) | 0061, 0044 |
 | [0207](0207-mesh-fingerprint-platform-robust.md) | A mesh fingerprint that doesn't depend on the platform: topology exact, coordinates by moments with a tolerance; before the `volunteer-3` tag | done (tagged `volunteer-3`) | 0044, 0061 |
 | [0208](0208-windows-cleanup-and-synced-folders.md) | Volunteer runs on Windows: a failed clean-up (`WinError 5`) mustn't stop a run; record before tidying; `doctor` warns about OneDrive/Dropbox/iCloud work folders; a run folder can be moved | done (tagged `volunteer-3`) | 0044, 0061 |
-| [0209](0209-lint-ratchet.md) | Lint with a ratchet: ruff's pyflakes and bugbear rules in CI and local_check; every ignore has a reason | ready (before 1.0) | 0062 |
+| [0209](0209-lint-ratchet.md) | Lint with a ratchet: ruff's pyflakes and bugbear rules in CI and local_check; every ignore has a reason | done | 0062 |
 | [0210](0210-contributor-reading-map.md) | A reading map in CONTRIBUTING.md: what a human reads first, what is history, a map of the code | ready (before 1.0) | 0062 |
 | [0211](0211-mypy-public-modules.md) | mypy in CI on the modules behind the public API, widened by a list; `py.typed` | ready (after 0209; before 1.0) | 0062 |
 | [0212](0212-long-geometry-functions.md) | The six longest geometry functions split into named steps with docstrings; fingerprints unchanged | ready (after 0211; before 1.0) | 0062 |
