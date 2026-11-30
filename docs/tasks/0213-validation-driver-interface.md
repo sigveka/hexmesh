@@ -120,6 +120,31 @@ Contributions from older tags are checked by today's fingerprint and
     is v1912's);
   - `--end-time` was dropped: the cap is `problem.json`'s
     (75 000 × k).
+- **rect_duct** (4/14):
+  - split into `mesh.py`, `problem.json`, `openfoam.py` and
+    `quantities.py`; `run.py` went from 595 to 304 lines;
+  - the mesh stage writes a directory, `mesh/`: the gmsh file and its
+    roles for the hexmesh kinds (`h`, `hg`, `oh`), or the Cartesian
+    control's `blockMeshDict` body, and `mesh.json` names which.  The
+    setup stage runs gmshToFoam or blockMesh to match;
+  - the run stage is Poiseuille's (`openfoam.run`, shared), and so are
+    the dictionaries;
+  - the extract is not shared with Poiseuille's.  Poiseuille's puts a
+    plane face's centre at its vertices' mean, while the rect duct (and
+    OpenFOAM) uses the area-weighted centroid, `face_geometry`.  Sharing
+    would move the profile and centre-fit values off the stored
+    full-precision levels.  Follow-up: Poiseuille's extract on
+    `face_geometry`, after which one extract serves both;
+  - every mesh kind at k = 1 for a/b 1 and 2 (7 levels), run before and
+    after the port on v2406, gives the same values key for key.  The one
+    difference is that `n_proc` is gone: `cores` records it;
+  - against the stored levels (hexmesh of 2026-11-03), the port is
+    within 3.4e-9 on f·Re, u_c and the profile error; `REPRODUCE` is 1e-6
+    on `fRe` and `u_c`;
+  - `recheck` prints the same 50 lines before and after;
+  - the schema's inlet `profile` gained `developed` (the exact developed
+    profile of the section, scaled to the meshed area);
+  - `--end-time` was dropped: the cap is `problem.json`'s.
 
 ## Questions for design
 

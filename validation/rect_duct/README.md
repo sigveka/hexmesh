@@ -13,7 +13,11 @@ reported beside it.  Since 0.4.0 (task 0087) H is hexmesh's default for
 a rectangle, and the default run is the H series; the O-H series and the
 control run with `--meshes oh cartesian`.
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+
 ```bash
+python3 -m validation run rect_duct --level h_ar2_k1 --runner docker:opencfd/openfoam-default:2406
 python3 validation/rect_duct/run.py --check-series          # the exact solution's checks (1 s)
 python3 validation/rect_duct/run.py --json out.json         # the H series (h, hg): the default
 python3 validation/rect_duct/run.py --meshes oh cartesian   # the O-H series and the control

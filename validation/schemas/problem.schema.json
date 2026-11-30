@@ -34,7 +34,8 @@
         "properties": {
           "type": {"enum": ["velocity", "pressure", "no-slip", "temperature", "heat-flux",
                             "convection", "coupled", "symmetry", "periodic"]},
-          "profile": {"enum": ["uniform", "parabolic", "from-file"]},
+          "profile": {"enum": ["uniform", "parabolic", "developed", "from-file"],
+                      "description": "developed: the exact developed profile of the section, scaled to the meshed area"},
           "value": {"type": ["number", "array"]},
           "with": {"type": "object", "description": "a second condition on the same group, e.g. a wall temperature"}
         }

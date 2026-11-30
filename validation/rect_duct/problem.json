@@ -1,0 +1,49 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "rect_duct",
+  "title": "Fully developed laminar flow in rectangular ducts of aspect ratio 1, 2 and 4, Re 100 on the hydraulic diameter",
+  "units": "SI; pressure is kinematic, p/ρ (m²/s²)",
+  "geometry": {
+    "hydraulic_diameter": 0.02, "length": 0.2, "aspect_ratios": [1, 2, 4], "axis": [1, 0, 0],
+    "note": "a level names its aspect ratio a/b (width / height); the half sides are a = (a/b) b and b = D_h (a/b + 1) / (4 a/b), so D_h = 4ab/(a + b) at every ratio; the duct runs from x = 0 to x = length"
+  },
+  "fluid": {"kinematic_viscosity": 1e-06},
+  "boundaries": {
+    "fluid_inlet": {"type": "velocity", "profile": "developed", "value": 0.004999999999999999,
+                    "note": "Ū = Re ν / D_h; the exact series profile at the face centres, scaled so the discrete flow is Ū × the meshed area; also the initial field"},
+    "fluid_outlet": {"type": "pressure", "value": 0},
+    "fluid_wall": {"type": "no-slip"}
+  },
+  "initial": {"velocity": "the inlet's developed profile in every cell", "pressure": 0},
+  "time": {
+    "kind": "steady",
+    "stop": {"residuals": {"pressure": 1e-06, "velocity": 1e-07}, "max_iterations": 20000},
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "planeA": {"kind": "plane", "point": [0.06, 0, 0], "normal": [1, 0, 0],
+               "columns": ["x", "y", "z", "area", "p"],
+               "at": "the faces of the mesh interface at x = 3 D_h; values the mean of the two cells (the axial spacing is uniform)"},
+    "planeB": {"kind": "plane", "point": [0.14, 0, 0], "normal": [1, 0, 0],
+               "columns": ["x", "y", "z", "area", "p"], "at": "as planeA, at x = 7 D_h"},
+    "planeM": {"kind": "plane", "point": [0.1, 0, 0], "normal": [1, 0, 0],
+               "columns": ["x", "y", "z", "area", "Ux"], "at": "as planeA, at x = 5 D_h, for the profile"},
+    "inlet": {"kind": "boundary", "group": "fluid_inlet", "columns": ["x", "y", "z", "area", "flux"],
+              "at": "the group's faces; flux is the volume flow through each face along +x (m³/s)"},
+    "outlet": {"kind": "boundary", "group": "fluid_outlet", "columns": ["x", "y", "z", "area", "flux"]}
+  },
+  "quantities": {
+    "dp": {"unit": "m²/s²", "formula": "Σ(area·p)/Σarea over planeA − the same over planeB"},
+    "q_in": {"unit": "m³/s", "formula": "Σ flux over inlet; q_out over outlet"},
+    "area": {"unit": "m²", "formula": "Σ area over inlet"},
+    "fRe": {"unit": "", "formula": "2 D_h² (dp / (x_B − x_A)) / (ν q_out / area): Darcy f times Re"},
+    "u_c": {"unit": "m/s", "formula": "c0 of the least-squares fit Ux = c0 + c1 (y/a)² + c2 (z/b)² + c3 (y/a)²(z/b)² over the planeM faces with |y| < 0.4 a and |z| < 0.4 b"},
+    "u_c_sampling_err": {"unit": "", "formula": "the same fit applied to the exact profile at the same faces, its error relative to the exact u_c (the fit's own bias)"},
+    "profile_max_err": {"unit": "", "formula": "max |Ux − u_exact| / u_c,exact over planeM; profile_rms_err area-weighted"},
+    "mass_err": {"unit": "", "formula": "|q_out − q_in| / q_in"}
+  },
+  "references": {
+    "exact": {"formula": "the series for developed flow in a rectangle [shah_and_london_1978], [white_2006] §3-3, odd n to 4001 terms: the pressure gradient for Ū, f·Re and the centre velocity u_c"}
+  }
+}
