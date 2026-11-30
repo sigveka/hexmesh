@@ -4,6 +4,7 @@ Steady laminar flow in a straight pipe meshed by hexmesh, compared with the
 exact solution at three refinement levels (decision 0012, task 0020).
 
 ```bash
+python3 -m validation run poiseuille --level coarse        # one level, its six stages, vs stored
 python3 validation/poiseuille/run.py                       # all levels + n_arc sweep (~22 min)
 python3 validation/poiseuille/run.py --levels coarse --no-trend   # one level (~5 s)
 python3 validation/poiseuille/run.py --json out.json       # results as JSON
@@ -42,6 +43,30 @@ Inlet cross-sections, left to right: coarse: n_arc 6, n_radial 3, 48 axial layer
 | fine | 331 776 | 0.177 | 0.730 (#2 Straight) | 9.4 |
 
 <!-- mesh:end -->
+
+## Stages
+
+Each level runs as six stages (decision 0060, task 0198), in its own
+directory, each reading what the stages before it wrote.  Only `setup`,
+`run` and `extract` know OpenFOAM: a user of another solver who writes
+the samples gets the same values and verdict from `evaluate`.
+
+| Stage | Code | Reads | Writes |
+|---|---|---|---|
+| `mesh` | `mesh.py` | — | `mesh/pipe.msh` (with `pipe.roles.json`), `mesh.json` |
+| `setup` | `openfoam.py`, `problem.json` | the mesh | `case/` (the OpenFOAM case), `setup.json` (checkMesh) |
+| `run` | `openfoam.py` | `case/` | `case/log.simpleFoam` and the solved fields |
+| `extract` | `openfoam.py` | the solved case | `samples/{planeA,planeB,planeM,inlet,outlet}.csv`, `solver.json` |
+| `evaluate` | `quantities.py` | the samples, `mesh.json`, `solver.json` if there | `level.json` |
+| `plot` | `quantities.py` | `samples/planeM.csv` | `plots/profile.png` |
+
+`problem.json` is the problem in physical terms: the fluid, the condition
+on each named group, the initial state, the stop rule, the sample sets
+(with their columns) and each quantity's formula.  Each stage records the
+digest of its inputs in `stamps/<stage>.json` and is skipped while they
+are unchanged.  `python3 -m validation run poiseuille --level coarse
+--stage extract` (or `--from S --to S`) runs part of a level; `run.py`'s
+`main()` runs every level through the same stages.
 
 ## Pipeline
 

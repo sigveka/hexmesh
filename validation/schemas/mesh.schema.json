@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sigveka/hexmesh/validation/schemas/mesh.schema.json",
+  "title": "A level's mesh: what the mesh stage made (decision 0060, task 0198)",
+  "type": "object",
+  "required": ["format", "version", "cells", "groups", "quality", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "hexmesh.validation.mesh"},
+    "version": {"const": 1},
+    "cells": {"type": "integer", "minimum": 1},
+    "groups": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "quality": {
+      "type": "object",
+      "required": ["min_scaled_jacobian"],
+      "properties": {"min_scaled_jacobian": {"type": "number"}}
+    },
+    "counts": {"type": "object", "description": "the inlet section's counts (n_arc, n_radial, n_width, n_height)"},
+    "files": {"type": "object", "description": "format → file, in the level's directory",
+              "additionalProperties": {"type": "string"}}
+  }
+}

@@ -12,12 +12,23 @@
 #        '---------'
 #
 """
-Laminar Hagen–Poiseuille validation (decision 0012, docs/tasks/0020).
+Laminar Hagen–Poiseuille validation (decision 0012, docs/tasks/0020), run
+as stages (decision 0060, task 0198).
 
-Steady laminar flow in a straight pipe, three refinement levels:
+Steady laminar flow in a straight pipe, three refinement levels.  Each
+level runs six stages in its own directory, each reading what the
+stages before it wrote:
 
-    hexmesh Assembly → write_openfoam → gmshToFoam → apply_boundary_roles
-    → checkMesh → topoSet → simpleFoam → post-processing in Python
+========  =====================================  ==============================
+stage     code                                   writes
+========  =====================================  ==============================
+mesh      ``mesh.py``                            ``mesh/pipe.msh``, ``mesh.json``
+setup     ``openfoam.py`` + ``problem.json``      ``case/``, ``setup.json``
+run       ``openfoam.py``                        ``case/log.simpleFoam``
+extract   ``openfoam.py``                        ``samples/*.csv``, ``solver.json``
+evaluate  ``quantities.py``                      ``level.json``
+plot      ``quantities.py``                      ``plots/profile.png``
+========  =====================================  ==============================
 
 and signed errors against two references (decision 0015): the exact
 circle, and Poiseuille for the equivalent circle of the meshed
@@ -30,9 +41,11 @@ non-orthogonality and skewness grow with ``n_arc``.  Usage::
                                          [--work DIR] [--json FILE] [--no-trend]
                                          [--keep-work]
 
-Prints one JSON object per level, and the convergence tables.  Results go
-to ``results.json`` here (task 0093): levels already in it are reused,
-and each level's case directory is deleted once its results are stored.
+or one level, stage by stage: ``python3 -m validation run poiseuille
+--level coarse [--stage S | --from S --to S]``.  Prints one JSON object
+per level, and the convergence tables.  Results go to ``results.json``
+here (task 0093): levels already in it are reused, and each level's
+directory is deleted once its results are stored.
 """
 
 from __future__ import annotations
@@ -49,318 +62,99 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
 
 import gmsh                                                    # noqa: E402
 
 from hexmesh import Assembly, PipeSpec, Session, Straight      # noqa: E402
-# Shared OpenFOAM helpers (task 0043), moved from this script.
 from hexmesh.study.openfoam import (                           # noqa: E402
-    convert, foam, header as _header, latest_time as _latest_time,
-    read_faces, read_internal, read_labels, read_patch_faces, read_patch_values,
-    openfoam_version, read_points, read_zone, run_solver, runner,
+    foam, openfoam_version, runner,
 )
 
-# Richardson / GCI, shared by every case (task 0089).
-_spec = importlib.util.spec_from_file_location("convergence",
-                                               HERE.parent / "tools/convergence.py")
-conv = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(conv)
-_spec = importlib.util.spec_from_file_location("stored", HERE.parent / "tools/results.py")
-stored = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(stored)                # results.json (task 0093)
-_spec = importlib.util.spec_from_file_location("housekeeping", HERE.parent / "tools/housekeeping.py")
-house = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(house)                 # clean-up that never stops a run (task 0208)
 
-# --- physics -----------------------------------------------------------------
-D = 0.02                  # pipe diameter [m]
-R = D / 2
-NU = 1e-6                 # kinematic viscosity [m²/s]
-RE = 100
-U_MEAN = RE * NU / D      # 5e-3 m/s
-LENGTH = 30 * D
-X_A, X_B, X_MID = 15 * D, 25 * D, 20 * D       # measurement planes, profile
-DP_EXACT = 32 * NU * U_MEAN * (X_B - X_A) / D**2   # kinematic, p/ρ
-U_MAX_EXACT = 2 * U_MEAN
-PLANES = {"planeA": X_A, "planeB": X_B, "planeM": X_MID}   # face zones (topoSet)
-
-# --- refinement: every density parameter doubles per level (8× cells) -------
-BASE = dict(n_arc=6, n_radial=3, n_layers=(24, 16, 8))     # 15 D, 10 D, 5 D
-LEVELS = {"coarse": 1, "medium": 2, "fine": 4}
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def assembly(factor: int) -> Assembly:
-    spec = PipeSpec(n_arc=BASE["n_arc"] * factor).core(
-        "fluid", radius=R, n_radial=BASE["n_radial"] * factor)
-    asm = Assembly(spec, position=[0, 0, 0], direction=[1, 0, 0], up=[0, 0, 1])
-    # interfaces at the measurement planes, so p is sampled on mesh faces
-    for length, n in zip((X_A, X_B - X_A, LENGTH - X_B), BASE["n_layers"]):
-        asm.add(Straight(length, n_layers=n * factor))
-    return asm
+conv = _load("convergence", HERE.parent / "tools/convergence.py")   # Richardson, GCI (0089)
+stored = _load("stored", HERE.parent / "tools/results.py")          # results.json (0093)
+house = _load("housekeeping", HERE.parent / "tools/housekeeping.py")  # clean-up (0208)
+st = _load("stages", HERE.parent / "tools/stages.py")               # the pipeline (0198)
+mesh_ = _load("poiseuille_mesh", HERE / "mesh.py")
+foam_ = _load("poiseuille_openfoam", HERE / "openfoam.py")
+qty = _load("poiseuille_quantities", HERE / "quantities.py")
+
+# The names other drivers and tools use (heated rod, rect duct, the gallery, …).
+D, R, LENGTH = mesh_.D, mesh_.R, mesh_.LENGTH
+X_A, X_B, X_MID = mesh_.X_A, mesh_.X_B, mesh_.X_MID
+BASE, LEVELS, assembly, meshes = mesh_.BASE, mesh_.LEVELS, mesh_.assembly, mesh_.meshes
+NU, U_MEAN, DP_EXACT, U_MAX_EXACT = qty.NU, qty.U_MEAN, qty.DP_EXACT, qty.U_MAX_EXACT
+RE = U_MEAN * D / NU
+CONTROL, SCHEMES, SOLUTION = foam_.CONTROL, foam_.SCHEMES, foam_.SOLUTION
+TOPOSET, ZONE, U0, P0 = foam_.TOPOSET, foam_.ZONE, foam_.U0, foam_.P0
+_header, _latest_time = foam_._header, foam_._latest_time
+read_faces, read_internal, read_labels = foam_.read_faces, foam_.read_internal, foam_.read_labels
+read_patch_faces, read_points = foam_.read_patch_faces, foam_.read_points
+PROBLEM = qty.PROBLEM
 
 
-def meshes():
-    """(label, caption, build) per mesh shown in README.md
-    (``docs/gallery/build.py --validation``)."""
-    return [(name, f"{name}: n_arc {BASE['n_arc'] * f}, n_radial {BASE['n_radial'] * f}, "
-                   f"{sum(BASE['n_layers']) * f} axial layers",
-             lambda f=f: assembly(f)) for name, f in LEVELS.items()]
+# --- the stages ------------------------------------------------------------------
+
+def _factor(level: st.Level) -> int:
+    return level.args["factor"]
 
 
-# --- OpenFOAM dictionaries ---------------------------------------------------
+def stages(runner_spec: str | None = None) -> dict:
+    """The six stages of a level (``level.args``: ``level`` and
+    ``factor``).  *runner_spec*: the OpenFOAM runner, which enters the
+    solver stages' stamps (default: the current one)."""
+    spec = runner_spec or runner()
+    problem = HERE / "problem.json"
+    of_code = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", problem)
+    samples = tuple(f"samples/{n}.csv" for n in PROBLEM["samples"])
 
-CONTROL = """application     simpleFoam;
-startFrom       startTime;
-startTime       0;
-stopAt          endTime;
-endTime         {end_time};
-deltaT          1;
-writeControl    timeStep;
-writeInterval   {end_time};
-purgeWrite      0;
-writeFormat     ascii;
-writePrecision  12;
-writeCompression off;
-timeFormat      general;
-timePrecision   6;
-runTimeModifiable false;
-"""
-
-# pipeCyclic's schemes without the turbulence entries
-SCHEMES = """ddtSchemes      { default steadyState; }
-gradSchemes     { default Gauss linear; }
-divSchemes
-{
-    default         none;
-    div(phi,U)      bounded Gauss limitedLinearV 1;
-    div((nuEff*dev2(T(grad(U))))) Gauss linear;
-}
-laplacianSchemes { default Gauss linear corrected; }
-interpolationSchemes { default linear; }
-snGradSchemes   { default corrected; }
-"""
-
-# pipeCyclic's solvers and relaxation; residual control tightened (task 0020)
-SOLUTION = """solvers
-{
-    p
-    {
-        solver          GAMG;
-        smoother        GaussSeidel;
-        tolerance       1e-09;
-        relTol          0.05;
-    }
-    U
-    {
-        solver          smoothSolver;
-        smoother        symGaussSeidel;
-        tolerance       1e-10;
-        relTol          0.1;
-    }
-}
-SIMPLE
-{
-    nNonOrthogonalCorrectors 0;
-    residualControl
-    {
-        p               1e-6;
-        U               1e-7;
-    }
-}
-relaxationFactors
-{
-    fields          { p 0.3; }
-    equations       { U 0.7; }
-}
-"""
-
-TOPOSET = """actions
-(
-{actions}
-);
-"""
-
-ZONE = """    {{ name {n}Set; type faceSet; action new; source boxToFace;
-      box ({x0} -1 -1) ({x1} 1 1); }}
-    {{ name {n}; type faceZoneSet; action new; source setToFaceZone;
-      faceSet {n}Set; }}"""
-
-U0 = """dimensions      [0 1 -1 0 0 0 0];
-internalField   uniform (0 0 0);
-boundaryField
-{{
-    fluid_inlet  {{ type fixedValue; value uniform ({u} 0 0); }}
-    fluid_outlet {{ type zeroGradient; }}
-    fluid_wall   {{ type noSlip; }}
-}}
-"""
-
-P0 = """dimensions      [0 2 -2 0 0 0 0];
-internalField   uniform 0;
-boundaryField
-{
-    fluid_inlet  { type zeroGradient; }
-    fluid_outlet { type fixedValue; value uniform 0; }
-    fluid_wall   { type zeroGradient; }
-}
-"""
+    def with_runner(level):
+        return {**level.args, "runner": spec}
+    return {s.name: s for s in (
+        st.Stage("mesh", lambda lv: mesh_.mesh(lv.dir, _factor(lv)),
+                 writes=(mesh_.MSH, "mesh.json"),
+                 sources=st.code(HERE / "mesh.py", ROOT / "hexmesh")),
+        st.Stage("setup", lambda lv: foam_.setup(lv.dir, PROBLEM, house.remove),
+                 reads=(mesh_.MSH, "mesh.json"), writes=("case/", "setup.json"),
+                 sources=of_code, args=with_runner),
+        st.Stage("run", lambda lv: foam_.run(lv.dir, lv.n_proc, house.remove),
+                 reads=("case/", "setup.json"), writes=(foam_.LOG,),
+                 sources=of_code, args=with_runner),
+        st.Stage("extract", lambda lv: foam_.extract(lv.dir, PROBLEM, st.write_samples),
+                 reads=("case/", foam_.LOG, "setup.json"), writes=(*samples, "solver.json"),
+                 sources=of_code, args=with_runner),
+        st.Stage("evaluate", lambda lv: qty.evaluate(lv.dir, lv.args["level"], _factor(lv),
+                                                     st.read_samples),
+                 reads=(*samples, "mesh.json"), optional=("solver.json",),
+                 writes=("level.json",),
+                 sources=st.code(HERE / "quantities.py", problem)),
+        st.Stage("plot", lambda lv: qty.plot(lv.dir, st.read_samples),
+                 reads=("samples/planeM.csv",), writes=("plots/profile.png",),
+                 sources=st.code(HERE / "quantities.py", problem)),
+    )}
 
 
-def write_case(case: Path, end_time: int) -> None:
-    for d in ("0", "constant", "system"):
-        (case / d).mkdir(parents=True, exist_ok=True)
-    files = {
-        "system/controlDict": _header("dictionary", "controlDict", "system")
-        + CONTROL.format(end_time=end_time),
-        "system/fvSchemes": _header("dictionary", "fvSchemes", "system") + SCHEMES,
-        "system/fvSolution": _header("dictionary", "fvSolution", "system") + SOLUTION,
-        "system/topoSetDict": _header("dictionary", "topoSetDict", "system")
-        + TOPOSET.format(actions="\n".join(
-            ZONE.format(n=n, x0=x - 1e-3 * D, x1=x + 1e-3 * D)
-            for n, x in PLANES.items())),
-        "constant/transportProperties": _header("dictionary", "transportProperties",
-                                                "constant")
-        + f"transportModel  Newtonian;\nnu              {NU};\n",
-        "constant/turbulenceProperties": _header("dictionary", "turbulenceProperties",
-                                                 "constant")
-        + "simulationType  laminar;\n",
-        "0/U": _header("volVectorField", "U", "0") + U0.format(u=U_MEAN),
-        "0/p": _header("volScalarField", "p", "0") + P0,
-    }
-    for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8", newline="\n")
+def level(name: str, d: Path, n_proc: int = 1) -> st.Level:
+    """Level *name* (a stored level, or the try-out) in directory *d*."""
+    factor = LEVELS[TRY.get(name, name)]
+    return st.Level("poiseuille", name, Path(d), {"level": name, "factor": factor}, n_proc)
 
 
-# --- post-processing ---------------------------------------------------------
-#
-# In Python, from the ASCII case files with hexmesh.study.openfoam's
-# readers: function objects abort on this OpenFOAM build
-# (docs/integrations/openfoam.md, "function objects").
-
-def results(case: Path) -> dict:
-    import numpy as np
-    mesh = case / "constant/polyMesh"
-    pts, faces = read_points(mesh / "points"), read_faces(mesh / "faces")
-    owner, neigh = read_labels(mesh / "owner"), read_labels(mesh / "neighbour")
-    t = _latest_time(case)
-    p = read_internal(t / "p", 1)
-    U = read_internal(t / "U", 3)
-
-    def face_geom(ids):
-        c, a = [], []
-        for f in ids:
-            q = pts[faces[f]]
-            c.append(q.mean(axis=0))
-            a.append(0.5 * np.linalg.norm(np.cross(q[2] - q[0], q[3] - q[1])))
-        return np.array(c), np.array(a)
-
-    def face_values(ids, field):
-        # linear interpolation; the axial spacing is uniform (one cell
-        # length in every fitting), so the weights are exactly 1/2
-        return 0.5 * (field[owner[ids]] + field[neigh[ids]])
-
-    p_avg = {}
-    for name in ("planeA", "planeB"):
-        ids = read_zone(mesh / "faceZones", name)
-        _, a = face_geom(ids)
-        p_avg[name] = float(np.sum(a * face_values(ids, p)) / a.sum())
-    dp = p_avg["planeA"] - p_avg["planeB"]
-
-    ids = read_zone(mesh / "faceZones", "planeM")
-    c, a = face_geom(ids)
-    u = face_values(ids, U)[:, 0]
-    r = np.hypot(c[:, 1], c[:, 2])
-    exact = 2 * U_MEAN * (1 - (r / R) ** 2)
-    # u_max is the centreline value.  No face centre lies on the axis (the
-    # nearest four are ~0.12 R off it at the coarse level, a 1.5 % offset in
-    # the exact profile), so fit u = c0 - c2 r² to the faces within R/3 and
-    # take c0.  The four-face mean, and the exact profile sampled at the
-    # same faces, are reported too.
-    fit = r < R / 3
-    c0, _ = np.linalg.lstsq(np.column_stack([np.ones(fit.sum()), r[fit] ** 2]),
-                            u[fit], rcond=None)[0]
-    u_max = float(c0)
-    near = np.argsort(r)[:4]
-    u_max_sampled_exact = float(exact[near].mean())
-    q_in = -float(read_patch_values(t / "phi", "fluid_inlet").sum())
-    q_out = float(read_patch_values(t / "phi", "fluid_outlet").sum())
-    q_exact = U_MEAN * math.pi * R**2
-    # meshed geometry: Poiseuille for the circle of the inlet's own area A,
-    # carrying the measured Q (decision 0015)
-    _, a_in = face_geom(read_patch_faces(mesh / "boundary", "fluid_inlet"))
-    area = float(a_in.sum())
-    dp_mesh = 8 * math.pi * NU * (X_B - X_A) * q_out / area**2
-    u_max_mesh = 2 * q_out / area
-    dp_e, u_e = (dp - DP_EXACT) / DP_EXACT, (u_max - U_MAX_EXACT) / U_MAX_EXACT
-    return {
-        "dp": dp, "dp_err": abs(dp_e), "dp_err_signed": dp_e,
-        "u_max": u_max, "u_max_err": abs(u_e), "u_max_err_signed": u_e,
-        "area": area, "area_err_signed": (area - math.pi * R**2) / (math.pi * R**2),
-        "dp_ref_mesh": dp_mesh, "dp_err_mesh": (dp - dp_mesh) / dp_mesh,
-        "u_max_ref_mesh": u_max_mesh, "u_max_err_mesh": (u_max - u_max_mesh) / u_max_mesh,
-        "u_max_fit_faces": int(fit.sum()),
-        "u_near_axis": float(u[near].mean()),
-        "u_max_axis_offset": float(r[near].mean()),
-        "u_max_sampling_err": abs(u_max_sampled_exact - U_MAX_EXACT) / U_MAX_EXACT,
-        "q_in": q_in, "q_out": q_out,
-        "mass_err": abs(q_out - q_in) / q_in,
-        "q_err": abs(q_in - q_exact) / q_exact,
-        "q_plane_err": abs(float(np.sum(a * u)) - q_exact) / q_exact,
-        "profile_err": float(np.max(np.abs(u - exact)) / U_MAX_EXACT),
-        "profile": sorted(zip(r.tolist(), u.tolist())),
-    }
-
-
-def setup_case(case: Path, name: str, factor: int, end_time: int, keep_msh: bool = False) -> dict:
-    """Mesh level *factor* into a new *case*, write the dictionaries,
-    convert, checkMesh and topoSet.  Returns the mesh's values, which
-    :func:`level_values` completes after the solve."""
-    house.remove(case)
-    case.mkdir(parents=True)
-    with Session(f"poiseuille-{name}"):
-        asm = assembly(factor)
-        cells = asm.cell_count()
-        print(f"[{name}] predicted cells: {cells}", flush=True)
-        msh = case / "pipe.msh"
-        asm.write_openfoam(msh)
-        sj = asm.check_quality("scaled_jacobian").worst
-        counts = stored.counts(asm)
-    write_case(case, end_time)
-    # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
-    retyped = convert(case, msh, keep_orientation=sj > 0)
-    if not keep_msh:
-        msh.unlink()
-    check = foam("checkMesh", case, "log.checkMesh")
-    foam("topoSet", case, "log.topoSet")
-    return {
-        "level": name, "factor": factor, "cells": cells, **counts,
-        "cells_foam": int(re.search(r"cells:\s+(\d+)", check).group(1)),
-        "mesh_ok": "Mesh OK." in check, "retyped": retyped,
-        "patches": sorted(re.findall(r"^\s+(fluid_\w+)\s*$",
-                                     (case / "constant/polyMesh/boundary").read_text(encoding="utf-8"), re.M)),
-        "min_scaled_jacobian": sj,
-        "max_non_orthogonality": float(
-            re.search(r"non-orthogonality Max: ([\d.e+-]+)", check).group(1)),
-        "max_skewness": float(re.search(r"Max skewness = ([\d.e+-]+)", check).group(1)),
-    }
-
-
-def level_values(case: Path, mesh: dict, solve: str) -> dict:
-    """*mesh* (from :func:`setup_case`), the solve's convergence from its
-    log, and the flow's values from the case."""
-    m = re.search(r"SIMPLE solution converged in (\d+) iterations", solve)
-    times = re.findall(r"^Time = (\d+)$", solve, re.M)
-    out = {**mesh, "converged": m is not None,
-           "iterations": int(m.group(1)) if m else int(times[-1])}
-    out.update(results(case))
-    return out
-
-
-def run_level(name: str, factor: int, work: Path, end_time: int) -> dict:
-    case = work / name
-    mesh = setup_case(case, name, factor, end_time, keep_msh=True)
-    return level_values(case, mesh, foam("simpleFoam", case, "log.simpleFoam"))
+def run_level(name: str, factor: int, work: Path) -> dict:
+    """Level *name* (refinement *factor*), every stage, in ``work/name``;
+    its values.  The iteration cap is ``problem.json``'s."""
+    lv = st.Level("poiseuille", name, work / name, {"level": name, "factor": factor})
+    st.run(stages(), lv)
+    return json.loads((lv.dir / "level.json").read_text(encoding="utf-8"))
 
 
 def orders(rows: list[dict], key: str) -> list[float]:
@@ -376,6 +170,11 @@ def trend_assembly(n_arc: int) -> Assembly:
     asm = Assembly(spec, position=[0, 0, 0], direction=[1, 0, 0], up=[0, 0, 1])
     asm.add(Straight(2 * D, n_layers=4))
     return asm
+
+
+def write_case(case: Path, end_time: int) -> None:
+    """The case's dictionaries in *case* with *end_time* iterations."""
+    foam_.write_case(case, PROBLEM, end_time)
 
 
 def nonorth_trend(work: Path, n_arcs=TREND_N_ARC, keep_work: bool = False) -> list[dict]:
@@ -472,8 +271,6 @@ def main(argv=None) -> list[dict]:
                     help='meshes to run: coarse, medium and fine are k = 1, 2, 4, where k multiplies the cells along each direction (default: all)')
     ap.add_argument("--work", type=Path, default=HERE / "work",
                     help="folder for each level's OpenFOAM case (default: validation/poiseuille/work/, not committed); a level's case is deleted once its results are stored, unless --keep-work")
-    ap.add_argument("--end-time", type=int, default=20000,
-                    help="the solver's last iteration (default %(default)s); the solve stops earlier once its residuals converge")
     stored.add_arguments(ap, HERE)
     stored.add_openfoam_argument(ap, "native")
     ap.add_argument("--no-trend", action="store_true",
@@ -486,7 +283,7 @@ def main(argv=None) -> list[dict]:
     rows = []
     for name in args.levels:
         r = stored.run_level(store, name,
-                             lambda n=name: run_level(n, LEVELS[n], args.work, args.end_time),
+                             lambda n=name: run_level(n, LEVELS[n], args.work),
                              args.work / name, args.keep_work)
         print(json.dumps({k: v for k, v in r.items() if k != "profile"}), flush=True)
         rows.append(r)
@@ -540,10 +337,16 @@ def recheck(data: dict) -> list[dict]:
 #
 # The coarse mesh on 2 processes: decomposePar, mpirun and reconstructPar
 # run, in a minute or two.  It validates nothing (the stored levels do);
-# `check` compares it with the reference in the card.
+# `check` compares it with the reference in the card.  The hooks are the
+# stages: prepare is mesh and setup, run is run, collect is extract and
+# evaluate (decision 0060).
 
 TRY = {"try_np2": "coarse"}      # level → the stored level whose mesh it solves
-END_TIME = 20000                 # main()'s default
+#: ``python3 -m validation run poiseuille --level L``: a re-run reproduces the
+#: stored level when these are within these relative tolerances (the stored
+#: levels hold 7 digits; the try-out's 1e-5 across platforms, task 0176)
+REPRODUCE = {"dp": 1e-5, "u_max": 1e-5}
+END_TIME = PROBLEM["time"]["stop"]["max_iterations"]
 
 
 def check_level(level: str) -> None:
@@ -553,61 +356,49 @@ def check_level(level: str) -> None:
         raise ValueError(f"poiseuille has no volunteer level {level!r} (levels: {', '.join(TRY)})")
 
 
-def prepare(level: str, d: Path, mesh_only: bool = False) -> dict:
-    """Mesh *level* into ``d/case`` and set the case up, or with
-    *mesh_only* only write its mesh.  Returns ``{"msh": path, "check":
-    …}``; the tool hashes the mesh and deletes it."""
-    check_level(level)
-    d.mkdir(parents=True, exist_ok=True)
-    factor = LEVELS[TRY[level]]
+def prepare(level_name: str, d: Path, mesh_only: bool = False) -> dict:
+    """The mesh and setup stages of *level_name* in *d*, or with
+    *mesh_only* the mesh stage alone.  Returns ``{"msh": path, "check":
+    …}``; the tool fingerprints the mesh and deletes it."""
+    check_level(level_name)
+    lv = level(level_name, d)
+    st.run(stages(), lv, only=("mesh",) if mesh_only else ("mesh", "setup"))
+    msh = lv.dir / mesh_.MSH
     if mesh_only:
-        msh = d / f"{level}.msh"
-        with Session(f"poiseuille-{level}"):
-            assembly(factor).write_openfoam(str(msh))
         return {"msh": msh, "check": None}
-    mesh = setup_case(d / "case", level, factor, END_TIME, keep_msh=True)
-    (d / "case" / "mesh.json").write_text(json.dumps(mesh), encoding="utf-8", newline="\n")
-    return {"msh": d / "case" / "pipe.msh",
-            "check": {k: mesh[k] for k in ("mesh_ok", "cells_foam", "max_non_orthogonality",
-                                           "max_skewness")}}
+    facts = json.loads((lv.dir / "setup.json").read_text(encoding="utf-8"))
+    return {"msh": msh, "check": {k: facts[k] for k in ("mesh_ok", "cells_foam",
+                                                        "max_non_orthogonality",
+                                                        "max_skewness")}}
 
 
-def run(level: str, d: Path, n_proc: int) -> None:
-    """Solve *level* on *n_proc* processes.  A run cut short starts again
-    from the initial fields: it takes seconds."""
-    check_level(level)
-    case = d / "case"
-    log = case / "log.simpleFoam"
-    if log.exists() and "SIMPLE solution converged" in log.read_text(encoding="utf-8"):
-        return
-    for t in case.iterdir():                   # an earlier attempt's times and processors
-        if t.is_dir() and (t.name.startswith("processor")
-                           or (t.name != "0" and re.fullmatch(r"[\d.e+-]+", t.name))):
-            house.remove(t)               # leftovers would change where the solver starts
-    run_solver(case, "simpleFoam", n_proc=n_proc, log="log.simpleFoam")
+def run(level_name: str, d: Path, n_proc: int) -> None:
+    """The run stage of *level_name* on *n_proc* processes.  A run cut
+    short starts again from the initial fields: it takes seconds."""
+    check_level(level_name)
+    st.run(stages(), level(level_name, d, n_proc), only=("run",))
 
 
-def solve_s(level: str, d: Path) -> float | None:
+def solve_s(level_name: str, d: Path) -> float | None:
     """The run's solver time (task 0175): ``log.simpleFoam``'s last
     ``ClockTime``.  A run cut short starts again and overwrites the log,
     so only the last attempt counts."""
-    check_level(level)
-    log = d / "case" / "log.simpleFoam"
+    check_level(level_name)
+    log = Path(d) / foam_.LOG
     return stored.clock_s(log.read_text(encoding="utf-8", errors="replace")) if log.exists() else None
 
 
-def collect(level: str, d: Path) -> dict:
-    """The solved level's values, as :func:`run_level` returns them.
-    Refuses a level that hasn't converged."""
-    check_level(level)
-    case = d / "case"
-    log = case / "log.simpleFoam"
-    if not log.exists():
-        raise ValueError(f"{level} hasn't run: run the job first")
-    mesh = json.loads((case / "mesh.json").read_text(encoding="utf-8"))
-    values = level_values(case, mesh, log.read_text(encoding="utf-8"))
+def collect(level_name: str, d: Path) -> dict:
+    """The extract and evaluate stages: the solved level's values.
+    Refuses a level that hasn't run or converged."""
+    check_level(level_name)
+    if not (Path(d) / foam_.LOG).exists():
+        raise ValueError(f"{level_name} hasn't run: run the job first")
+    lv = level(level_name, d)
+    st.run(stages(), lv, only=("extract", "evaluate"))
+    values = json.loads((lv.dir / "level.json").read_text(encoding="utf-8"))
     if not values["converged"]:
-        raise ValueError(f"{level} didn't converge in {values['iterations']} iterations")
+        raise ValueError(f"{level_name} didn't converge in {values['iterations']} iterations")
     return {"values": {**values, "steps": values["iterations"]}, "extra": {}}   # the schema's name
 
 
@@ -621,6 +412,7 @@ def recompute(values: dict) -> dict:
             "dp_err_mesh": (values["dp"] - values["dp_ref_mesh"]) / values["dp_ref_mesh"],
             "mass_err": abs(values["q_out"] - values["q_in"]) / values["q_in"],
             "cells": assembly(LEVELS[TRY.get(values["level"], values["level"])]).cell_count()}
+
 
 
 if __name__ == "__main__":

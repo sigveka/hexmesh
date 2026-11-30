@@ -119,6 +119,42 @@ womersley, the pulsating stenosis (one period) and rect_duct, and asserts
 their gates.  It needs an **installed** OpenFOAM (`native`): with only
 Docker it skips.
 
+## How a case runs
+
+A case converted to stages (Poiseuille so far; decision 0060, task 0198)
+runs each level as six stages, each reading the files the stages before
+it wrote in the level's directory:
+
+| Stage | Does | Writes | Solver-specific |
+|---|---|---|---|
+| `mesh` | hexmesh builds the level's mesh | the mesh files, `mesh.json` (cells, groups, quality) | no |
+| `setup` | turns `problem.json` and the mesh into the solver's case | the case directory | yes |
+| `run` | runs the solver | its raw output | yes |
+| `extract` | reads the raw output into the standard samples | `samples/<set>.csv`, `solver.json` | yes |
+| `evaluate` | computes the level's quantities from the samples | `level.json` | no |
+| `plot` | draws the figures | `plots/` | no |
+
+`problem.json` states the problem in physical terms: properties, the
+condition on each named group, the initial state, steady or transient,
+where to sample, and each quantity's formula.  A user of another solver
+writes the samples (`samples/<set>.csv`, the columns `problem.json`
+names, after the line `# hexmesh.validation.samples 1`) and `evaluate`
+gives the same values; the gates stay in `case.json`.  Each stage records
+the digest of its inputs (its code, `problem.json`, its arguments, the
+files it reads) in `stamps/<stage>.json`, and is skipped while they are
+unchanged: change a stage's code and it and the stages after it run
+again.
+
+```bash
+python3 -m validation run poiseuille --level coarse                # every stage, vs the stored level
+python3 -m validation run poiseuille --level coarse --stage mesh   # one stage (the directory is kept)
+python3 -m validation run poiseuille --level coarse --from extract --to evaluate
+```
+
+A whole run compares the re-run with the stored level (reproduced or
+not, exit status 0 or 1) and gives the gates' verdict with it.  It never
+writes `results.json` unless `--store` is given.
+
 ## Reading the results
 
 A run writes `results.json`: every level's numbers at full precision,

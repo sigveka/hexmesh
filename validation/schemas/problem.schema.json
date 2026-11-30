@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sigveka/hexmesh/validation/schemas/problem.schema.json",
+  "title": "A validation case's problem in physical terms (decision 0060, task 0198)",
+  "type": "object",
+  "required": ["format", "version", "case", "title", "units", "fluid", "boundaries", "initial",
+               "time", "samples", "quantities"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "hexmesh.validation.problem"},
+    "version": {"const": 1},
+    "case": {"type": "string", "pattern": "^[a-z0-9_]{1,64}$"},
+    "title": {"type": "string", "maxLength": 200},
+    "units": {"type": "string", "maxLength": 200},
+    "geometry": {"type": "object", "description": "dimensions the problem's formulas name; the mesh is mesh.py's"},
+    "fluid": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kinematic_viscosity": {"type": "number", "exclusiveMinimum": 0},
+        "density": {"type": "number", "exclusiveMinimum": 0},
+        "conductivity": {"type": "number", "exclusiveMinimum": 0},
+        "specific_heat": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "solid": {"type": "object"},
+    "boundaries": {
+      "description": "the condition on each named group of the mesh",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {"enum": ["velocity", "pressure", "no-slip", "temperature", "heat-flux",
+                            "symmetry", "periodic"]},
+          "profile": {"enum": ["uniform", "parabolic", "from-file"]},
+          "value": {"type": ["number", "array"]},
+          "with": {"type": "object", "description": "a second condition on the same group, e.g. a wall temperature"}
+        }
+      }
+    },
+    "initial": {"type": "object"},
+    "time": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["steady", "transient"]},
+        "stop": {"type": "object"},
+        "averaging": {"type": "string", "maxLength": 500}
+      }
+    },
+    "samples": {
+      "description": "each set becomes samples/<set>.csv, with these columns",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["kind", "columns"],
+        "properties": {
+          "kind": {"enum": ["point", "line", "plane", "slab", "boundary"]},
+          "point": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "normal": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "start": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "end": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+          "n": {"type": "integer", "minimum": 1},
+          "thickness": {"type": "number", "exclusiveMinimum": 0},
+          "group": {"type": "string"},
+          "columns": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+                      "minItems": 1, "uniqueItems": true},
+          "at": {"type": "string", "maxLength": 300}
+        },
+        "allOf": [
+          {"if": {"properties": {"kind": {"const": "plane"}}}, "then": {"required": ["point", "normal"]}},
+          {"if": {"properties": {"kind": {"const": "slab"}}}, "then": {"required": ["point", "normal", "thickness"]}},
+          {"if": {"properties": {"kind": {"const": "line"}}}, "then": {"required": ["start", "end", "n"]}},
+          {"if": {"properties": {"kind": {"const": "point"}}}, "then": {"required": ["point"]}},
+          {"if": {"properties": {"kind": {"const": "boundary"}}}, "then": {"required": ["group"]}}
+        ]
+      }
+    },
+    "quantities": {
+      "description": "each quantity as a formula over the samples; quantities.py computes them",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["formula"],
+        "properties": {"unit": {"type": "string"}, "formula": {"type": "string", "maxLength": 500}}
+      }
+    },
+    "references": {"type": "object"}
+  }
+}

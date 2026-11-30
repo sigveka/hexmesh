@@ -1,0 +1,61 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "poiseuille",
+  "title": "Laminar Hagen–Poiseuille flow in a straight pipe, Re 100",
+  "units": "SI; pressure is kinematic, p/ρ (m²/s²)",
+  "geometry": {
+    "diameter": 0.02,
+    "length": 0.6,
+    "axis": [1, 0, 0],
+    "note": "the pipe runs from x = 0 to x = length; mesh.py builds it, with interfaces at the planes sampled below"
+  },
+  "fluid": {"kinematic_viscosity": 1e-06},
+  "boundaries": {
+    "fluid_inlet": {"type": "velocity", "profile": "uniform", "value": [0.005, 0, 0]},
+    "fluid_outlet": {"type": "pressure", "value": 0},
+    "fluid_wall": {"type": "no-slip"}
+  },
+  "initial": {"velocity": [0, 0, 0], "pressure": 0},
+  "time": {
+    "kind": "steady",
+    "stop": {
+      "residuals": {"pressure": 1e-06, "velocity": 1e-07},
+      "max_iterations": 20000
+    },
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "planeA": {"kind": "plane", "point": [0.3, 0, 0], "normal": [1, 0, 0],
+               "columns": ["x", "y", "z", "area", "p"],
+               "at": "the faces of the mesh interface at x = 0.3 (15 D); values interpolated to the faces"},
+    "planeB": {"kind": "plane", "point": [0.5, 0, 0], "normal": [1, 0, 0],
+               "columns": ["x", "y", "z", "area", "p"],
+               "at": "the faces of the mesh interface at x = 0.5 (25 D)"},
+    "planeM": {"kind": "plane", "point": [0.4, 0, 0], "normal": [1, 0, 0],
+               "columns": ["x", "y", "z", "area", "p", "Ux", "Uy", "Uz"],
+               "at": "the faces of the mesh plane at x = 0.4 (20 D), for the velocity profile"},
+    "inlet": {"kind": "boundary", "group": "fluid_inlet",
+              "columns": ["x", "y", "z", "area", "flux"],
+              "at": "the group's faces; flux is the volume flow through each face along +x (m³/s)"},
+    "outlet": {"kind": "boundary", "group": "fluid_outlet",
+               "columns": ["x", "y", "z", "area", "flux"],
+               "at": "as inlet"}
+  },
+  "quantities": {
+    "dp": {"unit": "m²/s²", "formula": "Σ(area·p)/Σarea over planeA − the same over planeB"},
+    "u_max": {"unit": "m/s", "formula": "c0 of the least-squares fit Ux = c0 − c2 r² over the planeM samples with r < R/3, r = √(y² + z²)"},
+    "q_in": {"unit": "m³/s", "formula": "Σ flux over inlet"},
+    "q_out": {"unit": "m³/s", "formula": "Σ flux over outlet"},
+    "area": {"unit": "m²", "formula": "Σ area over inlet"},
+    "mass_err": {"unit": "", "formula": "|q_out − q_in| / q_in"},
+    "profile_err": {"unit": "", "formula": "max |Ux − 2Ū(1 − r²/R²)| / 2Ū over planeM"},
+    "q_plane_err": {"unit": "", "formula": "|Σ(area·Ux) over planeM − Ū πR²| / Ū πR²"}
+  },
+  "references": {
+    "dp_exact": {"unit": "m²/s²", "formula": "32 ν Ū (x_B − x_A) / D², Ū the inlet velocity"},
+    "u_max_exact": {"unit": "m/s", "formula": "2 Ū"},
+    "dp_ref_mesh": {"unit": "m²/s²", "formula": "8π ν (x_B − x_A) q_out / area²: Poiseuille for the circle of the meshed inlet's area, carrying q_out (decision 0015)"},
+    "u_max_ref_mesh": {"unit": "m/s", "formula": "2 q_out / area"}
+  }
+}

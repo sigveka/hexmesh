@@ -192,7 +192,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0195](0195-local-check-test-temp-dirs.md) | A local-check test leaves an empty temporary directory on every run | done | — |
 | [0196](0196-bend-volunteer-empty-history.md) | Volunteer runs under NumPy 2 write `np.float64(…)` into OpenFOAM dictionaries (all drivers); the bend then crashes on an empty history; resume, `volunteer-bend-2` | done | 0044, 0055 |
 | [0197](0197-volunteer-cards-stenosis.md) | Volunteer cards for the two stenosis cases: steady k5/k6 (the series is oscillatory), pulsatile k4 (k1 is outside the asymptotic range) | ready | 0044, 0055 |
-| [0198](0198-validation-stage-pipeline.md) | The validation stage pipeline (mesh, setup, run, extract, evaluate, plot), `problem.json`, `samples.csv`, stamps; proved on Poiseuille | ready (before 1.0) | 0060 |
+| [0198](0198-validation-stage-pipeline.md) | The validation stage pipeline (mesh, setup, run, extract, evaluate, plot), `problem.json`, `samples.csv`, stamps; proved on Poiseuille | done | 0060 |
 | [0199](0199-case-sheets-plots-glossary.md) | Case sheets, standard plots (gate band, convergence, time history, flow pictures), a glossary and a scorecard for every case | ready (before 1.0) | 0060 |
 | [0200](0200-validation-bundles-compare.md) | Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee | ready (after 0198; the tee after 0186, 0187; before 1.0) | 0060 |
 | [0201](0201-validation-stages-remaining.md) | The remaining validation cases on stages, with bundles | ready (after 1.0) | 0060 |

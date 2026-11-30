@@ -36,7 +36,9 @@ t. the type check, ``mypy`` with ``pyproject.toml``'s ``[tool.mypy]``
 a. the ``openfoam``-marked runner and recipe tests (what CI's OpenFOAM
    job ran);
 b. the volunteer try-out end to end: ``prepare``, ``run``, ``collect``
-   and ``check`` on ``poiseuille try_np2``, in a temporary directory;
+   and ``check`` on ``poiseuille try_np2``, in a temporary directory; then
+   Poiseuille's coarse level through ``python3 -m validation run``, its
+   six stages compared with the stored level (task 0198);
 c. every fitting: the MMS case's 16 ``<fitting>_k1`` levels, each
    compared with its stored values, in parallel;
 d. every volunteer card valid, and its levels known to its driver (no
@@ -71,6 +73,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCKER_RUNNER = "docker:opencfd/openfoam-default:2406"
 TESTS = ("tests/test_openfoam_runner.py", "tests/test_msh_recipe.py")
 TRY = ("poiseuille", "try_np2")
+#: the level step b also runs as stages, against its stored values (task 0198)
+STAGED = "coarse"
 #: the MMS levels of decision 0055's note of 2026-11-18: one per fitting
 FITTINGS = ("straight", "bend", "miter", "spline", "reducer", "transition", "tee",
             "tee_shells", "stack_change", "wye60", "wye90", "wye60_shell", "wye90_shell",
@@ -311,7 +315,11 @@ def step_try(runner: str, tmp: Path, args) -> tuple[str, str]:
         log = tmp / f"b-{name}.log"
         if _run(argv, log) != 0:
             return FAIL, f"{name} failed; log {log}"
-    return PASS, f"{case} {level}: accepted"
+    log = tmp / "b-stages.log"
+    if _run([sys.executable, "-m", "validation", "run", case, "--level", STAGED,
+             "--runner", runner, "--dir", str(tmp / "stages")], log) != 0:
+        return FAIL, f"{case} {STAGED} through the stages: not reproduced; log {log}"
+    return PASS, f"{case} {level}: accepted; {case} {STAGED}'s stages reproduce it"
 
 
 def _mms_level(fitting: str, k: int, runner: str, tmp: Path) -> tuple[str, float, list[str] | str]:

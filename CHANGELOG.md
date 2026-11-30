@@ -21,6 +21,20 @@ the run folder is inside OneDrive, Dropbox, Google Drive or iCloud
 Drive.  A run folder can be moved and resumed with `run --dir <new
 place>`, which also rewrites its `job.sh`.
 
+**Development: validation cases as stages** (task 0198, decision 0060).
+A validation case can now run as six stages: `mesh`, `setup`, `run`,
+`extract`, `evaluate` and `plot`.  Each stage reads the files the ones
+before it wrote, and is skipped while its inputs (code, `problem.json`,
+arguments, files) are unchanged.  Poiseuille is the first:
+`validation/poiseuille/` now has `mesh.py`, `problem.json` (the problem
+in physical terms), `openfoam.py` and `quantities.py`.  Only `setup`,
+`run` and `extract` know OpenFOAM, so samples written by hand or by
+another solver give the same verdict.  `python3 -m validation run
+poiseuille --level coarse [--stage S | --from S --to S]` runs a level, or
+part of one, compares it with the stored level and prints the gates'
+verdict; `--store` writes it to `results.json`.  The volunteer try-out
+runs on the same stages, and its result is unchanged.
+
 **Volunteer runs record the machine and the solver time** (task 0175).
 `run` records the machine at each start (a resumed run on another node
 adds one): the OS, CPU model and count, and memory; for a Docker runner

@@ -19,6 +19,7 @@ validation cases, in a checkout.  From the repository root::
     python3 -m validation list [--open]        # every case; --open: levels open to volunteers
     python3 -m validation show <case>          # a case's sheet
     python3 -m validation run <case> [--level L] [--np N] [--contribute]
+    python3 -m validation run <case> --level L [--stage S | --from S --to S] [--store]
     python3 -m validation check <file>         # a contribution, as the maintainers check it
     python3 -m validation dev <tool> …         # docs, recheck, plots, summary, local-check
 
@@ -388,7 +389,8 @@ def cmd_start(args) -> tuple[bool, dict, out.Doc]:
         [out.code("doctor"), "Python, NumPy, gmsh, the OpenFOAM runner, disk, cores"],
         [out.code("list [--open]"), "every case; `--open`: the levels open to volunteers"],
         [out.code("show <case>"), "a case's sheet: verdict, gates, levels, the commands"],
-        [out.code("run <case>"), "run its cheapest level (`--level`, `--np`, `--contribute`)"],
+        [out.code("run <case>"), "run its cheapest level (`--level`, `--np`, `--contribute`; "
+                                 "`--stage` for a case run as stages)"],
         [out.code("check <file>"), "check a contribution, as the maintainers will"],
         [out.code("dev …"), "the maintainers' tools"]])
     doc.p(f"Help on one: `{PROG} <command> --help`.  On Windows: `py -m validation`.")
@@ -486,12 +488,13 @@ def cmd_show(args) -> tuple[bool, dict, out.Doc]:
         doc.h("Checks", 3).bullets(c["checks"] if isinstance(c["checks"][0], str)
                                    else [json.dumps(x) for x in c["checks"]])
     doc.h("Levels", 3)
+    staged = (ROOT / c["rel"] / "problem.json").is_file()       # runs as stages (task 0198)
     doc.table(["level", "cells", "where", "wall time", "command"],
               [[r["name"], r["cells"], _state_word(r),
                 (("~" if r["basis"] == "estimated" else "") + _hours(r["hours"]))
                 if r["hours"] is not None else "—",
-                out.code(f"{PROG} run {c['case']} --level {r['name']}") if r["offered"] else
-                "maintainers' driver"]
+                out.code(f"{PROG} run {c['case']} --level {r['name']}")
+                if r["offered"] or staged else "maintainers' driver"]
                for r in c["levels"]], align="lrlll")
     if c["lessons"]:
         doc.h("What to watch", 3).bullets(
@@ -548,9 +551,132 @@ def _stage(i: int, n: int, text: str) -> None:
     out.progress(f"[{i}/{n}] {text}")
 
 
+_STAGE_OPTIONS = ("stage", "from_", "to", "force", "store")
+
+
+def _staged(args, offered: dict):
+    """``(driver, level)`` when ``run`` runs a case's stages (task 0198):
+    the case has them, and a stage option is given or the level isn't one
+    offered to volunteers.  None for the volunteer flow."""
+    given = [o for o in _STAGE_OPTIONS if getattr(args, o, None)]
+    if not args.level or (args.level in offered and not given):
+        if given and not args.level:
+            raise CliError("the stage options need --level",
+                           f"`{PROG} show {args.case}` lists the levels",
+                           f"{PROG} run {args.case} --level <level> --stage <stage>")
+        return None
+    try:
+        drv = vol.driver(args.case)
+    except FileNotFoundError:
+        return None
+    if not hasattr(drv, "stages"):
+        if given:
+            raise CliError(f"{args.case} doesn't run as stages yet (Poiseuille does)",
+                           "run it without the stage options", f"{PROG} run {args.case}")
+        return None
+    levels = [*drv.LEVELS, *getattr(drv, "TRY", {})]
+    if args.level not in levels:
+        raise CliError(_unknown(f"level of {args.case}", args.level, levels),
+                       f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
+    return drv, args.level
+
+
+def _reproduce(drv, case: str, level: str, values: dict) -> tuple[bool | None, list, list]:
+    """The re-run against the stored level: ``(reproduced, table rows,
+    gate rows)``; reproduced is None with no stored level to compare."""
+    stored = vol.results_module()
+    store = stored.Store(vol.VALIDATION / case / "results.json", case)
+    old = store.level(level)
+    if old is None:
+        return None, [], []
+    rows, ok = [], True
+    for q, tol in getattr(drv, "REPRODUCE", {}).items():
+        diff = values[q] / old[q] - 1
+        ok &= abs(diff) <= tol
+        rows.append([q, f"{old[q]:.7g}", f"{values[q]:.7g}", f"{diff:+.1e}", f"{tol:g}",
+                     "yes" if abs(diff) <= tol else "**no**"])
+    data = json.loads(json.dumps(store.data))
+    data["levels"] = [lv for lv in data["levels"] if lv["name"] != level] + [
+        {**old, **values, "name": level}]
+    gates = [[r["quantity"], str(r["value"] or r["status"]), r["verdict"] or "reported"]
+             for r in drv.recheck(data)]
+    return ok, rows, gates
+
+
+def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
+    """``run <case> --level L [--stage S | --from S --to S]``: the level's
+    stages in its directory, each skipped when its stamp is current; with
+    ``evaluate``, the comparison with the stored level and the gates'
+    verdict.  ``results.json`` is written only with ``--store``."""
+    st = drv.st
+    names = tuple(drv.stages("-"))
+    try:
+        only = st.select(names, stage=args.stage, start=args.from_, stop=args.to)
+    except st.StageError as e:
+        raise CliError(str(e), f"the stages are {', '.join(names)}",
+                       f"{PROG} run {args.case} --level {level} --stage mesh") from None
+    whole = only == names
+    d = (Path(args.dir) if args.dir else Path("runs") / f"{args.case}-{level}").resolve()
+    from hexmesh.study.openfoam import runner as current
+    if {"setup", "run", "extract"} & set(only):           # the solver's stages: its runner
+        card = vol.card(args.case)
+        vol.use_runner(resolve_runner(card, args.runner), card["openfoam"]["version"],
+                       args.allow_version)
+    stages = drv.stages(current())
+    lv = drv.level(level, d, args.np or 1)
+    out.progress(f"{args.case} {level}: stages {', '.join(only)} in {d}")
+    try:
+        with contextlib.redirect_stdout(_Progress()):
+            done = st.run(stages, lv, only=only, force=args.force, say=out.progress)
+    except st.StageError as e:
+        raise CliError(str(e), "run the stages before it",
+                       f"{PROG} run {args.case} --level {level} --to {args.stage or args.from_}"
+                       ) from None
+    doc = out.Doc().h(f"{args.case} {level}: stages", 2)
+    doc.table(["stage", ""], [[n, done[n]] for n in only])
+    result = {"case": args.case, "level": level, "stages": done, "dir": str(d)}
+    ok = True
+    if "evaluate" in only:
+        values = json.loads((d / "level.json").read_text(encoding="utf-8"))
+        reproduced, rows, gates = _reproduce(drv, args.case, level, values)
+        if reproduced is None:
+            doc.p(f"No stored level {level} to compare with.")
+        else:
+            ok = reproduced
+            doc.h("Against the stored level", 3)
+            doc.table(["quantity", "stored", "re-run", "difference", "tolerance", "within"],
+                      rows)
+            doc.p("**Reproduced.**" if ok else "**Not reproduced.**")
+            doc.h("The gates, with this level", 3)
+            doc.table(["quantity", "value", "verdict"], gates)
+        result.update(reproduced=reproduced, values={k: v for k, v in values.items()
+                                                     if k != "profile"})
+        if args.store:
+            stored = vol.results_module()
+            store = stored.Store(vol.VALIDATION / args.case / "results.json", args.case)
+            store.put(level, values, cores=lv.n_proc)
+            doc.p(f"Stored in `{store.path.relative_to(vol.ROOT).as_posix()}`.")
+    elif args.store:
+        raise CliError("--store needs the evaluate stage", "run through evaluate",
+                       f"{PROG} run {args.case} --level {level} --store")
+    if whole and not args.keep:
+        if vol.housekeeping().tidy(d):
+            doc.p("Deleted the run directory; `--keep` keeps it.")
+    else:
+        doc.p(f"The level's files are in `{d}`.")
+    steps = [(f"{PROG} show {args.case}", "the case's sheet")]
+    if not ok:
+        steps.insert(0, (f"{PROG} doctor", "check the setup"))
+    doc.next(steps)
+    return ok, result, doc
+
+
 def cmd_run(args) -> tuple[bool, dict, out.Doc]:
     c = _case(args.case)
     offered = {r["name"]: r for r in c["levels"] if r["offered"]}
+    staged = _staged(args, offered)
+    if staged:
+        return _run_stages(args, c, *staged)
     if not offered:
         raise CliError(f"{args.case} has no level that runs from here yet",
                        "its levels are run by the maintainers' driver; pick a case with a "
@@ -663,8 +789,11 @@ def parser() -> argparse.ArgumentParser:
             "show poiseuille")
     p.add_argument("case", help="the case, as `list` names it")
     p = add("run", "Run a case's level: prepare, solve, collect, check.  Rerun the same "
-                   "command to continue.", "run poiseuille",
-            "run helical_pipe --level re3000_n24 --np 64 --contribute --name \"Ada L.\"")
+                   "command to continue.  A case that runs as stages (Poiseuille) runs any "
+                   "of its levels, or some of its stages, and compares it with the stored "
+                   "level.", "run poiseuille",
+            "run helical_pipe --level re3000_n24 --np 64 --contribute --name \"Ada L.\"",
+            "run poiseuille --level coarse --from extract --to evaluate")
     p.add_argument("case", help="the case, as `list` names it")
     p.add_argument("--level", help="the level (default: the cheapest)")
     p.add_argument("--np", type=int, help="MPI processes (default: the level's, capped at "
@@ -681,6 +810,17 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--no-machine", action="store_true",
                    help="leave out the machine record (OS, CPU model and count, memory, the "
                         "Docker engine's CPUs and memory, the Slurm allocation)")
+    staged = p.add_argument_group(
+        "stages", "for a case that runs as stages (Poiseuille): mesh, setup, run, extract, "
+                  "evaluate, plot.  Each is skipped when its inputs haven't changed")
+    staged.add_argument("--stage", help="run only this stage")
+    staged.add_argument("--from", dest="from_", metavar="STAGE", help="the first stage to run")
+    staged.add_argument("--to", metavar="STAGE", help="the last stage to run")
+    staged.add_argument("--force", action="store_true", help="run them even if up to date")
+    staged.add_argument("--store", action="store_true",
+                        help="write the level into the case's results.json (maintainers)")
+    p.add_argument("--allow-version", action="store_true",
+                   help="run with another OpenFOAM version than the card's")
     p = add("check", "Check a contribution file, as the maintainers will.",
             "check poiseuille-try_np2.contrib.json")
     p.add_argument("file", help="the .contrib.json that run wrote")

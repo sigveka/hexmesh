@@ -284,3 +284,35 @@ def test_every_command_has_its_envelope(run, monkeypatch, stages):
         d = json.loads(run(*argv, "--json")[1])
         assert d["ok"] is ok and set(d) == {"version", "command", "ok",
                                             "result" if ok else "error"}, argv
+
+
+# --- run, as stages (task 0198) ---------------------------------------------------
+
+@pytest.mark.parametrize("argv, says", [
+    (["--stage", "mesh"], "the stage options need --level"),
+    (["--level", "coarse", "--stage", "solve"], "no stage 'solve'"),
+    (["--level", "corse", "--stage", "mesh"], "did you mean 'coarse'?"),
+    (["--level", "coarse", "--from", "plot", "--to", "mesh"], "--from plot comes after --to mesh"),
+])
+def test_run_stage_mistakes_are_one_line(run, tmp_path, argv, says):
+    code, out, err = run("run", "poiseuille", "--dir", tmp_path / "x", *argv)
+    assert code == 1 and says in err and "Traceback" not in err
+
+
+def test_stage_options_on_a_case_without_stages_say_so(run, tmp_path):
+    code, _, err = run("run", "helical_pipe", "--level", "re3000_n24", "--stage", "mesh",
+                       "--dir", tmp_path / "x")
+    assert code == 1 and "doesn't run as stages yet" in err
+
+
+def test_run_a_mesh_stage_alone_keeps_the_level(run, tmp_path):
+    d = tmp_path / "coarse"
+    code, out, _ = run("run", "poiseuille", "--level", "coarse", "--stage", "mesh", "--dir", d)
+    assert code == 0, out
+    assert "| mesh  | ran |" in out
+    assert (d / "mesh.json").is_file() and (d / "stamps/mesh.json").is_file()
+    code, out, _ = run("run", "poiseuille", "--level", "coarse", "--stage", "mesh", "--dir", d)
+    assert code == 0 and "skipped" in out
+    code, _, err = run("run", "poiseuille", "--level", "coarse", "--stage", "evaluate",
+                       "--dir", d)
+    assert code == 1 and "the extract stage writes: run it first" in err
