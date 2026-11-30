@@ -325,6 +325,18 @@ other 19 points of 0162's sweep (both in task 0168's card).
     with the cap at 100 h.  The first attempt's log is set aside
     (`log.pimpleFoam.0.lost-2026-11-29`): its 6.1 h are not counted
     against the cap, being spent before it was set.
+  - **Second attempt lost to a reboot (2026-11-30 07:36 CET)**, about
+    7 h in.  Its run folder, and level 1's kept run, were in the coding
+    session's scratch under `/tmp`, which the reboot cleared, so there
+    was no save to resume from.  Those hours aren't counted against the
+    cap: no record of them survived.
+  - **Restarted 2026-11-30 ~07:55 CET** from t = 0, in the repo's
+    git-ignored `validation/junction_loss/work/`, detached from the
+    session's shell (`setsid nohup`, output in `work/level2.out`), so
+    neither the shell reaper nor a reboot loses the saves:
+    `python3 validation/junction_loss/run.py --points div_a:0.6
+    --levels 2 --family fixed_wall --time-accurate --max-hours 100
+    --np 4 --keep-work`.  After a reboot, the same command resumes.
 
 ## Questions for design
 
