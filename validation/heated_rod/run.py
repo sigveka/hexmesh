@@ -38,13 +38,11 @@ stored.
 from __future__ import annotations
 
 import argparse
-import datetime
 import importlib.util
 import json
 import math
 import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -55,7 +53,6 @@ ROOT = HERE.parents[1]
 import sys                                                     # noqa: E402
 sys.path.insert(0, str(ROOT))
 
-import gmsh                                                    # noqa: E402
 
 from hexmesh import Assembly, PipeSpec, Session, Straight      # noqa: E402
 from hexmesh.assembly import intent                            # noqa: E402

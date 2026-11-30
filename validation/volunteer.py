@@ -221,7 +221,7 @@ def _value(req: dict) -> str:
 
 def requirements_table(level: dict) -> list[str]:
     lines = ["| requirement | value | basis | where it comes from |", "|---|---|---|---|"]
-    for name, req in level["requirements"].items():
+    for _name, req in level["requirements"].items():
         lines.append(f"| {req['label']} | {_value(req)} | {req['basis']} | {req['how']} |")
     return lines
 

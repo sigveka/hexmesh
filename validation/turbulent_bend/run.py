@@ -511,7 +511,7 @@ def mapped_start(d: Path, k: int, src: Path) -> dict:
 def solve(d: Path, k: int, end_time: int, n_proc: int, bend_steps: int | None = None) -> dict:
     """The precursor, the mapping, then the bend (*bend_steps* iterations
     if given, else up to *end_time*); returns the level."""
-    pre, bend = d / "precursor", d / "bend"
+    bend = d / "bend"
     meta = json.loads((d / "setup.json").read_text(encoding="utf-8"))
     t0 = time.monotonic()
     pr, inlet, pre_log = run_precursor(d, k)

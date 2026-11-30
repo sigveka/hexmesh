@@ -436,7 +436,7 @@ def _centroids(asm: Assembly) -> tuple[np.ndarray, np.ndarray, int, np.ndarray, 
     cents, owners, flips, blocks, ratio = [], [], 0, [], 0.0
     for index, vols in asm.fitting_volumes().items():
         for v in vols:
-            for t, _, nodes in zip(*gmsh.model.mesh.getElements(3, v)):
+            for _t, _, nodes in zip(*gmsh.model.mesh.getElements(3, v)):
                 p = x[pos[nodes.reshape(len(nodes) // 8, 8).astype(int)]]
                 cents.append(p.mean(axis=1))
                 owners.append(np.full(len(p), index))
@@ -627,7 +627,7 @@ def analyse(levels: list[dict]) -> dict:
     base = out.get("straight")
     if base:
         ref = base["order_focus_l2"][-1]
-        for name, a in out.items():
+        for a in out.values():
             a["flag"] = a["order_focus_l2"][-1] < ref - ORDER_FLAG
     return out
 

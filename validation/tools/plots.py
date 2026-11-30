@@ -337,7 +337,6 @@ def heated_rod(data, out):
 
 def layered_conduction(data, out):
     lv = _levels(data, variant="fixed")
-    cells = _col(lv, "cells")
     h = _h(lv)
     fig, ax = _figure(1, 2, sharey=True)
     convergence(ax[0, 0], [{"label": f"T{s}", "index": i, "h": h,
@@ -360,7 +359,6 @@ def layered_conduction(data, out):
 
 def heated_pipe(data, out):
     lv = data["levels"]
-    cells = _col(lv, "cells")
     h = _h(lv)
     fig, ax = _figure()
     convergence(ax[0, 0], [{"label": "Nu", "h": h, "err": _col(lv, "nu_err")},
@@ -377,7 +375,6 @@ def heated_pipe(data, out):
 
 def womersley(data, out):
     lv = [l for l in data["levels"] if l.get("dt_factor", 1.0) == 1.0]
-    cells = _col(lv, "cells")
     h = _h(lv)
     fig, ax = _figure()
     convergence(ax[0, 0], [
@@ -475,7 +472,6 @@ def _key(d: dict, x: float) -> str:
 
 def stenosis_pulsatile(data, out):
     lv = [l for l in data["levels"] if l.get("max_co") == 0.5]
-    cells = _col(lv, "cells")
     h = _h(lv)
     dns = lv[0]["dns_throat_peak"]
     fig, ax = _figure()
@@ -512,7 +508,6 @@ def _periodic(pulsatile, out):
     a.legend(fontsize=6.5, frameon=False, loc="lower right")
     w = [l for l in wom["levels"] if l.get("dt_factor", 1.0) == 1.0]
     cells = _col(w, "cells")
-    h = _h(w)
     st = style(None, 1)
     b = ax[0, 1]
     b.plot(cells, [100 * e for e in _col(w, "dpdx_amplitude_err")], color=st["color"],
@@ -545,7 +540,7 @@ def rect_duct(data, out):
     fig, ax = _figure(1, 3, sharey=True)
     for a, ratio in zip(ax[0], (1, 2, 4)):
         series = []
-        for key, what in (("h", "H, f·Re"), ("h", "H, u_c")):
+        for _key, what in (("h", "H, f·Re"), ("h", "H, u_c")):
             lv = sorted(_levels(data, mesh="h", ratio=ratio), key=lambda l: l["cells"])
             q = "fRe" if "f·Re" in what else "u_c"
             series.append({"label": what, "index": 0 if q == "fRe" else 2,
@@ -660,7 +655,6 @@ def mms_slope(data, out):
 def turbulent_pipe(data, out):
     lv = sorted(_levels(data, case="lowre_550"), key=lambda l: l["cells"])
     rich = data["extra"]["richardson_lowre_550"]
-    cells = _col(lv, "cells")
     h = _h(lv)
     fig, ax = _figure()
     convergence(ax[0, 0], [
@@ -683,7 +677,6 @@ def turbulent_pipe(data, out):
 def square_bend(data, out):
     rich = data["extra"]["richardson_peak_u"]["matched"]
     lv = sorted(_levels(data, inlet="matched"), key=lambda l: l["cells"])
-    cells = _col(lv, "cells")
     h = _h(lv)
     fig, ax = _figure()
     series = []
