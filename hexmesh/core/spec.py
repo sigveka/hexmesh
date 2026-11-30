@@ -88,6 +88,37 @@ class LayoutNotSupported(SpecError):
                          hint=hint or None)
 
 
+def _h_wall_bump(name: str, shape: Shape, radial_grading: float | None,
+                 first_cell: float | None,
+                 wall_bump: tuple[float, float] | None) -> tuple[float, float] | None:
+    """An H core's wall grading as ``wall_bump`` (task 0084, decision 0036):
+    one of *radial_grading* (the wall growth ratio), *first_cell* (the end
+    cell of every side) or *wall_bump* itself, resolved per side pair
+    (``n_width``, ``n_height``); ``None`` for uniform.  What ``to_dict``
+    stores, so a k× refinement nests."""
+    if sum(x is not None for x in (radial_grading, first_cell, wall_bump)) > 1:
+        raise SpecTypeError("pass one of radial_grading=, first_cell= or wall_bump=",
+                            code="grading_args_conflict", where={"label": name})
+    if first_cell is not None:             # each side's coefficient
+        fc, sh = first_cell, shape
+        wall_bump = (bump_for_first_cell(math.dist(sh.corner(0), sh.corner(1)),
+                                         sh.side_count(0, 4), fc),
+                     bump_for_first_cell(math.dist(sh.corner(1), sh.corner(2)),
+                                         sh.side_count(1, 4), fc))
+    elif radial_grading is not None and radial_grading != 1.0:   # a wall ratio, per side
+        wall_bump = (bump_for_ratio(shape.side_count(0, 4), radial_grading),
+                     bump_for_ratio(shape.side_count(1, 4), radial_grading))
+    if wall_bump is None:
+        return None
+    wb = tuple(float(c) for c in wall_bump)
+    if len(wb) != 2 or not all(c > 0 for c in wb):
+        raise SpecError(f"wall_bump must be two positive coefficients, "
+                         f"got {wb!r}",
+                        code="wall_bump_invalid",
+                        where={"label": name, "field": "wall_bump"}, value=wb)
+    return (wb[0], wb[1])
+
+
 def _wall_progression(radial_grading: float | None, thickness: float, n_radial: int,
                       first_cell: float) -> float:
     """``radial_grading`` giving a cell of *first_cell* at the outer end of a layer.
@@ -386,8 +417,36 @@ class PipeSpec:
             raise SpecError(f"layout must be one of {sorted(LAYOUTS)}, got {layout!r}",
                             code="layout_unknown", where={"field": "layout"}, value=layout,
                             limit=sorted(LAYOUTS))
+        shape = self._core_shape(shape, radius, half_w, half_h)
+        self._validate_shape_n_arc(shape)
+        layout = self._core_layout(name, shape, layout, n_radial)
+        if layout == "h":
+            self._layout = "h"
+            self._core_wall_bump = _h_wall_bump(name, shape, radial_grading, first_cell, wall_bump)
+            radial_grading = first_cell = None     # the grading is wall_bump, or uniform
+        elif wall_bump is not None:
+            raise SpecTypeError("wall_bump= is an H core's grading (layout='h')",
+                                code="wall_bump_needs_h_layout",
+                                where={"label": name, "field": "wall_bump"},
+                                hint="pass layout='h' with it, or grade an O-H core with radial_grading= "
+                                     "or first_cell=")
+        if first_cell is not None:
+            radial_grading = self._core_first_cell_grading(name, shape, n_radial,
+                                                           radial_grading, first_cell)
+        _check_layer_name(name)
+        self._core = (name, shape)
+        # Store core n_radial/radial_grading as a pseudo-LayerSpec for uniform iteration
+        self._core_n_radial = n_radial
+        self._core_radial_grading = 1.0 if radial_grading is None else radial_grading
+        return self
 
-        # Resolve shape from shorthand geometry keywords
+    def _core_shape(self, shape: Shape | None, radius: float | None,
+                    half_w: float | None, half_h: float | None) -> Shape:
+        """:meth:`core`'s shape: *shape* as given, or built from the
+        shorthand, ``radius`` with the spec's ``n_arc`` or ``half_w`` and
+        ``half_h`` with its ``n_width`` and ``n_height`` (density lives on
+        the spec, CLAUDE.md's parameter separation).  One form only, and
+        a whole one: ``SpecTypeError`` otherwise."""
         geo_given = radius is not None or half_w is not None or half_h is not None
         if shape is not None and geo_given:
             raise SpecTypeError(
@@ -399,43 +458,42 @@ class PipeSpec:
                 "PipeSpec.core(): provide either shape= or one of the "
                 "geometry keywords (radius=, half_w= + half_h=)."
             , code="shape_args_missing")
-
+        if radius is not None:
+            if half_w is not None or half_h is not None:
+                raise SpecTypeError(
+                    "PipeSpec.core(): radius and half_w/half_h are "
+                    "mutually exclusive."
+                , code="shape_args_conflict")
+            if self._n_arc is None:
+                raise SpecTypeError(
+                    "PipeSpec.core(radius=…) requires n_arc to be set on "
+                    "the PipeSpec, e.g. PipeSpec(n_arc=5).core(…, radius=0.3)."
+                , code="n_arc_missing", where={"field": "n_arc"})
+            return CircleShape(radius=radius, n_arc=self._n_arc)
         if geo_given:
-            if radius is not None:
-                # Circular shorthand
-                if half_w is not None or half_h is not None:
-                    raise SpecTypeError(
-                        "PipeSpec.core(): radius and half_w/half_h are "
-                        "mutually exclusive."
-                    , code="shape_args_conflict")
-                if self._n_arc is None:
-                    raise SpecTypeError(
-                        "PipeSpec.core(radius=…) requires n_arc to be set on "
-                        "the PipeSpec, e.g. PipeSpec(n_arc=5).core(…, radius=0.3)."
-                    , code="n_arc_missing", where={"field": "n_arc"})
-                shape = CircleShape(radius=radius, n_arc=self._n_arc)
-            else:
-                # Rectangular shorthand
-                if half_w is None or half_h is None:
-                    raise SpecTypeError(
-                        "PipeSpec.core(): half_w and half_h must both be "
-                        "provided for a rectangular core."
-                    , code="shape_args_missing")
-                if self._n_width is None or self._n_height is None:
-                    raise SpecTypeError(
-                        "PipeSpec.core(half_w=…, half_h=…) requires n_width "
-                        "and n_height to be set on the PipeSpec, e.g. "
-                        "PipeSpec(n_width=6, n_height=4).core(…, half_w=0.2, half_h=0.1)."
-                    , code="n_arc_missing", where={"field": "n_width"})
-                shape = RectShape(
-                    half_w=half_w, half_h=half_h,
-                    n_width=self._n_width, n_height=self._n_height,
-                )
+            if half_w is None or half_h is None:
+                raise SpecTypeError(
+                    "PipeSpec.core(): half_w and half_h must both be "
+                    "provided for a rectangular core."
+                , code="shape_args_missing")
+            if self._n_width is None or self._n_height is None:
+                raise SpecTypeError(
+                    "PipeSpec.core(half_w=…, half_h=…) requires n_width "
+                    "and n_height to be set on the PipeSpec, e.g. "
+                    "PipeSpec(n_width=6, n_height=4).core(…, half_w=0.2, half_h=0.1)."
+                , code="n_arc_missing", where={"field": "n_width"})
+            return RectShape(half_w=half_w, half_h=half_h,
+                             n_width=self._n_width, n_height=self._n_height)
+        return required(shape, "PipeSpec.core: the shape (given, or from radius/half_w/half_h)")
 
-        shape = required(shape, "PipeSpec.core: the shape (given, or from radius/half_w/half_h)")
-        self._validate_shape_n_arc(shape)
+    def _core_layout(self, name: str, shape: Shape, layout: str | None, n_radial: int) -> str:
+        """:meth:`core`'s section layout (decision 0036, DESIGN §6.1): *layout*,
+        or the default, ``oh`` for a circle or station and ``h`` for a
+        rectangle (since 0.4.0).  Checks what the layout needs, in this
+        order: an H core has no ring, so no *n_radial*; an O-H core has at
+        least one radial cell; an H core is a rectangle on ``n_outer = 4``."""
         default = layout is None
-        if default:                    # H for a rectangle (0.4.0, decision 0036 item 1)
+        if layout is None:             # H for a rectangle (0.4.0, decision 0036 item 1)
             layout = "oh" if shape.is_round or shape.is_station else "h"
         if layout == "h":
             if n_radial:
@@ -465,55 +523,25 @@ class PipeSpec:
                                 code="h_layout_needs_n_outer_4",
                                 where={"label": name, "field": "n_outer"}, value=self._n_outer,
                                 limit=4, hint="use PipeSpec(n_outer=4)")
-            if sum(x is not None for x in (radial_grading, first_cell, wall_bump)) > 1:
-                raise SpecTypeError("pass one of radial_grading=, first_cell= or wall_bump=",
-                                    code="grading_args_conflict", where={"label": name})
-            if first_cell is not None:             # each side's coefficient
-                fc, sh = first_cell, shape
-                wall_bump = (bump_for_first_cell(math.dist(sh.corner(0), sh.corner(1)),
-                                                 sh.side_count(0, 4), fc),
-                             bump_for_first_cell(math.dist(sh.corner(1), sh.corner(2)),
-                                                 sh.side_count(1, 4), fc))
-            elif radial_grading is not None and radial_grading != 1.0:   # a wall ratio, per side
-                wall_bump = (bump_for_ratio(shape.side_count(0, 4), radial_grading),
-                             bump_for_ratio(shape.side_count(1, 4), radial_grading))
-            radial_grading = None                            # the grading is wall_bump, or uniform
-            if wall_bump is not None:
-                wb = tuple(float(c) for c in wall_bump)
-                if len(wb) != 2 or not all(c > 0 for c in wb):
-                    raise SpecError(f"wall_bump must be two positive coefficients, "
-                                     f"got {wb!r}",
-                                    code="wall_bump_invalid",
-                                    where={"label": name, "field": "wall_bump"}, value=wb)
-                wall_bump = (wb[0], wb[1])
-            self._layout = "h"
-            self._core_wall_bump = wall_bump
-            first_cell = None                      # the wall grading, not radial_grading
-        elif wall_bump is not None:
-            raise SpecTypeError("wall_bump= is an H core's grading (layout='h')",
-                                code="wall_bump_needs_h_layout",
-                                where={"label": name, "field": "wall_bump"},
-                                hint="pass layout='h' with it, or grade an O-H core with radial_grading= "
-                                     "or first_cell=")
-        if first_cell is not None:
-            if not shape.is_round:
-                raise SpecTypeError("first_cell= supports circular cores only",
-                                    code="first_cell_unsupported",
-                                    where={"label": name, "field": "first_cell"})
-            if self._n_outer not in (4, 8):
-                raise SpecTypeError("first_cell= supports n_outer=4 or 8 cores only",
-                                    code="first_cell_unsupported",
-                                    where={"label": name, "field": "first_cell"})
-            # Solved on the thickest span (mid-arc), so first_cell is the
-            # largest wall cell; at the corners it is 0.4/0.491 ≈ 0.81 of it.
-            radial_grading = _wall_progression(radial_grading, core_wall_span(shape.max_extent),
-                                     n_radial, first_cell)
-        _check_layer_name(name)
-        self._core = (name, shape)
-        # Store core n_radial/radial_grading as a pseudo-LayerSpec for uniform iteration
-        self._core_n_radial = n_radial
-        self._core_radial_grading = 1.0 if radial_grading is None else radial_grading
-        return self
+        return layout
+
+    def _core_first_cell_grading(self, name: str, shape: Shape, n_radial: int,
+                                 radial_grading: float | None, first_cell: float) -> float:
+        """An O-H core's *first_cell* as its ring's ``radial_grading``
+        (task 0002): solved on the thickest span, mid-arc
+        (``core_wall_span``), so *first_cell* is the largest wall cell; at
+        the corners it is 0.4/0.491 ≈ 0.81 of it.  Circular cores on
+        ``n_outer`` 4 or 8 only."""
+        if not shape.is_round:
+            raise SpecTypeError("first_cell= supports circular cores only",
+                                code="first_cell_unsupported",
+                                where={"label": name, "field": "first_cell"})
+        if self._n_outer not in (4, 8):
+            raise SpecTypeError("first_cell= supports n_outer=4 or 8 cores only",
+                                code="first_cell_unsupported",
+                                where={"label": name, "field": "first_cell"})
+        return _wall_progression(radial_grading, core_wall_span(shape.max_extent),
+                                 n_radial, first_cell)
 
     #: :meth:`shell`'s arguments (task 0095).  ``first_cell`` is an
     #: input, resolved into ``radial_grading``; the others are saved.
