@@ -437,150 +437,25 @@ class Wye:
         return copy.deepcopy(hit)
 
     def _layout(self, frames: list[Frame], spec: PipeSpec) -> BlockLayout:
-        # Declared in the rolled inlet frame; fill() binds the inlet face
-        # (built unrolled) with the corner shift.  Outlets are rolled already.
+        """The wye's blocks (RESEARCH §4.4, the hub-and-crotch redesign),
+        in declaration order: the port faces and stations
+        (:func:`_lay_wye_stations`), the straight runs
+        (:func:`_lay_wye_runs`), the crotch corners
+        (:func:`_lay_crotch_corners`), the daughters' and hub's edges
+        (:func:`_lay_daughter_edges`), the crotch patch
+        (:func:`_lay_crotch_patch`), and the blocks
+        (:func:`_lay_wye_blocks`).  Declared in the rolled inlet frame;
+        fill() binds the inlet face (built unrolled) with the corner
+        shift.  Outlets are rolled already."""
         A, L, Rp = rolled(frames[0], self.roll), frames[1], frames[2]
-        R = spec.core_shape.max_extent
-        names = spec.layer_names
-        levels = range(1, len(names) + 1)            # wall and shell boundaries
-        Rl = {l: R + t for l, t in zip(levels, thicknesses(spec))}
-        o, n, u, dl, dr = self._axes(frames[0])
-        g = self.placement(R)
-        sk = self.skeleton(frames[0], spec)
-        right_l, right_r = np.cross(dl, u), np.cross(dr, u)   # crotch side of d_L, outer side of d_R
-        sa = Frame(o - g["s_in"] * n, n, u)
-        sl = Frame(o + g["s_out"] * dl, dl, u)
-        sr = Frame(o + g["s_out"] * dr, dr, u)
-
+        g = _WyeGeometry.of(self, frames[0], spec)
         lay = BlockLayout()
-        face_vertices(lay, "A", A, spec)
-        face_vertices(lay, "L", L, spec)
-        face_vertices(lay, "R", Rp, spec)
-        for name, fr in (("Sa", sa), ("SL", sl), ("SR", sr)):
-            face_vertices(lay, name, fr, spec, port=False)
-            for l in levels:
-                for k in range(4):
-                    lay.edge((name, l, k), (name, l, (k + 1) % 4),
-                             ArcAbout(tuple(fr.position)))
-
-        # Straight runs: generators of the cylinder are straight lines.
-        for lvl in (0, *levels):
-            for k in range(4):
-                lay.edge(("A", lvl, k), ("Sa", lvl, k), divisions=self.n_run)
-                lay.edge(("SL", lvl, k), ("L", lvl, k), divisions=self.n_branch)
-                lay.edge(("SR", lvl, k), ("R", lvl, k), divisions=self.n_branch)
-
-        # Crotch corners: F on the core square at t_hub along each daughter;
-        # W on the wall at t_crotch, _W_OFFSET·R from the mirror plane, both
-        # 45° above or below the plane.  k follows the hub's back face.
-        t, tf = g["t_crotch"], g["t_hub"]
-        crotch = {0: (dr, -right_r, +1), 3: (dr, -right_r, -1),
-                  1: (dl, +right_l, +1), 2: (dl, +right_l, -1)}
-        # Shell levels: the same corner, further out along the same ray from
-        # the daughter axis (task 0053; growing t with the level as the
-        # tee does folds more wyes, task notes).
-        for k, (d, side, z) in crotch.items():
-            radial = (side + z * u) / math.sqrt(2)
-            lay.vertex(("F", 0, k), o + tf * d + oh.inner_radius(R) * radial)
-            for l in levels:
-                lay.vertex(("W", l, k), o + t * d + Rl[l] * radial)
-                lay.edge(("F", 0, k) if l == 1 else ("W", l - 1, k), ("W", l, k))
-
-        P = lambda v: lay.coords[v]
-        s_ = lambda name: (lambda l, k: (name, l, k))
-        a, l_, r_ = s_("Sa"), s_("SL"), s_("SR")
-        F = lambda k: ("F", 0, k)
-        W = lambda k, l=1: ("W", l, k)
-
-        # Daughter cores: outer edges bend from n to d (Hermite); crotch
-        # edges run along d from the crotch corners.
-        for (d, st, outer, crotch_k) in ((dr, r_, ((0, 0), (3, 3)), ((0, 1), (3, 2))),
-                                         (dl, l_, ((1, 1), (2, 2)), ((1, 0), (2, 3)))):
-            for ka, ks in outer:
-                lay.edge(a(0, ka), st(0, ks), Spline(tuple(map(tuple, _hermite(
-                    P(a(0, ka)), P(st(0, ks)), n, d)))), divisions=self.n_split)
-                for l in levels:
-                    lay.edge(a(l, ka), st(l, ks), sk.curve(_hermite(
-                        P(a(l, ka)), P(st(l, ks)), n, d), Rl[l]))
-            for kf, ks in crotch_k:
-                lay.edge(F(kf), st(0, ks))
-                for l in levels:
-                    lay.edge(W(kf, l), st(l, ks))      # a cylinder generator: exact
-
-        # Hub top and bottom: Sa corners to the crotch corners, the chord
-        # pushed onto the wall (a Hermite arriving along d overshoots across
-        # the mirror plane and crosses its mirror image).
-        for l in levels:
-            for k in range(4):
-                lay.edge(a(l, k), W(k, l), sk.curve(
-                    np.linspace(P(a(l, k)), P(W(k, l)), _SAMPLES + 2)[1:-1], Rl[l]))
-
-        # Crotch patch.  Top and bottom edges: from each W along its
-        # daughter's cylinder to the crease at _KINK elevation, where the two
-        # halves meet (C0, so a polyline).  Sides: around each daughter's
-        # crotch side, bulging past the apex.
-        def on_daughter(d, side, t_, phi, rho):
-            return o + t_ * d + rho * (math.cos(phi) * side + math.sin(phi) * u)
-        m = _SAMPLES // 2
-        h = math.radians(self.angle) / 2
-        for l in levels:
-            rho = Rl[l]
-            t_apex = rho * math.cos(h) / math.sin(h)   # the offset crease's apex
-            for k0, k1, z in ((0, 1, +1), (3, 2, -1)):
-                # straight in (t, φ) on each daughter's cylinder, W → crease
-                phi_k = z * math.radians(_KINK)
-                t_k = t_apex * math.cos(phi_k)
-                frac = np.linspace(0.0, 1.0, m + 2)[1:]
-                ts = t + (t_k - t) * frac
-                ps = z * math.pi / 4 + (phi_k - z * math.pi / 4) * frac
-                half_r = [on_daughter(dr, -right_r, a_, b_, rho) for a_, b_ in zip(ts, ps)]
-                half_l = [on_daughter(dl, right_l, a_, b_, rho)
-                          for a_, b_ in zip(ts, ps)][:-1]
-                lay.edge(W(k0, l), W(k1, l),
-                         Polyline(tuple(map(tuple, half_r + half_l[::-1]))))
-            t_mid = max(t, t_apex) + R * _BULGE
-            for k0, k1, d, side in ((0, 3, dr, -right_r), (1, 2, dl, right_l)):
-                phi = np.linspace(-np.pi / 4, np.pi / 4, _SAMPLES + 2)[1:-1]
-                tt = t + (t_mid - t) * np.cos(2 * phi)
-                pts = [on_daughter(d, side, ti, f, rho) for ti, f in zip(tt, phi)]
-                lay.edge(W(k0, l), W(k1, l), sk.curve(pts[::-1], rho))    # top → bottom
-
-        fluid = names[0]
-
-        # Runs.
-        for mat, cyc in face_patches("A", spec):
-            lay.block(list(cyc) + [a(lv, k) for (_, lv, k) in cyc], mat)
-        for st, port in ((l_, "L"), (r_, "R")):
-            for mat, cyc in face_patches(port, spec):
-                lay.block([st(lv, k) for (_, lv, k) in cyc] + list(cyc), mat)
-
-        # Hub and daughter cores.
-        lay.block([a(0, 0), a(0, 1), a(0, 2), a(0, 3), F(0), F(1), F(2), F(3)], fluid)
-        lay.block([a(0, 0), a(0, 3), F(3), F(0), r_(0, 0), r_(0, 3), r_(0, 2), r_(0, 1)], fluid)
-        lay.block([a(0, 1), a(0, 2), F(2), F(1), l_(0, 1), l_(0, 2), l_(0, 3), l_(0, 0)], fluid)
-
-        # Ring layers: core quad → its wall quad, then one block per shell
-        # between levels l − 1 and l.
-        def lift(v, l):
-            return (v[0], l, v[2]) if v[0] in ("Sa", "SL", "SR") else W(v[2], l)
-        rings = [
-            (a(0, 0), a(0, 1), F(1), F(0)),             # hub top
-            (a(0, 3), a(0, 2), F(2), F(3)),             # hub bottom
-            (F(0), F(1), F(2), F(3)),                   # crotch
-            (a(0, 0), a(0, 3), r_(0, 3), r_(0, 0)),     # D_R outer
-            (a(0, 0), F(0), r_(0, 1), r_(0, 0)),        # D_R top
-            (F(0), F(3), r_(0, 2), r_(0, 1)),           # D_R crotch
-            (a(0, 3), F(3), r_(0, 2), r_(0, 3)),        # D_R bottom
-            (a(0, 1), a(0, 2), l_(0, 2), l_(0, 1)),     # D_L outer
-            (a(0, 1), F(1), l_(0, 0), l_(0, 1)),        # D_L top
-            (F(1), F(2), l_(0, 3), l_(0, 0)),           # D_L crotch
-            (a(0, 2), F(2), l_(0, 3), l_(0, 2)),        # D_L bottom
-        ]
-        for quad in rings:
-            lay.block(list(quad) + [lift(v, 1) for v in quad], fluid)
-            for l, material in zip(levels[1:], names[1:]):
-                lay.block([lift(v, l - 1) for v in quad] + [lift(v, l) for v in quad],
-                          material)
+        _lay_wye_stations(lay, g, (A, L, Rp), spec)
+        _lay_wye_runs(lay, g, self.n_run, self.n_branch)
+        _lay_crotch_corners(lay, g)
+        _lay_daughter_edges(lay, g, self.n_split)
+        _lay_crotch_patch(lay, g, self.angle)
+        _lay_wye_blocks(lay, g, spec)
         # Plate fillings of these long curved faces sag up to 0.66 R and
         # are not mirror-symmetric; pinned to points on the wall they are
         # fragile (OCC rebuilds shared edges).  Stretch B-spline fillings
@@ -589,7 +464,7 @@ class Wye:
         # the wall's and shell boundaries' nodes are put on them by
         # projection (decision 0029); no OCC surface through wall points
         # stays conformal (task 0051)
-        lay.walls = {l: self.wall(frames[0], spec, radius=Rl[l]) for l in levels}
+        lay.walls = {l: self.wall(frames[0], spec, radius=g.Rl[l]) for l in g.levels}
         lay.pin_walls = False
         return lay
 
@@ -641,3 +516,211 @@ class Wye:
         for prefix, face in zip("ALR", faces):
             bind_face(lay, prefix, face, shift if prefix == "A" else 0)
         return lay.realise(spec.layer_names)
+
+
+# -- the wye's layout, in steps (Wye._layout) -----------------------------
+
+@dataclass(frozen=True)
+class _WyeGeometry:
+    """What the wye's layout steps share: the hub origin *o*, inlet axis
+    *n*, up *u*, the daughters' axes *dl*, *dr* and their crotch-side
+    normals (*right_l* the crotch side of d_L, *right_r* the outer side
+    of d_R), the main radius *R* and per level *Rl* (wall and shell
+    boundaries), the placement *pl* (``Wye.placement``), the wall
+    skeleton *sk*, and the three stations' frames."""
+
+    o: np.ndarray
+    n: np.ndarray
+    u: np.ndarray
+    dl: np.ndarray
+    dr: np.ndarray
+    right_l: np.ndarray
+    right_r: np.ndarray
+    R: float
+    levels: range
+    Rl: dict
+    pl: dict
+    sk: Skeleton
+    sa: Frame
+    sl: Frame
+    sr: Frame
+
+    @classmethod
+    def of(cls, wye: "Wye", inlet: Frame, spec: PipeSpec) -> "_WyeGeometry":
+        R = spec.core_shape.max_extent
+        levels = range(1, len(spec.layer_names) + 1)            # wall and shell boundaries
+        o, n, u, dl, dr = wye._axes(inlet)
+        pl = wye.placement(R)
+        sk = wye.skeleton(inlet, spec)
+        return cls(o=o, n=n, u=u, dl=dl, dr=dr,
+                   right_l=np.cross(dl, u), right_r=np.cross(dr, u),
+                   R=R, levels=levels, Rl={l: R + t for l, t in zip(levels, thicknesses(spec))},
+                   pl=pl, sk=sk,
+                   sa=Frame(o - pl["s_in"] * n, n, u),
+                   sl=Frame(o + pl["s_out"] * dl, dl, u),
+                   sr=Frame(o + pl["s_out"] * dr, dr, u))
+
+
+def _at(name: str):
+    """Vertex keys of station *name*: ``(level, corner) -> key``."""
+    return lambda l, k: (name, l, k)
+
+
+def _F(k: int):
+    """Crotch corner *k* on the core square."""
+    return ("F", 0, k)
+
+
+def _W(k: int, l: int = 1):
+    """Crotch corner *k* at level *l* (the wall, or a shell boundary)."""
+    return ("W", l, k)
+
+
+def _lay_wye_stations(lay: BlockLayout, g: _WyeGeometry, ports, spec: PipeSpec) -> None:
+    """The port faces A, L, R, and the internal stations Sa, SL, SR with
+    their arcs at every level."""
+    for name, fr in zip(("A", "L", "R"), ports):
+        face_vertices(lay, name, fr, spec)
+    for name, fr in (("Sa", g.sa), ("SL", g.sl), ("SR", g.sr)):
+        face_vertices(lay, name, fr, spec, port=False)
+        for l in g.levels:
+            for k in range(4):
+                lay.edge((name, l, k), (name, l, (k + 1) % 4),
+                         ArcAbout(tuple(fr.position)))
+
+
+def _lay_wye_runs(lay: BlockLayout, g: _WyeGeometry, n_run: int | None,
+                  n_branch: int | None) -> None:
+    """Straight runs, port to station: generators of the cylinder are
+    straight lines."""
+    for lvl in (0, *g.levels):
+        for k in range(4):
+            lay.edge(("A", lvl, k), ("Sa", lvl, k), divisions=n_run)
+            lay.edge(("SL", lvl, k), ("L", lvl, k), divisions=n_branch)
+            lay.edge(("SR", lvl, k), ("R", lvl, k), divisions=n_branch)
+
+
+def _wye_crotch(g: _WyeGeometry) -> dict:
+    """Crotch corner *k*: ``(daughter axis, side, ±1 above or below the
+    plane)``; k follows the hub's back face."""
+    return {0: (g.dr, -g.right_r, +1), 3: (g.dr, -g.right_r, -1),
+            1: (g.dl, +g.right_l, +1), 2: (g.dl, +g.right_l, -1)}
+
+
+def _lay_crotch_corners(lay: BlockLayout, g: _WyeGeometry) -> None:
+    """Crotch corners: F on the core square at ``t_hub`` along each
+    daughter; W on the wall at ``t_crotch``, ``_W_OFFSET``·R from the
+    mirror plane, both 45° above or below the plane.  Shell levels: the
+    same corner, further out along the same ray from the daughter axis
+    (task 0053; growing t with the level as the tee does folds more
+    wyes)."""
+    t, tf = g.pl["t_crotch"], g.pl["t_hub"]
+    for k, (d, side, z) in _wye_crotch(g).items():
+        radial = (side + z * g.u) / math.sqrt(2)
+        lay.vertex(("F", 0, k), g.o + tf * d + oh.inner_radius(g.R) * radial)
+        for l in g.levels:
+            lay.vertex(("W", l, k), g.o + t * d + g.Rl[l] * radial)
+            lay.edge(("F", 0, k) if l == 1 else ("W", l - 1, k), ("W", l, k))
+
+
+def _lay_daughter_edges(lay: BlockLayout, g: _WyeGeometry, n_split: int | None) -> None:
+    """The daughter cores' edges and the hub's top and bottom.  Outer
+    edges bend from n to d (Hermite, *n_split* divisions on the core);
+    crotch edges run along d from the crotch corners (a cylinder
+    generator: exact).  The hub's top and bottom run from the Sa corners
+    to the crotch corners on a chord pushed onto the wall (a Hermite
+    arriving along d overshoots across the mirror plane and crosses its
+    mirror image)."""
+    def P(v):
+        return lay.coords[v]
+    a, l_, r_ = _at("Sa"), _at("SL"), _at("SR")
+    for (d, st, outer, crotch_k) in ((g.dr, r_, ((0, 0), (3, 3)), ((0, 1), (3, 2))),
+                                     (g.dl, l_, ((1, 1), (2, 2)), ((1, 0), (2, 3)))):
+        for ka, ks in outer:
+            lay.edge(a(0, ka), st(0, ks), Spline(tuple(map(tuple, _hermite(
+                P(a(0, ka)), P(st(0, ks)), g.n, d)))), divisions=n_split)
+            for l in g.levels:
+                lay.edge(a(l, ka), st(l, ks), g.sk.curve(_hermite(
+                    P(a(l, ka)), P(st(l, ks)), g.n, d), g.Rl[l]))
+        for kf, ks in crotch_k:
+            lay.edge(_F(kf), st(0, ks))
+            for l in g.levels:
+                lay.edge(_W(kf, l), st(l, ks))      # a cylinder generator: exact
+    for l in g.levels:
+        for k in range(4):
+            lay.edge(a(l, k), _W(k, l), g.sk.curve(
+                np.linspace(P(a(l, k)), P(_W(k, l)), _SAMPLES + 2)[1:-1], g.Rl[l]))
+
+
+def _lay_crotch_patch(lay: BlockLayout, g: _WyeGeometry, angle: float) -> None:
+    """The crotch patch's edges at every level.  Top and bottom: from
+    each W along its daughter's cylinder to the crease at ``_KINK``
+    elevation, where the two halves meet (C0, so a polyline; RESEARCH
+    §4.3b).  Sides: around each daughter's crotch side, bulging
+    ``_BULGE``·R past the apex."""
+    def on_daughter(d, side, t_, phi, rho):
+        return g.o + t_ * d + rho * (math.cos(phi) * side + math.sin(phi) * g.u)
+    t = g.pl["t_crotch"]
+    m = _SAMPLES // 2
+    h = math.radians(angle) / 2
+    for l in g.levels:
+        rho = g.Rl[l]
+        t_apex = rho * math.cos(h) / math.sin(h)   # the offset crease's apex
+        for k0, k1, z in ((0, 1, +1), (3, 2, -1)):
+            # straight in (t, φ) on each daughter's cylinder, W → crease
+            phi_k = z * math.radians(_KINK)
+            t_k = t_apex * math.cos(phi_k)
+            frac = np.linspace(0.0, 1.0, m + 2)[1:]
+            ts = t + (t_k - t) * frac
+            ps = z * math.pi / 4 + (phi_k - z * math.pi / 4) * frac
+            half_r = [on_daughter(g.dr, -g.right_r, a_, b_, rho) for a_, b_ in zip(ts, ps)]
+            half_l = [on_daughter(g.dl, g.right_l, a_, b_, rho)
+                      for a_, b_ in zip(ts, ps)][:-1]
+            lay.edge(_W(k0, l), _W(k1, l),
+                     Polyline(tuple(map(tuple, half_r + half_l[::-1]))))
+        t_mid = max(t, t_apex) + g.R * _BULGE
+        for k0, k1, d, side in ((0, 3, g.dr, -g.right_r), (1, 2, g.dl, g.right_l)):
+            phi = np.linspace(-np.pi / 4, np.pi / 4, _SAMPLES + 2)[1:-1]
+            tt = t + (t_mid - t) * np.cos(2 * phi)
+            pts = [on_daughter(d, side, ti, f, rho) for ti, f in zip(tt, phi)]
+            lay.edge(_W(k0, l), _W(k1, l), g.sk.curve(pts[::-1], rho))    # top → bottom
+
+
+def _lay_wye_blocks(lay: BlockLayout, g: _WyeGeometry, spec: PipeSpec) -> None:
+    """The wye's blocks: the runs (port patch to station patch), the hub
+    and daughter cores, then per ring face of the core (hub top and
+    bottom, crotch, each daughter's outer, top, crotch and bottom) its
+    block to the wall and one per shell, between levels l − 1 and l."""
+    names = spec.layer_names
+    fluid = names[0]
+    a, l_, r_ = _at("Sa"), _at("SL"), _at("SR")
+    for mat, cyc in face_patches("A", spec):
+        lay.block(list(cyc) + [a(lv, k) for (_, lv, k) in cyc], mat)
+    for st, port in ((l_, "L"), (r_, "R")):
+        for mat, cyc in face_patches(port, spec):
+            lay.block([st(lv, k) for (_, lv, k) in cyc] + list(cyc), mat)
+    F = _F
+    lay.block([a(0, 0), a(0, 1), a(0, 2), a(0, 3), F(0), F(1), F(2), F(3)], fluid)
+    lay.block([a(0, 0), a(0, 3), F(3), F(0), r_(0, 0), r_(0, 3), r_(0, 2), r_(0, 1)], fluid)
+    lay.block([a(0, 1), a(0, 2), F(2), F(1), l_(0, 1), l_(0, 2), l_(0, 3), l_(0, 0)], fluid)
+
+    def lift(v, l):
+        return (v[0], l, v[2]) if v[0] in ("Sa", "SL", "SR") else _W(v[2], l)
+    rings = [
+        (a(0, 0), a(0, 1), F(1), F(0)),             # hub top
+        (a(0, 3), a(0, 2), F(2), F(3)),             # hub bottom
+        (F(0), F(1), F(2), F(3)),                   # crotch
+        (a(0, 0), a(0, 3), r_(0, 3), r_(0, 0)),     # D_R outer
+        (a(0, 0), F(0), r_(0, 1), r_(0, 0)),        # D_R top
+        (F(0), F(3), r_(0, 2), r_(0, 1)),           # D_R crotch
+        (a(0, 3), F(3), r_(0, 2), r_(0, 3)),        # D_R bottom
+        (a(0, 1), a(0, 2), l_(0, 2), l_(0, 1)),     # D_L outer
+        (a(0, 1), F(1), l_(0, 0), l_(0, 1)),        # D_L top
+        (F(1), F(2), l_(0, 3), l_(0, 0)),           # D_L crotch
+        (a(0, 2), F(2), l_(0, 3), l_(0, 2)),        # D_L bottom
+    ]
+    for quad in rings:
+        lay.block(list(quad) + [lift(v, 1) for v in quad], fluid)
+        for l, material in zip(g.levels[1:], names[1:]):
+            lay.block([lift(v, l - 1) for v in quad] + [lift(v, l) for v in quad],
+                      material)
