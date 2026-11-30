@@ -52,7 +52,7 @@ from .insulation import (
 )
 
 if TYPE_CHECKING:
-    from ..assembly import AssemblyError, Tee, Wye
+    from ..assembly import AssemblyError
 
 
 #: a branch within this many degrees of perpendicular is built as a plain
