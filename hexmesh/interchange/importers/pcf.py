@@ -446,9 +446,11 @@ def _component_spec(record_type: str, rtype: str, kind: str, attrs: dict, pipeli
         return None
 
     def point(v):
+        """Keypoint *v*'s position in metres; ``None`` without one."""
         return None if v is None else np.array(v[:3], dtype=float) * scale
 
     def size(v):
+        """Keypoint *v*'s bore in metres (its fourth number); ``None`` without one."""
         return float(v[3]) * bore_scale if v is not None and len(v) > 3 else None
 
     start = point(endpoints[0])
@@ -607,6 +609,7 @@ def _reread(source, options: dict) -> "_m.NetworkModel":
 
 
 def _on_off(value) -> str | None:
+    """An ``INSULATION`` value as ``ON`` or ``OFF``; ``None`` for anything else."""
     v = str(value or "").strip().upper()
     return v if v in ("ON", "OFF") else None
 
@@ -623,6 +626,10 @@ def _keypoint_insulation(words: list[str]) -> str | None:
 
 
 def _coord_scale(header: dict, unit_scale: float | None) -> float:
+    """Metres per coordinate unit: *unit_scale* if given (warning when it
+    differs from ``UNITS-CO-ORDS``), else the header's, else millimetres
+    with ``pcf_units_missing``.  An unknown unit raises
+    ``pcf_unit_unknown``."""
     unit = header.get("UNITS-CO-ORDS")
     if unit is not None and unit.upper() not in COORD_UNITS:
         raise ReaderError(f"UNITS-CO-ORDS {unit!r} not recognised; known: "
@@ -648,6 +655,8 @@ def _coord_scale(header: dict, unit_scale: float | None) -> float:
 
 
 def _bore_scale(header: dict) -> float:
+    """Metres per bore unit, from ``UNITS-BORE``; millimetres without one.
+    An unknown unit raises ``pcf_unit_unknown``."""
     unit = header.get("UNITS-BORE")
     if unit is None:
         return 1e-3            # the missing header has already warned, or coords are mm
@@ -697,6 +706,7 @@ OFFSET_SKEYS = {"TTSO", "TTRF", "TOSO", "TORF"}
 
 
 def _classify(record_type: str) -> str | None:
+    """The hexmesh kind of a PCF component keyword; ``None`` if unknown."""
     return _COMPONENT_MAP.get(record_type.upper())
 
 
@@ -755,6 +765,8 @@ def _iter_records(path: Path, net: NetworkSpec) -> Iterator[tuple[str, dict, str
     start = 0                               # the current block's keyword line
 
     def flush():
+        """Close the current block: yield a component record, or file a pipeline
+        or connection block on *net*."""
         if block is None:
             return
         kind, name = block
@@ -932,6 +944,8 @@ def _to_model(net: NetworkSpec) -> "_m.NetworkModel":
                              attributes=(("skey", c.skey),))
 
         def port(x, bore, status=None, flow=None):
+            """A model port at *x*: its bore as the section, the keypoint's
+            insulation status and flow, and the record's provenance."""
             return model.add_port(x, section=_m.Section(nominal=bore) if bore else None,
                                   insulation=low(status), flow=flow, provenance=prov)
         flow = {"1": ("in", "out"), "2": ("out", "in")}.get(

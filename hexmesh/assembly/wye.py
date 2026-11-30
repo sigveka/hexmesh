@@ -111,6 +111,8 @@ class Skeleton:
     dist = R + T_l (task 0053)."""
 
     def __init__(self, origin, inlet, daughters, radius):
+        """The skeleton at *origin*: the inlet ray (against *inlet*), one ray per
+        daughter direction, and the wall radius *radius*."""
         self.o = np.asarray(origin, dtype=float)
         self.rays = [(-np.asarray(inlet, dtype=float))] + [np.asarray(d, dtype=float)
                                                            for d in daughters]
@@ -160,6 +162,8 @@ class Skeleton:
         return c + 0.5 * (lo + hi) * v
 
     def curve(self, points, radius: float | None = None) -> Spline:
+        """A spline through *points*, each moved onto the wall (or the level set
+        at *radius*)."""
         return Spline(tuple(tuple(self.to_wall(p, radius)) for p in points))
 
 
@@ -264,6 +268,11 @@ class Wye:
     def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell=None, outlet=None) -> "Wye":
         # toward names the right daughter's side: the rolled frame's right,
         # 90° from its up.
+        """The wye with what the spec decides filled in (DESIGN §6): ``toward``
+        as the roll (the right daughter's side), and each unset axial count
+        from one probe layout whose edges carry a sentinel per count, sized to
+        the arc cell (or *axial_cell*); ``n_split`` capped at
+        ``limits.WYE_N_SPLIT_MAX``."""
         wye = junction_toward(self, inlet, spec, offset=self.toward_offset)
         unset = [n for n in _COUNTS if getattr(wye, n) is None]
         if not unset:
@@ -287,6 +296,9 @@ class Wye:
     # -- geometry (pure) ----------------------------------------------
 
     def _axes(self, inlet: Frame):
+        """The hub origin, ``run_length`` downstream of the rolled inlet, and the
+        axes: inlet ``n``, up ``u``, and the daughters at ±angle/2 in the
+        plane of ``n`` and the inlet's right."""
         inlet = rolled(inlet, self.roll)
         n, u, r = inlet.normal, inlet.up, inlet.right
         h = math.radians(self.angle) / 2
@@ -316,18 +328,25 @@ class Wye:
         return TubeUnion([Tube(tuple(o), tuple(d), rho) for d in (-n, dl, dr)])
 
     def skeleton(self, inlet: Frame, spec: PipeSpec) -> Skeleton:
+        """The wall's skeleton at *inlet*: the inlet axis and the daughter rays,
+        at the core's radius."""
         o, n, _, dl, dr = self._axes(inlet)
         return Skeleton(o, n, (dl, dr), spec.core_shape.max_extent)
 
     # -- ports --------------------------------------------------------
 
     def ports(self, inlet: Frame, spec: PipeSpec):
+        """The outlets ``[(frame, spec)]``: left then right daughter, each with
+        the inlet's spec."""
         o, _, u, dl, dr = self._axes(inlet)
         return [(Frame(o + self.branch_length * d, d, u), spec) for d in (dl, dr)]
 
     # -- topology -----------------------------------------------------
 
     def check(self, spec: PipeSpec) -> None:
+        """Raise for what this spec can't build: a circular main and circular
+        shells, the shells' limits, rot 0 and ``n_outer`` 4, ``toward``
+        resolved, the roll, and the counts."""
         if not spec.core_shape.is_round:
             raise AssemblyError("Wye prototype supports circular cores only",
                                 code="wye_needs_circle",
@@ -500,6 +519,7 @@ class Wye:
     meshed_nonorth_reject = False
 
     def meshed_nonorth_hint(self, spec: PipeSpec) -> str:
+        """What to try when the meshed wye's non-orthogonality is high."""
         return WYE_HINT
 
     def predicted_nonorth(self, frames: list[Frame], spec: PipeSpec) -> float:
@@ -511,6 +531,8 @@ class Wye:
         return self.layout(frames, spec).cell_count()
 
     def fill(self, faces, frames, spec):
+        """The wye's blocks between its ports' *faces*: the layout, with the
+        inlet's face bound across the roll's corner shift."""
         lay = self.layout(frames, spec)
         shift = corner_shift(rolled(frames[0], self.roll), frames[0], spec)
         for prefix, face in zip("ALR", faces):
@@ -547,6 +569,7 @@ class _WyeGeometry:
 
     @classmethod
     def of(cls, wye: "Wye", inlet: Frame, spec: PipeSpec) -> "_WyeGeometry":
+        """The geometry of *wye* at *inlet* for *spec*."""
         R = spec.core_shape.max_extent
         levels = range(1, len(spec.layer_names) + 1)            # wall and shell boundaries
         o, n, u, dl, dr = wye._axes(inlet)
@@ -632,6 +655,7 @@ def _lay_daughter_edges(lay: BlockLayout, g: _WyeGeometry, n_split: int | None) 
     arriving along d overshoots across the mirror plane and crosses its
     mirror image)."""
     def P(v):
+        """Vertex *v*'s coordinates."""
         return lay.coords[v]
     a, l_, r_ = _at("Sa"), _at("SL"), _at("SR")
     for (d, st, outer, crotch_k) in ((g.dr, r_, ((0, 0), (3, 3)), ((0, 1), (3, 2))),
@@ -659,6 +683,8 @@ def _lay_crotch_patch(lay: BlockLayout, g: _WyeGeometry, angle: float) -> None:
     §4.3b).  Sides: around each daughter's crotch side, bulging
     ``_BULGE``·R past the apex."""
     def on_daughter(d, side, t_, phi, rho):
+        """The point *t_* along daughter axis *d*, at radius *rho* and angle
+        *phi* from its *side*, towards ``u``."""
         return g.o + t_ * d + rho * (math.cos(phi) * side + math.sin(phi) * g.u)
     t = g.pl["t_crotch"]
     m = _SAMPLES // 2
@@ -705,6 +731,8 @@ def _lay_wye_blocks(lay: BlockLayout, g: _WyeGeometry, spec: PipeSpec) -> None:
     lay.block([a(0, 1), a(0, 2), F(2), F(1), l_(0, 1), l_(0, 2), l_(0, 3), l_(0, 0)], fluid)
 
     def lift(v, l):
+        """Ring vertex *v* lifted to level *l*: a station's own corner, or the
+        crotch corner W at that level."""
         return (v[0], l, v[2]) if v[0] in ("Sa", "SL", "SR") else _W(v[2], l)
     rings = [
         (a(0, 0), a(0, 1), F(1), F(0)),             # hub top

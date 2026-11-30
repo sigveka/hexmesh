@@ -87,6 +87,8 @@ def _section_spec(spec):
 
 
 def _perpendicular(v: np.ndarray) -> np.ndarray:
+    """A unit vector perpendicular to *v*: its cross product with z, or
+    with y when *v* is near z."""
     candidate = np.array([0.0, 0.0, 1.0])
     if abs(np.dot(v, candidate)) > 0.9:
         candidate = np.array([0.0, 1.0, 0.0])
@@ -141,6 +143,8 @@ def _elbow_params(comp: _Comp) -> ElbowGeometry:
 
 
 def _straight_meshed(c: _Comp) -> bool:
+    """Whether component *c* is meshed as a straight (a pipe, or a fitting
+    with no geometry of its own)."""
     return c.kind in ("pipe", "fitting")
 
 
@@ -185,6 +189,8 @@ class _Reroll(Exception):
     """Raised at the first junction: rebuild with the root rolled by *miss*."""
 
     def __init__(self, miss: float):
+        """*miss*: the inlet roll's miss in degrees, which the next attempt
+        turns the inlet by."""
         self.miss = miss
 
 
@@ -706,6 +712,7 @@ def _walk(parts, nodes, at_node, start, k, q, start_node):
     junction, end_node)``: *junction* ``(part, port)`` where the run
     stops at one, else ``None`` and the open end's node."""
     def joints_at(n, x):
+        """The joints at node *n*, nearest *x* first, as chain entries."""
         return [(j, None) for j in _joints_from(at_node.get(n, []), x)]
 
     chain = joints_at(start_node, start)
@@ -772,6 +779,8 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
         return outs, outs_at
 
     def end_of(iface, n):
+        """Close the run at node *n* on *iface*: the node's name, its equipment
+        flag, and the assembly's tail (the first open end)."""
         if names.get(n):
             iface.name = names[n]
         iface.equipment = n in ins["equipment"]
@@ -779,6 +788,9 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
             state["tail"] = iface
 
     def run_from(iface, k, q, start_node):
+        """Place the run from *iface* (entering part *k* at port *q*, from
+        *start_node*): the chain up to a junction, the junction, then each of
+        its outlets' runs, depth first."""
         chain, jn, end_node = _walk(parts, nodes, at_node, iface.frame.position, k, q,
                                     start_node)
         end_dir = None
@@ -832,6 +844,7 @@ def _place_chain(asm, iface, chain, end_dir, spec, kinks, tol, ins, to_junction,
         return iface
 
     def label(k):
+        """Component *k* as messages name it."""
         c = comps[k]
         return _describe(c, labels.get(id(c), c.kind))
 
@@ -840,9 +853,12 @@ def _place_chain(asm, iface, chain, end_dir, spec, kinks, tol, ins, to_junction,
             if ins["on"] else None)
 
     def uniform(k):
+        """Whether component *k* has one section along it (no plan, or one size)."""
         return plan is None or len(set(plan[k][2])) == 1
 
     def check(k, frame, end):
+        """``port_placement_mismatch`` when *frame* misses component *k*'s end
+        point by more than the tolerance."""
         if np.linalg.norm(frame.position - end) > tol:
             raise AssemblyError(
                 f"{label(k)}: placed outlet {np.round(frame.position, 6)} misses its "
@@ -859,6 +875,8 @@ def _place_chain(asm, iface, chain, end_dir, spec, kinks, tol, ins, to_junction,
         return ax, float(np.linalg.norm(d - ax * frame.normal))
 
     def straight_on(k, frame):
+        """Whether component *k*'s end lies straight ahead of *frame* (ahead by
+        more than, and aside by at most, the tolerance)."""
         ax, lat = along(frame, comps[k].end)
         return ax > tol and lat <= tol
 

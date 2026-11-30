@@ -265,6 +265,7 @@ def _slab_side_surfaces(n, ic_in, ic_out, oc_in, oc_out, rc_in, rc_out,
     geo = gmsh.model.occ
 
     def sides(c_in, c_out, axial):
+        """Side face *i* of each patch, from curve *i* on the inlet to curve *i* on the outlet."""
         return [side_surface(_occ.curve_loop([c_in[i], axial[(i + 1) % n], -c_out[i], -axial[i]]))
                 for i in range(n)]
 
@@ -326,6 +327,7 @@ def _slab_curve_counts(in_cs, out_cs, g_in, g_out, centre_axial) -> list[tuple[i
     out: list[tuple[int, int]] = []
 
     def add(signed_tags, n_nodes: int) -> None:
+        """Record each new curve of *signed_tags* once, with *n_nodes* nodes."""
         for t in signed_tags:
             tag = abs(t)
             if tag and tag not in seen:

@@ -191,6 +191,8 @@ def tip_reach(R: float, r: float, angle: float, offset: float = 0.0) -> tuple[fl
 
 
 def _check_circle(spec: PipeSpec) -> None:
+    """A pipe tee needs a circular main and circular shells (decisions 0026,
+    0028, 0033); a rectangular main is a duct tap."""
     if not spec.core_shape.is_round:
         raise AssemblyError("Tee: a pipe tee needs a circular main; a rectangular "
                             "main is a duct tap (branch=, face=; decision 0033)",
@@ -382,6 +384,10 @@ class Tee:
         "-", "reserved: the branch's own shells, planned for 1.x; None only", input=True)
 
     def __post_init__(self):
+        """Check the fields that need no spec: ``branch_shells`` reserved, the
+        branch's length and radius (or shape) given, one of ``branch_radius``
+        and ``branch``, one of ``branch_first_cell`` and
+        ``branch_radial_grading``."""
         if self.branch_shells is not None:
             raise AssemblyError("Tee: branch_shells is reserved: a branch with shells of "
                                 "its own is planned for 1.x; today the branch takes the "
@@ -405,6 +411,7 @@ class Tee:
                                     hint="give branch_first_cell or branch_radial_grading")
 
     def _branch_graded(self) -> bool:
+        """Whether the branch has its own wall grading (task 0131)."""
         return self.branch_first_cell is not None or self.branch_radial_grading is not None
 
     def _check_branch_grading(self, spec: PipeSpec) -> None:
@@ -424,6 +431,10 @@ class Tee:
                                      "cell\")")
 
     def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell=None, outlet=None) -> "Tee":
+        """The tee with what the spec decides filled in (DESIGN §6): a duct
+        tap's template; else the round branch shorthand as ``branch_radius``,
+        ``toward`` as the roll, the branch's first cell as its radial
+        grading, and an equal tee's radius and run (the cube's)."""
         tpl = self._template(spec)
         if tpl is not None:
             self._check_branch_grading(spec)
@@ -497,6 +508,8 @@ class Tee:
         R, T = main_radii(spec)
 
         def sj(q):
+            """The predicted corner SJ at branch ratio *q*, on a long run; −1 out
+            of the offset margin."""
             r = q * R
             if abs(self.offset) > TEE_MAX_OFFSET_RATIO * r:
                 return -1.0                     # out of the offset margin: below every tier
@@ -552,6 +565,9 @@ class Tee:
     # -- ports --------------------------------------------------------
 
     def _origin_basis(self, inlet: Frame):
+        """The junction's centre, ``run_length`` downstream of the inlet, and its
+        basis: ``ex`` downstream, ``ez`` the rolled up (the branch side),
+        ``ey`` completing it."""
         inlet = rolled(inlet, self.roll)        # the branch points along this up
         ex, ez = inlet.normal, inlet.up
         ey = np.cross(ez, ex)
@@ -579,6 +595,8 @@ class Tee:
         return ob, ca * ex + sa * ez, sa * ex - ca * ez
 
     def ports(self, inlet: Frame, spec: PipeSpec):
+        """The outlets ``[(frame, spec)]``: the run's outlet with the main's
+        spec, the branch's with its own (the main's for an equal tee)."""
         tpl = self._template(spec)
         if tpl is not None:
             return tpl.ports(inlet, spec)
@@ -592,12 +610,18 @@ class Tee:
         return [(main, spec), (branch, self._branch_port_spec(spec))]
 
     def _branch_port_spec(self, spec: PipeSpec) -> PipeSpec:
+        """The branch port's spec: the main's at the branch radius, with the
+        branch's own wall grading (task 0131)."""
         return branch_spec(spec, self._branch_r, radial_grading=self.branch_radial_grading,
                            first_cell=self.branch_first_cell)
 
     # -- topology -----------------------------------------------------
 
     def check(self, spec: PipeSpec) -> None:
+        """Raise for what this spec can't build: a duct tap's checks; else a
+        circular main, no duct-only fields, the rot and ``n_outer``, the
+        angle, the branch ratio and offset, a run and branch long enough for
+        the junction, and the counts."""
         self._check_branch_grading(spec)
         tpl = self._template(spec)
         if tpl is not None:
@@ -692,6 +716,7 @@ class Tee:
         self._check_counts()
 
     def _check_counts(self) -> None:
+        """``count_below_minimum`` for an axial count below 1."""
         for n in (self.n_run, self.n_branch, self.n_turn):
             if n < 1:
                 raise AssemblyError("layer counts must be >= 1",
@@ -769,6 +794,8 @@ class Tee:
         return self.layout(frames, spec).cell_count()
 
     def fill(self, faces, frames, spec):
+        """The tee's blocks between its ports' *faces*: the layout, with the
+        main ports' faces bound across the roll's corner shift."""
         tpl = self._template(spec)
         if tpl is not None:          # declared in the ports' own frames
             return tpl.fill(faces, frames, spec)
@@ -826,6 +853,8 @@ class Tee:
         return True
 
     def meshed_nonorth_hint(self, spec: PipeSpec) -> str:
+        """What to try when the meshed tee's non-orthogonality is high: the
+        cube's, the tee's or the duct tap's advice."""
         tpl = self._template(spec)
         if tpl is None:
             return CUBE_HINT if self._is_equal(spec) else TEE_HINT
@@ -875,6 +904,7 @@ class _TeeGeometry:
 
     @classmethod
     def of(cls, tee: "Tee", inlet: Frame, spec: PipeSpec) -> "_TeeGeometry":
+        """The geometry of *tee* at *inlet* for *spec*."""
         R, r = circle_radius(spec.core_shape), tee._branch_r
         o, ex, ey, ez = tee._origin_basis(inlet)
         ob, d, u = tee._branch_axes(inlet)
@@ -1027,9 +1057,11 @@ def _lay_blocks(lay: BlockLayout, g: _TeeGeometry, spec: PipeSpec, bspec: PipeSp
     fluid = names[0]
 
     def at_sa(l, k):
+        """Station Sa's vertex at level *l*, corner *k*."""
         return ("Sa", l, k)
 
     def at_sd(l, k):
+        """Station Sd's vertex at level *l*, corner *k*."""
         return ("Sd", l, k)
 
     for port, st in (("A", "Sa"), ("B", "Sd")):

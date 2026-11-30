@@ -81,6 +81,8 @@ class LayoutNotSupported(SpecError):
     location (``{"part": …}``); ``site`` keeps the text."""
 
     def __init__(self, where: str, layout: str, task: str, hint: str = ""):
+        """A ``layout_not_supported`` error at *where* (a fitting or check), naming
+        the task that will support *layout*."""
         self.site, self.layout, self.task = where, layout, task
         super().__init__(f"{where}: layout {layout!r} is not supported yet (task {task})"
                          + (f"; {hint}" if hint else ""),
@@ -167,6 +169,8 @@ class LayerSpec:
     outer: Shape | None = None
 
     def __post_init__(self) -> None:
+        """Check the shell: exactly one of ``dR`` and ``outer``, a positive ``dR``,
+        at least one radial cell."""
         if (self.dR is None) == (self.outer is None):
             raise SpecError(f"shell `{self.name}`: give exactly one of dR and outer",
                             code="shell_outline_args", where={"label": self.name},
@@ -265,6 +269,10 @@ class PipeSpec:
         rot:     float = 0.0,
         n_outer: int   = 4,
     ) -> None:
+        """A spec with its density (``n_arc`` for circles, ``n_width`` and
+        ``n_height`` for rectangles; ``arc_bump``) and topology (``rot``,
+        ``n_outer``: a positive multiple of 4), and no layers yet: add them
+        with :meth:`core` and :meth:`shell`."""
         if n_outer < 4 or n_outer % 4 != 0:
             raise SpecError(
                 f"PipeSpec n_outer must be a positive multiple of 4, got {n_outer!r}.",
@@ -300,6 +308,8 @@ class PipeSpec:
     # ------------------------------------------------------------------
 
     def _copy(self) -> "PipeSpec":
+        """A shallow copy with its own shell list: what each builder method
+        changes (copy-on-write, decision 0053)."""
         out = copy.copy(self)
         out._shells = list(self._shells)
         return out
@@ -729,10 +739,12 @@ class PipeSpec:
 
     @property
     def core_shape(self) -> Shape:
+        """The core's shape; ``spec_no_core`` before :meth:`core`."""
         return self._defined_core[1]
 
     @property
     def shells(self) -> list[LayerSpec]:
+        """The shell layers, innermost first (a copy)."""
         return list(self._shells)
 
     @property
@@ -760,6 +772,7 @@ class PipeSpec:
 
     @property
     def n_outer(self) -> int:
+        """Outer structural corners: 4, or 8 (the 4-corner face, cut; task 0088)."""
         return self._n_outer
 
     @property
@@ -777,18 +790,22 @@ class PipeSpec:
 
     @property
     def n_arc(self) -> int | None:
+        """Divisions per 90° arc of a circle; ``None`` when not given."""
         return self._n_arc
 
     @property
     def n_width(self) -> int | None:
+        """A rectangle's divisions along its width; ``None`` when not given."""
         return self._n_width
 
     @property
     def n_height(self) -> int | None:
+        """A rectangle's divisions along its height; ``None`` when not given."""
         return self._n_height
 
     @property
     def arc_bump(self) -> float:
+        """The arcs' Bump coefficient (1: uniform)."""
         return self._arc_bump
 
     @property
@@ -979,6 +996,7 @@ class PipeSpec:
         return spec
 
     def __repr__(self) -> str:
+        """The core's name and the layer names."""
         return (
             f"PipeSpec(core={self._core[0] if self._core else None!r}, "
             f"layers={self.layer_names})"
@@ -1013,6 +1031,8 @@ class BundleSpec:
     shell_name: str = "shell"
 
     def __post_init__(self) -> None:
+        """Check the bundle: the pipe has shells and ends in a rectangular one
+        (cells tile on flat sides), and ``nx``, ``ny`` are at least 1."""
         if not self.pipe.shells:
             raise SpecError("BundleSpec.pipe has no shell layers defined.",
                             code="bundle_pipe_has_no_shells")
