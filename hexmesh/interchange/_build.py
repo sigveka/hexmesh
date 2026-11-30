@@ -557,13 +557,29 @@ def _build(model, comps, terminals, spec, axial_cell, kinks, tol, inlet, insulat
     raise AssertionError("unreachable")
 
 
-def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, tol,
-           roll, reroll, ins):
-    """Place the network from *root* (part, port, node), depth first."""
-    from ..assembly import Assembly, AssemblyError, Tee, Wye
-    from ..assembly.interface import outer_radius, rotate, toward_roll
+def _check_port(what: str, frame, end, piece, tol: float) -> None:
+    """``port_placement_mismatch`` when the placed *frame* misses the
+    file's port *end* by more than *tol*: placement follows the file
+    (rule A1: a port is where the file says, within the snap
+    tolerance)."""
+    from ..assembly import AssemblyError
+    if np.linalg.norm(frame.position - end) > tol:
+        raise AssemblyError(
+            f"{what}: placed port {np.round(frame.position, 6)} misses its "
+            f"port {np.round(end, 6)} by {np.linalg.norm(frame.position - end):.3g} m",
+            code="port_placement_mismatch",
+            where={"part": _part_id(piece), "source": _source(piece)},
+            value=float(np.linalg.norm(frame.position - end)), limit={"max": tol})
 
-    report.update({"tolerance": tol, "joints": [], "max_offset": 0.0})
+
+def _start_assembly(parts, root, names, spec, axial_cell, roll, ins):
+    """The ``Assembly`` at *root* (part, port, node): its first part's
+    spec (dressed when insulation is on), its start, its inlet direction
+    (a tee's run, a Y piece's stem, else the first component's), and
+    *roll* degrees about it.  The default ``axial_cell`` is the
+    undressed spec's outer radius."""
+    from ..assembly import Assembly
+    from ..assembly.interface import outer_radius, rotate
     k0, q0, n0 = root
     first = _orient(parts[k0].comp, q0)
     current = base = spec(first.sec) if callable(spec) else spec
@@ -578,118 +594,165 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
                    axial_cell=axial_cell or outer_radius(base),
                    **({"inlet_name": names[n0]} if names.get(n0) else {}))
     asm.inlet.equipment = n0 in ins["equipment"]
-    state: dict[str, Any] = {"junctions": 0, "tail": None}   # a count, an Interface
+    return asm
 
-    def check(what, frame, end, piece):
-        if np.linalg.norm(frame.position - end) > tol:
-            raise AssemblyError(
-                f"{what}: placed port {np.round(frame.position, 6)} misses its "
-                f"port {np.round(end, 6)} by {np.linalg.norm(frame.position - end):.3g} m",
-                code="port_placement_mismatch",
-                where={"part": _part_id(piece), "source": _source(piece)},
-                value=float(np.linalg.norm(frame.position - end)), limit={"max": tol})
 
+def _check_junction_inlet(what: str, p, c, iface, ins, tol: float) -> np.ndarray:
+    """What a junction needs of its arrival, in this order: the
+    insulation it carries (no straight before it could change it), its
+    inlet port where the pipe ends, its run along the pipe.  Returns the
+    run's unit axis."""
+    from ..assembly import AssemblyError
+    frame = iface.frame
+    if ins["on"] and abs(_thickness(iface.spec) - c.ins_junction) > 1e-12:
+        raise AssemblyError(
+            f"{what}: arrives with insulation {_thickness(iface.spec):.4g} m but "
+            f"carries {c.ins_junction:.4g} m, and no straight component before "
+            f"it can hold the change",
+            code="junction_insulation_differs", where={"part": _part_id(p), "source": _source(p)})
+    _check_port(what, frame, c.start, p, tol)
+    # _build checked them (junction_points_missing)
+    axis = _unit(required(c.centre, "a junction's centre") - c.start)
+    if np.linalg.norm(np.cross(axis, frame.normal)) > 1e-3 or np.dot(axis, frame.normal) < 0:
+        raise AssemblyError(f"{what}: its inlet run is not along the incoming pipe",
+                            code="junction_run_not_along_pipe",
+                            where={"part": _part_id(p), "source": _source(p)})
+    return axis
+
+
+def _tee_from_file(what: str, p, c, axis, iface, spec, tol: float):
+    """A file's tee as a ``Tee`` (RESEARCH §3.1): run length to the
+    centre, branch length, angle to the downstream run (in (0, 90]), an
+    offset tap's offset along its side (task 0061), the branch radius.
+    Checks, in order: the branch leans downstream, the run ports are
+    symmetric, both run and branch are sized.  Returns ``(tee, [run end,
+    branch end])``, the file's points the outlets must reach."""
+    from ..assembly import AssemblyError, Tee
+    centre = required(c.centre, "a junction's centre")
+    branch = required(c.branch, "a junction's branch")
+    run = float(np.linalg.norm(centre - c.start))
+    b, h = branch - centre, 0.0
+    if c.branch_dir is not None:     # an offset tap (task 0061)
+        n = _offset_side(axis, c.branch_dir)
+        h = float(np.dot(b, n))
+        b = b - h * n
+    blen = float(np.linalg.norm(b))
+    angle = _tee_angle(b, axis)
+    if angle > 90.0:
+        raise AssemblyError(f"{what}: branch at {angle:.4g}° to the downstream run, "
+                            f"leaning upstream; a Tee's branch leans downstream "
+                            f"(angle in (0, 90])",
+                            code="tee_branch_angled",
+                            where={"part": _part_id(p), "source": _source(p)},
+                            value=angle, limit={"max": 90},
+                            hint="build the network from the other end "
+                                 "(to_assembly(inlet=…)), so the run flows the "
+                                 "way the branch leans")
+    if abs(float(np.linalg.norm(c.end - centre)) - run) > tol:
+        raise AssemblyError(f"{what}: run ports are not symmetric about "
+                            f"its centre",
+                            code="tee_run_asymmetric",
+                            where={"part": _part_id(p), "source": _source(p)})
+    if not (c.branch_bore and c.bore):
+        raise AssemblyError(f"{what}: needs sizes on its run and branch points",
+                            code="junction_size_missing",
+                            where={"part": _part_id(p), "source": _source(p)})
+    R = _radius(iface.spec)
+    rb = _branch_radius(spec, R, required(c.branch_sec, "the branch's section"), c.bore)
+    tee = Tee(run_length=run, branch_length=blen, branch_radius=rb, toward=tuple(_unit(b)),
+              angle=angle, offset=h)
+    return tee, [c.end, branch]
+
+
+def _wye_from_file(what: str, p, c, axis, tol: float):
+    """A file's Y piece as a ``Wye`` (DESIGN §7): symmetric and coplanar
+    daughters (``ypiece_asymmetric``) of the stem's size
+    (``ypiece_daughter_size``); its angle the daughters' sum, ``toward``
+    BRANCH1's side (the "right" daughter).  Returns ``(wye, [left end,
+    right end])``."""
+    from ..assembly import AssemblyError, Wye
+    centre = required(c.centre, "a junction's centre")
+    branch = required(c.branch, "a junction's branch")
+    branch2 = required(c.branch2, "a Y piece's second branch")
+    run = float(np.linalg.norm(centre - c.start))
+    d1, d2 = _unit(branch - centre), _unit(branch2 - centre)
+    h1 = math.degrees(math.acos(float(np.clip(np.dot(d1, axis), -1, 1))))
+    h2 = math.degrees(math.acos(float(np.clip(np.dot(d2, axis), -1, 1))))
+    l1 = float(np.linalg.norm(branch - centre))
+    l2 = float(np.linalg.norm(branch2 - centre))
+    coplanar = abs(float(np.dot(axis, np.cross(d1, d2))))
+    if abs(h1 - h2) > 0.1 or abs(l1 - l2) > tol or coplanar > 1e-3:
+        raise AssemblyError(f"{what}: asymmetric Y piece (daughters at {h1:.4g}° "
+                            f"and {h2:.4g}°, {l1:.4g} and {l2:.4g} m); a Wye "
+                            f"is symmetric and coplanar",
+                            code="ypiece_asymmetric",
+                            where={"part": _part_id(p), "source": _source(p)})
+    for bb in (c.branch_bore, c.branch2_bore):
+        if bb is not None and c.bore and abs(bb - c.bore) > 1e-9:
+            raise AssemblyError(f"{what}: daughters must have the stem's size "
+                                f"(Wye daughters keep the inlet's spec)",
+                                code="ypiece_daughter_size",
+                                where={"part": _part_id(p), "source": _source(p)},
+                                hint="give both daughters the stem's bore; reduce after the Y piece")
+    side = d1 - np.dot(d1, axis) * axis            # BRANCH1 is the "right" daughter
+    wye = Wye(angle=h1 + h2, run_length=run, branch_length=l1, toward=tuple(_unit(side)))
+    return wye, [branch2, branch]                  # [left, right]
+
+
+def _walk(parts, nodes, at_node, start, k, q, start_node):
+    """From the point *start*, entering part *k* at port *q*: the run of
+    two-port parts (oriented, with labels) and the joints at the nodes it
+    crosses, up to a junction or an open end.  Returns ``(chain,
+    junction, end_node)``: *junction* ``(part, port)`` where the run
+    stops at one, else ``None`` and the open end's node."""
     def joints_at(n, x):
         return [(j, None) for j in _joints_from(at_node.get(n, []), x)]
 
-    def walk(iface, k, q, start_node):
-        """From *iface*, entering part *k* at port *q*: the run of two-port
-        parts, with the joints at the nodes it crosses, up to a junction or
-        an open end."""
-        chain = joints_at(start_node, iface.frame.position)
-        while parts[k].kind not in ("tee", "wye"):
-            p = parts[k]
-            c = _orient(p.comp, q)
-            chain.append((c, p.label))
-            n = p.nodes[1 - q]
-            chain += joints_at(n, c.end)
-            nxt = [(j, s) for j, s in nodes[n] if j != k]
-            if not nxt:
-                return chain, None, n
-            k, q = nxt[0]
-        return chain, (k, q), None
+    chain = joints_at(start_node, start)
+    while parts[k].kind not in ("tee", "wye"):
+        p = parts[k]
+        c = _orient(p.comp, q)
+        chain.append((c, p.label))
+        n = p.nodes[1 - q]
+        chain += joints_at(n, c.end)
+        nxt = [(j, s) for j, s in nodes[n] if j != k]
+        if not nxt:
+            return chain, None, n
+        k, q = nxt[0]
+    return chain, (k, q), None
+
+
+def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, tol,
+           roll, reroll, ins):
+    """Place the network from *root* (part, port, node), depth first:
+    each run of two-port parts by :func:`_place_chain`, each junction as
+    a ``Tee`` or ``Wye`` (:func:`_tee_from_file`, :func:`_wye_from_file`)
+    whose outlets start the next runs.  Every placed port is checked
+    against the file's (:func:`_check_port`).  With *reroll*, the first
+    junction raises ``_Reroll`` when the inlet's roll would not put its
+    branch on a corner direction (DESIGN §7)."""
+    from ..assembly import AssemblyError
+    from ..assembly.interface import toward_roll
+
+    report.update({"tolerance": tol, "joints": [], "max_offset": 0.0})
+    k0, q0, n0 = root
+    asm = _start_assembly(parts, root, names, spec, axial_cell, roll, ins)
+    state: dict[str, Any] = {"junctions": 0, "tail": None}   # a count, an Interface
 
     def junction(iface, k, q):
+        """Junction part *k*, entered at port *q*, added at *iface*: its
+        outlets and the file's points they reach."""
         p = parts[k]
         c = _orient(p.comp, q)
         what = _describe(p.comp, p.label)
-        frame = iface.frame
-        if ins["on"] and abs(_thickness(iface.spec) - c.ins_junction) > 1e-12:
-            raise AssemblyError(
-                f"{what}: arrives with insulation {_thickness(iface.spec):.4g} m but "
-                f"carries {c.ins_junction:.4g} m, and no straight component before "
-                f"it can hold the change",
-                code="junction_insulation_differs", where={"part": _part_id(p), "source": _source(p)})
-        check(what, frame, c.start, p)
-        # _build checked them (junction_points_missing)
-        centre = required(c.centre, "a junction's centre")
-        branch, branch2 = required(c.branch, "a junction's branch"), c.branch2
-        axis = _unit(centre - c.start)
-        if np.linalg.norm(np.cross(axis, frame.normal)) > 1e-3 or np.dot(axis, frame.normal) < 0:
-            raise AssemblyError(f"{what}: its inlet run is not along the incoming pipe",
-                                code="junction_run_not_along_pipe",
-                                where={"part": _part_id(p), "source": _source(p)})
-        run = float(np.linalg.norm(centre - c.start))
-        main_bore = c.bore
-        fitting: Tee | Wye
+        axis = _check_junction_inlet(what, p, c, iface, ins, tol)
         if p.kind == "tee":
-            b, h = branch - centre, 0.0
-            if c.branch_dir is not None:     # an offset tap (task 0061)
-                n = _offset_side(axis, c.branch_dir)
-                h = float(np.dot(b, n))
-                b = b - h * n
-            blen = float(np.linalg.norm(b))
-            angle = _tee_angle(b, axis)
-            if angle > 90.0:
-                raise AssemblyError(f"{what}: branch at {angle:.4g}° to the downstream run, "
-                                    f"leaning upstream; a Tee's branch leans downstream "
-                                    f"(angle in (0, 90])",
-                                    code="tee_branch_angled",
-                                    where={"part": _part_id(p), "source": _source(p)},
-                                    value=angle, limit={"max": 90},
-                                    hint="build the network from the other end "
-                                         "(to_assembly(inlet=…)), so the run flows the "
-                                         "way the branch leans")
-            if abs(float(np.linalg.norm(c.end - centre)) - run) > tol:
-                raise AssemblyError(f"{what}: run ports are not symmetric about "
-                                    f"its centre",
-                                    code="tee_run_asymmetric",
-                                    where={"part": _part_id(p), "source": _source(p)})
-            if not (c.branch_bore and main_bore):
-                raise AssemblyError(f"{what}: needs sizes on its run and branch points",
-                                    code="junction_size_missing",
-                                    where={"part": _part_id(p), "source": _source(p)})
-            R = _radius(iface.spec)
-            rb = _branch_radius(spec, R, required(c.branch_sec, "the branch's section"), main_bore)
-            fitting = Tee(run_length=run, branch_length=blen, branch_radius=rb, toward=tuple(_unit(b)), angle=angle, offset=h)
-            outs_at = [c.end, branch]
+            fitting, outs_at = _tee_from_file(what, p, c, axis, iface, spec, tol)
         else:
-            branch2 = required(branch2, "a Y piece's second branch")
-            d1, d2 = _unit(branch - centre), _unit(branch2 - centre)
-            h1 = math.degrees(math.acos(float(np.clip(np.dot(d1, axis), -1, 1))))
-            h2 = math.degrees(math.acos(float(np.clip(np.dot(d2, axis), -1, 1))))
-            l1 = float(np.linalg.norm(branch - centre))
-            l2 = float(np.linalg.norm(branch2 - centre))
-            coplanar = abs(float(np.dot(axis, np.cross(d1, d2))))
-            if abs(h1 - h2) > 0.1 or abs(l1 - l2) > tol or coplanar > 1e-3:
-                raise AssemblyError(f"{what}: asymmetric Y piece (daughters at {h1:.4g}° "
-                                    f"and {h2:.4g}°, {l1:.4g} and {l2:.4g} m); a Wye "
-                                    f"is symmetric and coplanar",
-                                    code="ypiece_asymmetric",
-                                    where={"part": _part_id(p), "source": _source(p)})
-            for bb in (c.branch_bore, c.branch2_bore):
-                if bb is not None and main_bore and abs(bb - main_bore) > 1e-9:
-                    raise AssemblyError(f"{what}: daughters must have the stem's size "
-                                        f"(Wye daughters keep the inlet's spec)",
-                                        code="ypiece_daughter_size",
-                                        where={"part": _part_id(p), "source": _source(p)},
-                                        hint="give both daughters the stem's bore; reduce after the Y piece")
-            side = d1 - np.dot(d1, axis) * axis            # BRANCH1 is the "right" daughter
-            fitting = Wye(angle=h1 + h2, run_length=run, branch_length=l1, toward=tuple(_unit(side)))
-            outs_at = [branch2, branch]                    # [left, right]
+            fitting, outs_at = _wye_from_file(what, p, c, axis, tol)
         if reroll and state["junctions"] == 0:
             offset = 0.0 if p.kind == "tee" else 90.0
-            want = toward_roll(frame, fitting.toward) - offset
+            want = toward_roll(iface.frame, fitting.toward) - offset
             miss = math.remainder(want, 90.0)
             if abs(miss) > 1e-9:
                 raise _Reroll(miss)
@@ -705,7 +768,7 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
             _file_length_hint(err, p)
             raise err from None
         for o, x in zip(outs, outs_at):
-            check(what, o.frame, x, p)
+            _check_port(what, o.frame, x, p, tol)
         return outs, outs_at
 
     def end_of(iface, n):
@@ -716,7 +779,8 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
             state["tail"] = iface
 
     def run_from(iface, k, q, start_node):
-        chain, jn, end_node = walk(iface, k, q, start_node)
+        chain, jn, end_node = _walk(parts, nodes, at_node, iface.frame.position, k, q,
+                                    start_node)
         end_dir = None
         if jn is not None:
             jc = _orient(parts[jn[0]].comp, jn[1])
