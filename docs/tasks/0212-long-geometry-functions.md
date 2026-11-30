@@ -1,6 +1,6 @@
 # 0212 — The six longest geometry functions split into named steps, with docstrings
 
-- **Status:** ready (after 0211)
+- **Status:** in progress
 - **Decision:** [0062](../decisions/0062-maintainability-before-1-0.md) (item 4)
 - **Depends on:** 0211 (types guard the refactor).
 - **Blocks:** none.  Before 1.0.

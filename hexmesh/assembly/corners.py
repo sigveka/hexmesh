@@ -236,6 +236,118 @@ def connect_patch(in_cs: CrossSection, out_cs: CrossSection, g_in: dict, g_out: 
     return [vol], sides, axial, deferred
 
 
+def _slab_axial_lines(ip_in, ip_out, op_in, op_out, prev_outer_axial, axial_curve):
+    """A slab's axial curves, inner corners then outer (the creation order
+    the tags depend on): ``(inner_axial, new_inner_axial, outer_axial)``.
+    The inner ones are the previous layer's outer ones when given
+    (*prev_outer_axial*, rule A1: the shared interface is built once);
+    *new_inner_axial* lists only those created here."""
+    if prev_outer_axial is None:
+        inner_axial = [axial_curve(a, b) for a, b in zip(ip_in, ip_out)]
+        new_inner_axial = list(inner_axial)
+    else:
+        inner_axial, new_inner_axial = prev_outer_axial, []
+    outer_axial = [axial_curve(a, b) for a, b in zip(op_in, op_out)]
+    return inner_axial, new_inner_axial, outer_axial
+
+
+def _slab_side_surfaces(n, ic_in, ic_out, oc_in, oc_out, rc_in, rc_out,
+                        inner_axial, outer_axial, prev_outer_side_surfs,
+                        side_surface, planar_radial):
+    """A slab's side faces, in creation order: outer arc sides (one per
+    patch, seeding the next layer), inner arc sides (the previous layer's
+    outer ones when given), radial sides (one per corner, planar unless
+    *planar_radial* is false).  The arc sides join curves in the inlet
+    and outlet planes, so they are not planar: *side_surface* fills them.
+    Side *i* is bounded by curve *i* in, axial *i* + 1, curve *i* out
+    (reversed) and axial *i* (reversed).  Returns ``(outer, inner,
+    new_inner, radial)``."""
+    geo = gmsh.model.occ
+
+    def sides(c_in, c_out, axial):
+        return [side_surface(_occ.curve_loop([c_in[i], axial[(i + 1) % n], -c_out[i], -axial[i]]))
+                for i in range(n)]
+
+    outer = sides(oc_in, oc_out, outer_axial)
+    if prev_outer_side_surfs is None:
+        inner = sides(ic_in, ic_out, inner_axial)
+        new_inner = list(inner)
+    else:
+        inner, new_inner = prev_outer_side_surfs, []
+    radial = []
+    for i in range(n):          # rc_in[i] →(oa i)→ rc_out[i] reversed →(ia i reversed)
+        loop = _occ.curve_loop([rc_in[i], outer_axial[i], -rc_out[i], -inner_axial[i]])
+        radial.append(geo.addPlaneSurface([loop]) if planar_radial else side_surface(loop))
+    return outer, inner, new_inner, radial
+
+
+def _slab_core_volumes(in_cs, out_cs, g_in, g_out, in_core, out_core, inner_axial,
+                       inner_side_surfs, axial_curve, side_surface, planar_radial):
+    """The core's blocks: none outside the core, one closed by the inner
+    sides, or four around a centre line for a partitioned face (``n_outer
+    = 8``, task 0088), cut along the odd corners like the radial sides.
+    Returns ``(volumes, cut_surfaces, centre_axial)``.  OCC's surface loop
+    ignores orientation, so every tag goes in positive."""
+    geo = gmsh.model.occ
+    n = in_cs.n_outer
+    if len(in_core) == 1:
+        sloop = geo.addSurfaceLoop([in_core[0], out_core[0], *inner_side_surfs])
+        return [geo.addVolume([sloop])], [], []
+    if not in_core:
+        return [], [], []
+    centre_axial = [axial_curve(in_cs.center, out_cs.center)]
+    cut: dict[int, int] = {}
+    for k in range(1, n, 2):
+        loop = _occ.curve_loop([g_in['cut'][k], inner_axial[k], -g_out['cut'][k], -centre_axial[0]])
+        cut[k] = geo.addPlaneSurface([loop]) if planar_radial else side_surface(loop)
+    vols = []
+    for c in range(0, n, 2):
+        sloop = geo.addSurfaceLoop([
+            in_core[c // 2], out_core[c // 2],
+            inner_side_surfs[(c - 1) % n], inner_side_surfs[c],
+            cut[(c - 1) % n], cut[c + 1],
+        ])
+        vols.append(geo.addVolume([sloop]))
+    return vols, list(cut.values()), centre_axial
+
+
+def _slab_curve_counts(in_cs, out_cs, g_in, g_out, centre_axial) -> list[tuple[int, int]]:
+    """The slab's ``(tag, n_nodes)`` for every arc, radial and cut curve,
+    each once: the counts the opposite edges of a transfinite side face
+    must share (RESEARCH §5).  Curve *k* (corner *k* → *k* + 1) has the
+    layout's side count (``side_counts``: ``n_arc`` per 90° arc, or
+    ``n_width`` / ``n_height`` alternating); radial curves ``n_radial``;
+    a partitioned face's cuts the count of the side they face, and its
+    4-corner sides, built for their nodes only
+    (``sections.oh_gmsh.build_oh_split``), their full counts."""
+    n = in_cs.n_outer
+    counts = side_counts(in_cs)
+    seen: set[int] = set()
+    out: list[tuple[int, int]] = []
+
+    def add(signed_tags, n_nodes: int) -> None:
+        for t in signed_tags:
+            tag = abs(t)
+            if tag and tag not in seen:
+                seen.add(tag)
+                out.append((tag, n_nodes))
+
+    for k in range(n):
+        for tags in (g_in['oc'], g_out['oc'], g_in['ic'], g_out['ic']):
+            add([tags[k]], counts[k] + 1)
+    add(g_in['rc'], in_cs.n_radial + 1)
+    add(g_out['rc'], in_cs.n_radial + 1)
+    if centre_axial:
+        for k in range(1, n, 2):
+            add([g_in['cut'][k], g_out['cut'][k]], counts[(k + 1) % n] + 1)
+    for cs in (in_cs, out_cs):
+        full = getattr(cs, "full_outer", None)
+        if full:
+            for j, c in enumerate(cs.full_inner + full if centre_axial else full):
+                add([c], cs.full_counts[j % 4] + 1)
+    return out
+
+
 def connect_aligned(
     in_cs:    OHCrossSection,
     out_cs:   OHCrossSection,
@@ -269,194 +381,41 @@ def connect_aligned(
     outer side surfaces and axial curves seed the next layer
     (*prev_outer_side_surfs*, *prev_outer_axial*).  *deferred* holds the
     transfinite constraints for the caller to apply after the last
-    synchronize.
+    synchronize: mesh constraints need a synchronized model, and the
+    assembly synchronizes once, after the last fitting (task 0036).
+
+    The steps, in the order OCC numbers what they create: axial curves
+    (:func:`_slab_axial_lines`), side faces (:func:`_slab_side_surfaces`),
+    the core's blocks (:func:`_slab_core_volumes`), a block per ring
+    patch, and the curve counts (:func:`_slab_curve_counts`).
     """
-    geo  = gmsh.model.occ
-    if axial_curve is None:
-        axial_curve = _occ.line
-    if side_surface is None:
-        side_surface = _occ.plate
-    ip_in, op_in, ic_in, oc_in, rc_in = (g_in[k] for k in ('ip', 'op', 'ic', 'oc', 'rc'))
-    ip_out, op_out, ic_out, oc_out, rc_out = (g_out[k] for k in ('ip', 'op', 'ic', 'oc', 'rc'))
+    geo = gmsh.model.occ
+    axial_curve = axial_curve or _occ.line
+    side_surface = side_surface or _occ.plate
     n = in_cs.n_outer
     in_core, out_core = in_core or [], out_core or []
 
-    # ------------------------------------------------------------------
-    # Axial lines for inner corners
-    # ------------------------------------------------------------------
-    new_inner_axial: list[int] = []   # only populated when we create new lines
-    if prev_outer_axial is None:
-        inner_axial = []
-        for pt_in, pt_out in zip(ip_in, ip_out):
-            L = axial_curve(pt_in, pt_out)
-            inner_axial.append(L)
-            new_inner_axial.append(L)
-    else:
-        inner_axial = prev_outer_axial
-
-    # ------------------------------------------------------------------
-    # Axial lines for outer corners
-    # ------------------------------------------------------------------
-    outer_axial_lines: list[int] = []
-    for pt_in, pt_out in zip(op_in, op_out):
-        outer_axial_lines.append(axial_curve(pt_in, pt_out))
-    outer_axial = outer_axial_lines
-    # outer_axial = [NE, NW, SW, SE]
-
-    # ------------------------------------------------------------------
-    # Outer arc side-surfaces  (one per patch, shared with next layer)
-    # Each connects oc_in[i] to oc_out[i] via outer_axial[i] and [j]
-    # Loop: op_in[i] →(oc_in[i])→ op_in[j] →(oa[j])→ op_out[j]
-    #         →(-oc_out[i])→ op_out[i] →(-oa[i])→ op_in[i]
-    # Use addSurfaceFilling: the boundary curves are arcs in different
-    # planes (inlet vs outlet), so the surface is non-planar.
-    # ------------------------------------------------------------------
-    outer_side_surfs: list[int] = []
-    for i in range(n):
-        j = (i + 1) % n
-        loop = _occ.curve_loop([oc_in[i], outer_axial[j], -oc_out[i], -outer_axial[i]])
-        surf = side_surface(loop)
-        outer_side_surfs.append(surf)
-
-    # ------------------------------------------------------------------
-    # Inner arc side-surfaces
-    # For the innermost layer (OH core) build them fresh;
-    # for outer layers reuse the previous layer's outer_side_surfs.
-    # ------------------------------------------------------------------
-    new_inner_side_surfs: list[int] = []   # only populated when we create new ones
-    if prev_outer_side_surfs is None:
-        inner_side_surfs: list[int] = []
-        for i in range(n):
-            j = (i + 1) % n
-            loop = _occ.curve_loop([
-                ic_in[i], inner_axial[j], -ic_out[i], -inner_axial[i],
-            ])
-            surf = side_surface(loop)
-            inner_side_surfs.append(surf)
-            new_inner_side_surfs.append(surf)
-    else:
-        inner_side_surfs = prev_outer_side_surfs
-
-    # ------------------------------------------------------------------
-    # Radial side-surfaces  (one per corner)
-    # Each connects rc_in[i] (ip→op on inlet) to rc_out[i] (ip→op on outlet)
-    # via outer_axial[i] and inner_axial[i].
-    # Loop: ip_in[i] →(rc_in[i])→ op_in[i] →(oa[i])→ op_out[i]
-    #         →(-rc_out[i])→ ip_out[i] →(-ia[i])→ ip_in[i]
-    # ------------------------------------------------------------------
-    radial_side_surfs: list[int] = []
-    for i in range(n):
-        loop = _occ.curve_loop([
-            rc_in[i], outer_axial[i], -rc_out[i], -inner_axial[i],
-        ])
-        if planar_radial:
-            surf = geo.addPlaneSurface([loop])
-        else:
-            surf = side_surface(loop)
-        radial_side_surfs.append(surf)
-
-    # ------------------------------------------------------------------
-    # Volumes
-    # ------------------------------------------------------------------
-    vols: list[int] = []
-
-    cut_surfs: list[int] = []
-    centre_axial: list[int] = []
-    if len(in_core) == 1:
-        # Center patch: in + out + all n inner arc sides
-        # OCC addSurfaceLoop: orientation not used, all tags positive
+    inner_axial, new_inner_axial, outer_axial = _slab_axial_lines(
+        g_in['ip'], g_out['ip'], g_in['op'], g_out['op'], prev_outer_axial, axial_curve)
+    outer_side_surfs, inner_side_surfs, new_inner_side_surfs, radial_side_surfs = \
+        _slab_side_surfaces(n, g_in['ic'], g_out['ic'], g_in['oc'], g_out['oc'],
+                            g_in['rc'], g_out['rc'], inner_axial, outer_axial,
+                            prev_outer_side_surfs, side_surface, planar_radial)
+    vols, cut_surfs, centre_axial = _slab_core_volumes(
+        in_cs, out_cs, g_in, g_out, in_core, out_core, inner_axial, inner_side_surfs,
+        axial_curve, side_surface, planar_radial)
+    for i in range(n):          # a block per ring patch
         sloop = geo.addSurfaceLoop([
-            in_core[0], out_core[0],
-            *inner_side_surfs,
+            in_quad_surfs[i], out_quad_surfs[i],
+            outer_side_surfs[i], inner_side_surfs[i],
+            radial_side_surfs[i], radial_side_surfs[(i + 1) % n],
         ])
-        vol = geo.addVolume([sloop])
-        vols.append(vol)
-    elif in_core:
-        # A partitioned core (task 0088): four blocks around a centre line,
-        # cut along the odd corners like the radial sides
-        centre_axial = [axial_curve(in_cs.center, out_cs.center)]
-        cut = {}
-        for k in range(1, n, 2):
-            loop = _occ.curve_loop([g_in['cut'][k], inner_axial[k],
-                                     -g_out['cut'][k], -centre_axial[0]])
-            cut[k] = geo.addPlaneSurface([loop]) if planar_radial else side_surface(loop)
-            cut_surfs.append(cut[k])
-        for c in range(0, n, 2):
-            sloop = geo.addSurfaceLoop([
-                in_core[c // 2], out_core[c // 2],
-                inner_side_surfs[(c - 1) % n], inner_side_surfs[c],
-                cut[(c - 1) % n], cut[c + 1],
-            ])
-            vols.append(geo.addVolume([sloop]))
-
-    for i in range(n):
-        j = (i + 1) % n
-        in_surf  = in_quad_surfs[i]
-        out_surf = out_quad_surfs[i]
-
-        sloop = geo.addSurfaceLoop([
-            in_surf,               out_surf,
-            outer_side_surfs[i],   inner_side_surfs[i],
-            radial_side_surfs[i],  radial_side_surfs[j],
-        ])
-        vol = geo.addVolume([sloop])
-        vols.append(vol)
-
-    # ------------------------------------------------------------------
-    # Collect deferred mesh constraints.
-    # Do NOT apply them here: mesh constraints need a synchronized model,
-    # and the assembly synchronizes once, after the last fitting (task
-    # 0036), then applies every layer's constraints.
-    #
-    # Arc and radial curves need matching node counts on the inlet and
-    # outlet faces so that the taper side-surfaces are transfinite-
-    # compatible (opposite edges of a surface must have equal node counts).
-    # The axial lines (new_inner_axial + outer_axial) are stored as bare
-    # tags; the caller wraps them as (tag, n_layers+1).  Arc and radial
-    # curves carry their own node counts stored as (tag, n_nodes) pairs in
-    # "arc_curves".
-    # ------------------------------------------------------------------
-    # Divisions of curve k (corner k → k+1): n_arc per 90° arc of a circle,
-    # n_width / n_height alternating on a rectangle.  The offset maps sides
-    # onto sides of the same count (a rectangle only turns by P = π).
-    counts = side_counts(in_cs)
-    n_radial = in_cs.n_radial
-
-    # Deduplicated (tag, n_nodes) pairs for arc and radial curves.
-    _arc_seen: set[int] = set()
-    arc_curve_constraints: list[tuple[int, int]] = []
-
-    def _add_arcs(signed_tags: list[int], n_nodes: int) -> None:
-        for t in signed_tags:
-            tag = abs(t)
-            if tag and tag not in _arc_seen:
-                _arc_seen.add(tag)
-                arc_curve_constraints.append((tag, n_nodes))
-
-    # Angular curves: count+1 nodes on both inlet and outlet faces so that
-    # the outer/inner side-surfaces have matching opposing edge counts.
-    for k in range(n):
-        for tags in (oc_in, oc_out, ic_in, ic_out):
-            _add_arcs([tags[k]], counts[k] + 1)
-
-    # Radial curves: n_radial+1 nodes on both faces so the radial side-
-    # surfaces have matching opposing edge counts.
-    _add_arcs(rc_in,  n_radial + 1)
-    _add_arcs(rc_out, n_radial + 1)
-    if centre_axial:
-        # the cuts, opposite the core's halves; and the 4-corner sides,
-        # built for their nodes only (sections.oh_gmsh.build_oh_split)
-        for k in range(1, n, 2):
-            _add_arcs([g_in['cut'][k], g_out['cut'][k]], counts[(k + 1) % n] + 1)
-    for cs in (in_cs, out_cs):
-        full = getattr(cs, "full_outer", None)
-        if full:
-            for j, c in enumerate(cs.full_inner + full if centre_axial else full):
-                _add_arcs([c], cs.full_counts[j % 4] + 1)
+        vols.append(geo.addVolume([sloop]))
 
     deferred: dict = {
+        # axial curves as bare tags: the caller gives them n_layers + 1 nodes
         "curves":      new_inner_axial + outer_axial + centre_axial,
-        "arc_curves":  arc_curve_constraints,
+        "arc_curves":  _slab_curve_counts(in_cs, out_cs, g_in, g_out, centre_axial),
         "surfaces": (
             new_inner_side_surfs
             + cut_surfs
@@ -467,5 +426,4 @@ def connect_aligned(
         ),
         "volumes": vols,
     }
-
     return vols, outer_side_surfs, outer_axial, deferred
