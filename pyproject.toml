@@ -41,6 +41,8 @@ dev = [
     "jsonschema>=4.10", # case.json and hexmesh.agent schema tests (skipped without)
     "matplotlib>=3.5",  # hexmesh.agent.preview tests (skipped without)
     "ruff==0.17.6",     # syntax at the Python floor (local_check step s; task 0194) and the lint (step l, CI; task 0209)
+    "mypy==2.4.1",      # the type check (local_check step t, CI; task 0211)
+    "scipy-stubs==1.18.1.1; python_version >= '3.12'",  # scipy's types for it (needs 3.12)
 ]
 
 [project.scripts]
@@ -55,6 +57,7 @@ include = ["hexmesh*"]
 "hexmesh.agent" = ["calibration.json", "support.json", "validation.json"]   # 0098, 0102
 "hexmesh.examples.applications" = ["*.pcf"]                                     # 0114
 "hexmesh.examples.networks" = ["*.json"]                                        # 0204
+"hexmesh" = ["py.typed"]                                                        # 0211: PEP 561
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -73,6 +76,31 @@ markers = [
 # validation, tools and tests; `ruff check` in CI and tools/local_check.py.
 # Every ignore below has its reason, and the list only shrinks.  No import
 # sorting or formatter (decision 0062).
+[tool.mypy]
+# The type check (decision 0062, task 0211): local_check step t and CI's
+# typecheck job.  The packages checked: a list that only grows.  All of
+# hexmesh since task 0211 (examples included).
+packages = ["hexmesh"]
+python_version = "3.11"                 # the floor
+check_untyped_defs = true
+warn_unused_ignores = true
+cache_dir = ".mypy_cache"
+
+[[tool.mypy.overrides]]
+# gmsh ships no stubs: Any.  The optional extras (bathymetry, preview,
+# study) are Any too, installed or not, so the result doesn't depend on
+# which extras the checking environment has.
+module = ["gmsh", "gmsh.*", "rasterio", "rasterio.*", "xarray", "xarray.*", "fiona",
+          "fiona.*", "shapely", "shapely.*", "matplotlib", "matplotlib.*", "psutil"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+# scipy's types come from scipy-stubs, which needs Python 3.12: CI's
+# typecheck job has them; a 3.11 environment checks scipy as Any.
+module = ["scipy", "scipy.*"]
+ignore_missing_imports = true
+
 [tool.ruff.lint]
 select = ["F", "B"]
 ignore = [

@@ -133,6 +133,17 @@ Before a pull request:
   (pyflakes and bugbear; CI's `lint` job).  Fix a finding, or add a
   `noqa` with its reason on the same line; the ignores in
   `pyproject.toml` only shrink.
+- **The type check passes:** `python3 -m mypy` (CI's `typecheck`
+  job), with `pyproject.toml`'s `[tool.mypy]`: all of `hexmesh`, at the
+  oldest supported Python, untyped functions included.  Its list of
+  packages only grows.  Annotate what you add.  When the code knows
+  more than mypy can (a field set by `resolve()`, a shape that's a
+  rectangle because the check before passed), say so with
+  `errors.required(value, "what")`, or `as_rect`, `as_circle` and
+  `as_outline` from `core.shape`.  They raise `InternalError` if the
+  invariant breaks.  An `Any` or a `# type: ignore[code]` carries its
+  reason on the same line.  hexmesh ships `py.typed`, so users' type
+  checkers read these annotations.
 
 **An optional pre-commit hook** runs `tests/test_architecture.py`
 (about 10 s here; the three tests that start a fresh Python, marked
@@ -179,7 +190,8 @@ python3 tools/local_check.py --order      # and the MMS k = 2 levels (an order p
 
 It first checks that every Python file parses at the oldest supported
 Python (`requires-python`, with the `dev` extra's ruff): syntax newer than
-that fails here rather than in CI's oldest job.  Then it runs the
+that fails here rather than in CI's oldest job.  The lint and the type
+check follow, as CI runs them.  Then it runs the
 OpenFOAM runner and recipe tests; the volunteer try-out
 (`prepare`, `run`, `collect`, `check`); every fitting's coarsest MMS
 level, compared with its stored values; every volunteer card against
@@ -193,7 +205,7 @@ failure).
 OpenFOAM writer (`hexmesh/assembly/_output.py`) or `validation/`.  The
 same `core.hooksPath` as above enables a **pre-push hook** that runs it
 for such a push and stops the push if it fails; for a push that changes
-other Python files, it runs the syntax step alone.  `git push
+other Python files, it runs the syntax, lint and type steps alone.  `git push
 --no-verify` skips it once.
 
 Questions about the code are welcome as issues too.

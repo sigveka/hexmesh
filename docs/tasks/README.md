@@ -205,7 +205,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0208](0208-windows-cleanup-and-synced-folders.md) | Volunteer runs on Windows: a failed clean-up (`WinError 5`) mustn't stop a run; record before tidying; `doctor` warns about OneDrive/Dropbox/iCloud work folders; a run folder can be moved | done (tagged `volunteer-3`) | 0044, 0061 |
 | [0209](0209-lint-ratchet.md) | Lint with a ratchet: ruff's pyflakes and bugbear rules in CI and local_check; every ignore has a reason | done | 0062 |
 | [0210](0210-contributor-reading-map.md) | A reading map in CONTRIBUTING.md: what a human reads first, what is history, a map of the code | done | 0062 |
-| [0211](0211-mypy-public-modules.md) | mypy in CI on the modules behind the public API, widened by a list; `py.typed` | ready (after 0209; before 1.0) | 0062 |
+| [0211](0211-mypy-public-modules.md) | mypy in CI on the modules behind the public API, widened by a list; `py.typed` | done | 0062 |
 | [0212](0212-long-geometry-functions.md) | The six longest geometry functions split into named steps with docstrings; fingerprints unchanged | ready (after 0211; before 1.0) | 0062 |
 | [0213](0213-validation-driver-interface.md) | One validation driver interface on 0198's stages: shared parts once, all 14 drivers ported; recheck unchanged | ready (after 0198; the tee after 0186; before 1.0) | 0062, 0060 |
 

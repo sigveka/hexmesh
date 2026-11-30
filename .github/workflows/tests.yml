@@ -28,6 +28,24 @@ jobs:
       - name: Lint
         run: ruff check --output-format github hexmesh validation tools tests
 
+  typecheck:
+    # mypy on the packages pyproject.toml's [tool.mypy] lists (decision
+    # 0062, task 0211), at the oldest supported Python; mypy at the dev
+    # extra's pin.  gmsh and the optional extras are Any; scipy too here
+    # (scipy-stubs needs Python 3.12).  No hexmesh install: mypy reads
+    # the checkout.
+    name: typecheck (mypy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install mypy (the dev extra's pin) and numpy (its types)
+        run: python -m pip install "$(grep -o 'mypy==[0-9.]*' pyproject.toml)" numpy
+      - name: Type check
+        run: python -m mypy
+
   suite:
     name: ${{ matrix.os }}, Python ${{ matrix.python }}${{ matrix.gmsh && format(', gmsh {0}', matrix.gmsh) || '' }}
     runs-on: ${{ matrix.os }}

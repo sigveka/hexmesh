@@ -21,8 +21,8 @@ repository root::
     python3 tools/local_check.py --require    # no OpenFOAM runner is a failure
 
 ``tools/hooks/pre-push`` (opt-in) runs it before a push whose commits
-touch :data:`WATCHED`, and steps s and l alone before one that touches
-other Python files: ``git config core.hooksPath tools/hooks``.
+touch :data:`WATCHED`, and steps s, l and t alone before one that
+touches other Python files: ``git config core.hooksPath tools/hooks``.
 
 Steps:
 
@@ -31,6 +31,8 @@ s. every Python file parses at the oldest supported Python
    0194): syntax newer than the floor fails here, not in CI's oldest job;
 l. the lint, ``ruff check`` on :data:`LINT_PATHS` with ``pyproject.toml``'s
    rules (pyflakes and bugbear; decision 0062, task 0209), as CI runs it;
+t. the type check, ``mypy`` with ``pyproject.toml``'s ``[tool.mypy]``
+   (the packages it lists; decision 0062, task 0211), as CI runs it;
 a. the ``openfoam``-marked runner and recipe tests (what CI's OpenFOAM
    job ran);
 b. the volunteer try-out end to end: ``prepare``, ``run``, ``collect``
@@ -120,6 +122,19 @@ LINT_PATHS = ("hexmesh", "validation", "tools", "tests")
 def lint_argv() -> list[str]:
     """``ruff check`` on :data:`LINT_PATHS` with ``pyproject.toml``'s rules."""
     return [*ruff_argv(), "check", "--no-cache", "--output-format", "concise", *LINT_PATHS]
+
+
+def mypy_argv() -> list[str] | None:
+    """How to run mypy (``dev`` pins it): this Python's module, else ``PATH``."""
+    if importlib.util.find_spec("mypy"):
+        return [sys.executable, "-m", "mypy"]
+    return ["mypy"] if shutil.which("mypy") else None
+
+
+def types_argv() -> list[str]:
+    """``mypy`` with ``pyproject.toml``'s ``[tool.mypy]``: its packages and
+    options, nothing on the command line (CI's typecheck job runs the same)."""
+    return [*mypy_argv(), "--no-color-output"]
 
 
 def syntax_errors(files: list[str]) -> tuple[int, str]:
@@ -263,6 +278,17 @@ def step_lint(runner: str | None, tmp: Path, args) -> tuple[str, str]:
         f"; ruff check {' '.join(LINT_PATHS)} lists them"
 
 
+def step_types(runner: str | None, tmp: Path, args) -> tuple[str, str]:
+    if mypy_argv() is None:
+        return FAIL, "mypy isn't installed: pip install -e \".[dev]\""
+    p = subprocess.run(types_argv(), cwd=ROOT, capture_output=True, text=True)
+    if p.returncode == 0:
+        return PASS, (p.stdout.strip().splitlines() or ["mypy: no issues"])[-1]
+    found = [line for line in p.stdout.splitlines() if ": error: " in line]
+    return FAIL, "; ".join(found[:3] or (p.stdout + p.stderr).strip().splitlines()[-3:]) + \
+        (f" (and {len(found) - 3} more)" if len(found) > 3 else "") + "; mypy lists them"
+
+
 def step_tests(runner: str, tmp: Path, args) -> tuple[str, str]:
     log = tmp / "a-tests.log"
     rc = _run([sys.executable, "-m", "pytest", "-q", "-n", "0", "-p", "no:cacheprovider",
@@ -376,6 +402,7 @@ def step_exports(runner: str | None, tmp: Path, args) -> tuple[str, str]:
 
 STEPS = (("s", "syntax at the Python floor", step_syntax, False),
          ("l", "lint (ruff: pyflakes, bugbear)", step_lint, False),
+         ("t", "type check (mypy)", step_types, False),
          ("a", "OpenFOAM runner and recipe tests", step_tests, True),
          ("b", "volunteer try-out end to end", step_try, True),
          ("c", "every fitting (MMS k = 1)", step_fittings, True),
@@ -392,7 +419,7 @@ def main(argv=None) -> int:
     ap.add_argument("--require", action="store_true",
                     help="fail, rather than skip, when there is no OpenFOAM runner")
     ap.add_argument("--no-exports", action="store_true", help="leave out step e")
-    ap.add_argument("--steps", default="slabcde", help="the steps to run (default %(default)s)")
+    ap.add_argument("--steps", default="sltabcde", help="the steps to run (default %(default)s)")
     ap.add_argument("--jobs", type=int, default=physical_cores(),
                     help="levels run at once in step c (default: the physical cores, "
                          "%(default)s); check for other runs first")
@@ -400,7 +427,7 @@ def main(argv=None) -> int:
     ap.add_argument("--if-touched", action="store_true",
                     help="read the pushed files from stdin, one per line (the pre-push "
                          "hook), and run only if one is under " + ", ".join(WATCHED)
-                         + "; steps s and l alone if only other Python files are")
+                         + "; steps s, l and t alone if only other Python files are")
     args = ap.parse_args(argv)
     args.record = {}
     if args.if_touched:
@@ -414,8 +441,8 @@ def main(argv=None) -> int:
         if not hits:
             print(f"local check: the push changes {python[0]}"
                   + (f" and {len(python) - 1} more" if len(python) > 1 else "")
-                  + "; steps s and l only", flush=True)
-            args.steps = "sl"
+                  + "; steps s, l and t only", flush=True)
+            args.steps = "slt"
         else:
             print(f"local check: the push changes {hits[0]}"
                   + (f" and {len(hits) - 1} more" if len(hits) > 1 else ""), flush=True)

@@ -31,6 +31,32 @@ found one real bug: an
 interchange file whose bend has a bad corner point raised `NameError`
 instead of `bend_geometry_invalid`.  Nothing else changes for users.
 
+**Type annotations, checked; `py.typed`** (task 0211, decision 0062).
+All of `hexmesh` now passes mypy with `check_untyped_defs`, at Python
+3.11, in CI's new `typecheck` job and the local check's step `t`.  The
+package ships `py.typed`, so your type checker reads hexmesh's
+annotations.  `SplinePipe(points=…)` and `Drum(nozzles=…)` now say
+they take any sequence, as they always did (they used to say `tuple`).  The sweep took 590 errors to zero (438 of them in `core`,
+`sections` and `assembly`).  It found three bugs, now fixed with tests:
+
+- a network model with an unplaced port (`add_port(None)`) on a pipe,
+  fitting or junction failed in `build()`, `build_pieces()` and the
+  model operations with numpy's `ValueError`.  It now raises
+  `AssemblyError` with the new code `part_position_missing`, naming the
+  part;
+- a tee junction without a centre point failed in `build()` with a
+  `TypeError`.  It now raises `junction_points_missing`, as set-ons and
+  Y pieces did;
+- `advise`'s calibration (`agent._calibrate`) failed with a `TypeError`
+  when a quantity's error changed sign between the finest levels.  It
+  now reports that level out of range, with no extrapolation.
+
+The OpenFOAM readers in `hexmesh.study` (`check_mesh`, `read_zone`,
+`read_patch_faces`, `read_patch_values` and the list reader) raise
+`ReaderError` with the new code `openfoam_output_unparsable` for a log
+or file they can't parse.  They used to raise `AttributeError` on
+`None`.
+
 **Development: a mesh fingerprint that holds across platforms** (task
 0207).  A volunteer's contribution now carries fingerprint format 2: the
 topology hashed exactly (physical names, node tags, elements), and per

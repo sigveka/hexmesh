@@ -111,9 +111,10 @@ def test_if_touched_says_not_needed(monkeypatch, capsys):
     assert "not needed" in capsys.readouterr().out
 
 
-def test_python_files_outside_the_watched_paths_run_steps_s_and_l_only(monkeypatch, capsys):
+def test_python_files_outside_the_watched_paths_run_steps_s_l_and_t_only(monkeypatch, capsys):
     """ce6de5f broke CI's 3.11 jobs from docs/gallery/build.py, which no
-    OpenFOAM step watches (task 0194); the lint runs there too (task 0209)."""
+    OpenFOAM step watches (task 0194); the lint (task 0209) and the type
+    check (task 0211) run there too."""
     monkeypatch.setattr(lc.sys, "stdin", io.StringIO("README.md\ndocs/gallery/build.py\n"))
     monkeypatch.setattr(lc, "pick_runner", lambda: None)
     ran = []
@@ -121,8 +122,8 @@ def test_python_files_outside_the_watched_paths_run_steps_s_and_l_only(monkeypat
         (k, t, lambda *a, k=k: ran.append(k) or (lc.PASS, "ran"), needs)
         for k, t, _, needs in lc.STEPS))
     assert lc.main(["--if-touched"]) == 0
-    assert ran == ["s", "l"]
-    assert "docs/gallery/build.py; steps s and l only" in capsys.readouterr().out
+    assert ran == ["s", "l", "t"]
+    assert "docs/gallery/build.py; steps s, l and t only" in capsys.readouterr().out
 
 
 # --- step s: syntax at the Python floor (task 0194) ---------------------------------
@@ -230,6 +231,45 @@ def test_lint_failure_names_the_findings(monkeypatch):
 def test_the_code_passes_the_lint():
     status, detail = lc.step_lint(None, None, None)
     assert status == lc.PASS, detail
+
+
+# --- step t: the type check (task 0211) -------------------------------------------------
+
+def test_the_type_check_reads_pyproject():
+    """No paths or options on the command line: ``[tool.mypy]`` lists the
+    packages (all of hexmesh) and the floor, which CI's job reads too."""
+    if lc.mypy_argv() is None:
+        pytest.skip("mypy isn't installed (dev)")
+    argv = lc.types_argv()
+    assert not any(a.endswith(".py") or a in ("-p", "--package", "hexmesh") for a in argv)
+    conf = lc.tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["mypy"]
+    assert "hexmesh" in conf["packages"] and conf["check_untyped_defs"] is True
+    assert conf["python_version"] == f"{lc.python_floor()[2]}.{lc.python_floor()[3:]}"
+
+
+def test_ci_type_checks_what_the_local_check_does():
+    """CI's typecheck job runs mypy with the same configuration, at the
+    floor, with the mypy that ``dev`` pins (one pin in pyproject.toml)."""
+    ci = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+    assert "grep -o 'mypy==[0-9.]*' pyproject.toml" in ci
+    assert "python -m mypy" in ci and 'python-version: "3.11"' in ci
+    pins = [x for x in lc.tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+            ["project"]["optional-dependencies"]["dev"] if x.startswith("mypy")]
+    assert len(pins) == 1 and pins[0].startswith("mypy==")
+
+
+def test_type_check_failure_names_the_errors(monkeypatch):
+    out = ("hexmesh/x.py:3: error: Item \"None\" of \"int | None\" has no attribute \"y\"  [union-attr]\n"
+           "hexmesh/x.py:3: note: see the docs\n"
+           "hexmesh/z.py:9: error: Missing return statement  [return]\n"
+           "Found 2 errors in 2 files (checked 125 source files)\n")
+    monkeypatch.setattr(lc, "mypy_argv", lambda: ["mypy"])
+    monkeypatch.setattr(lc.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
+        a[0], 1, stdout=out, stderr=""))
+    status, detail = lc.step_types(None, None, None)
+    assert status == lc.FAIL
+    assert detail.startswith("hexmesh/x.py:3: error:") and "hexmesh/z.py:9: error:" in detail
+    assert "note:" not in detail and "Found" not in detail
 
 
 # --- comparing a level with its stored values -------------------------------------------
