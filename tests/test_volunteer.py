@@ -871,6 +871,8 @@ def test_machine_with_every_probe_absent_is_nulls(monkeypatch, platform_name):
     monkeypatch.setattr(mach.sys, "platform", platform_name)
     if platform_name == "win32":                          # no winreg/windll off Windows
         monkeypatch.setitem(sys.modules, "winreg", None)
+        import ctypes                                     # and none on it either (CI's
+        monkeypatch.delattr(ctypes, "windll", raising=False)  # runner answered memory)
     rec = mach.machine("docker:opencfd/openfoam-default:2406")
     assert tuple(rec) == mach.FIELDS
     assert all(v is None for v in rec.values()), rec
