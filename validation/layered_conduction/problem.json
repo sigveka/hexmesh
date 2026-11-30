@@ -1,0 +1,69 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "layered_conduction",
+  "title": "Steady conduction through a heated rod in a steel shell and an insulation shell",
+  "units": "SI",
+  "geometry": {"radii": {"rod": 0.01, "steel": 0.012, "insulation": 0.02}, "length": 0.004,
+               "axis": [1, 0, 0]},
+  "fluid": {},
+  "solid": {
+    "regions": ["rod", "steel", "insulation"],
+    "conductivity": {"rod": 20.0, "steel": 50.0, "insulation": 0.05},
+    "source": {"rod": 1000000.0},
+    "specific_heat": 500.0, "density": 8000.0,
+    "note": "W/(m K); the source is q''' in W/m³; c and ρ don't matter at steady state"
+  },
+  "boundaries": {
+    "rod_inlet": {"type": "symmetry"}, "rod_outlet": {"type": "symmetry"},
+    "steel_inlet": {"type": "symmetry"}, "steel_outlet": {"type": "symmetry"},
+    "insulation_inlet": {"type": "symmetry"}, "insulation_outlet": {"type": "symmetry"},
+    "rod_to_steel": {"type": "coupled"}, "steel_to_rod": {"type": "coupled"},
+    "steel_to_insulation": {"type": "coupled"}, "insulation_to_steel": {"type": "coupled"},
+    "insulation_wall": {"type": "temperature", "value": 300.0}
+  },
+  "variants": {
+    "fixed": {"boundaries": {"insulation_wall": {"type": "temperature", "value": 300.0}},
+              "note": "the outer surface held at T₃"},
+    "convection": {"boundaries": {"insulation_wall": {"type": "convection", "value": 300.0,
+                                                      "with": {"coefficient": 20.0}}},
+                   "note": "convection to T∞ = 300 K, h = 20 W/(m² K)"}
+  },
+  "initial": {"temperature": 300.0},
+  "time": {
+    "kind": "steady",
+    "stop": {"residuals": {"enthalpy": 1e-11}, "max_iterations": 75000,
+             "per_level": "level k runs k × max_iterations: the coupling's iteration count doubles per level",
+             "converged_below": 1e-10},
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "rod": {"kind": "volume", "region": "rod", "columns": ["x", "y", "z", "volume", "T"]},
+    "steel": {"kind": "volume", "region": "steel", "columns": ["x", "y", "z", "volume", "T"]},
+    "insulation": {"kind": "volume", "region": "insulation", "columns": ["x", "y", "z", "volume", "T"]},
+    "t1": {"kind": "boundary", "region": "rod", "group": "rod_to_steel",
+           "columns": ["x", "y", "z", "area", "T", "heat_flow"],
+           "at": "the rod's faces at r₁; heat_flow leaves the region through each face (W)"},
+    "t1_steel": {"kind": "boundary", "region": "steel", "group": "steel_to_rod",
+                 "columns": ["x", "y", "z", "area", "T", "heat_flow"]},
+    "t2": {"kind": "boundary", "region": "steel", "group": "steel_to_insulation",
+           "columns": ["x", "y", "z", "area", "T", "heat_flow"]},
+    "t2_insulation": {"kind": "boundary", "region": "insulation", "group": "insulation_to_steel",
+                      "columns": ["x", "y", "z", "area", "T", "heat_flow"]},
+    "t3": {"kind": "boundary", "region": "insulation", "group": "insulation_wall",
+           "columns": ["x", "y", "z", "area", "T", "heat_flow"]}
+  },
+  "quantities": {
+    "t1": {"unit": "K", "formula": "Σ(area·T)/Σarea over t1; likewise t1_steel, t2, t2_insulation, t3"},
+    "q_t1": {"unit": "W", "formula": "Σ heat_flow over t1; likewise for each face set"},
+    "heat_in": {"unit": "W", "formula": "q''' Σ volume over rod"},
+    "balance_rod": {"unit": "", "formula": "(q_t1 − heat_in) / heat_in; balance_steel with q_t2, balance_outer with q_t3"},
+    "mapped_pairs_equal": {"formula": "each interface has as many faces on both sides"},
+    "t0": {"unit": "K", "formula": "c0 of the least-squares fit T = c0 + c2 r² over the rod cells with r < r₁/3"},
+    "t0_err": {"unit": "", "formula": "(t0 − t0_exact) / rise; likewise t1, t2, t3"},
+    "l2": {"unit": "", "formula": "per region: √(Σ volume ((T − T_exact)/rise)² / Σ volume)"}
+  },
+  "references": {
+    "exact": {"formula": "the 1-D radial solution: q' = q''' π r₁²; T₃ fixed or T∞ + q'/(2π r₃ h); each shell adds q' ln(r_out/r_in)/(2π k); the rod q''' r₁²/(4 k) at its centre; rise = T₀ − T_out"}
+  }
+}

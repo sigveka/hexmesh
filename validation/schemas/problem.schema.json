@@ -33,11 +33,20 @@
         "required": ["type"],
         "properties": {
           "type": {"enum": ["velocity", "pressure", "no-slip", "temperature", "heat-flux",
-                            "symmetry", "periodic"]},
+                            "convection", "coupled", "symmetry", "periodic"]},
           "profile": {"enum": ["uniform", "parabolic", "from-file"]},
           "value": {"type": ["number", "array"]},
           "with": {"type": "object", "description": "a second condition on the same group, e.g. a wall temperature"}
         }
+      }
+    },
+    "variants": {
+      "description": "named variants of the problem, each replacing the conditions on some groups; a level names its variant",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["boundaries"],
+        "properties": {"boundaries": {"type": "object"}, "note": {"type": "string"}}
       }
     },
     "initial": {"type": "object"},
@@ -66,6 +75,7 @@
           "n": {"type": "integer", "minimum": 1},
           "thickness": {"type": "number", "exclusiveMinimum": 0},
           "group": {"type": "string"},
+          "region": {"type": "string", "description": "the mesh region (cell zone) the set lies in"},
           "columns": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
                       "minItems": 1, "uniqueItems": true},
           "at": {"type": "string", "maxLength": 300}

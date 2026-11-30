@@ -10,7 +10,11 @@ output in a coupled solve:
 
 It has no flow, so interface coupling is tested on its own.
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+
 ```bash
+python3 -m validation run layered_conduction --level fixed-1  # one level's stages, vs stored
 python3 validation/layered_conduction/run.py                  # both variants, 3 levels (~45 min)
 python3 validation/layered_conduction/run.py --levels 1       # coarsest level (~1 min per variant)
 python3 validation/layered_conduction/run.py --json out.json  # results as JSON

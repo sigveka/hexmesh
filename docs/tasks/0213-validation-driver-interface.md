@@ -103,6 +103,23 @@ Contributions from older tags are checked by today's fingerprint and
     taking `--runner` as given;
   - `REPRODUCE`: `dt0` and `l2_err` at 1e-6.  A driver without
     `REPRODUCE` says so instead of "reproduced".
+- **layered_conduction** (3/14):
+  - split into `mesh.py`, `problem.json`, `openfoam.py` and
+    `quantities.py`;
+  - `problem.json` gained `variants` (fixed and convection replace the
+    outer wall's condition; a level names its variant), sample sets with
+    a `region`, and the `convection` and `coupled` condition kinds (all
+    added to the schema);
+  - `run.py` went from 453 to 218 lines;
+  - level 1 of both variants, run before and after the port on v2406,
+    gives the same values key for key, plus `cores` (1);
+  - the stored levels are 4-digit roundings from RESULTS.md; the port
+    is within 5.2e-5 of them, and `REPRODUCE` is 1e-4 on `t0_err`,
+    `t1_err` and `t2_err`;
+  - level 1 takes 280 to 420 s a variant here (the README's "~1 min"
+    is v1912's);
+  - `--end-time` was dropped: the cap is `problem.json`'s
+    (75 000 × k).
 
 ## Questions for design
 
