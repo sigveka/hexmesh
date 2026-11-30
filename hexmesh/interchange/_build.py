@@ -33,12 +33,13 @@ from __future__ import annotations
 import inspect
 import math
 from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from .model import BUILDERS, Bend, NetworkModel, Reducer, Section, Straight, Terminal
+from .model import BUILDERS, Bend, NetworkModel, Section, Terminal
 from .graph import (
-    TOL_FLOOR, TOL_RELATIVE, _Comp, _comps, _unit, _model_tolerance, _name, _Part, _ports,
+    _Comp, _comps, _unit, _name, _Part, _ports,
     snap_tolerance,
     _source, _part_id, _describe, _graph, _joints_from, _pieces_hint, _check_tree,
     _cut_index, _boundary_names,
@@ -48,6 +49,9 @@ from .insulation import (
     INSULATION, _radius, _resolve_insulation, _junction_thickness, _dressed, _thickness,
     _plan_insulation, _stack_changes,
 )
+
+if TYPE_CHECKING:
+    from ..assembly import AssemblyError
 
 
 #: a branch within this many degrees of perpendicular is built as a plain
@@ -109,6 +113,7 @@ def _elbow_params(comp: _Comp) -> ElbowGeometry:
     """Radius, angle and plane of a bend whose corner point C is the
     intersection of its tangent legs: with a = start − C and b = end − C,
     θ = 180° − ∠(a, b), R = |a| / tan(θ/2), incoming direction −â."""
+    from ..assembly import AssemblyError
     if comp.centre is None:
         raise AssemblyError("bend has no corner point (where its tangent legs meet)",
                             code="bend_geometry_invalid",
@@ -332,7 +337,7 @@ def _split_hosts(comps, labels, tol, seton_run):
             host = comps[h]
             far = host.start if t >= L - tol else host.end
             n = _unit(c - far)
-            d1, d2 = _unit(j_c.branch - c), _unit(j_c.branch2 - c)
+            d1 = _unit(j_c.branch - c)          # branch2 mirrors it: ypiece_asymmetric below
             half = math.acos(float(np.clip(np.dot(d1, n), -1, 1)))
             R = 0.5 * host.bore
             run = R * (inlet_clearance(half) + 0.5)

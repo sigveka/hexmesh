@@ -112,7 +112,7 @@ def _plan_insulation(comps, labels, t_in, to_junction, tol):
     b = [c.ins[1] for c in comps]
     straight = [_straight_like(c, tol) for c in comps]
     port_in, port_out = list(a), list(b)     # thickness at each port
-    for k, c in enumerate(comps):
+    for k, _c in enumerate(comps):
         if a[k] != b[k] and not straight[k]:
             raise AssemblyError(f"{labels[k]}: insulation changes inside it, and only "
                                 f"a straight component can hold the change",

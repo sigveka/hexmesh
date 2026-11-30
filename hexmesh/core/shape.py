@@ -91,7 +91,7 @@ round shape's radius is its ``max_extent``.
 from __future__ import annotations
 import functools
 import math
-from dataclasses import KW_ONLY, KW_ONLY, dataclass
+from dataclasses import KW_ONLY, dataclass
 from typing import Protocol, runtime_checkable
 
 import numpy as np

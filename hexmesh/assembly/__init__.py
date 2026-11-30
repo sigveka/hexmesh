@@ -20,10 +20,12 @@ duplicate-node merging.
 
 from .interface import Frame, Interface, port_type
 from .fittings  import (
-    Straight, Bend, MiterBend, Elbow, Reducer, Transition, SplinePipe, Closure, FillResult,
+    Straight, Bend, MiterBend, Elbow, Reducer, Transition, SplinePipe, Closure,
 )
+from .sweep     import FillResult
 from .profile   import Profile
-from .assembler import Assembly, AssemblyError, AssemblyTypeError
+from .assembler import Assembly, AssemblyError
+from .errors import AssemblyTypeError
 from .mesh      import Mesh, ELEMENT_TYPES
 from .tee       import Tee, TeeOutlets
 from .switch    import Switch

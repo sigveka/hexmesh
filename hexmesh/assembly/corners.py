@@ -262,7 +262,6 @@ def connect_aligned(
     synchronize.
     """
     geo  = gmsh.model.occ
-    mesh = gmsh.model.mesh
     if axial_curve is None:
         axial_curve = _occ.line
     if side_surface is None:

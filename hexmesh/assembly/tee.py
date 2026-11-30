@@ -106,7 +106,7 @@ from .duct_tap import TapTemplate
 from typing import NamedTuple
 
 from .interface import (Frame, Interface, check_port_frames, junction_roll, junction_toward, lean,
-                        outer_radius, rolled)
+                        rolled)
 from .junction_quality import (CUBE_HINT, TAP_HINT, TEE_BLOCKS, TEE_HINT, nonorth_tiers,
                                predicted_angle)
 from .limits import (EQUAL_TEE_RTOL, PREDICTED_SJ_MIN, PREDICTED_SJ_WARN, TEE_MAX_OFFSET_RATIO,

@@ -10,7 +10,7 @@
 #    '-..     |     ..-'
 #        '---------'
 #
-from .openfoam        import write_openfoam_case
-from .msh_comments    import read_recipe
+from .openfoam        import write_openfoam_case as write_openfoam_case
+from .msh_comments    import read_recipe as read_recipe
 
 # No __all__: hexmesh.io is the promised path to these (task 0150, row 7).

@@ -19,7 +19,7 @@ from __future__ import annotations
 import copy
 import math
 from contextlib import contextmanager
-from typing import Iterable
+from typing import TYPE_CHECKING, Iterable
 
 import numpy as np
 
@@ -27,13 +27,15 @@ from .._gmsh import gmsh
 from ..errors import HexmeshError
 from .errors import AssemblyError
 from .. import _occ
-from .sweep import Arc
+from .sweep import Arc, FillResult
 from .corners import transfinite_surface_corners, transfinite_volume_corners
-from .fittings import FillResult
 from .interface import build_face
 from ..sections.oh_gmsh import place_partition_nodes
 from . import _checks, _output
 from ._checks import _require_session
+
+if TYPE_CHECKING:
+    from ._graph import Edge
 
 
 def curve_constraints(records) -> dict:

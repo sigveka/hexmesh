@@ -19,8 +19,12 @@ A layer of thickness ``t`` split into ``n`` cells whose lengths grow by
 
 from __future__ import annotations
 import math
+from typing import TYPE_CHECKING
 
 from ..errors import SpecError
+
+if TYPE_CHECKING:
+    import numpy as np
 
 
 def progression_for_first_cell(thickness: float, n_cells: int, h_first: float) -> float:

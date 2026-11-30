@@ -41,7 +41,7 @@ import copy
 import math
 import re
 import warnings
-from dataclasses import KW_ONLY, dataclass, field
+from dataclasses import KW_ONLY, dataclass
 from typing import TYPE_CHECKING
 
 from ..errors import SpecError, SpecTypeError, SpecUsageError

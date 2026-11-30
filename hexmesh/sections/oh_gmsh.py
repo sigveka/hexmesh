@@ -46,9 +46,8 @@ from ..core.cross_section import CrossSection, BoundaryType
 from ..core.shape import CircleShape, RectShape
 from . import oh
 from ._gmsh_helpers import (
-    add_point, add_arc, add_conic_arc, add_line, add_line_loop, add_surface,
-    plane, stretched,
-    set_transfinite_curve, set_transfinite_line, set_transfinite_line_bump,
+    add_point, add_conic_arc, add_line, add_line_loop, add_surface,
+    plane, set_transfinite_curve, set_transfinite_line, set_transfinite_line_bump,
     set_transfinite_surface, set_recombine_surface,
 )
 from ..errors import InternalError, SpecError
@@ -655,7 +654,7 @@ def _line3(curve: int):
     its length."""
     msh = gmsh.model.mesh
     mids, keys, lengths = [], [], []
-    for t, _, n in zip(*msh.getElements(1, abs(curve))):
+    for _t, _, n in zip(*msh.getElements(1, abs(curve))):
         for a, b, m in n.reshape(-1, 3).astype(int):
             xa, xb, xm = (np.asarray(msh.getNode(int(k))[0]) for k in (a, b, m))
             mids.append((m, xm))
@@ -715,7 +714,7 @@ def place_partition_nodes(faces, stage: int) -> list[tuple[object, np.ndarray, n
         grids = []                  # (patch surfaces, grid) per 4-corner patch
         if stage == 1:
             # the halves and the side middles, from the full sides
-            for full, _, cs in _layers(face):
+            for _full, _, cs in _layers(face):
                 if cs is core:
                     pairs = [(core.full_inner, core.inner_curves, core.inner_points)]
                 else:

@@ -92,7 +92,10 @@ import numpy as np
 
 from ...errors import HexmeshWarning, ReaderError, ReaderFileNotFound
 from .. import model as _m
-from .._build import INSULATION, TOL_FLOOR, TOL_RELATIVE  # noqa: F401  (re-exported)
+# TOL_RELATIVE and INSULATION are kept here for code that imported them
+# from pcf before the readers moved (task 0066)
+from ..graph import TOL_FLOOR, TOL_RELATIVE as TOL_RELATIVE
+from ..insulation import INSULATION as INSULATION
 from ..operations import import_entry
 from ...units import inch as INCH, mm
 

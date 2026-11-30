@@ -36,8 +36,6 @@ Route:
 
 from __future__ import annotations
 
-import warnings
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Sequence
 
@@ -159,11 +157,11 @@ def _load_geotiff(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     try:
         import rasterio
         from rasterio.transform import xy as rio_xy
-    except ImportError:
+    except ImportError as err:
         raise ImportError(
             "rasterio is required for GeoTIFF bathymetry input. "
             "Install with: pip install rasterio"
-        )
+        ) from err
     with rasterio.open(path) as src:
         z = src.read(1).astype(float)
         rows, cols = np.meshgrid(np.arange(z.shape[0]), np.arange(z.shape[1]),
@@ -176,11 +174,11 @@ def _load_netcdf(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Load a NetCDF bathymetry grid (requires xarray)."""
     try:
         import xarray as xr
-    except ImportError:
+    except ImportError as err:
         raise ImportError(
             "xarray is required for NetCDF bathymetry input. "
             "Install with: pip install xarray"
-        )
+        ) from err
     ds = xr.open_dataset(path)
     # Try common variable name conventions
     for zvar in ("z", "depth", "elevation", "topo", "bed_elevation"):
@@ -219,11 +217,11 @@ def _make_interpolator(
     the heights there can differ by platform."""
     try:
         from scipy.interpolate import LinearNDInterpolator, RegularGridInterpolator
-    except ImportError:
+    except ImportError as err:
         raise ImportError(
             "scipy is required for bathymetry interpolation. "
             "Install with: pip install scipy"
-        )
+        ) from err
     grid = _grid(x, y, z)
     if grid is None:
         return LinearNDInterpolator(np.column_stack([x, y]), z)
@@ -280,11 +278,11 @@ def _load_shapefile(path: Path) -> np.ndarray:
     try:
         import fiona
         from shapely.geometry import shape
-    except ImportError:
+    except ImportError as err:
         raise ImportError(
             "fiona and shapely are required for Shapefile route input. "
             "Install with: pip install fiona shapely"
-        )
+        ) from err
     with fiona.open(path) as src:
         for feature in src:
             geom = shape(feature["geometry"])

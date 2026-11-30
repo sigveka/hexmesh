@@ -100,7 +100,7 @@ def write_openfoam_case(
     print(f"OpenFOAM case written to: {root.resolve()}")
     print(f"  Regions : {regions}")
     print(f"  Solver  : {solver}")
-    print(f"  Next steps:")
+    print("  Next steps:")
     print(f"    gmshToFoam mesh.msh -case {root}")
     print(f"    splitMeshRegions -cellZones -overwrite -case {root}")
     print(f"    {solver} -case {root}")

@@ -38,7 +38,7 @@ Knupp, P.M. (2001). Algebraic Mesh Quality Metrics.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Literal
 
 import numpy as np

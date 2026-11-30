@@ -402,7 +402,7 @@ def _end_names(parts, nodes, skip=()) -> dict[int, str | None]:
                   for k, q in at if n not in skip)
     count: dict[str, int] = {}
     out = {}
-    for k, q, n in ends:
+    for k, _q, n in ends:
         pipe = _name(parts[k].comp.system)
         if not pipe:
             out[n] = None

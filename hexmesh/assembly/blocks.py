@@ -431,7 +431,6 @@ class BlockLayout:
             E = {d: [nodes_along(ids[x], ids[y], n[d]) for x, y in g] for d, g in _EDGES.items()}
             # blending parameters: the mean of each direction's fractions
             u, v, w = (np.mean(frac[d], axis=0) for d in "ijk")
-            I, J, K = len(u), len(v), len(w)
             U, V, W = np.meshgrid(u, v, w, indexing="ij")
             U, V, W = U[..., None], V[..., None], W[..., None]
             ei = [e[:, None, None, :] for e in E["i"]]       # (I, 1, 1, 3)
@@ -713,7 +712,7 @@ class BlockLayout:
                 coef = 1.0 / coef
             result.curves.append(CurveMesh(e.tag, n + 1, kind, coef))
         materials = {}
-        for bi, (ids, material) in enumerate(self.blocks):
+        for _bi, (ids, material) in enumerate(self.blocks):
             for f in _FACES:
                 materials.setdefault(_key(*(ids[i] for i in f)), []).append(material)
         on_level: dict[int, list[int]] = {}

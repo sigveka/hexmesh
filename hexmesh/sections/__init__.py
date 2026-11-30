@@ -42,9 +42,10 @@ from ..core.cross_section import CrossSection, LayeredCrossSection
 from ..core.shape import BlendShape, RectShape
 from ..errors import SpecError
 from . import h, oh
-from ._gmsh_helpers import add_physical_group, add_point
-from .oh_gmsh import (build_annulus, build_oh_blend, build_oh_circle, build_oh_rect,
-                      build_oh_split, build_ring, place_partition_nodes)
+from ._gmsh_helpers import add_physical_group as add_physical_group, add_point
+from .oh_gmsh import (build_annulus as build_annulus, build_oh_blend, build_oh_circle,
+                      build_oh_rect, build_oh_split, build_ring,
+                      place_partition_nodes as place_partition_nodes)
 
 # No __all__: the package is importable but not promised (task 0150, row 4).
 # The face builders take internal types; users reach a layout through

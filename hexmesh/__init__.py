@@ -63,4 +63,4 @@ __all__ = [
     "Session",
 ]
 
-from .version import __version__                               # noqa: E402
+from .version import __version__ as __version__               # noqa: E402

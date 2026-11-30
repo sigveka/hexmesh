@@ -38,7 +38,7 @@ from . import manifest
 from .manifest import export, read_manifest, write_manifest
 from .sampling import variants
 from .stages import (
-    STATUS, case_stage, failure_table, load_case_run, load_results, mesh, other_runs,
+    case_stage, failure_table, load_case_run, load_results, mesh, other_runs,
     preflight, run_stage, topology_key,
 )
 

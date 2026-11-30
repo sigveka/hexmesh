@@ -737,7 +737,7 @@ class TapTemplate:
         lo = (b + reach_x * ca) / sa
         if tee.branch_length <= lo:
             what = (f"the {face} face's distance from the axis" if not shoe else
-                    f"the hole's farthest point along the branch axis (its acute end)")
+                    "the hole's farthest point along the branch axis (its acute end)")
             raise AssemblyError(f"Tee: branch_length must exceed {what}, {lo:.4g}",
                                 code="branch_length_too_short", where={"field": "branch_length"},
                                 value=tee.branch_length, limit={"min_exclusive": float(lo)},

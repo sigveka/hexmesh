@@ -50,11 +50,10 @@ Scope of this prototype: single-layer circular specs, ``rot = 0``,
 
 from __future__ import annotations
 import copy
-import json
 import math
 import threading
 from collections import OrderedDict
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -70,7 +69,7 @@ from .blocks import (
 from typing import NamedTuple
 
 from .interface import (Frame, Interface, check_port_frames, junction_roll, junction_toward,
-                        port_type, rolled)
+                        rolled)
 from .junction_quality import WYE_BLOCKS, WYE_HINT, _layout_key, nonorth_tiers, predicted_angle
 from .projection import Tube, TubeUnion
 from .signature import check_port_pairs

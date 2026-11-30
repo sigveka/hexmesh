@@ -217,3 +217,21 @@ def test_pcf_importer_fills_the_model(tmp_path):
     assert elbow.provenance.format == "pcf" and elbow.provenance.record == "ELBOW"
     assert ix.describe(elbow, at=elbow.corner).startswith("component 1 (ELBOW ELBOW_1 at")
     assert net.to_assembly(_spec()).to_dict() == ix.build(m, _spec()).to_dict()
+
+
+@pytest.mark.parametrize("centre, end", [
+    (None, (1.0, 1.0, 0.0)),                 # no corner point
+    ((0.0, 0.0, 0.0), (1.0, 1.0, 0.0)),      # corner on the start point
+    ((1.0, 0.0, 0.0), (2.0, 0.0, 0.0)),      # straight legs: 0° bend
+])
+def test_elbow_params_bad_corner_raises_coded_error(centre, end):
+    """A bad bend corner raises the coded ``bend_geometry_invalid``, not a
+    ``NameError`` (``AssemblyError`` wasn't imported there; task 0209's
+    lint found it, F821)."""
+    from types import SimpleNamespace
+    from hexmesh.interchange._build import _elbow_params
+    comp = SimpleNamespace(start=np.zeros(3), end=np.array(end),
+                           centre=None if centre is None else np.array(centre))
+    with pytest.raises(AssemblyError) as info:
+        _elbow_params(comp)
+    assert info.value.code == "bend_geometry_invalid"

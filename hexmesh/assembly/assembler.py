@@ -40,12 +40,12 @@ import numpy as np
 
 from .. import _gmsh
 from ..errors import HexmeshNotice
-from .errors import AssemblyError, AssemblyTypeError
+from .errors import AssemblyError
 from ..core.spec import PipeSpec
 from . import intent
 from ..io.writers import msh_comments
-from .sweep import Arc
-from .fittings import FillResult, Straight
+from .sweep import Arc, FillResult
+from .fittings import Straight
 from .quality import QualityReport
 from .interface import Frame, Interface
 from . import _graph, _validate, _realise, _checks, _output

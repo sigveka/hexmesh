@@ -44,7 +44,7 @@ from .interface import (Frame, check_outlines, half_extent, outer_radius, roll_m
 from . import limits
 from .limits import RADIANS_WARNING_BELOW
 from .profile import CHORD_TOL, Profile, RadiusProfile, hint_for
-from .sweep import MAX_CHORD_TURN, Arc, FillResult, Path, Sweep, _check_n_layers
+from .sweep import MAX_CHORD_TURN, Arc, Path, Sweep, _check_n_layers
 
 # No __all__: hexmesh and hexmesh.assembly are the promised paths to the
 # fittings (task 0150, row 9).
