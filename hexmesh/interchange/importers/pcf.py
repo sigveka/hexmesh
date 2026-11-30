@@ -392,6 +392,105 @@ class NetworkSpec:
 # Parser
 # ---------------------------------------------------------------------------
 
+def _merge_files(parts: list[NetworkSpec], called, snap_tolerance: float) -> NetworkSpec:
+    """Several files' networks as one: components, skipped records,
+    pipelines, insulation and connections in list order, the ignored
+    counts summed; the first file's header and coordinate scale (each
+    file was read in its own units)."""
+    net = NetworkSpec(source=", ".join(n.source for n in parts),
+                      header=dict(parts[0].header), coord_scale=parts[0].coord_scale)
+    ignored = net.report["ignored"] = {}
+    for n in parts:
+        net.components += n.components
+        net.skipped += n.skipped
+        for t, k in n.report["ignored"].items():
+            ignored[t] = ignored.get(t, 0) + k
+        net.pipelines.update(n.pipelines)
+        net.insulation_thickness.update(n.insulation_thickness)
+        net.connections += n.connections
+    net.read_args = called
+    net.snap_tolerance = snap_tolerance
+    return net
+
+
+def _component_spec(record_type: str, rtype: str, kind: str, attrs: dict, pipeline, line,
+                    path: Path, scale: float, bore_scale: float,
+                    joint_max: float) -> ComponentSpec | None:
+    """One record of *kind* as a ``ComponentSpec``: its points in metres
+    (*scale*), its sizes (*bore_scale*), its insulation flags.  A tee's
+    branch may come as END-POINT 3 (a real-file dialect); a set-on, Y
+    piece or cross is placed by its centre, so its ends are one point; a
+    coupling no longer than *joint_max* is a joint.  ``None``, with
+    ``pcf_component_incomplete``, for any other record with fewer than
+    two END-POINTs."""
+    endpoints = list(attrs.get("END-POINT", []))
+    epwords = list(attrs.get("END-POINT-WORDS", [[]] * len(endpoints)))
+    bwords = [attrs.get(k + "-WORDS", []) for k in ("BRANCH1-POINT", "BRANCH2-POINT")]
+    centre = None
+    if "CENTRE-POINT" in attrs:
+        centre = np.array(attrs["CENTRE-POINT"][:3], dtype=float) * scale
+    branches = [attrs.get(k) for k in ("BRANCH1-POINT", "BRANCH2-POINT")]
+    if kind == "tee" and len(endpoints) >= 3 and branches[0] is None:
+        branches[0] = endpoints.pop(2)    # real-file dialect: branch as END-POINT 3
+        bwords[0] = epwords.pop(2)
+    if kind in ("seton", "ypiece", "junction?"):
+        first = endpoints[0] if endpoints else (attrs.get("CENTRE-POINT") or
+                                                branches[0] or [0, 0, 0])
+        endpoints = [first, first]
+    elif len(endpoints) < 2:
+        warnings.warn(HexmeshWarning(
+            f"Component {record_type} has < 2 END-POINTs — skipped.",
+            code="pcf_component_incomplete",
+            where={"source": {"file": str(path), "record": record_type, "line": line}}),
+            stacklevel=3)                  # read_pcf's caller, as before the split
+        return None
+
+    def point(v):
+        return None if v is None else np.array(v[:3], dtype=float) * scale
+
+    def size(v):
+        return float(v[3]) * bore_scale if v is not None and len(v) > 3 else None
+
+    start = point(endpoints[0])
+    end   = point(endpoints[1])
+    bore  = size(endpoints[0]) or 0.0
+    if kind in ("seton", "ypiece"):
+        bore = 0.0                         # the host pipe's
+    end_bore = None
+    if kind == "reducer" and len(endpoints[1]) > 3:
+        end_bore = float(endpoints[1][3]) * bore_scale
+    if kind == "joint?":
+        kind = "joint" if np.linalg.norm(end - start) <= joint_max else "fitting"
+    return ComponentSpec(
+        kind=kind, start=start, end=end, centre=centre, bore=bore,
+        end_bore=end_bore, ignored=kind == "fitting", raw=attrs,
+        record_type=rtype, pipeline=pipeline,
+        branch=point(branches[0]), branch_bore=size(branches[0]),
+        branch2=point(branches[1]), branch2_bore=size(branches[1]),
+        skey=str(attrs.get("SKEY", "")).strip().upper(), source=str(path), line=line,
+        insulation=_on_off(attrs.get("INSULATION")),
+        end_insulation=tuple(_keypoint_insulation(w) for w in (epwords + [[], []])[:2]),
+        branch_insulation=tuple(_keypoint_insulation(w) for w in bwords),
+    )
+
+
+def _scale_pipeline_points(spec: NetworkSpec, scale: float) -> None:
+    """The file's lengths outside its components in metres: each
+    pipeline's INSULATION-THICKNESS (in coordinate units), and each
+    connection's and nozzle's position (``_point``)."""
+    for name, a in spec.pipelines.items():
+        nums = _NUMBER.findall(str(a.get("INSULATION-THICKNESS", "")))
+        if nums:
+            spec.insulation_thickness[name] = float(nums[0]) * scale
+    for _, a in spec.connections:
+        for n in [a] + a.get("NOZZLES", []):
+            pt = n.get("CO-ORDS")
+            nums = ([float(x) for x in _NUMBER.findall(pt)] if isinstance(pt, str)
+                    else (n.get("END-POINT") or [None])[0])
+            if nums and len(nums) >= 3:
+                n["_point"] = np.array(nums[:3], dtype=float) * scale
+
+
 def read_pcf(
     path:          str | Path | list,
     *, unit_scale:    float | None = None,
@@ -441,20 +540,7 @@ def read_pcf(
             raise ReaderError("read_pcf: empty list of files",
                               code="pcf_no_files", where={"field": "path"})
         parts = [read_pcf(p, unit_scale=unit_scale, ignore_types=ignore_types, joint_max=joint_max, snap_tolerance=snap_tolerance) for p in path]
-        net = NetworkSpec(source=", ".join(n.source for n in parts),
-                          header=dict(parts[0].header), coord_scale=parts[0].coord_scale)
-        ignored = net.report["ignored"] = {}
-        for n in parts:
-            net.components += n.components
-            net.skipped += n.skipped
-            for t, k in n.report["ignored"].items():
-                ignored[t] = ignored.get(t, 0) + k
-            net.pipelines.update(n.pipelines)
-            net.insulation_thickness.update(n.insulation_thickness)
-            net.connections += n.connections
-        net.read_args = called
-        net.snap_tolerance = snap_tolerance
-        return net
+        return _merge_files(parts, called, snap_tolerance)
     path = Path(path)
     if not path.exists():
         raise ReaderFileNotFound(f"PCF file not found: {path}", code="pcf_file_not_found",
@@ -491,68 +577,12 @@ def read_pcf(
                 stacklevel=2)
             continue
 
-        endpoints = list(attrs.get("END-POINT", []))
-        epwords = list(attrs.get("END-POINT-WORDS", [[]] * len(endpoints)))
-        bwords = [attrs.get(k + "-WORDS", []) for k in ("BRANCH1-POINT", "BRANCH2-POINT")]
-        centre = None
-        if "CENTRE-POINT" in attrs:
-            centre = np.array(attrs["CENTRE-POINT"][:3], dtype=float) * scale
-        branches = [attrs.get(k) for k in ("BRANCH1-POINT", "BRANCH2-POINT")]
-        if kind == "tee" and len(endpoints) >= 3 and branches[0] is None:
-            branches[0] = endpoints.pop(2)    # real-file dialect: branch as END-POINT 3
-            bwords[0] = epwords.pop(2)
-        if kind in ("seton", "ypiece", "junction?"):
-            first = endpoints[0] if endpoints else (attrs.get("CENTRE-POINT") or
-                                                    branches[0] or [0, 0, 0])
-            endpoints = [first, first]
-        elif len(endpoints) < 2:
-            warnings.warn(HexmeshWarning(
-                f"Component {record_type} has < 2 END-POINTs — skipped.",
-                code="pcf_component_incomplete",
-                where={"source": {"file": str(path), "record": record_type, "line": line}}),
-                stacklevel=2)
-            continue
+        component = _component_spec(record_type, rtype, kind, attrs, pipeline, line, path,
+                                    scale, bore_scale, joint_max)
+        if component is not None:
+            spec.components.append(component)
 
-        def point(v):
-            return None if v is None else np.array(v[:3], dtype=float) * scale
-
-        def size(v):
-            return float(v[3]) * bore_scale if v is not None and len(v) > 3 else None
-
-        start = point(endpoints[0])
-        end   = point(endpoints[1])
-        bore  = size(endpoints[0]) or 0.0
-        if kind in ("seton", "ypiece"):
-            bore = 0.0                         # the host pipe's
-        end_bore = None
-        if kind == "reducer" and len(endpoints[1]) > 3:
-            end_bore = float(endpoints[1][3]) * bore_scale
-        if kind == "joint?":
-            kind = "joint" if np.linalg.norm(end - start) <= joint_max else "fitting"
-
-        spec.components.append(ComponentSpec(
-            kind=kind, start=start, end=end, centre=centre, bore=bore,
-            end_bore=end_bore, ignored=kind == "fitting", raw=attrs,
-            record_type=rtype, pipeline=pipeline,
-            branch=point(branches[0]), branch_bore=size(branches[0]),
-            branch2=point(branches[1]), branch2_bore=size(branches[1]),
-            skey=str(attrs.get("SKEY", "")).strip().upper(), source=str(path), line=line,
-            insulation=_on_off(attrs.get("INSULATION")),
-            end_insulation=tuple(_keypoint_insulation(w) for w in (epwords + [[], []])[:2]),
-            branch_insulation=tuple(_keypoint_insulation(w) for w in bwords),
-        ))
-
-    for name, a in spec.pipelines.items():   # INSULATION-THICKNESS in coordinate units
-        nums = _NUMBER.findall(str(a.get("INSULATION-THICKNESS", "")))
-        if nums:
-            spec.insulation_thickness[name] = float(nums[0]) * scale
-    for _, a in spec.connections:       # positions in metres, this file's units
-        for n in [a] + a.get("NOZZLES", []):
-            pt = n.get("CO-ORDS")
-            nums = ([float(x) for x in _NUMBER.findall(pt)] if isinstance(pt, str)
-                    else (n.get("END-POINT") or [None])[0])
-            if nums and len(nums) >= 3:
-                n["_point"] = np.array(nums[:3], dtype=float) * scale
+    _scale_pipeline_points(spec, scale)
     spec.read_args = called
     spec.snap_tolerance = snap_tolerance
     return spec
