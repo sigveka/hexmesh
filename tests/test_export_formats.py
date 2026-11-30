@@ -194,7 +194,7 @@ def test_cgns_keeps_groups_cell_types_and_counts(tmp_path):
     asm = _fenicsx_cases()["tee"]()
     try:
         check_written(asm, tmp_path / "tee.cgns", read_cgns)
-    except Exception as e:                       # noqa: BLE001: the build's message
+    except Exception as e:                       # noqa: BLE001 (the build's message)
         if "CGNS" in str(e) and not isinstance(e, AssertionError):
             pytest.skip(f"this gmsh writes no CGNS: {e}")
         raise

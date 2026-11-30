@@ -8,7 +8,6 @@ validation and meshing.  Rodrigues rotation and connector bookkeeping
 covers groups, walls and interfaces.
 """
 
-import math
 import re
 
 import gmsh
@@ -17,7 +16,7 @@ import pytest
 
 from hexmesh.assembly import Assembly, AssemblyError, SplinePipe, Straight
 from hexmesh.assembly.fittings import _cubic_spline, _transported_stations
-from hexmesh.assembly.interface import Frame, outer_radius
+from hexmesh.assembly.interface import Frame
 from hexmesh.core.shape import CircleShape
 from hexmesh.core.spec import PipeSpec
 

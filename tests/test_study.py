@@ -18,7 +18,6 @@ mesh stage, manifest, topology key and aligned export.
 import csv
 import dataclasses
 import json
-import os
 import shutil
 import time
 import warnings

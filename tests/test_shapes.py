@@ -19,7 +19,6 @@ No GMSH required — all tests run without a gmsh_session fixture.
 
 import math
 import pytest
-import numpy as np
 
 from hexmesh.core.shape import CircleShape, RectShape
 from hexmesh.core.spec import PipeSpec

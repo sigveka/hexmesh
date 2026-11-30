@@ -20,7 +20,6 @@ the height is exact all round.  The core ring is thickest at mid-arc;
 (option (b), chosen 2026-10-25).
 """
 
-import math
 
 import numpy as np
 import pytest

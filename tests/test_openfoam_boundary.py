@@ -23,7 +23,6 @@ import re
 import shutil
 import warnings
 
-import gmsh
 import pytest
 
 from hexmesh.assembly import Assembly, Straight, Tee

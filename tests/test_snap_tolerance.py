@@ -123,7 +123,7 @@ def test_read_pcf_rejects_a_bad_one(tmp_path, bad):
 def test_merge_takes_the_larger():
     a, b = _tubes(snap=1e-4), ix.NetworkModel(snap_tolerance=TOL_FLOOR)
     b.snap_source = "pcf"
-    part = b.add_part(ix.Straight, [(1, 1, 0), (2, 1, 0)], id="x", system="other")
+    b.add_part(ix.Straight, [(1, 1, 0), (2, 1, 0)], id="x", system="other")
     from hexmesh.errors import HexmeshWarning
     with pytest.warns(HexmeshWarning, match="snap tolerances differ"):    # task 0143
         m = ix.NetworkModel.merge(a, b, prefix="b_")

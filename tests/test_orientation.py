@@ -32,7 +32,7 @@ from hexmesh import Session
 from hexmesh.assembly import (
     Assembly, AssemblyError, Bend, Elbow, MiterBend, Straight, Tee, Wye,
 )
-from hexmesh.assembly.interface import Frame, rotate
+from hexmesh.assembly.interface import Frame
 from hexmesh.assembly.signature import classify, signature
 from hexmesh.core.shape import CircleShape
 from hexmesh.core.spec import PipeSpec

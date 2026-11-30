@@ -20,12 +20,11 @@ ducts; here the dispatch, the checks, the quality tiers and the JSON.
 import math
 import warnings
 
-import gmsh
 import numpy as np
 import pytest
 
 from hexmesh.assembly import Assembly, AssemblyError, Straight, Tee, intent, limits
-from hexmesh.assembly.duct_tap import DuctTap, TapTemplate
+from hexmesh.assembly.duct_tap import TapTemplate
 from hexmesh.assembly.interface import Frame
 from hexmesh.core.shape import CircleShape, RectShape
 from hexmesh.core.spec import PipeSpec

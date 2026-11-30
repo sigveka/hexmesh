@@ -23,7 +23,6 @@
 import math
 
 import gmsh
-import numpy as np
 import pytest
 
 from hexmesh import Session

@@ -17,7 +17,6 @@ covered by the kit (tests/test_fitting_conformance.py); these tests cover
 the rules and the station geometry.
 """
 
-import math
 
 import gmsh
 import numpy as np

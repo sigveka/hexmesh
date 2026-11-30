@@ -19,7 +19,6 @@ port name.
 import json
 
 import numpy as np
-import pytest
 
 from hexmesh import (Assembly, Interface, PipeSpec, Straight, Tee, TeeOutlets, Wye,
                      WyeOutlets)

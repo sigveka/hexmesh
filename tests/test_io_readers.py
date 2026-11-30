@@ -18,7 +18,6 @@ identifiers, column 5 attributes); see docs/integrations/pcf.md.
 """
 
 import math
-import sys
 import textwrap
 import warnings
 

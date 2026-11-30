@@ -741,7 +741,6 @@ def wall_deviations(asm) -> dict[str, float]:
                                 / _extent(spec))
             continue
         if isinstance(e.fitting, Wye):
-            R = spec.core_shape.radius
             radii = [o_.radius for o_ in spec.outlines]
             dist = e.fitting.skeleton(frames[0], spec).distance(x)
             dev = np.min([np.abs(dist - rho) for rho in radii], axis=0)

@@ -19,6 +19,7 @@ unchanged, so a spec is safe to share.
 import pytest
 
 from hexmesh import PipeSpec
+from hexmesh.errors import SpecError
 from hexmesh.core import CircleShape, RectShape
 
 
@@ -69,6 +70,6 @@ def test_the_saved_form_is_unchanged():
 
 def test_a_refused_shell_leaves_the_spec_unchanged():
     base = _base()
-    with pytest.raises(Exception):
+    with pytest.raises(SpecError):
         base.shell("insulation", dR=-0.01, n_radial=2)    # a negative thickness
     assert base.layer_names == ["fluid", "steel"]

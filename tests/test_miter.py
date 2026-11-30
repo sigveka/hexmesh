@@ -11,7 +11,7 @@ import gmsh
 import numpy as np
 import pytest
 
-from hexmesh.assembly import Assembly, AssemblyError, Bend, Elbow, MiterBend, Straight
+from hexmesh.assembly import Assembly, AssemblyError, Bend, Elbow, MiterBend
 from hexmesh.assembly.interface import Frame, outer_radius
 from hexmesh.core.shape import CircleShape
 from hexmesh.core.spec import PipeSpec
