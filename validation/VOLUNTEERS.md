@@ -153,7 +153,7 @@ Its message names the problem and the next command; `doctor` first.  If that isn
 - **On a cluster:** put the `run` line in your job script and give it the job's cores, e.g. `--np $SLURM_NTASKS`.
 - **Stopping and resuming:** the run saves its state every 50 solver steps.  Run the same command again after a stop (a time limit, Ctrl-C); it continues from the last save.
 - **Moving a run folder** (out of a synced folder, say): stop the run, move the folder, and run the same command with `--dir <new place>`; it continues there.
-- **What is sent back:** the level's numbers, the versions used, the mesh's fingerprint and check, cores, wall time and peak memory, and the last 200 lines of the solver log.  No fields, no mesh: well under 1 MB.
+- **What is sent back:** the level's numbers, the versions used, the mesh's fingerprint and check, cores, wall time, solver time and peak memory, the machine (OS, CPU model and count, memory; for Docker the engine's CPUs and memory; on a cluster the Slurm node and task counts), and the last 200 lines of the solver log.  No host name, user name or paths; no fields, no mesh: well under 1 MB.  `--no-machine` leaves the machine out.
 
 The general guide to running validation cases is [validation/README.md](README.md).
 

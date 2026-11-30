@@ -435,7 +435,15 @@ def solve_level(case: Path, re_: float, n_arc: int, end_time: int, n_proc: int,
     while solve and not converged and _latest_step(case) < end_time:
         stop = min(_latest_step(case) + CHUNK, end_time)
         _set_end_time(case, stop)
-        log = of.run_solver(case, "simpleFoam", n_proc=n_proc)
+        try:
+            log = of.run_solver(case, "simpleFoam", n_proc=n_proc)
+        except BaseException:              # stopped: keep its log for solve_s (task 0175)
+            part = case / "log.simpleFoam"
+            if part.exists():
+                with open(case / "log.simpleFoam.stopped", "a", encoding="utf-8",
+                          newline="\n") as out:
+                    out.write(part.read_text(encoding="utf-8", errors="replace"))
+            raise
         with open(case / "log.simpleFoam.all", "a", encoding="utf-8", newline="\n") as out:
             out.write(log)
         converged = "solution converged in" in log
@@ -651,7 +659,7 @@ def run(level: str, d: Path, n_proc: int) -> None:
             f"re{re_}_n{MAP_FROM[n_arc]}")
         (d / "source.json").write_text(json.dumps({
             "n_arc": MAP_FROM[n_arc], "steps": s["steps"], "converged": s["converged"],
-            "f": s["f"], "wall_s": s["wall_s"],
+            "f": s["f"], "wall_s": s["wall_s"], "solve_s": _clock(src),
             "f_vs_stored": None if ref is None else s["f"] / ref["f"] - 1}), encoding="utf-8", newline="\n")
         _map_fields(case, src)
         meta["init_from"] = f"n_arc {MAP_FROM[n_arc]}, mapped"
@@ -660,6 +668,31 @@ def run(level: str, d: Path, n_proc: int) -> None:
         # remove an emptied directory it has synced ([WinError 5]; task 0173)
         house.tidy(src)
     solve_level(case, re_, n_arc, END_TIME, n_proc)
+
+
+def _clock(case: Path) -> float | None:
+    """The solver time of *case*'s chunks: each chunk's last ``ClockTime``
+    (every chunk starts the solver again, so its clock from zero), over
+    ``log.simpleFoam.all`` (the finished chunks) and
+    ``log.simpleFoam.stopped`` (chunks stopped part-way: their last
+    ``ClockTime`` line).  None when neither log has one."""
+    chunks = []
+    for name in ("log.simpleFoam.all", "log.simpleFoam.stopped"):
+        path = case / name
+        if path.exists():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            chunks += re.split(r"(?m)^(?=Exec\s*:)", text)
+    return stored.clock_s(*chunks)
+
+
+def solve_s(level: str, d: Path) -> float | None:
+    """The run's solver time (task 0175): the level's chunks, plus a mapped
+    start's, which ``source.json`` keeps (its directory is deleted)."""
+    _parse(level)
+    own = _clock(d / "case")
+    src = d / "source.json"
+    before = json.loads(src.read_text(encoding="utf-8")).get("solve_s") if src.exists() else None
+    return None if own is None and before is None else (own or 0.0) + (before or 0.0)
 
 
 def collect(level: str, d: Path) -> dict:

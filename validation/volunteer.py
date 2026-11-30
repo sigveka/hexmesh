@@ -131,6 +131,12 @@ def results_module():
     return _load("stored", VALIDATION / "tools" / "results.py")
 
 
+def machine_module():
+    """``validation/tools/machine.py``: the allow-listed machine record
+    (task 0175)."""
+    return _load("machine", VALIDATION / "tools" / "machine.py")
+
+
 def driver(case: str):
     return _load(f"{case}_run", VALIDATION / case / "run.py")
 
@@ -616,6 +622,9 @@ def cmd_run(args) -> int:
     use_runner(state["runner"], c["openfoam"]["version"], state["allow_version"])
     n_proc = args.np or int(os.environ.get("SLURM_NTASKS", 0)) or state["n_proc"]
     state["n_proc_used"] = sorted(set(state.get("n_proc_used", [])) | {n_proc})
+    here = machine_module().machine(state["runner"])    # at each start: on a cluster, the node
+    state["machine"] = state.get("machine", []) + (
+        [] if here in state.get("machine", []) else [here])
     signal.signal(signal.SIGTERM, lambda s, f: sys.exit(128 + s))   # Slurm's time limit
     t0 = time.monotonic()
     meter = PeakMemory()
@@ -653,7 +662,10 @@ def cmd_collect(args) -> int:
     state = _state(d)
     c = card(state["case"])
     use_runner(state["runner"], c["openfoam"]["version"], state["allow_version"])
-    got = driver(state["case"]).collect(state["level"], d)
+    drv = driver(state["case"])
+    got = drv.collect(state["level"], d)
+    solve_s = drv.solve_s(state["level"], d) if hasattr(drv, "solve_s") else None
+    machines = [] if args.no_machine else state.get("machine", [])
     # The code that ran is the one prepare stamped (task 0184); the runner's
     # OpenFOAM version and name are collect's, as the runner reports them now.
     # A run directory from before prepare stored it gets collect's own.
@@ -672,11 +684,23 @@ def cmd_collect(args) -> int:
                 else state["peak_memory_bytes"] / 1e9,
                 "peak_memory_how": state.get("peak_memory_how", "not measured"),
                 "allow_version": state["allow_version"],
-                "environment_from": "prepare" if "prepared" in state else "collect"},
+                "environment_from": "prepare" if "prepared" in state else "collect",
+                "solve_s": solve_s,
+                **({"machine": machines} if machines else {})},
         "log_tail": _log_tail(d)}
     if args.name or args.machine:
         contrib["contributor"] = {k: v for k, v in (("name", args.name),
                                                     ("machine", args.machine)) if v}
+    m = machine_module()
+    print("solver time: " + ("not measured by this case" if solve_s is None else
+                             f"{solve_s:.0f} s ({solve_s / 3600:.2f} h)")
+          + f"; wall time {state['wall_s']:.0f} s ({state['wall_s'] / 3600:.2f} h)")
+    if args.no_machine:
+        print("machine: not recorded (--no-machine)")
+    elif not machines:
+        print("machine: not recorded (a run directory from before task 0175)")
+    for rec in machines:
+        print(f"machine: {m.short(rec)}\n  {json.dumps(rec)}")
     out = (args.out or Path.cwd()) / f"{state['case']}-{state['level']}.contrib.json"
     text = stored.dumps(contrib)
     out.write_text(text, encoding="utf-8", newline="\n")
@@ -783,6 +807,9 @@ def check(path: Path, *, results: Path | None = None, merge: bool = False,
     if contrib["environment"]["openfoam"].lstrip("vV") != c["openfoam"]["version"].lstrip("vV"):
         report.append(f"note: OpenFOAM {contrib['environment']['openfoam']}, not the card's "
                       f"{c['openfoam']['version']} (run with --allow-version)")
+    if not contrib["run"].get("machine"):
+        report.append("note: no machine record (a file from before task 0175, or "
+                      "collect --no-machine)")
     mesh = contrib["mesh"]
     v2 = mesh.get("format") == 2
     if accept_mesh_from and v2:
@@ -860,6 +887,9 @@ def check(path: Path, *, results: Path | None = None, merge: bool = False,
         env = {**contrib["environment"], "contributed": {
             **contrib.get("contributor", {}), "cores": contrib["run"]["cores"],
             "wall_s": contrib["run"]["wall_s"], "peak_memory_gb": contrib["run"]["peak_memory_gb"],
+            **({"solve_s": contrib["run"]["solve_s"]} if "solve_s" in contrib["run"] else {}),
+            **({"machine_record": contrib["run"]["machine"]}
+               if contrib["run"].get("machine") else {}),
             **({"mesh_topology": mesh["topology"]} if v2 else {"mesh_sha256": mesh["sha256"]}),
             **({"mesh_accepted_from": accepted_from} if accepted_from else {})}}
         store.put(level, values, env=env, wall_s=contrib["run"]["wall_s"],   # where it ran
@@ -1036,8 +1066,11 @@ def render() -> str:
            "- **Moving a run folder** (out of a synced folder, say): stop the run, move the "
            "folder, and run the same command with `--dir <new place>`; it continues there.",
            "- **What is sent back:** the level's numbers, the versions used, the mesh's "
-           "fingerprint and check, cores, wall time and peak memory, and the last 200 lines "
-           "of the solver log.  No fields, no mesh: well under 1 MB.", "",
+           "fingerprint and check, cores, wall time, solver time and peak memory, the "
+           "machine (OS, CPU model and count, memory; for Docker the engine's CPUs and "
+           "memory; on a cluster the Slurm node and task counts), and the last 200 lines "
+           "of the solver log.  No host name, user name or paths; no fields, no mesh: well "
+           "under 1 MB.  `--no-machine` leaves the machine out.", "",
            "The general guide to running validation cases is "
            "[validation/README.md](README.md).", ""]
     for case, c in cards().items():
@@ -1230,7 +1263,11 @@ def main(argv=None) -> int:
                    help="the directory `prepare --dir` made, after the run")
     p.add_argument("extra", nargs="*", help=argparse.SUPPRESS)
     p.add_argument("--name", help="your name, for the credit")
-    p.add_argument("--machine", help="the machine, e.g. 'cluster X, 2x EPYC 7763'")
+    p.add_argument("--machine", help="a label for the machine in the credit, e.g. "
+                   "'cluster X, 2x EPYC 7763'")
+    p.add_argument("--no-machine", action="store_true",
+                   help="leave out the machine record (OS, CPU model and count, memory, the "
+                        "Docker engine's CPUs and memory, the Slurm allocation)")
     p.add_argument("--out", type=Path, help="directory for the file (default: here)")
     p.add_argument("--delete", action="store_true", help="delete the run directory after")
     p = sub.add_parser("check", help="check FILE: a .contrib.json, as the maintainers will; "

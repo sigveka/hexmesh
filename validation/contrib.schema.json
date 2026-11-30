@@ -83,7 +83,42 @@
         "allow_version": {"type": "boolean"},
         "environment_from": {
           "description": "where the environment's hexmesh, gmsh, Python and date come from: prepare (the code that ran), or collect for a run directory from before prepare stored them",
-          "enum": ["prepare", "collect"]}
+          "enum": ["prepare", "collect"]},
+        "solve_s": {
+          "description": "the solver's own time: the sum over the run's solver chunks of each log's last ClockTime; null when the case doesn't measure it (task 0175)",
+          "type": ["number", "null"], "minimum": 0},
+        "machine": {
+          "description": "one record per distinct machine the run started on (task 0175); left out with collect --no-machine",
+          "type": "array", "maxItems": 50,
+          "items": {
+            "description": "these fields and no others (validation/tools/machine.py)",
+            "type": "object",
+            "required": ["os", "arch", "cpu", "logical_cpus", "memory_gb", "engine", "scheduler"],
+            "additionalProperties": false,
+            "properties": {
+              "os": {"type": ["string", "null"], "maxLength": 200},
+              "arch": {"type": ["string", "null"], "maxLength": 200},
+              "cpu": {"type": ["string", "null"], "maxLength": 200},
+              "logical_cpus": {"type": ["integer", "null"], "minimum": 1},
+              "memory_gb": {"type": ["number", "null"], "minimum": 0},
+              "engine": {
+                "description": "docker info, for docker: runners",
+                "type": ["object", "null"],
+                "required": ["cpus", "memory_gb", "name", "version"],
+                "additionalProperties": false,
+                "properties": {
+                  "cpus": {"type": ["integer", "null"], "minimum": 1},
+                  "memory_gb": {"type": ["number", "null"], "minimum": 0},
+                  "name": {"type": ["string", "null"], "maxLength": 200},
+                  "version": {"type": ["string", "null"], "maxLength": 200}}},
+              "scheduler": {
+                "description": "Slurm's allocation",
+                "type": ["object", "null"],
+                "required": ["nodes", "tasks"],
+                "additionalProperties": false,
+                "properties": {
+                  "nodes": {"type": ["integer", "null"], "minimum": 1},
+                  "tasks": {"type": ["integer", "null"], "minimum": 1}}}}}}
       }
     },
     "log_tail": {

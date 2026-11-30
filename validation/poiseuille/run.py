@@ -587,6 +587,15 @@ def run(level: str, d: Path, n_proc: int) -> None:
     run_solver(case, "simpleFoam", n_proc=n_proc, log="log.simpleFoam")
 
 
+def solve_s(level: str, d: Path) -> float | None:
+    """The run's solver time (task 0175): ``log.simpleFoam``'s last
+    ``ClockTime``.  A run cut short starts again and overwrites the log,
+    so only the last attempt counts."""
+    check_level(level)
+    log = d / "case" / "log.simpleFoam"
+    return stored.clock_s(log.read_text(encoding="utf-8", errors="replace")) if log.exists() else None
+
+
 def collect(level: str, d: Path) -> dict:
     """The solved level's values, as :func:`run_level` returns them.
     Refuses a level that hasn't converged."""

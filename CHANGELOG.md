@@ -21,6 +21,17 @@ the run folder is inside OneDrive, Dropbox, Google Drive or iCloud
 Drive.  A run folder can be moved and resumed with `run --dir <new
 place>`, which also rewrites its `job.sh`.
 
+**Volunteer runs record the machine and the solver time** (task 0175).
+`run` records the machine at each start (a resumed run on another node
+adds one): the OS, CPU model and count, and memory; for a Docker runner
+the engine's CPUs, memory, name and version; on Slurm the node and task
+counts.  Nothing else is recorded: no host name, user name or paths, and
+the contribution schema rejects any other field.  `collect` prints the
+record before writing it, with `solve_s`, the solver's own time (the
+helical pipe and the Poiseuille try-out; `null` elsewhere), beside the
+unchanged `wall_s`.  `--no-machine` leaves the record out; `--machine`
+is still the credit's label.  Older files pass `check` with a note.
+
 **Volunteers off Linux: peak memory measured, files written with LF**
 (task 0174).  On Windows and macOS, a volunteer run recorded its peak
 memory as "not measured": the meter needed Linux's `/proc` and so never

@@ -1,6 +1,6 @@
 # 0175 — Volunteer runs record the machine and the solver time
 
-- **Status:** ready
+- **Status:** done
 - **Decision:** [0044](../decisions/0044-volunteer-runs.md), its note of
   2026-11-18 (the machine recorded automatically)
 - **Depends on:** none.  It touches `PeakMemory`'s neighbour in
@@ -93,6 +93,74 @@ note: a 1.x addition if asked).
 
 ## Agent notes
 
+**`machine()`** is `validation/tools/machine.py` (loaded like
+`results.py`, `volunteer.machine_module()`).  Keys exactly `FIELDS`: `os`,
+`arch`, `cpu`, `logical_cpus`, `memory_gb`, `engine` (`cpus`,
+`memory_gb`, `name`, `version`), `scheduler` (`nodes`, `tasks`).  Each
+probe is wrapped: any exception gives `None`.  Programs (`sysctl`,
+`docker info`) go through `openfoam._spawnable` with a 10 s timeout.
+`docker info`'s own `Name` (the host name) is never read.  Strings are
+cut to 200 characters, the schema's limit.
+
+**`run`** appends the record to the state's `machine` list at each
+start, unless an identical one is there.  **`collect`** prints `solve_s`
+beside `wall_s`, and each record (short form and JSON) before writing;
+`--no-machine` (also on `python3 -m validation run`) leaves it out.
+**`check`** notes a missing record; `--merge` stores `machine_record`
+and `solve_s` under `environment.contributed`.  The `--machine` label
+stays `contributed.machine`.  The credit line (`python3 -m validation
+show`, the level table) adds ", on <label>", else the first record's
+short form.  RESULTS.md has no credit line today, so nothing changed
+there.  The stored Re 3000 n_arc 24 level is untouched and still shows
+its label.
+
+**`solve_s`** is a driver's optional `solve_s(level, d)`:
+- helical pipe: each chunk's last `ClockTime` (each chunk restarts the
+  solver).  Chunks are split on the log's `Exec :` line, over
+  `log.simpleFoam.all` (finished chunks) and the new
+  `log.simpleFoam.stopped`.  The chunk loop appends a chunk's partial
+  `log.simpleFoam` there when it is stopped (SIGTERM is `sys.exit`, so
+  the handler runs; a SIGKILL loses that chunk).  A mapped start's
+  source time is stored in `source.json` (`solve_s`) before its
+  directory is deleted, and added;
+- Poiseuille try-out: `log.simpleFoam`'s last `ClockTime`.  A stopped
+  attempt is overwritten when it starts again, so only the last
+  attempt counts;
+- **turbulent bend: `null`.**  The steady levels run in `solve()` and
+  the time-accurate ones in `transient_run`, whose source run is
+  deleted after mapping; neither keeps a per-chunk clock today.  A
+  follow-up.
+
+**`machine()` on Linux** (this machine, runner `docker:…`, 2026-11-30):
+
+```
+{"os": "Linux 7.2.6-76070206-generic #202609141300~1792433904~24.04~141c6f5 SMP PREEMPT_DYNAMIC Mon O",
+ "arch": "x86_64", "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+ "logical_cpus": 8, "memory_gb": 16.5,
+ "engine": {"cpus": 8, "memory_gb": 16.5, "name": "Pop!_OS 24.04 LTS", "version": "29.1.3"},
+ "scheduler": null}
+```
+
+On Linux the engine is the host itself (same CPUs and memory), so the
+short form leaves out the VM part: "Intel(R) Core(TM) i5-8350U CPU @
+1.70GHz, 8 CPUs, 16.5 GB; Linux 7.2.6-76070206-generic".  `platform.version()`
+on Linux is the kernel build string, long but harmless.  A Windows run
+was not made here.
+
 ## Questions for design
 
 ## Outcome
+
+- **Status:** done.
+- **Files:** `validation/tools/machine.py` (new), `validation/volunteer.py`
+  (`run`, `collect`, `check`, `--no-machine`, the page text),
+  `validation/cli.py` (`--no-machine`, the credit line),
+  `validation/contrib.schema.json` (`solve_s`, `machine`; still version 1),
+  `validation/helical_pipe/run.py` and `validation/poiseuille/run.py`
+  (`solve_s`), `validation/VOLUNTEERS.md` (regenerated), CHANGELOG,
+  `tests/test_volunteer.py` (+16 tests).
+- **Tests:** volunteer 78; volunteer, architecture and validation files 391
+  passed; ruff and mypy clean.  The full suite is left to CI (the user
+  asked not to run it locally).
+- **Follow-ups:** `solve_s` for the turbulent bend; a `machine()` run on
+  Windows (the user's session) to record its output here.

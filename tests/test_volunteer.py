@@ -840,3 +840,183 @@ def test_peak_memory_how_names_the_parts_measured():
                     "its Docker containers (docker stats), sampled every 2 s")   # as before 0174
     assert "no docker" in vol.PeakMemory.describe(True, False, 2)
     assert "Docker containers only" in vol.PeakMemory.describe(False, True, 2)
+
+
+# --- the machine record and solve_s (task 0175) ---------------------------------------
+
+mach = _load("machine", "validation/tools/machine.py")
+RECORD = {"os": "Windows 11 10.0.26100", "arch": "AMD64",
+          "cpu": "Intel(R) Core(TM) Ultra 7 265HX", "logical_cpus": 20, "memory_gb": 68.4,
+          "engine": {"cpus": 20, "memory_gb": 33.3, "name": "Docker Desktop",
+                     "version": "28.1.1"},
+          "scheduler": None}
+
+
+def _no_probes(monkeypatch):
+    """Every probe fails: no /proc, no programs, no platform answers."""
+    def fail(*a, **k):
+        raise OSError("no")
+    monkeypatch.setattr(mach.Path, "read_text", fail)
+    monkeypatch.setattr(mach.subprocess, "run", fail)
+    monkeypatch.setattr(mach.os, "cpu_count", lambda: None)
+    for name in ("system", "release", "version", "machine"):
+        monkeypatch.setattr(mach.platform, name, lambda: "")
+    for name in ("SLURM_JOB_NUM_NODES", "SLURM_NTASKS"):
+        monkeypatch.delenv(name, raising=False)
+
+
+@pytest.mark.parametrize("platform_name", ["linux", "darwin", "win32", "sunos5"])
+def test_machine_with_every_probe_absent_is_nulls(monkeypatch, platform_name):
+    _no_probes(monkeypatch)
+    monkeypatch.setattr(mach.sys, "platform", platform_name)
+    if platform_name == "win32":                          # no winreg/windll off Windows
+        monkeypatch.setitem(sys.modules, "winreg", None)
+    rec = mach.machine("docker:opencfd/openfoam-default:2406")
+    assert tuple(rec) == mach.FIELDS
+    assert all(v is None for v in rec.values()), rec
+
+
+def test_machine_keys_are_the_allow_list_and_the_schema_s():
+    rec = mach.machine("path")
+    assert tuple(rec) == mach.FIELDS
+    item = json.loads(vol.SCHEMA.read_text(encoding="utf-8"))[
+        "properties"]["run"]["properties"]["machine"]["items"]
+    assert set(item["properties"]) == set(item["required"]) == set(mach.FIELDS)
+    assert set(item["properties"]["engine"]["properties"]) == set(mach.ENGINE_FIELDS)
+    assert rec["engine"] is None                          # not a docker: runner
+
+
+def test_a_fake_docker_info_gives_the_engine(monkeypatch):
+    seen = []
+
+    def run(argv, **kw):
+        seen.append(argv)
+        out = json.dumps({"NCPU": 20, "MemTotal": 33_300_000_000, "Name": "my-laptop",
+                          "OperatingSystem": "Docker Desktop", "ServerVersion": "28.1.1"})
+        return subprocess.CompletedProcess(argv, 0, out, "")
+    monkeypatch.setattr(mach.subprocess, "run", run)
+    monkeypatch.setattr(of.shutil, "which", lambda name, path=None: f"/fake/bin/{name}")
+    eng = mach.engine("docker:opencfd/openfoam-default:2406")
+    assert eng == {"cpus": 20, "memory_gb": 33.3, "name": "Docker Desktop", "version": "28.1.1"}
+    assert seen[0][0] == "/fake/bin/docker"               # started the PATH-safe way
+    assert "my-laptop" not in json.dumps(eng)             # the host name stays out
+    assert mach.engine("path") is None
+
+
+def test_the_slurm_allocation_is_read(monkeypatch):
+    monkeypatch.setenv("SLURM_JOB_NUM_NODES", "2")
+    monkeypatch.setenv("SLURM_NTASKS", "64")
+    assert mach.scheduler() == {"nodes": 2, "tasks": 64}
+    monkeypatch.delenv("SLURM_JOB_NUM_NODES")
+    monkeypatch.delenv("SLURM_NTASKS")
+    assert mach.scheduler() is None
+
+
+def test_the_short_form_for_the_credit():
+    assert mach.short(RECORD) == ("Intel(R) Core(TM) Ultra 7 265HX, 20 CPUs, 68.4 GB; "
+                                  "Docker Desktop VM 20 CPUs, 33.3 GB; Windows 11")
+    linux = {**RECORD, "os": "Linux 6.8.0", "memory_gb": 16.5, "logical_cpus": 8,
+             "engine": {"cpus": 8, "memory_gb": 16.5, "name": "Ubuntu", "version": "29"}}
+    assert mach.short(linux).endswith("8 CPUs, 16.5 GB; Linux 6.8.0")   # no VM: the host's
+    assert mach.short(dict.fromkeys(mach.FIELDS)) == "an unrecorded machine"
+
+
+class _Machine:
+    """``machine_module()`` with a fixed record per start."""
+    def __init__(self, *records):
+        self.records = list(records)
+        self.short = mach.short
+
+    def machine(self, runner):
+        return self.records.pop(0)
+
+
+def test_run_keeps_each_distinct_machine_and_collect_writes_them(capsys, tmp_path, head,
+                                                               monkeypatch):
+    drv = _Driver(head)
+    drv.run = lambda level, d, n: None
+    drv.solve_s = lambda level, d: 4190.5
+    monkeypatch.setattr(vol, "driver", lambda case: drv)
+    other = {**RECORD, "cpu": "AMD EPYC 7763", "engine": None,
+             "scheduler": {"nodes": 1, "tasks": 64}}
+    starts = _Machine(RECORD, RECORD, other)              # resumed twice; once elsewhere
+    monkeypatch.setattr(vol, "machine_module", lambda: starts)
+    d = tmp_path / "run"
+    assert vol.main(["prepare", "helical_pipe", LEVEL, "--dir", str(d)]) == 0
+    for _ in range(3):
+        assert vol.main(["run", str(d)]) == 0
+    state = json.loads((d / vol.STATE).read_text(encoding="utf-8"))
+    assert state["machine"] == [RECORD, other]
+    monkeypatch.setattr(vol, "machine_module", lambda: _Machine())
+    contrib, _ = _collected(capsys, tmp_path, d)
+    assert contrib["run"]["machine"] == [RECORD, other]
+    assert contrib["run"]["solve_s"] == 4190.5 and contrib["run"]["wall_s"] != 4190.5
+
+
+def test_collect_no_machine_writes_no_record(capsys, tmp_path, head, monkeypatch):
+    monkeypatch.setattr(vol, "driver", lambda case: _Driver(head))
+    d = tmp_path / "run"
+    assert vol.main(["prepare", "helical_pipe", LEVEL, "--dir", str(d)]) == 0
+    state = json.loads((d / vol.STATE).read_text(encoding="utf-8"))
+    state.update(runs=1, wall_s=60.0, machine=[RECORD])
+    (d / vol.STATE).write_text(json.dumps(state), encoding="utf-8")
+    monkeypatch.setattr(vol, "machine_module", lambda: _Machine())
+    code = vol.main(["collect", str(d), "--out", str(tmp_path), "--delete", "--no-machine"])
+    assert code == 0
+    assert "not recorded (--no-machine)" in capsys.readouterr().out
+    contrib = json.loads((tmp_path / f"helical_pipe-{LEVEL}.contrib.json").read_text(
+        encoding="utf-8"))
+    assert "machine" not in contrib["run"] and contrib["run"]["solve_s"] is None
+
+
+def test_an_old_format_contribution_passes_check_with_a_note(tmp_path, stored_copy):
+    ok, lines = _check(tmp_path, _contribution(stored_copy), stored_copy)
+    assert ok, lines
+    assert any(line.startswith("note: no machine record") for line in lines)
+
+
+def test_check_merges_the_record_and_solve_s(tmp_path, stored_copy):
+    contrib = _contribution(stored_copy)
+    contrib["run"].update(machine=[RECORD], solve_s=4190.5)
+    ok, lines = _check(tmp_path, contrib, stored_copy, merge=True)
+    assert ok, lines
+    assert not any("no machine record" in line for line in lines)
+    given = next(lv for lv in json.loads(stored_copy.read_text(encoding="utf-8"))["levels"]
+                 if lv["name"] == LEVEL)["environment"]["contributed"]
+    assert given["machine_record"] == [RECORD] and given["solve_s"] == 4190.5
+
+
+@pytest.mark.parametrize("where, extra", [
+    ((), {"hostname": "my-laptop"}),
+    (("engine",), {"id": "ABCD:1234"}),
+    ((), {"cpu": "x" * 201}),
+])
+def test_the_schema_rejects_a_field_off_the_allow_list(tmp_path, stored_copy, where, extra):
+    contrib = _contribution(stored_copy)
+    rec = copy.deepcopy(RECORD)
+    target = rec
+    for key in where:
+        target = target[key]
+    target.update(extra)
+    contrib["run"]["machine"] = [rec]
+    ok, lines = _check(tmp_path, contrib, stored_copy)
+    assert not ok and lines[0].startswith("rejected: the file doesn't match"), lines
+
+
+def test_helical_solve_s_sums_each_chunk_s_last_clock(tmp_path):
+    helical = _load("helical_run", "validation/helical_pipe/run.py")
+    case = tmp_path / "case"
+    case.mkdir()
+
+    def chunk(*clocks):
+        return "Exec   : simpleFoam -parallel\n" + "".join(
+            f"Time = {i}\nExecutionTime = 1 s  ClockTime = {c} s\n" for i, c in enumerate(clocks))
+    (case / "log.simpleFoam.all").write_text(chunk(10, 100) + chunk(5, 200),
+                                             encoding="utf-8")
+    (case / "log.simpleFoam.stopped").write_text(chunk(7, 30), encoding="utf-8")
+    (tmp_path / "source.json").write_text(json.dumps({"solve_s": 1000.0}), encoding="utf-8")
+    assert helical.solve_s("re3000_n24", tmp_path) == 100 + 200 + 30 + 1000
+    (case / "log.simpleFoam.all").unlink()
+    (case / "log.simpleFoam.stopped").unlink()
+    (tmp_path / "source.json").unlink()
+    assert helical.solve_s("re3000_n24", tmp_path) is None

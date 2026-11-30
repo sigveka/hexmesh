@@ -105,6 +105,18 @@ def _req_hours(req: dict) -> str:
     return ("~" if req.get("basis") == "estimated" else "") + _hours(req["value"])
 
 
+def _machine_credit(given: dict | None) -> str | None:
+    """A contributed level's machine for its credit: the contributor's
+    label (``--machine``), else the short form of the first recorded
+    machine (task 0175), else ``None``."""
+    if not given:
+        return None
+    if given.get("machine"):
+        return given["machine"]
+    records = given.get("machine_record") or []
+    return vol.machine_module().short(records[0]) if records else None
+
+
 def levels(name: str, path: Path) -> list[dict]:
     """Every level of a case, with where it runs: ``{name, cells, state,
     by, date, hours, basis, offered}``.  ``state`` is ``here`` (run and
@@ -120,7 +132,8 @@ def levels(name: str, path: Path) -> list[dict]:
         out_.append({"name": lname, "cells": lv.get("cells") if isinstance(lv.get("cells"), int)
                      else None,
                      "state": "contributed" if given else "here",
-                     "by": (given or {}).get("name"), "date": env.get("date"),
+                     "by": (given or {}).get("name"), "on": _machine_credit(given),
+                     "date": env.get("date"),
                      "hours": wall / 3600 if isinstance(wall, (int, float)) else None,
                      "basis": "measured" if isinstance(wall, (int, float)) else None,
                      "offered": False})
@@ -129,7 +142,8 @@ def levels(name: str, path: Path) -> list[dict]:
     for lname, lv in (card or {}).get("levels", {}).items():
         req = lv["requirements"]
         row = {"name": lname, "cells": req.get("cells", {}).get("value"),
-               "state": "try-out" if lv.get("try") else "open", "by": None, "date": None,
+               "state": "try-out" if lv.get("try") else "open", "by": None, "on": None,
+               "date": None,
                "hours": req["wall_time"]["value"], "basis": req["wall_time"]["basis"],
                "offered": True, "requirements": req}
         if lname in seen:                                   # stored and still offered
@@ -184,7 +198,8 @@ def _size(req: dict) -> str:
 def _state_word(r: dict) -> str:
     if r["state"] == "contributed":
         return f"contributed by {r['by'] or 'a volunteer'}" + (
-            f" ({str(r['date'])[:10]})" if r["date"] else "")
+            f" ({str(r['date'])[:10]})" if r["date"] else "") + (
+            f", on {r['on']}" if r.get("on") else "")
     return {"here": "run here", "try-out": "try-out", "open": "open to volunteers"}[r["state"]]
 
 
@@ -571,7 +586,8 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
         vol.cmd_run(ns(dir=d, extra=[], np=n_proc))
         _stage(3, 4, "collect: the contribution file")
         vol.cmd_collect(ns(dir=d, extra=[], name=args.name, machine=args.machine,
-                           out=Path.cwd(), delete=not args.keep, keep=args.keep))
+                           no_machine=args.no_machine, out=Path.cwd(),
+                           delete=not args.keep, keep=args.keep))
         _stage(4, 4, "check: as the maintainers will")
         ok, lines = vol.check(contrib)
     trial = vol.is_try(args.case, level)
@@ -660,7 +676,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--contribute", action="store_true",
                    help="for a level open to volunteers: say where to send the file")
     p.add_argument("--name", help="your name, for the credit")
-    p.add_argument("--machine", help="the machine, e.g. 'cluster X, 2x EPYC 7763'")
+    p.add_argument("--machine", help="a label for the machine in the credit, e.g. "
+                   "'cluster X, 2x EPYC 7763'")
+    p.add_argument("--no-machine", action="store_true",
+                   help="leave out the machine record (OS, CPU model and count, memory, the "
+                        "Docker engine's CPUs and memory, the Slurm allocation)")
     p = add("check", "Check a contribution file, as the maintainers will.",
             "check poiseuille-try_np2.contrib.json")
     p.add_argument("file", help="the .contrib.json that run wrote")
