@@ -700,65 +700,24 @@ class Tee:
                                     limit={"min": 1})
 
     def layout(self, frames: list[Frame], spec: PipeSpec) -> BlockLayout:
+        """The tee's blocks (DESIGN §7.1: the continuous ring layer):
+        a duct tap's template, the equal tee's cube, or the general
+        layout, in declaration order, which fixes the curve numbering:
+        the port faces, the stations Sa and Sd with their saddle arcs
+        (:meth:`_lay_stations`), the main's wall edges
+        (:meth:`_lay_main_edges`), the branch's turning station Z
+        (:meth:`_lay_turning_station`), the blocks (:meth:`_lay_blocks`),
+        and the walls on the offset cylinders.  Declared in the rolled
+        frame; ``fill()`` binds the main ports' faces (built in the
+        unrolled one) with the corner shift between them."""
         tpl = self._template(spec)
         if tpl is not None:
             return tpl.layout(frames, spec)
         if self._is_equal(spec):
             return CubeTee(self).layout(frames, spec)
-        # Declared in the rolled frame; fill() binds the main ports' faces
-        # (built in the unrolled one) with the corner shift between them.
         A, B, E = rolled(frames[0], self.roll), rolled(frames[1], self.roll), frames[2]
-        R, r = circle_radius(spec.core_shape), self._branch_r
-        bspec = branch_spec(spec, r)
-        o, ex, ey, ez = self._origin_basis(frames[0])
-        ob, d, u = self._branch_axes(frames[0])
-        ca, sa = lean(self.angle)
-        hy = self._hy()                              # the offset, along ey
-        names = spec.layer_names
-        levels = range(1, len(names) + 1)            # wall and shell boundaries
-        Ts = thicknesses(spec)
-        Rl = {l: R + Ts[l - 1] for l in levels}      # main radius at level l
-        rl = {l: r + Ts[l - 1] for l in levels}      # branch radius at level l
-
-        def P(x, y, z):
-            return o + x * ex + y * ey + z * ez
-
-        t = r / math.sqrt(2)                 # saddle corner offset (wall)
-        # branch inner-square corner offset: the saddle offset scaled to the
-        # inner square (oh.inner_half_side(r), in this order bit-identical)
-        ci = oh.inner_radius(t)
-        si = oh.inner_half_side(R)           # main inner-square corner offset
-        zq = si                              # junction core top height
-        xc = 0.0 if ca == 0.0 else zq * ca / sa   # the branch axis at that height
-        z1 = turning_height(R, r, Ts[-1], self.angle)   # turning station, along d
-
-        def station_y(sy, l):
-            """y and height of station level l's top corner on side *sy*:
-            the saddle at a branch diagonal, about the offset axis."""
-            tl, Rk = rl[l] / math.sqrt(2), Rl[l]
-            y = hy + sy * tl
-            return y, math.sqrt(Rk * Rk - y * y)
-
-        def station_x(sx, sy, l):
-            """x of station level l's top corner on side *sy*: the saddle at
-            its branch diagonal (φ = ±π/4 downstream, ±3π/4 upstream).  The
-            two sides differ for an offset lateral (task 0061)."""
-            tl = rl[l] / math.sqrt(2)
-            if ca == 0.0:
-                return sx * tl
-            zs = station_y(sy, l)[1]
-            return (zs + sx * tl * ca) / sa * ca + sx * tl * sa
-
-        # Main wall edges between two points at one radius: on the cylinder.
-        def on_cylinder(p0, p1, Rk):
-            (x0, y0, z0), (x1, y1, z1_) = (np.linalg.solve(
-                np.column_stack([ex, ey, ez]), p - o) for p in (p0, p1))
-            a0, a1 = math.atan2(z0, y0), math.atan2(z1_, y1)
-            s = np.linspace(0, 1, _SAMPLES + 2)[1:-1]
-            return Spline(tuple(tuple(P(x0 + (x1 - x0) * u,
-                                        Rk * math.cos(a0 + (a1 - a0) * u),
-                                        Rk * math.sin(a0 + (a1 - a0) * u))) for u in s))
-
+        g = _TeeGeometry.of(self, frames[0], spec)
+        bspec = branch_spec(spec, g.r)
         lay = BlockLayout()
         face_vertices(lay, "A", A, spec)
         face_vertices(lay, "B", B, spec)
@@ -766,112 +725,12 @@ class Tee:
             face_vertices(lay, "E", E, self._branch_port_spec(spec), own_grading=True)
         else:
             face_vertices(lay, "E", E, bspec)
-
-        # Stations Sa (approach end) and Sd (departure end); level l at the x
-        # of its top corners, which sit on the offset saddle at the branch
-        # diagonals (±(r + T_l)/√2 for a tee; asymmetric for a lateral).  An
-        # offset (task 0061) moves the top corners and the core's top with
-        # the branch axis, the core's bottom by _BOTTOM_SHIFT of it; the
-        # wall's bottom corners stay, so the main's side rings take the
-        # asymmetry (one wider, one narrower).  Each side keeps its
-        # own x: an offset lateral's two diagonals meet the main at different
-        # x, and the station's bottom arc then runs on the cylinder between.
-        # Corner order follows the main frame: 0 (−y,+z) 1 (+y,+z) 2 (+y,−z) 3 (−y,−z).
-        for name, sx in (("Sa", -1.0), ("Sd", 1.0)):
-            x0 = xc + sx * ci
-            lay.vertex((name, 0, 0), P(x0, hy - ci, zq))
-            lay.vertex((name, 0, 1), P(x0, hy + ci, zq))
-            lay.vertex((name, 0, 2), P(x0, _BOTTOM_SHIFT * hy + si, -si))
-            lay.vertex((name, 0, 3), P(x0, _BOTTOM_SHIFT * hy - si, -si))
-            for l in levels:
-                Rk = Rl[l]
-                (ym, zm), (yp, zp) = station_y(-1.0, l), station_y(1.0, l)
-                xm, xp = station_x(sx, -1.0, l), station_x(sx, 1.0, l)
-                lay.vertex((name, l, 0), P(xm, ym, zm))
-                lay.vertex((name, l, 1), P(xp, yp, zp))
-                lay.vertex((name, l, 2), P(xp, +Rk / math.sqrt(2), -Rk / math.sqrt(2)))
-                lay.vertex((name, l, 3), P(xm, -Rk / math.sqrt(2), -Rk / math.sqrt(2)))
-                lay.edge((name, l, 1), (name, l, 2), ArcAbout(tuple(P(xp, 0, 0))))
-                lay.edge((name, l, 2), (name, l, 3), ArcAbout(tuple(P(xp, 0, 0))) if xm == xp
-                         else on_cylinder(lay.coords[(name, l, 2)], lay.coords[(name, l, 3)], Rk))
-                lay.edge((name, l, 3), (name, l, 0), ArcAbout(tuple(P(xm, 0, 0))))
-
-        # Saddle arcs: exact cylinder–cylinder intersection, branch angle φ.
-        def saddle(l, phi0, phi1):
-            Rk, rk = Rl[l], rl[l]
-            phis = np.linspace(phi0, phi1, _SAMPLES + 2)[1:-1]
-            return Spline(tuple(tuple(P(*saddle_point(Rk, rk, ca, sa, f, hy))) for f in phis))
-        q = math.pi / 4
-        for l in levels:
-            lay.edge(("Sa", l, 0), ("Sa", l, 1), saddle(l, 5 * q, 3 * q))   # through −x tip
-            lay.edge(("Sd", l, 0), ("Sd", l, 1), saddle(l, -q, q))          # through +x tip
-            lay.edge(("Sa", l, 1), ("Sd", l, 1), saddle(l, 3 * q, q))       # through +y side
-            lay.edge(("Sa", l, 0), ("Sd", l, 0), saddle(l, 5 * q, 7 * q))   # through −y side
-
-        # Main wall edges from the ports to the stations: on the cylinder.
-        for port, st in (("A", "Sa"), ("B", "Sd")):
-            for k in range(4):
-                lay.edge((port, 0, k), (st, 0, k), divisions=self.n_run)
-                for l in levels:
-                    pa, ps = lay.coords[(port, l, k)], lay.coords[(st, l, k)]
-                    geom = on_cylinder(pa, ps, Rl[l]) if k in (0, 1) else None
-                    lay.edge((port, l, k), (st, l, k), geom, divisions=self.n_run)
-
-        # Branch turning station Z (internal) at z1 along the branch axis;
-        # frame as port E.
-        Z = Frame(ob + z1 * d, d, u)
-        face_vertices(lay, "Z", Z, bspec, port=False)
-        for l in levels:
-            for k in range(4):
-                lay.edge(("Z", l, k), ("Z", l, (k + 1) % 4), ArcAbout(tuple(Z.position)))
-        # Branch corners k (frame: 0 (+x,+y) 1 (+x,−y) 2 (−x,−y) 3 (−x,+y)) meet:
-        q_of = [("Sd", 0, 1), ("Sd", 0, 0), ("Sa", 0, 0), ("Sa", 0, 1)]
-
-        def s_of(l):            # station top corners at level l, in branch order
-            return [("Sd", l, 1), ("Sd", l, 0), ("Sa", l, 0), ("Sa", l, 1)]
-        for k in range(4):
-            lay.edge(q_of[k], ("Z", 0, k), divisions=self.n_turn)
-            for l in levels:
-                lay.edge(s_of(l)[k], ("Z", l, k), divisions=self.n_turn)
-            for lvl in (0, *levels):
-                lay.edge(("Z", lvl, k), ("E", lvl, k), divisions=self.n_branch)
-
-        fluid = names[0]
-        at_sa = lambda l, k: ("Sa", l, k)
-        at_sd = lambda l, k: ("Sd", l, k)
-
-        # Approach and departure slabs: port patch → station patch.
-        for port, st in (("A", "Sa"), ("B", "Sd")):
-            for material, cyc in face_patches(port, spec):
-                lay.block(list(cyc) + [(st, l, k) for (_, l, k) in cyc], material)
-
-        # Junction: core C, rings one per layer (between levels l − 1 and l),
-        # branch core, turn blocks per layer.  Block order fixes the curve
-        # order, so a single-layer tee keeps its node numbering.
-        lay.block([at_sa(0, 3), at_sd(0, 3), at_sd(0, 2), at_sa(0, 2),
-                   at_sa(0, 0), at_sd(0, 0), at_sd(0, 1), at_sa(0, 1)], fluid)            # C
-        for l, material in zip(levels, names):
-            i = l - 1
-            lay.block([at_sa(i, 2), at_sd(i, 2), at_sd(l, 2), at_sa(l, 2),
-                       at_sa(i, 1), at_sd(i, 1), at_sd(l, 1), at_sa(l, 1)], material)    # S+
-            lay.block([at_sa(i, 3), at_sd(i, 3), at_sd(l, 3), at_sa(l, 3),
-                       at_sa(i, 0), at_sd(i, 0), at_sd(l, 0), at_sa(l, 0)], material)    # S−
-            lay.block([at_sa(i, 3), at_sd(i, 3), at_sd(i, 2), at_sa(i, 2),
-                       at_sa(l, 3), at_sd(l, 3), at_sd(l, 2), at_sa(l, 2)], material)    # Bb
-        lay.block(q_of + [("Z", 0, k) for k in range(4)], fluid)             # branch core
-        for l, material in zip(levels, names):
-            i = l - 1
-            inner = q_of if i == 0 else s_of(i)
-            for k in range(4):
-                j = (k + 1) % 4
-                lay.block([inner[k], inner[j], s_of(l)[j], s_of(l)[k],
-                           ("Z", i, k), ("Z", i, j), ("Z", l, j), ("Z", l, k)], material)
-
-        # Branch run Z → E.
-        for material, cyc in face_patches("E", bspec):
-            lay.block([("Z", l, k) for (_, l, k) in cyc] + list(cyc), material)
+        _lay_stations(lay, g)
+        _lay_main_edges(lay, g, self.n_run)
+        _lay_turning_station(lay, g, bspec, self)
+        _lay_blocks(lay, g, spec, bspec)
         # wall and shell boundaries on the offset cylinders (tasks 0051, 0052)
-        lay.walls = {l: tee_wall(o, ex, d, Rl[l], rl[l], ob) for l in levels}
+        lay.walls = {l: tee_wall(g.o, g.ex, g.d, g.Rl[l], g.rl[l], g.ob) for l in g.levels}
         # interior faces: Stretch B-spline fillings, as the wye's.  A free
         # plate is a different surface in each OCC version (7.6.3 / 7.8.1:
         # up to 1.5 % of the size), and the junction's quality moved with
@@ -980,3 +839,219 @@ class Tee:
         if tpl is not None:
             return tpl.predicted_nonorth(frames, spec)
         return predicted_angle(self, frames, spec, lambda: self.layout(frames, spec))
+
+
+# -- the general tee's layout, in steps (Tee.layout) ----------------------
+
+@dataclass(frozen=True)
+class _TeeGeometry:
+    """What the general tee's layout steps share: the junction frame
+    (origin *o*, main axis *ex*, *ey*, *ez*), the branch axis (*ob*, *d*,
+    *u*), the lean (*ca*, *sa*), the offset *hy* along *ey*, main and
+    branch radii per level (*Rl*, *rl*: wall and shell boundaries), and
+    the core's corner offsets: *ci* the branch's inner square, *si* the
+    main's, *zq* the core's top, *xc* the branch axis there, *z1* the
+    turning station along *d*."""
+
+    o: np.ndarray
+    ex: np.ndarray
+    ey: np.ndarray
+    ez: np.ndarray
+    ob: np.ndarray
+    d: np.ndarray
+    u: np.ndarray
+    ca: float
+    sa: float
+    hy: float
+    r: float
+    levels: range
+    Rl: dict
+    rl: dict
+    ci: float
+    si: float
+    zq: float
+    xc: float
+    z1: float
+
+    @classmethod
+    def of(cls, tee: "Tee", inlet: Frame, spec: PipeSpec) -> "_TeeGeometry":
+        R, r = circle_radius(spec.core_shape), tee._branch_r
+        o, ex, ey, ez = tee._origin_basis(inlet)
+        ob, d, u = tee._branch_axes(inlet)
+        ca, sa = lean(tee.angle)
+        levels = range(1, len(spec.layer_names) + 1)     # wall and shell boundaries
+        Ts = thicknesses(spec)
+        t = r / math.sqrt(2)                 # saddle corner offset (wall)
+        # branch inner-square corner offset: the saddle offset scaled to the
+        # inner square (oh.inner_half_side(r), in this order bit-identical)
+        ci = oh.inner_radius(t)
+        si = oh.inner_half_side(R)           # main inner-square corner offset
+        zq = si                              # junction core top height
+        return cls(o=o, ex=ex, ey=ey, ez=ez, ob=ob, d=d, u=u, ca=ca, sa=sa, hy=tee._hy(), r=r,
+                   levels=levels,
+                   Rl={l: R + Ts[l - 1] for l in levels},     # main radius at level l
+                   rl={l: r + Ts[l - 1] for l in levels},     # branch radius at level l
+                   ci=ci, si=si, zq=zq,
+                   xc=0.0 if ca == 0.0 else zq * ca / sa,     # the branch axis at that height
+                   z1=turning_height(R, r, Ts[-1], tee.angle))
+
+    def P(self, x, y, z):
+        """The point at junction coordinates (*x*, *y*, *z*)."""
+        return self.o + x * self.ex + y * self.ey + z * self.ez
+
+    def station_y(self, sy, l):
+        """y and height of station level l's top corner on side *sy*:
+        the saddle at a branch diagonal, about the offset axis."""
+        tl, Rk = self.rl[l] / math.sqrt(2), self.Rl[l]
+        y = self.hy + sy * tl
+        return y, math.sqrt(Rk * Rk - y * y)
+
+    def station_x(self, sx, sy, l):
+        """x of station level l's top corner on side *sy*: the saddle at
+        its branch diagonal (φ = ±π/4 downstream, ±3π/4 upstream).  The
+        two sides differ for an offset lateral (task 0061)."""
+        tl = self.rl[l] / math.sqrt(2)
+        if self.ca == 0.0:
+            return sx * tl
+        zs = self.station_y(sy, l)[1]
+        return (zs + sx * tl * self.ca) / self.sa * self.ca + sx * tl * self.sa
+
+    def on_cylinder(self, p0, p1, Rk):
+        """A main wall edge between two points at radius *Rk*: on the
+        cylinder."""
+        (x0, y0, z0), (x1, y1, z1_) = (np.linalg.solve(
+            np.column_stack([self.ex, self.ey, self.ez]), p - self.o) for p in (p0, p1))
+        a0, a1 = math.atan2(z0, y0), math.atan2(z1_, y1)
+        s = np.linspace(0, 1, _SAMPLES + 2)[1:-1]
+        return Spline(tuple(tuple(self.P(x0 + (x1 - x0) * u,
+                                         Rk * math.cos(a0 + (a1 - a0) * u),
+                                         Rk * math.sin(a0 + (a1 - a0) * u))) for u in s))
+
+    def saddle(self, l, phi0, phi1):
+        """Saddle arc at level *l*: the exact cylinder–cylinder
+        intersection (RESEARCH §3.1), branch angle φ from *phi0* to
+        *phi1*."""
+        Rk, rk = self.Rl[l], self.rl[l]
+        phis = np.linspace(phi0, phi1, _SAMPLES + 2)[1:-1]
+        return Spline(tuple(tuple(self.P(*saddle_point(Rk, rk, self.ca, self.sa, f, self.hy)))
+                            for f in phis))
+
+
+def _lay_stations(lay: BlockLayout, g: _TeeGeometry) -> None:
+    """Stations Sa (approach end) and Sd (departure end), and the saddle
+    arcs between their top corners.
+
+    Level l sits at the x of its top corners, on the offset saddle at the
+    branch diagonals (±(r + T_l)/√2 for a tee; asymmetric for a lateral).
+    An offset (task 0061) moves the top corners and the core's top with
+    the branch axis, the core's bottom by ``_BOTTOM_SHIFT`` of it; the
+    wall's bottom corners stay, so the main's side rings take the
+    asymmetry (one wider, one narrower).  Each side keeps its own x: an
+    offset lateral's two diagonals meet the main at different x, and the
+    station's bottom arc then runs on the cylinder between.  Corner order
+    follows the main frame: 0 (−y,+z) 1 (+y,+z) 2 (+y,−z) 3 (−y,−z)."""
+    P, hy, ci, si = g.P, g.hy, g.ci, g.si
+    for name, sx in (("Sa", -1.0), ("Sd", 1.0)):
+        x0 = g.xc + sx * ci
+        lay.vertex((name, 0, 0), P(x0, hy - ci, g.zq))
+        lay.vertex((name, 0, 1), P(x0, hy + ci, g.zq))
+        lay.vertex((name, 0, 2), P(x0, _BOTTOM_SHIFT * hy + si, -si))
+        lay.vertex((name, 0, 3), P(x0, _BOTTOM_SHIFT * hy - si, -si))
+        for l in g.levels:
+            Rk = g.Rl[l]
+            (ym, zm), (yp, zp) = g.station_y(-1.0, l), g.station_y(1.0, l)
+            xm, xp = g.station_x(sx, -1.0, l), g.station_x(sx, 1.0, l)
+            lay.vertex((name, l, 0), P(xm, ym, zm))
+            lay.vertex((name, l, 1), P(xp, yp, zp))
+            lay.vertex((name, l, 2), P(xp, +Rk / math.sqrt(2), -Rk / math.sqrt(2)))
+            lay.vertex((name, l, 3), P(xm, -Rk / math.sqrt(2), -Rk / math.sqrt(2)))
+            lay.edge((name, l, 1), (name, l, 2), ArcAbout(tuple(P(xp, 0, 0))))
+            lay.edge((name, l, 2), (name, l, 3), ArcAbout(tuple(P(xp, 0, 0))) if xm == xp
+                     else g.on_cylinder(lay.coords[(name, l, 2)], lay.coords[(name, l, 3)], Rk))
+            lay.edge((name, l, 3), (name, l, 0), ArcAbout(tuple(P(xm, 0, 0))))
+    q = math.pi / 4
+    for l in g.levels:
+        lay.edge(("Sa", l, 0), ("Sa", l, 1), g.saddle(l, 5 * q, 3 * q))   # through −x tip
+        lay.edge(("Sd", l, 0), ("Sd", l, 1), g.saddle(l, -q, q))          # through +x tip
+        lay.edge(("Sa", l, 1), ("Sd", l, 1), g.saddle(l, 3 * q, q))       # through +y side
+        lay.edge(("Sa", l, 0), ("Sd", l, 0), g.saddle(l, 5 * q, 7 * q))   # through −y side
+
+
+def _lay_main_edges(lay: BlockLayout, g: _TeeGeometry, n_run: int) -> None:
+    """The main's edges from the ports A and B to the stations, *n_run*
+    divisions; the top two corners' on the cylinder at each level."""
+    for port, st in (("A", "Sa"), ("B", "Sd")):
+        for k in range(4):
+            lay.edge((port, 0, k), (st, 0, k), divisions=n_run)
+            for l in g.levels:
+                pa, ps = lay.coords[(port, l, k)], lay.coords[(st, l, k)]
+                geom = g.on_cylinder(pa, ps, g.Rl[l]) if k in (0, 1) else None
+                lay.edge((port, l, k), (st, l, k), geom, divisions=n_run)
+
+
+#: the branch's corners k (frame: 0 (+x,+y) 1 (+x,−y) 2 (−x,−y) 3 (−x,+y))
+#: at the junction core's top, and at level l of the stations
+_TEE_CORE_TOP = [("Sd", 0, 1), ("Sd", 0, 0), ("Sa", 0, 0), ("Sa", 0, 1)]
+
+
+def _tee_station_tops(l: int) -> list:
+    """The stations' top corners at level *l*, in the branch's corner order."""
+    return [("Sd", l, 1), ("Sd", l, 0), ("Sa", l, 0), ("Sa", l, 1)]
+
+
+def _lay_turning_station(lay: BlockLayout, g: _TeeGeometry, bspec: PipeSpec,
+                         tee: "Tee") -> None:
+    """The branch's turning station Z, internal, at ``z1`` along the
+    branch axis (framed as port E), and its edges: to the stations' top
+    corners (*n_turn* divisions) and on to E (*n_branch*)."""
+    Z = Frame(g.ob + g.z1 * g.d, g.d, g.u)
+    face_vertices(lay, "Z", Z, bspec, port=False)
+    for l in g.levels:
+        for k in range(4):
+            lay.edge(("Z", l, k), ("Z", l, (k + 1) % 4), ArcAbout(tuple(Z.position)))
+    for k in range(4):
+        lay.edge(_TEE_CORE_TOP[k], ("Z", 0, k), divisions=tee.n_turn)
+        for l in g.levels:
+            lay.edge(_tee_station_tops(l)[k], ("Z", l, k), divisions=tee.n_turn)
+        for lvl in (0, *g.levels):
+            lay.edge(("Z", lvl, k), ("E", lvl, k), divisions=tee.n_branch)
+
+
+def _lay_blocks(lay: BlockLayout, g: _TeeGeometry, spec: PipeSpec, bspec: PipeSpec) -> None:
+    """The tee's blocks: approach and departure slabs (port patch to
+    station patch); the junction's core C and, per layer (between levels
+    l − 1 and l), its rings S+, S− and Bb; the branch core and the turn
+    blocks per layer; the branch run Z → E.  Block order fixes the curve
+    order, so a single-layer tee keeps its node numbering."""
+    names = spec.layer_names
+    fluid = names[0]
+
+    def at_sa(l, k):
+        return ("Sa", l, k)
+
+    def at_sd(l, k):
+        return ("Sd", l, k)
+
+    for port, st in (("A", "Sa"), ("B", "Sd")):
+        for material, cyc in face_patches(port, spec):
+            lay.block(list(cyc) + [(st, l, k) for (_, l, k) in cyc], material)
+    lay.block([at_sa(0, 3), at_sd(0, 3), at_sd(0, 2), at_sa(0, 2),
+               at_sa(0, 0), at_sd(0, 0), at_sd(0, 1), at_sa(0, 1)], fluid)            # C
+    for l, material in zip(g.levels, names):
+        i = l - 1
+        lay.block([at_sa(i, 2), at_sd(i, 2), at_sd(l, 2), at_sa(l, 2),
+                   at_sa(i, 1), at_sd(i, 1), at_sd(l, 1), at_sa(l, 1)], material)    # S+
+        lay.block([at_sa(i, 3), at_sd(i, 3), at_sd(l, 3), at_sa(l, 3),
+                   at_sa(i, 0), at_sd(i, 0), at_sd(l, 0), at_sa(l, 0)], material)    # S−
+        lay.block([at_sa(i, 3), at_sd(i, 3), at_sd(i, 2), at_sa(i, 2),
+                   at_sa(l, 3), at_sd(l, 3), at_sd(l, 2), at_sa(l, 2)], material)    # Bb
+    lay.block(_TEE_CORE_TOP + [("Z", 0, k) for k in range(4)], fluid)             # branch core
+    for l, material in zip(g.levels, names):
+        i = l - 1
+        inner = _TEE_CORE_TOP if i == 0 else _tee_station_tops(i)
+        for k in range(4):
+            j = (k + 1) % 4
+            lay.block([inner[k], inner[j], _tee_station_tops(l)[j], _tee_station_tops(l)[k],
+                       ("Z", i, k), ("Z", i, j), ("Z", l, j), ("Z", l, k)], material)
+    for material, cyc in face_patches("E", bspec):                # the branch run Z → E
+        lay.block([("Z", l, k) for (_, l, k) in cyc] + list(cyc), material)
