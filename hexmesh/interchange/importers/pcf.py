@@ -683,8 +683,9 @@ def _inline_kind(rtype: str, attrs: dict, warned: set[str]) -> str:
         if np.linalg.norm(u) > 1e-12 and np.linalg.norm(v) > 1e-12 \
                 and _angle(u, v) > INLINE_ANGLE_TOL:
             return "angled"
-    sizes = [e[3] if len(e) > 3 else None for e in attrs["END-POINT"]]
-    kind = "reducer" if None not in sizes and not math.isclose(*sizes) else "fitting"
+    s0, s1 = (e[3] if len(e) > 3 else None for e in attrs["END-POINT"])
+    kind = "reducer" if s0 is not None and s1 is not None and not math.isclose(s0, s1) \
+        else "fitting"
     if rtype not in warned:
         warned.add(rtype)
         what = "a reducer" if kind == "reducer" else "an inline straight"
@@ -860,16 +861,17 @@ def _bend_radius_attr(value: str, bore: float, coord_scale: float) -> float | No
 def _stated(c: ComponentSpec, coord_scale: float) -> dict:
     """An elbow's ``ANGLE`` (hundredths of a degree) and ``BEND-RADIUS``,
     as ``Bend`` keywords; the builder cross-checks them."""
-    out = {"stated_names": {"geometry": "its END-POINTs and CENTRE-POINT"}}
+    names = {"geometry": "its END-POINTs and CENTRE-POINT"}
+    out: dict[str, object] = {"stated_names": names}
     m = _NUMBER.match(c.raw["ANGLE"].strip()) if "ANGLE" in c.raw else None
     if m:
         out["stated_angle"] = angle = float(m.group()) / 100.0
-        out["stated_names"]["angle"] = f"ANGLE {angle:g}°"
+        names["angle"] = f"ANGLE {angle:g}°"
     if "BEND-RADIUS" in c.raw:
         r = _bend_radius_attr(c.raw["BEND-RADIUS"], c.bore, coord_scale)
         if r is not None:
             out["stated_radius"] = r
-            out["stated_names"]["radius"] = f"BEND-RADIUS {c.raw['BEND-RADIUS']}"
+            names["radius"] = f"BEND-RADIUS {c.raw['BEND-RADIUS']}"
     return out
 
 

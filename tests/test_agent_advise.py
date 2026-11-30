@@ -474,3 +474,16 @@ def test_growth_solver_matches_the_spec():
     q = progression_for_first_cell(core_wall_span(0.025), 10, y)
     spec = PipeSpec(n_arc=12).core("fluid", radius=0.025, n_radial=10, first_cell=y)
     assert spec.to_dict()["core"]["radial_grading"] == pytest.approx(1 / q)
+
+
+def test_calibrate_error_crossing_zero_is_out_of_range():
+    """An error that changes sign at the finest level: Richardson calls the
+    levels converging, but the last levels' order is negative, so there is
+    no extrapolation (out of range), not a TypeError (task 0211's type
+    check found it)."""
+    conv = _calibrate._load("convergence", _calibrate.ROOT / "validation/tools/convergence.py")
+    rows = [{"k": k, "n": 4 * k, "level": lv, "errors": {"dp": e}}
+            for k, lv, e in ((1.0, "a", 0.4), (2.0, "b", 0.05), (4.0, "c", -0.12))]
+    out = _calibrate._classify(rows, conv, 0.01)
+    assert out["validated"] is False and out["out_of_range"] is True
+    assert "dp" in out["basis"] and out["nearest"]

@@ -65,6 +65,7 @@ from pathlib import Path, PurePath
 
 import numpy as np
 
+from ..errors import ReaderError
 from .definition import StudyError
 
 
@@ -530,21 +531,32 @@ def check_mesh(case: Path, region: str | None = None) -> dict:
     skewness and aspect ratio."""
     out = (foam(f"checkMesh -region {region}", case, f"log.checkMesh.{region}") if region
            else foam("checkMesh", case, "log.checkMesh"))
+    what = f"checkMesh in {case}"
     return {
         "mesh_ok": "Mesh OK." in out,
-        "cells_foam": int(re.search(r"cells:\s+(\d+)", out).group(1)),
+        "cells_foam": int(_search(r"cells:\s+(\d+)", out, what).group(1)),
         "max_non_orthogonality": float(
-            re.search(r"non-orthogonality Max: ([\d.e+-]+)", out).group(1)),
-        "max_skewness": float(re.search(r"Max skewness = ([\d.e+-]+)", out).group(1)),
-        "max_aspect_ratio": float(re.search(r"Max aspect ratio = ([\d.e+-]+)", out).group(1)),
+            _search(r"non-orthogonality Max: ([\d.e+-]+)", out, what).group(1)),
+        "max_skewness": float(_search(r"Max skewness = ([\d.e+-]+)", out, what).group(1)),
+        "max_aspect_ratio": float(_search(r"Max aspect ratio = ([\d.e+-]+)", out, what).group(1)),
     }
 
 
 # --- readers ------------------------------------------------------------------
 
+def _search(pattern: str, text: str, what: str, pos: int = 0, flags: int = 0) -> re.Match:
+    """The first match of *pattern* in *text* from *pos*; a coded error
+    naming *what* when there is none (task 0211: an AttributeError)."""
+    m = re.compile(pattern, flags).search(text, pos)
+    if m is None:
+        raise ReaderError(f"{what}: can't parse it (no {pattern!r})",
+                          code="openfoam_output_unparsable", where={"source": {"file": what}})
+    return m
+
+
 def _list_body(text: str, start: int = 0) -> tuple[int, str]:
     """``N ( … )`` at or after *start*: (N, body between the parentheses)."""
-    m = re.compile(r"(\d+)\s*\(").search(text, start)
+    m = _search(r"(\d+)\s*\(", text, "an OpenFOAM list", start)
     n, i, depth = int(m.group(1)), m.end(), 1
     j = i
     while depth:
@@ -580,7 +592,7 @@ def read_zone(path: Path, name: str):
     text = _strip_header(path.read_text(encoding="utf-8"))
     # v1912 puts each name on its own line; v2406 opens the list on the
     # first one, "(planeA"
-    i = re.search(rf"^\(?{name}\s*\{{", text, re.M).end()
+    i = _search(rf"^\(?{name}\s*\{{", text, f"{path}: zone {name}", flags=re.M).end()
     _, body = _list_body(text, text.index("faceLabels", i))
     return np.array(body.split(), int)
 
@@ -596,10 +608,11 @@ def read_internal(path: Path, ncomp: int):
 def read_patch_faces(path: Path, patch: str):
     """Face labels of *patch*, from ``constant/polyMesh/boundary``."""
     text = _strip_header(path.read_text(encoding="utf-8"))
-    i = re.search(rf"^\s*{patch}\s*\{{", text, re.M).end()
+    what = f"{path}: patch {patch}"
+    i = _search(rf"^\s*{patch}\s*\{{", text, what, flags=re.M).end()
     body = text[i:text.index("}", i)]
-    n = int(re.search(r"nFaces\s+(\d+)", body).group(1))
-    start = int(re.search(r"startFace\s+(\d+)", body).group(1))
+    n = int(_search(r"nFaces\s+(\d+)", body, what).group(1))
+    start = int(_search(r"startFace\s+(\d+)", body, what).group(1))
     return np.arange(start, start + n)
 
 
@@ -607,9 +620,10 @@ def read_patch_values(path: Path, patch: str, n: int | None = None):
     """A patch's ``value`` list (scalars).  A ``uniform`` value is returned
     as *n* copies, or raises ``ValueError`` without *n*."""
     text = _strip_header(path.read_text(encoding="utf-8"))
-    i = re.search(rf"^\s*{patch}\s*\{{", text[text.index("boundaryField"):], re.M)
+    what = f"{path}: patch {patch}"
+    i = _search(rf"^\s*{patch}\s*\{{", text[text.index("boundaryField"):], what, flags=re.M)
     j = text.index("boundaryField") + i.end()
-    k = re.compile(r"(?<!\w)value\s").search(text, j).start()   # not valueFraction
+    k = _search(r"(?<!\w)value\s", text, what, j).start()   # not valueFraction
     words = text[k:].split(None, 3)
     if words[1] == "uniform":
         if n is None:
@@ -692,7 +706,7 @@ def substitute_case(case: Path, params: dict) -> list[str]:
         if "$" not in text:
             continue
         work = text.replace("$$", "\0")
-        lines = {}                                   # keyword → line numbers
+        lines: dict[str, set[int]] = {}              # keyword → line numbers
         for k in _KEYWORD.finditer(work):
             lines.setdefault(k.group(1), set()).add(work.count("\n", 0, k.start()))
         missing = []

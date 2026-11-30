@@ -37,6 +37,7 @@ import dataclasses
 import inspect
 import json
 import re
+from typing import Any
 
 from hexmesh import Drum, Nozzle, OnHead, OnShell, PipeSpec, Profile
 from hexmesh.assembly import intent, limits
@@ -51,7 +52,7 @@ _VECTOR = {"type": "array", "prefixItems": [_NUMBER] * 3, "minItems": 3, "maxIte
 
 #: field name → value schema, for fields a Python annotation can't
 #: describe (tuples and nested registries); the rest follow their type
-_VALUES = {
+_VALUES: dict[str, dict] = {
     # a circle's per-arc counts (task 0147): four now, a list so that one
     # count per outer corner can come later (decision 0041, note of 2026-11-13)
     "arcs": {"type": "array", "items": {"type": "integer", "minimum": 1},
@@ -158,7 +159,9 @@ def _dataclass(cls, *, tag: tuple[str, str] | None = None, title: str | None = N
         if f.name.startswith("_"):
             continue
         has = f.default is not dataclasses.MISSING or f.default_factory is not dataclasses.MISSING
-        props[f.name] = _field(f.name, dict(f.metadata), f.type, docs=docs,
+        # the annotation as written (the dataclasses use postponed annotations)
+        written = f.type if isinstance(f.type, str) else getattr(f.type, "__name__", str(f.type))
+        props[f.name] = _field(f.name, dict(f.metadata), written, docs=docs,
                                default=f.default if f.default is not dataclasses.MISSING
                                else dataclasses.MISSING)
         if not has:
@@ -262,7 +265,7 @@ def _equipment_defs() -> dict:
 
 def _assembly_defs() -> dict:
     index = {"type": "integer", "minimum": 0}
-    frame = {"type": "object", "title": "Frame", "description": "an interface's pose",
+    frame: dict[str, Any] = {"type": "object", "title": "Frame", "description": "an interface's pose",
              "properties": {k: {"$ref": "#/$defs/Vector3", "x-unit": u, "description": d}
                             for k, u, d in (("position", "length", "centre of the face"),
                                             ("normal", "1", "unit normal, along the flow"),

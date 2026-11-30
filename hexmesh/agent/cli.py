@@ -84,7 +84,7 @@ class _Failure(Exception):
         self.error = error
 
 
-def _read_json(path: str, what: str) -> dict:
+def _read_json(path: str | Path, what: str) -> dict:
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
@@ -418,9 +418,9 @@ def _render(args, result, color) -> out.Doc:
         doc.h("Resolution", 3)
         doc.bullets(f"`{k}` = {v:.4g}" if isinstance(v, float) else f"`{k}` = {v}"
                     for k, v in d.items() if v is not None)
-        cells = (result.get("totals") or {}).get("cells")
-        if cells is not None:
-            doc.p(f"Cells with this resolution: {cells:,}.".replace(",", " "))
+        total = (result.get("totals") or {}).get("cells")
+        if total is not None:
+            doc.p(f"Cells with this resolution: {total:,}.".replace(",", " "))
         if result["notes"]:
             doc.h("Notes", 3).bullets(n if isinstance(n, str) else n.get("message", str(n))
                                       for n in result["notes"])

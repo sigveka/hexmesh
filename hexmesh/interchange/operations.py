@@ -97,7 +97,7 @@ def _links(model: NetworkModel, tol: float) -> list[tuple[str, str]]:
     pairs = {frozenset(p) for p in _meets(model, tol)}
     pairs |= {frozenset((c.a, c.b)) for c in model.connections if c.a in model.ports
               and c.b in model.ports}
-    return [tuple(sorted(p)) for p in pairs - cut if len(p) == 2]
+    return [(a, b) for a, b in (sorted(p) for p in pairs - cut if len(p) == 2)]
 
 
 def _partners(model: NetworkModel, pid: str, tol: float) -> list[str]:
@@ -113,14 +113,14 @@ def _state(model: NetworkModel) -> NetworkModel:
         return copy.deepcopy(model)
     finally:
         if base is not None:
-            model._undo_base = base
+            model.__dict__["_undo_base"] = base
 
 
 def _begin(model: NetworkModel) -> None:
     """Before an operation changes *model*: the first keeps the state, which
     ``undo`` replays from."""
     if "_undo_base" not in model.__dict__:
-        model._undo_base = (_state(model), len(model.log))
+        model.__dict__["_undo_base"] = (_state(model), len(model.log))
 
 
 def _log(model: NetworkModel, op: str, args: dict) -> None:
@@ -382,7 +382,7 @@ def merge(a: NetworkModel, b: NetworkModel, prefix, infer, tol) -> NetworkModel:
                     p, q, origin="inferred",
                     distance=float(np.linalg.norm(out.ports[p].position - out.ports[q].position))))
     base = a.__dict__.get("_undo_base") or (_state(a), len(a.log))
-    out._undo_base = base
+    out.__dict__["_undo_base"] = base
     out.log = copy.deepcopy(a.log)
     out.log.append({"op": "merge", "args": {"prefix": prefix, "infer": infer, "tol": tol,
                                             "other": copy.deepcopy(b.log)},
@@ -444,9 +444,9 @@ def _apply(model: NetworkModel, entry: dict) -> None:
     elif op == "merge":
         merged = merge(model, _reimport(args["other"]), args["prefix"], args["infer"],
                        args["tol"])
-        base = model.__dict__.get("_undo_base") or merged._undo_base
+        base = model.__dict__.get("_undo_base") or merged.__dict__["_undo_base"]
         _assign(model, merged)
-        model._undo_base = base
+        model.__dict__["_undo_base"] = base
     else:
         raise AssemblyError(f"replay: unknown operation {op!r} in the log",
                             code="model_replay_needs_source", where={"field": "log"}, value=op)
@@ -468,7 +468,7 @@ def undo(model: NetworkModel) -> None:
     for entry in model.log[n0:-1]:
         _apply(fresh, entry)
     _assign(model, fresh)
-    model._undo_base = base
+    model.__dict__["_undo_base"] = base
 
 
 OPERATIONS.update(select=select, cut=cut, cut_at=cut_at, join=join, merge=merge,

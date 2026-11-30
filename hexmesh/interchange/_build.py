@@ -33,10 +33,11 @@ from __future__ import annotations
 import inspect
 import math
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from ..errors import required
 from .model import BUILDERS, Bend, NetworkModel, Section, Terminal
 from .graph import (
     _Comp, _comps, _unit, _name, _Part, _ports,
@@ -51,7 +52,7 @@ from .insulation import (
 )
 
 if TYPE_CHECKING:
-    from ..assembly import AssemblyError
+    from ..assembly import AssemblyError, Tee, Wye
 
 
 #: a branch within this many degrees of perpendicular is built as a plain
@@ -213,7 +214,9 @@ def _file_length_hint(err: AssemblyError, p) -> None:
 def _branch_radius(spec, R: float, branch: Section, main_bore: float) -> float:
     """A tee branch's radius: the spec's for its section, or *R* scaled
     like a Reducer by the nominal sizes when the spec is fixed."""
-    return _radius(spec(branch)) if callable(spec) else R * branch.nominal / main_bore
+    if callable(spec):
+        return _radius(spec(branch))
+    return R * required(branch.nominal, "the branch's size (junction_size_missing checked it)") / main_bore
 
 
 def _offset_side(axis: np.ndarray, d: np.ndarray) -> np.ndarray:
@@ -456,7 +459,7 @@ def build_pieces(model: NetworkModel, spec, *, axial_cell: float | None = None,
     out, reports = {}, {}
     for k, ks in enumerate(_pieces(comps, tol, _cut_index(model)), start=1):
         sub = [comps[i] for i in ks]
-        ids = {c.part.id for c in sub}
+        ids = {required(c.part, "a component's part").id for c in sub}
         pts = [x for c in sub for x in (c.start, c.end, c.branch, c.branch2) if x is not None]
         terms = [t for t in terminals if model.ports[t.ports[0]].position is None
                  or min(np.linalg.norm(x - model.ports[t.ports[0]].position) for x in pts) <= tol]
@@ -524,6 +527,12 @@ def _build(model, comps, terminals, spec, axial_cell, kinks, tol, inlet, insulat
     whole = comps
     comps, labels = _split_hosts([replace(c, start=c.start.copy(), end=c.end.copy())
                                   for c in comps], [c.label for c in comps], tol, seton_run)
+    for c in comps:     # a tee too (task 0211: it failed with a TypeError in placement)
+        if c.kind in ("tee", "ypiece") and (c.centre is None or c.branch is None
+                                            or (c.kind == "ypiece" and c.branch2 is None)):
+            raise AssemblyError(f"{_describe(c, c.label)}: needs a centre and a branch point",
+                                code="junction_points_missing",
+                                where={"part": _part_id(c), "source": _source(c)})
     joints = [c for c in comps if c.kind == "joint"]
     parts = [_Part(c, l, _ports(c)) for c, l in zip(comps, labels) if c.kind != "joint"]
     if not parts:
@@ -569,7 +578,7 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
                    axial_cell=axial_cell or outer_radius(base),
                    **({"inlet_name": names[n0]} if names.get(n0) else {}))
     asm.inlet.equipment = n0 in ins["equipment"]
-    state = {"junctions": 0, "tail": None}
+    state: dict[str, Any] = {"junctions": 0, "tail": None}   # a count, an Interface
 
     def check(what, frame, end, piece):
         if np.linalg.norm(frame.position - end) > tol:
@@ -612,7 +621,9 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
                 f"it can hold the change",
                 code="junction_insulation_differs", where={"part": _part_id(p), "source": _source(p)})
         check(what, frame, c.start, p)
-        centre = c.centre
+        # _build checked them (junction_points_missing)
+        centre = required(c.centre, "a junction's centre")
+        branch, branch2 = required(c.branch, "a junction's branch"), c.branch2
         axis = _unit(centre - c.start)
         if np.linalg.norm(np.cross(axis, frame.normal)) > 1e-3 or np.dot(axis, frame.normal) < 0:
             raise AssemblyError(f"{what}: its inlet run is not along the incoming pipe",
@@ -620,8 +631,9 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
                                 where={"part": _part_id(p), "source": _source(p)})
         run = float(np.linalg.norm(centre - c.start))
         main_bore = c.bore
+        fitting: Tee | Wye
         if p.kind == "tee":
-            b, h = c.branch - centre, 0.0
+            b, h = branch - centre, 0.0
             if c.branch_dir is not None:     # an offset tap (task 0061)
                 n = _offset_side(axis, c.branch_dir)
                 h = float(np.dot(b, n))
@@ -648,15 +660,16 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
                                     code="junction_size_missing",
                                     where={"part": _part_id(p), "source": _source(p)})
             R = _radius(iface.spec)
-            rb = _branch_radius(spec, R, c.branch_sec, main_bore)
+            rb = _branch_radius(spec, R, required(c.branch_sec, "the branch's section"), main_bore)
             fitting = Tee(run_length=run, branch_length=blen, branch_radius=rb, toward=tuple(_unit(b)), angle=angle, offset=h)
-            outs_at = [c.end, c.branch]
+            outs_at = [c.end, branch]
         else:
-            d1, d2 = _unit(c.branch - centre), _unit(c.branch2 - centre)
+            branch2 = required(branch2, "a Y piece's second branch")
+            d1, d2 = _unit(branch - centre), _unit(branch2 - centre)
             h1 = math.degrees(math.acos(float(np.clip(np.dot(d1, axis), -1, 1))))
             h2 = math.degrees(math.acos(float(np.clip(np.dot(d2, axis), -1, 1))))
-            l1 = float(np.linalg.norm(c.branch - centre))
-            l2 = float(np.linalg.norm(c.branch2 - centre))
+            l1 = float(np.linalg.norm(branch - centre))
+            l2 = float(np.linalg.norm(branch2 - centre))
             coplanar = abs(float(np.dot(axis, np.cross(d1, d2))))
             if abs(h1 - h2) > 0.1 or abs(l1 - l2) > tol or coplanar > 1e-3:
                 raise AssemblyError(f"{what}: asymmetric Y piece (daughters at {h1:.4g}° "
@@ -673,7 +686,7 @@ def _place(report, parts, nodes, at_node, names, root, spec, axial_cell, kinks, 
                                         hint="give both daughters the stem's bore; reduce after the Y piece")
             side = d1 - np.dot(d1, axis) * axis            # BRANCH1 is the "right" daughter
             fitting = Wye(angle=h1 + h2, run_length=run, branch_length=l1, toward=tuple(_unit(side)))
-            outs_at = [c.branch2, c.branch]                # [left, right]
+            outs_at = [branch2, branch]                    # [left, right]
         if reroll and state["junctions"] == 0:
             offset = 0.0 if p.kind == "tee" else 90.0
             want = toward_roll(frame, fitting.toward) - offset
@@ -834,7 +847,8 @@ def _place_chain(asm, iface, chain, end_dir, spec, kinks, tol, ins, to_junction,
             ax, lat = along(frame, c.end)
             report["max_offset"] = max(report["max_offset"], lat)
             switch = None if uniform(k) else _stack_changes(
-                plan[k][2], ax, asm.axial_cell, iface.spec, ins["n_radial"])
+                required(plan, "the insulation plan (uniform() is False)")[k][2], ax,
+                asm.axial_cell, iface.spec, ins["n_radial"])
             if switch is None:
                 iface = asm.add(iface, Straight(ax), label=lab, origin=_source(c) or None)
             else:

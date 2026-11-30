@@ -33,6 +33,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+from typing import Any
 
 _BOLD, _CYAN, _RED, _GREEN, _RESET = "\033[1m", "\033[36m", "\033[31m", "\033[32m", "\033[0m"
 
@@ -89,7 +90,8 @@ class Doc:
     """A Markdown document, built block by block and rendered once."""
 
     def __init__(self):
-        self._blocks: list[tuple[str, object]] = []
+        # (kind, body): the body's shape depends on the kind (render reads it), so Any
+        self._blocks: list[tuple[str, Any]] = []
 
     def h(self, text: str, level: int = 2) -> "Doc":
         self._blocks.append(("h", (level, text)))

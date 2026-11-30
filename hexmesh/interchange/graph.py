@@ -41,7 +41,7 @@ class _Comp:
     split as placement needs (the model is never changed)."""
 
     kind:    str                         # pipe fitting elbow reducer joint tee seton ypiece
-    start:   np.ndarray
+    start:   np.ndarray                  # placed: _comps rejects an unplaced port
     end:     np.ndarray
     centre:  np.ndarray | None = None
     sec:     Section | None = None       # the part's size (its first port's)
@@ -94,13 +94,27 @@ def _upper(status):
 
 
 def _comps(model: NetworkModel, ids) -> list[_Comp]:
-    """The parts *ids* (model order) as ``_Comp``s; terminals left out."""
-    out = []
+    """The parts *ids* (model order) as ``_Comp``s; terminals left out.
+    Raises ``part_position_missing`` for a part with an unplaced port (a
+    terminal's may be: it attaches by its nozzle; a rejected part's may be:
+    ``_reject_unsupported`` names it); everything after reads
+    the positions (task 0211: the tolerance failed with numpy's ValueError)."""
+    from ..assembly import AssemblyError
+    out: list[_Comp] = []
     for index, part in enumerate(model.parts.values()):
         if (ids is not None and part.id not in ids) or isinstance(part, Terminal):
             continue
         ports = [model.ports[q] for q in part.ports]
-        pos = [None if q.position is None else q.position.copy() for q in ports]
+        if not part.reject and any(q.position is None for q in ports):
+            raise AssemblyError(f"part {part.id} ({part.type or type(part).__name__} "
+                                f"{part.name}): a port has no position",
+                                code="part_position_missing",
+                                where={"part": part.id, "source": _source(part)},
+                                hint="give every port of a pipe, fitting or junction a "
+                                     "position; only a terminal's may be unset")
+        # a rejected part (a cross) is never built and its own error comes
+        # later: an unplaced port of one is NaN, which meets nothing
+        pos = [np.full(3, np.nan) if q.position is None else q.position.copy() for q in ports]
         ins = [_upper(q.insulation) for q in ports]
         common = dict(label=part.name, type=part.type, system=part.system, part=part,
                       index=index, insulation=_upper(part.insulation))
@@ -223,7 +237,8 @@ def _part_id(x) -> str | None:
 def _describe(c: _Comp, label: str) -> str:
     """The part as messages name it (``model.describe``: the importer's
     formatter), at its centre (junctions) or its start."""
-    at = c.centre if c.kind in ("seton", "ypiece", "tee", "wye") else c.start
+    at = c.centre if c.kind in ("seton", "ypiece", "tee", "wye") and c.centre is not None \
+        else c.start
     if c.part is None:
         return f"{c.type or c.kind} {label} at {np.round(at, 4)}"
     return describe(c.part, at=at, name=label)
@@ -241,7 +256,12 @@ def _cut_index(model: NetworkModel) -> dict:
     return out
 
 
-def _blocked(cuts: dict, a, b, x, y, tol: float) -> bool:
+def _named(part) -> str:
+    """*part*'s name for a message; a joint may have no part."""
+    return part.name if part is not None else "a joint"
+
+
+def _blocked(cuts: dict | None, a, b, x, y, tol: float) -> bool:
     """Whether a cut separates part *a* at point *x* from part *b* at *y*."""
     if not cuts or a is b or a is None or b is None:
         return False
@@ -280,7 +300,7 @@ def _graph(parts: list[_Part], joints: list[_Comp], tol: float, cuts: dict | Non
     for i, j in held:
         if find(i) == find(j):
             raise AssemblyError(
-                f"the cut between {who[j].name} and {who[i].name} at {np.round(pts[i], 4)} "
+                f"the cut between {_named(who[j])} and {_named(who[i])} at {np.round(pts[i], 4)} "
                 f"is bypassed: other ports there still join them; cut_at() each port",
                 code="model_cut_bypassed", where={"source": _source(who[i])})
     ids: dict[int, int] = {}
@@ -296,10 +316,10 @@ def _graph(parts: list[_Part], joints: list[_Comp], tol: float, cuts: dict | Non
             p.nodes.append(n)
             i += 1
     at_node: dict[int, list] = {}
-    for m, j in enumerate(joints):
-        n = ids.get(find(base + 2 * m))
-        if n is not None:
-            at_node.setdefault(n, []).append(j)
+    for m, joint in enumerate(joints):
+        node = ids.get(find(base + 2 * m))
+        if node is not None:
+            at_node.setdefault(node, []).append(joint)
     points = {p.nodes[q]: p.ports[q] for p in parts for q in range(len(p.ports))}
     for n, at in enumerate(nodes):
         if len(at) > 2:
@@ -401,7 +421,7 @@ def _end_names(parts, nodes, skip=()) -> dict[int, str | None]:
     ends = sorted((k, q, n) for n, at in enumerate(nodes) if len(at) == 1
                   for k, q in at if n not in skip)
     count: dict[str, int] = {}
-    out = {}
+    out: dict[int, str | None] = {}
     for k, _q, n in ends:
         pipe = _name(parts[k].comp.system)
         if not pipe:
@@ -582,11 +602,11 @@ def _pieces(comps: list[_Comp], tol: float, cuts: dict | None = None) -> list[li
             root[i] = root[root[i]]
             i = root[i]
         return i
-    pts = np.array(pts)
-    for i in range(len(pts)):
-        near = np.flatnonzero(np.linalg.norm(pts[:i] - pts[i], axis=1) <= tol)
+    xyz = np.array(pts)
+    for i in range(len(xyz)):
+        near = np.flatnonzero(np.linalg.norm(xyz[:i] - xyz[i], axis=1) <= tol)
         for j in near:
-            if not _blocked(cuts, comps[owner[i]].part, comps[owner[j]].part, pts[i], pts[j],
+            if not _blocked(cuts, comps[owner[i]].part, comps[owner[j]].part, xyz[i], xyz[j],
                             tol):
                 root[find(owner[i])] = find(owner[j])
     for k, c in enumerate(comps):
@@ -611,8 +631,9 @@ def _describe_piece(model, comps: list[_Comp], ks: list[int]) -> str:
     indices in the model."""
     comps_by = {c.index: c for c in comps}
     ks = sorted({comps[k].index for k in ks})
-    runs, start = [], ks[0]
-    for a, b in zip(ks, ks[1:] + [None]):
+    runs: list[str] = []
+    start: int | None = ks[0]
+    for a, b in zip(ks, [*ks[1:], None]):
         if b != a + 1:
             runs.append(f"{start}" if start == a else f"{start}–{a}")
             start = b

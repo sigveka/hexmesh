@@ -36,10 +36,11 @@ import sys
 import time
 import traceback
 import warnings
+from typing import Any
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from ..errors import HexmeshWarning
+from ..errors import HexmeshWarning, required
 from .definition import Study, StudyError, StudyTypeError, canonical, variant_hash
 from .sampling import variants
 
@@ -97,14 +98,15 @@ def preflight(study: Study) -> list[dict]:
     names = set().union(*(p.keys() for p in params_list))
     study.check_placeholders(names)
     build = study.builder()
-    rows, seen = [], {}
+    rows: list[dict[str, Any]] = []
+    seen: dict[str, int] = {}
     for params in params_list:
         h = variant_hash(params)
         if h in seen:
             raise StudyError(f"variants {seen[h]} and {len(rows)} have the same "
                              f"parameters {params}", code="variants_duplicate", value=params)
         seen[h] = len(rows)
-        row = {"hash": h, "params": params, "status": "checked", "cells": None,
+        row: dict[str, Any] = {"hash": h, "params": params, "status": "checked", "cells": None,
                "topology": None, "warnings": [], "error": None, "network": None}
         t0 = time.perf_counter()
         try:
@@ -213,7 +215,7 @@ def load_results(study: Study, rows: list[dict]) -> None:
 def mesh_worker(d: Path, fmt: str, walls_by_fitting: bool) -> int:
     """Run in the subprocess: mesh the variant in *d*, write result.json."""
     from .. import Assembly, Session
-    out = {"status": "mesh_failed"}
+    out: dict[str, Any] = {"status": "mesh_failed"}
     t0 = time.perf_counter()
     try:
         import gmsh
@@ -259,14 +261,24 @@ def _tree_digest(root: Path) -> str:
     return _digest(*[x for p in files for x in (p.relative_to(root).as_posix(), p.read_bytes())])
 
 
+def _case(study: Study) -> dict:
+    """The study's ``case`` block: run() refuses the stage without one."""
+    return required(study.case, "the study's case block")
+
+
+def _run(study: Study) -> dict:
+    """The study's ``run`` block: run() refuses the stage without one."""
+    return required(study.run, "the study's run block")
+
+
 def case_fingerprint(study: Study, row: dict) -> str:
-    return _digest(_network_text(row["network"]), _tree_digest(study.resolve(study.case["template"])),
+    return _digest(_network_text(row["network"]), _tree_digest(study.resolve(_case(study)["template"])),
                    json.dumps(canonical(row["params"]), sort_keys=True),
-                   bool(study.case.get("split_regions")))
+                   bool(_case(study).get("split_regions")))
 
 
 def run_fingerprint(study: Study, row: dict) -> str:
-    return _digest(case_fingerprint(study, row), study.run["command"], study.run.get("post"))
+    return _digest(case_fingerprint(study, row), _run(study)["command"], _run(study).get("post"))
 
 
 def _read_json(path: Path) -> dict | None:
@@ -316,7 +328,7 @@ def case_stage(study: Study, rows: list[dict], *, jobs: int | None = None) -> li
     from .openfoam import convert, substitute_case
     load_case_run(study, rows)
     todo = [r for r in rows if r["status"] == "meshed"]
-    template = study.resolve(study.case["template"])
+    template = study.resolve(_case(study)["template"])
     if todo and not template.is_dir():
         raise StudyError(f"case template {template} is not a directory",
                          code="case_template_not_directory", where={"field": "case.template"},
@@ -326,7 +338,7 @@ def case_stage(study: Study, rows: list[dict], *, jobs: int | None = None) -> li
         d = variant_dir(study, row["hash"])
         case = d / "case"
         (d / "run.json").unlink(missing_ok=True)
-        out = {"fingerprint": case_fingerprint(study, row), "case": str(case)}
+        out: dict[str, Any] = {"fingerprint": case_fingerprint(study, row), "case": str(case)}
         try:
             if case.exists():
                 shutil.rmtree(case)
@@ -334,7 +346,7 @@ def case_stage(study: Study, rows: list[dict], *, jobs: int | None = None) -> li
             out["substituted"] = substitute_case(case, row["params"])
             out["keep_orientation"] = keep_orientation(row)
             out["retyped"] = convert(case, d / study.mesh_name,
-                                     bool(study.case.get("split_regions")),
+                                     bool(_case(study).get("split_regions")),
                                      keep_orientation=out["keep_orientation"])
             out["status"] = "case_ready"
         except Exception as e:                               # recorded, not raised
@@ -442,7 +454,7 @@ def run_stage(study: Study, rows: list[dict], *, jobs: int | None = None,
     if not todo:
         return []
     jobs = jobs or study.jobs
-    cores = study.run.get("cores_per_job", 1)
+    cores = _run(study).get("cores_per_job", 1)
     if jobs * cores > (os.cpu_count() or 1):
         raise StudyError(f"jobs × cores_per_job = {jobs} × {cores} exceeds the "
                          f"{os.cpu_count()} cores of this machine",
@@ -455,19 +467,19 @@ def run_stage(study: Study, rows: list[dict], *, jobs: int | None = None,
                              "--force runs anyway):\n" + "\n".join(busy),
                              code="other_runs_active", value=list(busy),
                              hint="--force runs anyway")
-    post = study.function(study.run["post"], "run.post") if study.run.get("post") else None
-    timeout = study.run.get("timeout")
+    post = study.function(_run(study)["post"], "run.post") if _run(study).get("post") else None
+    timeout = _run(study).get("timeout")
 
     def execute(row):
         d = variant_dir(study, row["hash"])
         case = d / "case"
         log = case / "log.run"
-        out = {"fingerprint": run_fingerprint(study, row), "run_log": str(log)}
+        out: dict[str, Any] = {"fingerprint": run_fingerprint(study, row), "run_log": str(log)}
         t0 = time.perf_counter()
         try:
             with open(log, "w", encoding="utf-8") as f:
                 proc = subprocess.run(
-                    ["bash", "-c", f"source {OPENFOAM_RC} >/dev/null 2>&1; {study.run['command']}"],
+                    ["bash", "-c", f"source {OPENFOAM_RC} >/dev/null 2>&1; {_run(study)['command']}"],
                     cwd=case, stdout=f, stderr=subprocess.STDOUT, timeout=timeout)
             out["run_exit"] = proc.returncode
         except subprocess.TimeoutExpired:

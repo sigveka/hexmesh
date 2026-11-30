@@ -235,3 +235,33 @@ def test_elbow_params_bad_corner_raises_coded_error(centre, end):
     with pytest.raises(AssemblyError) as info:
         _elbow_params(comp)
     assert info.value.code == "bend_geometry_invalid"
+
+
+@pytest.mark.parametrize("build", ["build", "build_pieces"])
+def test_unplaced_port_raises_coded_error(build):
+    """A pipe with a port that has no position raises the coded
+    ``part_position_missing``, not numpy's ValueError from the tolerance
+    (task 0211's type check found it)."""
+    m = ix.NetworkModel()
+    a = m.add_port((0, 0, 0), section=ix.Section(nominal=0.1))
+    b = m.add_port(None, section=ix.Section(nominal=0.1))
+    part = m.add_part(ix.Straight, [a, b], name="P1")
+    spec = PipeSpec(n_arc=4).core("fluid", radius=0.05, n_radial=2)
+    with pytest.raises(AssemblyError) as info:
+        getattr(ix, build)(m, spec)
+    assert info.value.code == "part_position_missing"
+    assert info.value.where["part"] == part.id
+    assert "P1" in str(info.value)
+
+
+def test_tee_without_centre_raises_coded_error():
+    """A tee junction with no centre raises ``junction_points_missing``,
+    as a set-on and a Y piece do, not a TypeError in placement (task 0211's
+    type check found it)."""
+    m, _ = _line()
+    tee = next(p for p in m.parts.values() if isinstance(p, ix.Junction))
+    tee.centre = None
+    with pytest.raises(AssemblyError) as info:
+        ix.build(m, lambda bore: _spec(bore), axial_cell=0.1)
+    assert info.value.code == "junction_points_missing"
+    assert info.value.where["part"] == tee.id

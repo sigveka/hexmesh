@@ -72,6 +72,7 @@ from hexmesh.assembly import AssemblyTypeError, limits
 from hexmesh.core.grading import (bump, bump_for_first_cell, first_cell_height,
                                   progression_for_first_cell)
 from hexmesh.core.shape import core_wall_span
+from hexmesh.errors import required
 
 from ._describe import _checks, _jsonable, _length, section
 
@@ -290,11 +291,12 @@ def _class(shape: str, aspect: float | None, accuracy: str, reasons: list) -> di
         entries = [("circle", cal["circle"])]
     else:
         measured = sorted(int(r) for r in cal["rect"]["aspect"])
-        if aspect > measured[-1]:
+        ratio = required(aspect, "a rectangle's aspect ratio")
+        if ratio > measured[-1]:
             entries = [(f"a/b {measured[-1]}", cal["rect"]["aspect"][str(measured[-1])])]
         else:
-            lo = max(r for r in measured if r <= aspect + 1e-9)
-            hi = min(r for r in measured if r >= aspect - 1e-9)
+            lo = max(r for r in measured if r <= ratio + 1e-9)
+            hi = min(r for r in measured if r >= ratio - 1e-9)
             entries = [(f"a/b {r}", cal["rect"]["aspect"][str(r)]) for r in sorted({lo, hi})]
     for cls in order:
         found = [(name, e["classes"][cls]) for name, e in entries]
@@ -302,7 +304,7 @@ def _class(shape: str, aspect: float | None, accuracy: str, reasons: list) -> di
             name, c = max(found, key=lambda x: x[1]["n"])
             c = {**c, "class": cls, "series": name,
                  "case": dict(entries)[name]["case"]}
-            if shape == "rect" and aspect > float(measured[-1]) + 1e-9:
+            if shape == "rect" and aspect is not None and aspect > float(measured[-1]) + 1e-9:
                 c.update(validated=False, basis=c["basis"] + f"; a/b {aspect:.3g} is past "
                          f"the largest measured a/b {measured[-1]}, whose class is used")
             if cls != accuracy:
@@ -460,7 +462,7 @@ def _minimum(e, field: str) -> int:
     accepts (a bend's turn per slab)."""
     f = e.fitting
     meta = {x.name: x.metadata for x in dataclasses.fields(f)}
-    n = int(meta.get(field, {}).get("minimum", 1))
+    n = int(meta.get(field, {}).get("minimum", 1))       # type: ignore[call-overload]  # metadata is a mappingproxy
     if field == "n_layers" and hasattr(f, "layers_ok"):
         out = e.ports[1].frame if len(e.ports) == 2 else None
         while not f.layers_ok(n, e.ports[0].frame, e.ports[0].spec, out) and n < 10_000:
@@ -648,7 +650,8 @@ def advise(x, inputs: dict) -> dict:
                                 hint="pass an Assembly or assembly.to_dict()")
     asm = Assembly.from_dict(d)
     for iface in asm._interfaces:
-        arcs = [o.arcs for o in iface.spec.outlines if getattr(o, "arcs", None) is not None]
+        arcs = [a for o in iface.spec.outlines
+                if (a := getattr(o, "arcs", None)) is not None]
         if arcs:                # calibrated on uniform circles; not advised yet (task 0147)
             raise AdviceError(
                 f"advise doesn't take a circle with per-arc counts (arcs={list(arcs[0])}): "
@@ -679,7 +682,8 @@ def advise(x, inputs: dict) -> dict:
     acc = inp["accuracy"]
     best = _solve(asm, d, sections, inp, acc, limits.MAX_AXIAL_ASPECT_STRAIGHT, False,
                   tied)
-    steps, error = [], None
+    steps: list[dict] = []
+    error = None
     budget = inp["budget"]
     if budget is not None and best["cells"] > budget:
         def step(what, r):

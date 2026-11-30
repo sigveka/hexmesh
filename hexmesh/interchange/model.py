@@ -378,6 +378,7 @@ class NetworkModel:
         for n in itertools.count(len(used)):
             if f"{prefix}{n}" not in used:
                 return f"{prefix}{n}"
+        raise AssertionError("unreachable: itertools.count never ends")
 
     # --- access ------------------------------------------------------------
 

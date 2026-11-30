@@ -86,7 +86,7 @@ def _jsonable(v):
     if isinstance(v, (list, tuple, np.ndarray)):
         return [_jsonable(x) for x in v]
     if isinstance(v, (float, np.floating)):
-        return _num(v)
+        return _num(float(v))
     if isinstance(v, np.integer):
         return int(v)
     return v

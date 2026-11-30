@@ -82,7 +82,7 @@ def samples(study: Study) -> list[dict]:
             raise StudyError("sampling.lhs needs an integer 'n' >= 1 and an integer 'seed'",
                              code="sampling_invalid", where={"field": "sampling.lhs"})
         rng = np.random.default_rng(seed)
-        out = [{} for _ in range(n)]
+        out: list[dict[str, float]] = [{} for _ in range(n)]
         for name, (lo, hi) in ranges.items():
             u = (rng.permutation(n) + rng.random(n)) / n
             for row, v in zip(out, lo + (hi - lo) * u):

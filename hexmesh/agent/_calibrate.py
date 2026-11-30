@@ -51,6 +51,8 @@ import math
 import sys
 from pathlib import Path
 
+from hexmesh.errors import InternalError
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).with_name("calibration.json")
 FORMAT = "hexmesh.agent.calibration"
@@ -66,6 +68,8 @@ SCOPE = ("calibrated on developed laminar flow in straight runs; bends, junction
 
 def _load(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise InternalError(f"can't load {path} as a module")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -112,17 +116,18 @@ def _classify(rows: list[dict], conv, target: float) -> dict:
                         "basis": f"measured at k = {row['k']:g} ({row['level']})",
                         "errors": {q: abs(row["errors"][q]) for q in qs}}
             prev = rows[i - 1]
-            p = {q: orders[q][i - 1] for q in qs}
-            ks = [_k_needed(abs(prev["errors"][q]), prev["k"], p[q], target) for q in qs]
-            k = min(max(row["k"] if x is None else x for x in ks), row["k"])
+            p_at = {q: orders[q][i - 1] for q in qs}
+            k_at = [_k_needed(abs(prev["errors"][q]), prev["k"], p_at[q], target) for q in qs]
+            k = min(max(row["k"] if x is None else x for x in k_at), row["k"])
             basis = (f"measured at k = {row['k']:g} ({row['level']})" if k == row["k"] else
                      f"interpolated between measured k = {prev['k']:g} and {row['k']:g}, "
                      f"at each quantity's order between them")
             return {"k": round(k, 4), "n": round(n1 * k, 4), "validated": True,
-                    "basis": basis, "errors": errors_at(k, i - 1, p)}
+                    "basis": basis, "errors": errors_at(k, i - 1, p_at)}
     fine = rows[-1]
     rich = {q: conv.richardson(*(r["errors"][q] for r in rows[-3:])) for q in qs}
-    p, ks = {}, {}
+    p: dict[str, float | None] = {}
+    ks: dict[str, float] = {}
     for q in qs:
         e = abs(fine["errors"][q])
         if e <= target:
@@ -133,10 +138,16 @@ def _classify(rows: list[dict], conv, target: float) -> dict:
                     "basis": f"{q} is {rich[q]['status']} at the finest levels: "
                              "no extrapolation", "nearest": _nearest(fine)}
         # the more cautious of the Richardson order and the last levels' order
-        p[q] = min(rich[q]["order"], orders[q][-1])
-        ks[q] = _k_needed(e, fine["k"], p[q], target)
+        last = orders[q][-1]
+        p[q] = rich[q]["order"] if last is None else min(rich[q]["order"], last)
+        need = _k_needed(e, fine["k"], p[q], target)
+        if need is None:    # the last levels' order isn't positive (task 0211: a TypeError)
+            return {"validated": False, "out_of_range": True,
+                    "basis": f"{q}'s error grows between the finest levels (order "
+                             f"{p[q]:.2f}): no extrapolation", "nearest": _nearest(fine)}
+        ks[q] = need
     k = max(ks.values())
-    governing = max(ks, key=ks.get)
+    governing = max(ks, key=lambda q: ks[q])
     if k > EXTRAPOLATE_MAX * fine["k"]:
         return {"validated": False, "out_of_range": True,
                 "basis": f"needs k = {k:.3g}, past {EXTRAPOLATE_MAX:g}× the finest "

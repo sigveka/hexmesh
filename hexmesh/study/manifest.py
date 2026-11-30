@@ -34,6 +34,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..errors import required
 from .definition import Study, StudyError, canonical
 from .stages import variant_dir
 
@@ -46,11 +47,11 @@ def versions() -> dict:
     import gmsh
     root = Path(__file__).resolve().parents[2]
     try:
-        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
-                                capture_output=True, text=True, timeout=10).stdout.strip()
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
+                              capture_output=True, text=True, timeout=10).stdout.strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "--", "hexmesh"], cwd=root,
                                capture_output=True, text=True, timeout=10).stdout.strip()
-        commit = (commit + ("+local" if dirty else "")) or None
+        commit = (head + ("+local" if dirty else "")) or None
     except (OSError, subprocess.SubprocessError):
         commit = None
     return {"hexmesh": commit, "gmsh": gmsh.__version__, "python": platform.python_version()}
@@ -99,14 +100,14 @@ def read_mesh(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         tags, x, _ = gmsh.model.mesh.getNodes()
         order = np.argsort(tags)
         tags, x = tags[order], x.reshape(-1, 3)[order]
-        hexes = []
+        blocks = []
         for etype, _, nodes in zip(*gmsh.model.mesh.getElements(3)):
             if int(etype) != 5:
                 raise StudyError(f"{path}: not all-hex (element type {int(etype)})",
                                  code="mesh_not_all_hex", where={"source": {"file": str(path)}},
                                  value=int(etype))
-            hexes.append(nodes.reshape(-1, 8))
-        hexes = np.searchsorted(tags, np.concatenate(hexes))
+            blocks.append(nodes.reshape(-1, 8))
+        hexes = np.searchsorted(tags, np.concatenate(blocks))
     return tags, x, hexes
 
 
@@ -120,18 +121,19 @@ def export(study: Study) -> dict[str, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written = {}
     for key, members in groups.items():
-        tags0 = hexes0 = None
+        first: tuple[np.ndarray, np.ndarray] | None = None     # (node tags, hexes)
         coords = []
         for r in members:
             tags, x, hexes = read_mesh(variant_dir(study, r["hash"]) / study.mesh_name)
-            if tags0 is None:
-                tags0, hexes0 = tags, hexes
-            elif not (np.array_equal(tags, tags0) and np.array_equal(hexes, hexes0)):
+            if first is None:
+                first = (tags, hexes)
+            elif not (np.array_equal(tags, first[0]) and np.array_equal(hexes, first[1])):
                 raise StudyError(f"topology key {key}: variant {r['hash']} has a different "
                                  f"connectivity from {members[0]['hash']}",
                                  code="topology_key_mismatch", value=r["hash"])
             coords.append(x)
         path = out_dir / f"{key}.npz"
+        tags0, hexes0 = required(first, "a topology group's first variant (groups aren't empty)")
         np.savez(path, coords=np.stack(coords), hexes=hexes0, node_tags=tags0,
                  variants=np.array([r["hash"] for r in members]))
         written[key] = path

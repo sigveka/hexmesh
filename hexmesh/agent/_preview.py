@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 
@@ -69,7 +70,10 @@ def preview(x, path) -> Path:
                                 hint="pass an Assembly, assembly.to_dict(), or a NetworkModel")
     fig = Figure(figsize=SIZE, dpi=DPI)
     axes = fig.subplots(2, 2)
-    projections = [(t, (lambda p, ij=ij: p[..., list(ij)])) for t, ij in VIEWS]
+    def view(ij):
+        return lambda p: p[..., list(ij)]
+    projections: list[tuple[str, Callable[[np.ndarray], np.ndarray]]] = [
+        (t, view(ij)) for t, ij in VIEWS]
     projections.append(("isometric", lambda p: np.stack([p @ _ISO_X, p @ _ISO_Y], axis=-1)))
     for ax, (title, project) in zip(axes.flat, projections):
         for c in outlines:

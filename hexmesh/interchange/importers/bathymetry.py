@@ -256,7 +256,7 @@ def _load_route(
     """Return route as ndarray of shape (N, 2)."""
     if isinstance(route, np.ndarray):
         return route.reshape(-1, 2)
-    if isinstance(route, (list, tuple)):
+    if not isinstance(route, (str, Path)):      # a sequence of points
         return np.array(route, dtype=float).reshape(-1, 2)
 
     path = Path(route)
