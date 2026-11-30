@@ -58,7 +58,7 @@
         "type": "object",
         "required": ["kind", "columns"],
         "properties": {
-          "kind": {"enum": ["point", "line", "plane", "slab", "boundary"]},
+          "kind": {"enum": ["point", "line", "plane", "slab", "boundary", "volume"]},
           "point": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
           "normal": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
           "start": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},

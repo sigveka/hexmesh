@@ -1,0 +1,42 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "heated_rod",
+  "title": "Steady conduction in a solid rod with uniform heat generation",
+  "units": "SI; the equation is divided by ρc: diffusivity in m²/s, the source in K/s",
+  "geometry": {"radius": 0.01, "length": 0.02, "axis": [1, 0, 0]},
+  "solid": {"diffusivity": 1e-05, "source": 0.4,
+            "note": "k/(ρc) and q'''/(ρc); the centre excess q'''R²/(4k) is 1 K"},
+  "fluid": {},
+  "boundaries": {
+    "rod_inlet": {"type": "symmetry", "note": "zero heat flux: the problem is axially uniform"},
+    "rod_outlet": {"type": "symmetry", "note": "as rod_inlet"},
+    "rod_wall": {"type": "temperature", "value": 0.0}
+  },
+  "initial": {"temperature": 0.0},
+  "time": {
+    "kind": "steady",
+    "stop": {"residuals": {"temperature": 1e-11}, "max_iterations": 200},
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "cells": {"kind": "volume", "columns": ["x", "y", "z", "volume", "T"],
+              "at": "every cell's centre, with its volume"},
+    "wall": {"kind": "boundary", "group": "rod_wall", "columns": ["x", "y", "z", "area", "heat_flow"],
+             "at": "the wall faces; heat_flow is each face's outward heat flow divided by ρc (K·m³/s), as the solver computes it"}
+  },
+  "quantities": {
+    "volume": {"unit": "m³", "formula": "Σ volume over cells"},
+    "q_gen": {"unit": "K·m³/s", "formula": "source × volume"},
+    "q_wall": {"unit": "K·m³/s", "formula": "Σ heat_flow over wall"},
+    "energy_err": {"unit": "", "formula": "|q_wall − q_gen| / q_gen"},
+    "dt0": {"unit": "K", "formula": "c0 − T_w of the least-squares fit T = c0 − c2 r² over the cells with r < R/3"},
+    "l2_err": {"unit": "", "formula": "√(Σ volume (T − T_exact)² / Σ volume) / ΔT₀,exact"},
+    "max_err": {"unit": "", "formula": "max |T − T_exact| / ΔT₀,exact"},
+    "region_l2": {"unit": "", "formula": "l2_err over the O-H core square, the ring within 10° of a diagonal, and the rest of the ring, each normalised by the whole volume"}
+  },
+  "references": {
+    "T_exact": {"unit": "K", "formula": "T_w + source (R² − r²) / (4 diffusivity)"},
+    "dt0_exact": {"unit": "K", "formula": "source R² / (4 diffusivity)"}
+  }
+}

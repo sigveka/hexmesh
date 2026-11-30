@@ -5,7 +5,11 @@ exact solution (decision 0012, task 0033).  Same Poisson equation as
 Poiseuille flow, but with no pressure–velocity coupling or convection, so
 it tests the O-H cross-section alone.
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+
 ```bash
+python3 -m validation run heated_rod --level uniform-1      # one level's stages, vs stored
 python3 validation/heated_rod/run.py                         # both series, 5 levels
 python3 validation/heated_rod/run.py --levels 1 --series uniform   # one level (~2 s)
 python3 validation/heated_rod/run.py --json out.json         # results as JSON

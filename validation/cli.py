@@ -621,9 +621,13 @@ def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
     d = (Path(args.dir) if args.dir else Path("runs") / f"{args.case}-{level}").resolve()
     from hexmesh.study.openfoam import runner as current
     if {"setup", "run", "extract"} & set(only):           # the solver's stages: its runner
-        card = vol.card(args.case)
-        vol.use_runner(resolve_runner(card, args.runner), card["openfoam"]["version"],
-                       args.allow_version)
+        if args.case in vol.cards():
+            card = vol.card(args.case)
+            vol.use_runner(resolve_runner(card, args.runner), card["openfoam"]["version"],
+                           args.allow_version)
+        elif args.runner:                                  # no card yet (0179): as given
+            from hexmesh.study.openfoam import set_runner
+            set_runner(args.runner)
     stages = iface.stages(drv, current())
     lv = iface.level(drv, level, d, args.np or 1)
     out.progress(f"{args.case} {level}: stages {', '.join(only)} in {d}")
@@ -643,6 +647,9 @@ def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
         reproduced, rows, gates = _reproduce(drv, args.case, level, values)
         if reproduced is None:
             doc.p(f"No stored level {level} to compare with.")
+        elif not rows:
+            reproduced = None
+            doc.p(f"{args.case} names no quantities to compare (its driver's `REPRODUCE`).")
         else:
             ok = reproduced
             doc.h("Against the stored level", 3)

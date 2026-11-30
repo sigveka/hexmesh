@@ -12,26 +12,33 @@
 #        '---------'
 #
 """
-Solid rod with uniform heat generation (decision 0012, docs/tasks/0033).
+Solid rod with uniform heat generation (decision 0012, docs/tasks/0033),
+run as stages (task 0213, on 0198's).
 
 Steady conduction with a uniform source in a rod whose wall is held at
 T_w: the same Poisson equation as Poiseuille flow, with no pressure or
-convection, so it tests the O-H cross-section on its own:
+convection, so it tests the O-H cross-section on its own.  The stages:
 
-    hexmesh Assembly → write_openfoam → gmshToFoam → checkMesh
-    → laplacianFoam (scalarSemiImplicitSource) → post-processing in Python
+========  ======================  =========================================
+stage     code                    writes
+========  ======================  =========================================
+mesh      ``mesh.py``             ``mesh/rod.msh``, ``mesh.json``
+setup     ``openfoam.py``         ``case/`` (gmshToFoam, checkMesh), ``setup.json``
+run       ``openfoam.py``         ``case/log.laplacianFoam``
+extract   ``openfoam.py``         ``samples/{cells,wall}.csv``, ``solver.json``
+evaluate  ``quantities.py``       ``level.json``
+plot      ``quantities.py``       ``plots/profile.png``
+========  ======================  =========================================
 
 Two series of five levels (``n_arc`` 6 → 96, ``n_radial`` = ``n_arc`` / 2):
-uniform, and radially graded (``first_cell`` = 0.05 R at the coarsest
-level, refined by ``Assembly.refined``, so each coarse cell splits into
-cells of the same growth).  The axial count stays at 2: the problem is
-axially uniform.  Usage::
+uniform, and radially graded (``mesh.py``).  Usage::
 
     python3 validation/heated_rod/run.py [--levels 1 2 4 8 16] [--series uniform graded]
                                          [--work DIR] [--json FILE] [--keep-work]
 
+or one level: ``python3 -m validation run heated_rod --level uniform-1``.
 Results go to ``results.json`` here (task 0093): levels already in it are
-reused, and each level's case directory is deleted once its results are
+reused, and each level's directory is deleted once its results are
 stored.
 """
 
@@ -39,249 +46,91 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
-import json
 import math
-import re
-import shutil
+import sys
 from pathlib import Path
-
-import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-
-import sys                                                     # noqa: E402
 sys.path.insert(0, str(ROOT))
 
 
-from hexmesh import Assembly, PipeSpec, Session, Straight      # noqa: E402
-from hexmesh.assembly import intent                            # noqa: E402
-from hexmesh.sections.oh import OH_RATIO                       # noqa: E402
-from hexmesh.study.openfoam import cell_geometry, face_geometry   # noqa: E402
-
-# The Poiseuille case's versions, and (through it) the shared OpenFOAM
-# runner and readers of hexmesh.study.openfoam.
-_spec = importlib.util.spec_from_file_location("poiseuille_run",
-                                               ROOT / "validation/poiseuille/run.py")
-pois = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(pois)
-_spec = importlib.util.spec_from_file_location("convergence",
-                                               ROOT / "validation/tools/convergence.py")
-conv = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(conv)                  # richardson() (task 0089)
-_spec = importlib.util.spec_from_file_location("stored", ROOT / "validation/tools/results.py")
-stored = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(stored)                # results.json (task 0093)
-
-# --- physics -----------------------------------------------------------------
-
-R = 0.01                   # rod radius [m]
-LENGTH = 2 * R
-DT = 1e-5                  # thermal diffusivity k/(ρc) [m²/s]
-SU = 0.4                   # q'''/(ρc) [K/s]
-T_W = 0.0                  # wall temperature [K]
-DT0_EXACT = SU * R**2 / (4 * DT)     # centre excess q'''R²/(4k) = 1 K
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def t_exact(r):
-    return T_W + SU * (R**2 - np.asarray(r) ** 2) / (4 * DT)
+conv = _load("convergence", ROOT / "validation/tools/convergence.py")   # richardson() (0089)
+stored = _load("stored", ROOT / "validation/tools/results.py")          # results.json (0093)
+house = _load("housekeeping", ROOT / "validation/tools/housekeeping.py")
+st = _load("stages", ROOT / "validation/tools/stages.py")
+drv_ = _load("driver", ROOT / "validation/tools/driver.py")             # the interface (0213)
+mesh_ = _load("heated_rod_mesh", HERE / "mesh.py")
+foam_ = _load("heated_rod_openfoam", HERE / "openfoam.py")
+qty = _load("heated_rod_quantities", HERE / "quantities.py")
+
+R, LENGTH, BASE, FIRST_CELL = mesh_.R, mesh_.LENGTH, mesh_.BASE, mesh_.FIRST_CELL
+LEVELS, SERIES, assembly, meshes = mesh_.LEVELS, mesh_.SERIES, mesh_.assembly, mesh_.meshes
+DT, SU, T_W, DT0_EXACT, t_exact = qty.DT, qty.SU, qty.T_W, qty.DT0_EXACT, qty.t_exact
+PROBLEM = qty.PROBLEM
 
 
-BASE = dict(n_arc=6, n_radial=3, n_layers=2)
-FIRST_CELL = 0.05 * R      # graded series, coarsest level
-LEVELS = (1, 2, 4, 8, 16)
-SERIES = ("uniform", "graded")
+# --- the driver interface (validation/tools/driver.py, task 0213) ------------------
 
-
-def assembly(series: str, k: int) -> Assembly:
-    """Level *k* of *series*: the coarse rod refined k× across the section
-    (``Assembly.refined``), with the axial count put back to 2."""
-    extra = {"first_cell": FIRST_CELL} if series == "graded" else {}
-    spec = PipeSpec(n_arc=BASE["n_arc"]).core("rod", radius=R, n_radial=BASE["n_radial"], **extra)
-    asm = Assembly(spec, position=[0, 0, 0], direction=[1, 0, 0], up=[0, 0, 1])
-    asm.add(Straight(LENGTH, n_layers=BASE["n_layers"]), names=["outlet"])
-    d = intent.refined_dict(asm.to_dict(), k)
-    for e in d["edges"]:
-        e["fitting"]["n_layers"] = BASE["n_layers"]
-    return Assembly.from_dict(d)
-
-
-def meshes():
-    """(label, caption, build) per mesh shown in README.md
-    (``docs/gallery/build.py --validation``)."""
-    return [(f"{series}-{k}", f"{series}, k = {k}: n_arc {BASE['n_arc'] * k}, "
-                              f"n_radial {BASE['n_radial'] * k}",
-             lambda s=series, k=k: assembly(s, k))
-            for series, k in (("uniform", 1), ("graded", 1), ("uniform", 4))]
-
-
-# --- OpenFOAM dictionaries ---------------------------------------------------
-
-H = pois._header
-
-CONTROL = """application     laplacianFoam;
-startFrom       startTime;
-startTime       0;
-stopAt          endTime;
-endTime         {end_time};
-deltaT          1;
-writeControl    timeStep;
-writeInterval   {end_time};
-writeFormat     ascii;
-writePrecision  17;
-timeFormat      general;
-runTimeModifiable false;
-"""
-
-SCHEMES = """ddtSchemes      { default steadyState; }
-gradSchemes     { default Gauss linear; }
-divSchemes      { default none; }
-laplacianSchemes { default Gauss linear corrected; }
-interpolationSchemes { default linear; }
-snGradSchemes   { default corrected; }
-"""
-
-# Each "time step" runs the non-orthogonal correctors again from the last
-# T; residualControl stops at the first step that starts converged.
-SOLUTION = """solvers
-{
-    T { solver PCG; preconditioner DIC; tolerance 1e-14; relTol 0; }
+CASE = "heated_rod"
+LEVEL_ARGS = {f"{s}-{k}": {"level": f"{s}-{k}", "series": s, "k": k}
+              for s in SERIES for k in LEVELS}
+#: ``python3 -m validation run heated_rod --level L`` reproduces the stored
+#: level when these are within these relative tolerances (stored at full
+#: precision; v1912 and v2406 agree to the last digit here)
+REPRODUCE = {"dt0": 1e-6, "l2_err": 1e-6}
+MSH = mesh_.MSH
+FILES = {
+    "mesh": ((), (MSH, "mesh.json")),
+    "setup": ((MSH, "mesh.json"), ("case/", "setup.json")),
+    "run": (("case/",), (foam_.LOG,)),
+    "extract": (("case/", foam_.LOG, "setup.json"),
+                ("samples/cells.csv", "samples/wall.csv", "solver.json")),
+    "evaluate": (("samples/cells.csv", "samples/wall.csv", "mesh.json"), ("level.json",)),
+    "plot": (("samples/cells.csv",), ("plots/profile.png",)),
 }
-SIMPLE
-{
-    nNonOrthogonalCorrectors 10;
-    residualControl { T 1e-11; }
-}
-"""
-
-FVOPTIONS = f"""heat
-{{
-    type            scalarSemiImplicitSource;
-    active          true;
-    selectionMode   all;
-    volumeMode      specific;
-    injectionRateSuSp {{ T ({SU} 0); }}
-}}
-"""
-
-T0 = f"""dimensions      [0 0 0 1 0 0 0];
-internalField   uniform {T_W};
-boundaryField
-{{
-    rod_inlet  {{ type zeroGradient; }}
-    rod_outlet {{ type zeroGradient; }}
-    rod_wall   {{ type fixedValue; value uniform {T_W}; }}
-}}
-"""
+OPTIONAL = {"evaluate": ("solver.json",)}
+_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json")
+_QTY = st.code(HERE / "quantities.py", HERE / "problem.json")
+SOURCES = {"mesh": st.code(HERE / "mesh.py", ROOT / "hexmesh"), "setup": _OF, "run": _OF,
+           "extract": _OF, "evaluate": _QTY, "plot": _QTY}
 
 
-def write_case(case: Path, end_time: int) -> None:
-    for d in ("0", "constant", "system"):
-        (case / d).mkdir(parents=True, exist_ok=True)
-    files = {
-        "system/controlDict": H("dictionary", "controlDict", "system")
-        + CONTROL.format(end_time=end_time),
-        "system/fvSchemes": H("dictionary", "fvSchemes", "system") + SCHEMES,
-        "system/fvSolution": H("dictionary", "fvSolution", "system") + SOLUTION,
-        "constant/transportProperties": H("dictionary", "transportProperties", "constant")
-        + f"DT              DT [0 2 -1 0 0 0 0] {DT};\n",
-        "constant/fvOptions": H("dictionary", "fvOptions", "constant") + FVOPTIONS,
-        "0/T": H("volScalarField", "T", "0") + T0,
-    }
-    for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8", newline="\n")
+def _self():
+    """This driver as the interface's functions take it."""
+    import types
+    return types.SimpleNamespace(**globals())
 
 
-def results(case: Path) -> dict:
-    mesh = case / "constant/polyMesh"
-    pts, faces = pois.read_points(mesh / "points"), pois.read_faces(mesh / "faces")
-    owner, neigh = pois.read_labels(mesh / "owner"), pois.read_labels(mesh / "neighbour")
-    t = pois._latest_time(case)
-    T = pois.read_internal(t / "T", 1)
-    fc, sf = face_geometry(pts, faces)
-    cc, vol = cell_geometry(fc, sf, owner, neigh, len(T))
-    r = np.hypot(cc[:, 1], cc[:, 2])
-    err = T - t_exact(r)
-    V = float(vol.sum())
-
-    # Wall heat flow, as laplacianFoam discretises it: fixedValue patch,
-    # corrected snGrad with no boundary correction, delta coefficient
-    # 1/max(n·d, 0.05|d|) (nonOrthDeltaCoeffs).
-    wall = pois.read_patch_faces(mesh / "boundary", "rod_wall")
-    P = owner[wall]
-    d = fc[wall] - cc[P]
-    mag_sf = np.linalg.norm(sf[wall], axis=1)
-    nd = np.einsum("ij,ij->i", sf[wall] / mag_sf[:, None], d)
-    dc = 1.0 / np.maximum(nd, 0.05 * np.linalg.norm(d, axis=1))
-    q_wall = float(np.sum(DT * mag_sf * dc * (T[P] - T_W)))
-    q_gen = SU * V
-
-    # centre excess: T = c0 − c2 r² fitted to the cells within R/3
-    fit = r < R / 3
-    c0, _ = np.linalg.lstsq(np.column_stack([np.ones(fit.sum()), r[fit] ** 2]),
-                            T[fit], rcond=None)[0]
-    worst = int(np.argmax(np.abs(err)))
-
-    # Error by region: the O-H core square (half-side OH_RATIO·R/√2), the
-    # ring within 10° of a diagonal (the core corners' sector), and the
-    # rest of the ring; L2 over the region, normalised by the whole volume.
-    half = OH_RATIO * R / math.sqrt(2)
-    core = (np.abs(cc[:, 1]) < half) & (np.abs(cc[:, 2]) < half)
-    diag = np.abs(np.degrees(np.arctan2(np.abs(cc[:, 2]), np.abs(cc[:, 1]))) - 45) < 10
-    regions = {"core": core, "ring_diagonal": ~core & diag, "ring_other": ~core & ~diag}
-    region_l2 = {k: float(math.sqrt(np.sum(vol[m] * err[m] ** 2) / V)) / DT0_EXACT
-                 for k, m in regions.items()}
-    return {
-        "volume": V, "volume_err_signed": (V - math.pi * R**2 * LENGTH) / (math.pi * R**2 * LENGTH),
-        "q_gen": q_gen, "q_wall": q_wall, "energy_err": abs(q_wall - q_gen) / q_gen,
-        "dt0": float(c0) - T_W, "dt0_err_signed": (float(c0) - T_W - DT0_EXACT) / DT0_EXACT,
-        "dt0_fit_cells": int(fit.sum()),
-        "l2_err": float(math.sqrt(np.sum(vol * err**2) / V)) / DT0_EXACT,
-        "max_err": float(np.abs(err).max()) / DT0_EXACT,
-        "mean_err_signed": float(np.sum(vol * err) / V) / DT0_EXACT,
-        "max_err_r": float(r[worst] / R),
-        "max_err_angle": float(math.degrees(math.atan2(cc[worst, 2], cc[worst, 1])) % 90),
-        "region_l2": region_l2,
-    }
+def mesh(lv) -> None:
+    mesh_.mesh(lv.dir, lv.args["series"], lv.args["k"])
 
 
-def run_level(series: str, k: int, work: Path, end_time: int) -> dict:
-    name = f"{series}-{k}"
-    case = work / name
-    if case.exists():
-        shutil.rmtree(case)
-    case.mkdir(parents=True)
-    with Session(f"heated-rod-{name}"):
-        asm = assembly(series, k)
-        cells = asm.cell_count()
-        msh = case / "rod.msh"
-        asm.write_openfoam(msh)
-        sj = asm.check_quality("scaled_jacobian").worst
-        spec = asm.inlet.spec
-    write_case(case, end_time)
-    # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
-    keep = " -keepOrientation" if sj > 0 else ""                 # no roles applied here
-    pois.foam(f"gmshToFoam{keep} {msh.name}", case, "log.gmshToFoam")
-    check = pois.foam("checkMesh", case, "log.checkMesh")
-    solve = pois.foam("laplacianFoam", case, "log.laplacianFoam")
-    res = [float(v) for v in re.findall(r"Initial residual = ([\d.e+-]+)", solve)]
-    out = {
-        "series": series, "k": k, "n_arc": spec.n_arc, "n_radial": spec._core_n_radial,
-        "radial_grading": spec._core_radial_grading, "cells": cells,
-        "cells_foam": int(re.search(r"cells:\s+(\d+)", check).group(1)),
-        "mesh_ok": "Mesh OK." in check,
-        "min_scaled_jacobian": sj,
-        "max_non_orthogonality": float(
-            re.search(r"non-orthogonality Max: ([\d.e+-]+)", check).group(1)),
-        "max_skewness": float(re.search(r"Max skewness = ([\d.e+-]+)", check).group(1)),
-        "fvoptions_read": "Selecting finite volume options type scalarSemiImplicitSource" in solve,
-        "steps": len(re.findall(r"^Time = ", solve, re.M)),
-        "last_initial_residual": res[-1],
-        "converged": "reached convergence" in solve or res[-1] < 1e-10,
-    }
-    out.update(results(case))
-    print(f"[{name}] " + json.dumps(out), flush=True)
-    return out
+def setup(lv) -> None:
+    foam_.setup(lv.dir, PROBLEM, house.remove)
+
+
+def run(lv) -> None:
+    foam_.run(lv.dir)
+
+
+def extract(lv) -> None:
+    foam_.extract(lv.dir, PROBLEM, st.write_samples)
+
+
+def evaluate(lv) -> None:
+    qty.evaluate(lv.dir, lv.args["series"], lv.args["k"], st.read_samples)
+
+
+def plot(lv) -> None:
+    qty.plot(lv.dir, st.read_samples)
 
 
 # --- analysis ----------------------------------------------------------------
@@ -326,8 +175,6 @@ def main(argv=None) -> dict:
                     help="mesh series: 'uniform' cells, or 'graded' towards the wall (default: both)")
     ap.add_argument("--work", type=Path, default=HERE / "work",
                     help="folder for each level's OpenFOAM case (default: validation/heated_rod/work/, not committed); a level's case is deleted once its results are stored, unless --keep-work")
-    ap.add_argument("--end-time", type=int, default=200,
-                    help="the solver's last iteration (default %(default)s); the solve stops earlier once its residuals converge")
     stored.add_arguments(ap, HERE)
     stored.add_openfoam_argument(ap, "native")
     args = ap.parse_args(argv)
@@ -337,10 +184,7 @@ def main(argv=None) -> dict:
     store.put_extra("exact", {"dt0": DT0_EXACT})
     data = {"exact": {"dt0": DT0_EXACT}, "series": {}}
     for series in args.series:
-        rows = [stored.run_level(
-                    store, f"{series}-{k}",
-                    lambda s=series, k=k: run_level(s, k, args.work, args.end_time),
-                    args.work / f"{series}-{k}", args.keep_work)
+        rows = [drv_.run_level(_self(), store, f"{series}-{k}", args.work, args.keep_work)
                 for k in args.levels]
         data["series"][series] = {"levels": rows, "analysis": analyse(rows) if len(rows) > 1 else {}}
         print(f"\n{series}:\n" + table(rows))

@@ -87,6 +87,22 @@ Contributions from older tags are checked by today's fingerprint and
   and `quantities.py`; `main()` uses `run_level`; its own hooks are
   gone.  `recheck` is unchanged.  The try-out gives the card's `dp`
   exactly, the mesh matches, and coarse reproduces (+3.0e-08, −3.6e-08).
+- **heated_rod** (2/14):
+  - split into `mesh.py`, `problem.json`, `openfoam.py` and
+    `quantities.py`, with a new volume sample kind (`samples/cells.csv`)
+    and the wall's heat flow per face, as laplacianFoam discretises it,
+    made in `extract`;
+  - `run.py` went from 381 to 225 lines;
+  - level 1 of both series, run before and after the port on the same
+    runner, gives the same values, key for key.  The only new key is
+    `cores` (1), which the shared `run_level` records;
+  - `recheck` is unchanged, and `validation run heated_rod --level
+    graded-1` reproduces it (+0.0);
+  - `--end-time` was dropped: the cap is `problem.json`'s.  The stage
+    form of `run` now also serves a case without a volunteer card,
+    taking `--runner` as given;
+  - `REPRODUCE`: `dt0` and `l2_err` at 1e-6.  A driver without
+    `REPRODUCE` says so instead of "reproduced".
 
 ## Questions for design
 

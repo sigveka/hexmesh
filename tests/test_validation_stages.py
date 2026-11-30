@@ -266,7 +266,7 @@ def test_evaluate_from_hand_written_samples_gives_the_stored_verdict(tmp_path):
 
 iface = _load("driver", "validation/tools/driver.py")
 #: the drivers on the interface; 0213 ports the rest one by one
-PORTED = ("poiseuille",)
+PORTED = ("poiseuille", "heated_rod")
 
 
 def _drivers_on_the_interface():
@@ -282,7 +282,7 @@ def test_the_ported_drivers_are_the_ones_on_the_interface():
 def test_a_ported_driver_has_everything_the_interface_asks(case):
     drv = _load(f"{case}_run_iface", f"validation/{case}/run.py")
     assert iface.problems(drv) == []
-    for name, (reads, writes) in drv.FILES.items():
+    for name in drv.FILES:
         for path in drv.SOURCES.get(name, ()):
             assert Path(path).is_file(), (name, path)
     for stage in iface.STAGES[1:]:                     # every read is some stage's write
