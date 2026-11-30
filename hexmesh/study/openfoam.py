@@ -244,7 +244,7 @@ def foam(cmd: str, case: Path, log: str, mounts=()) -> str:
             raise SystemExit(128 + signum)
         old = signal.signal(signal.SIGTERM, _term)
     try:
-        with open(path, "w", encoding="utf-8") as out:
+        with open(path, "w", encoding="utf-8", newline="\n") as out:
             proc = subprocess.Popen(_spawnable(_argv(cmd, case, mounts, name)), cwd=case,
                                     stdout=out, stderr=subprocess.PIPE, text=True)
             try:
@@ -258,7 +258,7 @@ def foam(cmd: str, case: Path, log: str, mounts=()) -> str:
                 raise
         stdout = path.read_text(encoding="utf-8")
         if err:
-            with open(path, "a", encoding="utf-8") as out:
+            with open(path, "a", encoding="utf-8", newline="\n") as out:
                 out.write(err)
     finally:
         if main:
@@ -427,7 +427,7 @@ def run_solver(case: Path, solver: str, *, n_proc: int = 1, log: str | None = No
     text = decompose_dict(n_proc, long_axis(case, regions) if axis is None else axis)
     for d in [case / "system"] + [case / "system" / r for r in regions]:
         d.mkdir(parents=True, exist_ok=True)
-        (d / "decomposeParDict").write_text(text, encoding="utf-8")
+        (d / "decomposeParDict").write_text(text, encoding="utf-8", newline="\n")
     every = " -allRegions" if regions else ""
     foam(f"decomposePar -force {start_time_option(case)}{every}", case, f"{log}.decomposePar")
     out = foam(f"mpirun -np {n_proc} {solver} -parallel", case, log)

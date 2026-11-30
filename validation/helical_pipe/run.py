@@ -330,7 +330,7 @@ def write_case(case: Path, re_: float, end_time: int) -> None:
         "0/p": HDR("volScalarField", "p", "0") + P0,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 # --- post-processing -----------------------------------------------------------
@@ -412,7 +412,7 @@ def setup_level(case: Path, re_: float, n_arc: int, end_time: int,
     meta = {"cells": cells, "sj": sj, "counts": stored.counts(asm), "check": check,
             "init_from": None if init_from is None else f"n_arc {MAP_FROM[n_arc]}, mapped",
             "wall_s": 0.0}
-    (case / "setup.json").write_text(json.dumps(meta), encoding="utf-8")
+    (case / "setup.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
     return meta
 
 
@@ -436,17 +436,17 @@ def solve_level(case: Path, re_: float, n_arc: int, end_time: int, n_proc: int,
         stop = min(_latest_step(case) + CHUNK, end_time)
         _set_end_time(case, stop)
         log = of.run_solver(case, "simpleFoam", n_proc=n_proc)
-        with open(case / "log.simpleFoam.all", "a", encoding="utf-8") as out:
+        with open(case / "log.simpleFoam.all", "a", encoding="utf-8", newline="\n") as out:
             out.write(log)
         converged = "solution converged in" in log
         _purge(case)
         fr = friction(*_fields(case))
         hist.append({"step": _latest_step(case), "f": fr["f_per_pair"][GATED_PAIR],
                      "converged": converged})
-        hist_path.write_text(json.dumps(hist), encoding="utf-8")
+        hist_path.write_text(json.dumps(hist), encoding="utf-8", newline="\n")
         meta["wall_s"] += time.monotonic() - t0
         t0 = time.monotonic()
-        setup.write_text(json.dumps(meta), encoding="utf-8")
+        setup.write_text(json.dumps(meta), encoding="utf-8", newline="\n")
         print(f"[re={re_} n_arc={n_arc}] step {hist[-1]['step']}: f {hist[-1]['f']:.6f}"
               + (", converged" if converged else ""), flush=True)
     fr = friction(*_fields(case))
@@ -487,7 +487,7 @@ def _set_end_time(case: Path, end: int) -> None:
     path = case / "system/controlDict"
     text = re.sub(r"^endTime\s+\d+;", f"endTime         {end};",
                   path.read_text(encoding="utf-8"), count=1, flags=re.M)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 # --- analysis -----------------------------------------------------------------
@@ -652,10 +652,10 @@ def run(level: str, d: Path, n_proc: int) -> None:
         (d / "source.json").write_text(json.dumps({
             "n_arc": MAP_FROM[n_arc], "steps": s["steps"], "converged": s["converged"],
             "f": s["f"], "wall_s": s["wall_s"],
-            "f_vs_stored": None if ref is None else s["f"] / ref["f"] - 1}), encoding="utf-8")
+            "f_vs_stored": None if ref is None else s["f"] / ref["f"] - 1}), encoding="utf-8", newline="\n")
         _map_fields(case, src)
         meta["init_from"] = f"n_arc {MAP_FROM[n_arc]}, mapped"
-        (case / "setup.json").write_text(json.dumps(meta), encoding="utf-8")
+        (case / "setup.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
         # cleanup only, as in main(): under OneDrive, Windows may refuse to
         # remove an emptied directory it has synced ([WinError 5]; task 0173)
         house.tidy(src)

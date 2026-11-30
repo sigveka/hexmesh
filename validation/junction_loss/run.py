@@ -539,7 +539,7 @@ def write_case(case: Path, flows: dict, pressure_branch: str, area: float, end_t
         + TURBULENCE.format(ras=ras),
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
     k0, omega0, epsilon0 = turbulence(U_TOTAL)
     internal = {"U": "uniform (0 0 0)", "p": "uniform 0", "k": f"uniform {of.num(k0)}",
                 "omega": f"uniform {of.num(omega0)}", "epsilon": f"uniform {of.num(epsilon0)}",
@@ -554,7 +554,7 @@ def write_case(case: Path, flows: dict, pressure_branch: str, area: float, end_t
         rows.append(f'    "fluid_wall.*" {{ {cond.format(k=of.num(k0), omega=of.num(omega0), epsilon=of.num(epsilon0))} }}')
         text = (H(cls, f, "0") + f"dimensions      {dims};\ninternalField   {internal[f]};\n"
                 "boundaryField\n{\n" + "\n".join(rows) + "\n}\n")
-        (case / "0" / f).write_text(text, encoding="utf-8")
+        (case / "0" / f).write_text(text, encoding="utf-8", newline="\n")
 
 
 def write_precursor(case: Path, end_time: int, re: float = RE) -> None:
@@ -581,7 +581,7 @@ def write_precursor(case: Path, end_time: int, re: float = RE) -> None:
         + TURBULENCE.format(ras=MODELS["sst"][0]),
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
     k0, omega0, _ = turbulence(U_TOTAL)
     internal = {"U": f"uniform ({of.num(U_TOTAL)} 0 0)", "p": "uniform 0",
                 "k": f"uniform {of.num(k0)}", "omega": f"uniform {of.num(omega0)}",
@@ -593,7 +593,7 @@ def write_precursor(case: Path, end_time: int, re: float = RE) -> None:
             H(cls, f, "0") + f"dimensions      {DIMS[f]};\ninternalField   {internal[f]};\n"
             "boundaryField\n{\n    cyc_in      { type cyclic; }\n"
             f"    cyc_out     {{ type cyclic; }}\n    fluid_wall  {{ {w} }}\n}}\n",
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
 
 
 # --- post-processing -------------------------------------------------------------
@@ -745,7 +745,7 @@ def write_station_zones(case: Path, zones: dict) -> None:
         body += (f"{name}\n{{\n    type cellZone;\ncellLabels      List<label> {len(idx)}\n(\n"
                  + "\n".join(map(str, idx)) + "\n)\n;\n}\n")
     (case / "constant/polyMesh/cellZones").write_text(
-        H("regIOobject", "cellZones", "constant/polyMesh") + body + ")\n", encoding="utf-8")
+        H("regIOobject", "cellZones", "constant/polyMesh") + body + ")\n", encoding="utf-8", newline="\n")
 
 
 def _monitor(name: str) -> str:
@@ -914,7 +914,7 @@ def prepare_point(case: Path, config: str, q: float, k: int, end_time: float,
                 if family == FIXED else {}),
              **{f"check_{key}": v for key, v in of.check_mesh(case).items()},
              **stored.counts(asm)}
-    (case / "point.json").write_text(json.dumps(point, indent=1), encoding="utf-8")
+    (case / "point.json").write_text(json.dumps(point, indent=1), encoding="utf-8", newline="\n")
     return point
 
 
@@ -987,10 +987,10 @@ def _ta_case(steady: Path, case: Path) -> None:
     for f in ("U", "p", "k", "omega", "nut"):
         text = (t / f).read_text(encoding="utf-8")
         (case / "0" / f).write_text(re.sub(r'location\s+"[^"]*";', 'location    "0";', text),
-                                    encoding="utf-8")
+                                    encoding="utf-8", newline="\n")
     for name, text in (("fvSchemes", TA_SCHEMES), ("fvSolution", TA_SOLUTION)):
         (case / "system" / name).write_text(H("dictionary", name, "system") + text,
-                                            encoding="utf-8")
+                                            encoding="utf-8", newline="\n")
 
 
 def ta_stop(h: dict) -> dict:
@@ -1093,7 +1093,7 @@ def _set_patch(path: Path, patch: str, condition: str) -> None:
                      lambda m: f"{m.group(1)}\n        {condition}\n    {m.group(2)}", text, count=1)
     if n != 1:
         raise ValueError(f"{path}: no entry {patch}")
-    path.write_text(new, encoding="utf-8")
+    path.write_text(new, encoding="utf-8", newline="\n")
 
 
 def save_interval(chunk: float) -> float:
@@ -1134,7 +1134,7 @@ def _ta_chunk(case: Path, zones: dict, end: float, ft: float, co: float, n_proc:
         + TA_CONTROL.format(end_time=of.num(end), interval=of.num(save_interval(TA_CHUNK * ft)),
                             co=of.num(co), avg_start=of.num(TA_SETTLE * ft),
                             monitors="".join(_monitor(z) for z in zones) + extra),
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     _recover(case)
     t_before = float(_times(case)[-1].name)
     tries = len(_chunk_logs(case, n))
@@ -1246,7 +1246,7 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
         write_station_zones(case, station_zones(geometry(case)))
         h = {"point": point, "precursor": pre, "steady_start": start,
              "flow_through": flow_through(flows), "co": TA_CO, "means": [], "chunks": []}
-        hist_path.write_text(json.dumps(h, indent=1), encoding="utf-8")
+        hist_path.write_text(json.dumps(h, indent=1), encoding="utf-8", newline="\n")
     ft = h["flow_through"]
     g = geometry(case)
     zones = station_zones(g)
@@ -1274,7 +1274,7 @@ def run_time_accurate(config: str, q: float, k: int, work: Path, n_proc: int,
                              reynolds)
             h["means"].append({"t": float(last.name), "xi_PG": c["xi_PG"], "xi_MGb": c["xi_MGb"]})
         h["chunks"].append(chunk_record(case, len(h["chunks"]), last))
-        hist_path.write_text(json.dumps(h, indent=1), encoding="utf-8")
+        hist_path.write_text(json.dumps(h, indent=1), encoding="utf-8", newline="\n")
         _tidy_times(case)
         st = ta_stop(h)
         m = h["means"][-1] if h["means"] else None
@@ -1339,7 +1339,7 @@ def write_slice(case: Path, out: Path) -> Path:
     """The mid-plane y = 0 (the three branch axes lie in it), U, p and pMean
     at the last time, as VTK at *out*: 0199's flow picture (decision 0060)."""
     (case / "system/slice").write_text(H("dictionary", "slice", "system") + SLICE,
-                                       encoding="utf-8")
+                                       encoding="utf-8", newline="\n")
     of.foam("postProcess -latestTime -dict system/slice", case, "log.slice")
     got = sorted((case / "postProcessing/slice").glob("*/midplane.vtp"))
     if not got:
@@ -1378,7 +1378,7 @@ def cycle_check(config: str, q: float, k: int, work: Path, n_proc: int,
     if not ddt_corr:                # v2406's default: on
         sol = check / "system/fvSolution"
         sol.write_text(sol.read_text(encoding="utf-8").replace(
-            "PIMPLE\n{\n", "PIMPLE\n{\n    ddtCorr         false;\n", 1), encoding="utf-8")
+            "PIMPLE\n{\n", "PIMPLE\n{\n    ddtCorr         false;\n", 1), encoding="utf-8", newline="\n")
     extra, out = "", {"co": co, "ddt_corr": ddt_corr, "reference_co": h["co"]}
     if pressure_outlet:
         patch = PATCH[pressure_outlet]

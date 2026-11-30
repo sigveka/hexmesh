@@ -257,7 +257,7 @@ def write_case(case: Path, factor: int, dt: float, end: float, inlet_times) -> d
         + "simulationType  laminar;\n",
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
     mesh, pts, faces, owner, neigh, fc, sf = mesh_geometry(case)
     cc, _ = cell_geometry(fc, sf, owner, neigh, int(owner.max()) + 1)
     u0 = np.zeros_like(cc)
@@ -265,14 +265,14 @@ def write_case(case: Path, factor: int, dt: float, end: float, inlet_times) -> d
     start = case / time_name(T0)
     start.mkdir(exist_ok=True)
     (start / "U").write_text(_header("volVectorField", "U", time_name(T0))
-                             + U0.format(n=len(u0), values=_vectors(u0)), encoding="utf-8")
-    (start / "p").write_text(_header("volScalarField", "p", time_name(T0)) + P0, encoding="utf-8")
+                             + U0.format(n=len(u0), values=_vectors(u0)), encoding="utf-8", newline="\n")
+    (start / "p").write_text(_header("volScalarField", "p", time_name(T0)) + P0, encoding="utf-8", newline="\n")
     inlet = np.array(read_patch_faces(mesh / "boundary", "fluid_inlet"))
     xi = fc[inlet]
     bd = case / "constant/boundaryData/fluid_inlet"
     bd.mkdir(parents=True, exist_ok=True)
     (bd / "points").write_text(_header("vectorField", "points") + f"{len(xi)}\n(\n"
-                               + _vectors(xi) + "\n)\n", encoding="utf-8")
+                               + _vectors(xi) + "\n)\n", encoding="utf-8", newline="\n")
     write_inlet(case, xi, inlet_times)
     return {"inlet_faces": len(xi), "inlet_centres": xi}
 
@@ -287,7 +287,7 @@ def write_inlet(case: Path, xi, times) -> None:
         d.mkdir()
         u = np.zeros_like(xi)
         u[:, 0] = exact_u(r, t)
-        (d / "U").write_text(_header("vectorField", "U") + f"{len(u)}\n(\n" + _vectors(u) + "\n)\n", encoding="utf-8")
+        (d / "U").write_text(_header("vectorField", "U") + f"{len(u)}\n(\n" + _vectors(u) + "\n)\n", encoding="utf-8", newline="\n")
 
 
 # --- post-processing ---------------------------------------------------------
@@ -382,7 +382,7 @@ def warm_start(src: Path, case: Path, dt: float) -> float:
     # a restart takes deltaT from uniform/time, not controlDict; deltaT0
     # stays the old step, which backward handles
     tfile.write_text(re.sub(r"^(deltaT\s+)[^;]+;", rf"\g<1>{of.num(dt)};", tfile.read_text(encoding="utf-8"),
-                            count=1, flags=re.M), encoding="utf-8")
+                            count=1, flags=re.M), encoding="utf-8", newline="\n")
     return float(last.name)
 
 
@@ -407,9 +407,9 @@ def run_level(name: str, factor: int, work: Path, n_proc: int, dt_factor: float 
     times_1 = [T0 + i * dt for i in range(steps + 1)]
     (case / "system").mkdir(exist_ok=True)       # gmshToFoam needs the dictionaries
     (case / "system/controlDict").write_text(_header("dictionary", "controlDict", "system")
-                                             + CONTROL.format(t0=T0, end=T0, dt=dt, write=1), encoding="utf-8")
-    (case / "system/fvSchemes").write_text(_header("dictionary", "fvSchemes", "system") + SCHEMES, encoding="utf-8")
-    (case / "system/fvSolution").write_text(_header("dictionary", "fvSolution", "system") + SOLUTION, encoding="utf-8")
+                                             + CONTROL.format(t0=T0, end=T0, dt=dt, write=1), encoding="utf-8", newline="\n")
+    (case / "system/fvSchemes").write_text(_header("dictionary", "fvSchemes", "system") + SCHEMES, encoding="utf-8", newline="\n")
+    (case / "system/fvSolution").write_text(_header("dictionary", "fvSolution", "system") + SOLUTION, encoding="utf-8", newline="\n")
     # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
     retyped = convert(case, msh, keep_orientation=sj > 0)
     check = foam("checkMesh", case, "log.checkMesh")
@@ -439,7 +439,7 @@ def run_periods(name, factor, case, n_proc, dt_factor, steps, dt, start, warm=Fa
         write_inlet(case, centres, [start + i * dt for i in range(p * steps + 1)])
         (case / "system/controlDict").write_text(
             _header("dictionary", "controlDict", "system")
-            + CONTROL.format(t0=start, end=end, dt=dt, write=steps // SAMPLES), encoding="utf-8")
+            + CONTROL.format(t0=start, end=end, dt=dt, write=steps // SAMPLES), encoding="utf-8", newline="\n")
         log = of.run_solver(case, "pimpleFoam", n_proc=n_proc, log=f"log.pimpleFoam.{p}")
         if "FOAM FATAL" in log:
             raise RuntimeError(f"pimpleFoam failed in period {p}")

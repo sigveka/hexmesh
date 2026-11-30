@@ -80,7 +80,7 @@ def write_manifest(study: Study, rows: list[dict], started: dict | None = None) 
                        + ["" if vals[k] is None else vals[k] for k in COLUMNS[2:]])
     (study.output / "study.json").write_text(json.dumps({
         "study": study.raw, "versions": started or versions(),
-        "variants": [_public(r) for r in rows]}, indent=1, default=str), encoding="utf-8")
+        "variants": [_public(r) for r in rows]}, indent=1, default=str), encoding="utf-8", newline="\n")
 
 
 def read_manifest(study: Study) -> dict:

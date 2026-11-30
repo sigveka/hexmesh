@@ -30,6 +30,11 @@ functions count the same as module-level ones.
 - **Text I/O names its encoding** (decision 0039; task 0092): every text
   ``open``, ``read_text`` and ``write_text`` in ``hexmesh/`` passes
   ``encoding=`` (see :func:`encoding_violations`).
+- **Text writes name their line ending** (decision 0039; task 0174):
+  every ``write_text`` and text ``open(..., "w"/"a"/"x")`` under
+  :data:`NEWLINE_TREES` passes ``newline=`` (see
+  :func:`newline_violations`), so a file written on Windows is the same
+  file.
 - **Every error is coded** (decision 0040; task 0094): each construction
   of a ``HexmeshError`` or ``HexmeshWarning`` class passes ``code=`` as a
   string literal registered in ``hexmesh.errors.CODES``, and every
@@ -111,6 +116,7 @@ RULE_PRIVATE = "DESIGN §3.1, no private name crosses a package"
 RULE_CYCLE = "DESIGN §3.1, no module cycles"
 RULE_SHAPES = "DESIGN §3.1, shapes and section layouts own their behaviour"
 RULE_ENCODING = "decision 0039, text I/O names its encoding"
+RULE_NEWLINE = "decision 0039, text writes name their line ending (task 0174)"
 RULE_CODES = "decision 0040, every error carries a registered code"
 RULE_BARE = "decision 0040, no bare built-in raise"
 RULE_POSIX = ("decision 0052, a test that runs a POSIX tool is posix_only "
@@ -118,9 +124,9 @@ RULE_POSIX = ("decision 0052, a test that runs a POSIX tool is posix_only "
 RULE_PATH_TEXT = ("decision 0052, no bare path inside compared text "
                   "(docs/integrations/platforms.md: str(path) uses \\, shlex.quote quotes it)")
 #: commands a Windows runner lacks, or has as something else (its ``bash``
-#: is WSL's, its ``timeout`` waits for a key): a test running one is
-#: ``posix_only`` (task 0157)
-POSIX_TOOLS = {"bash", "sh", "timeout"}
+#: is WSL's, its ``timeout`` waits for a key, it has no ``true`` or
+#: ``false``): a test running one is ``posix_only`` (tasks 0157, 0174)
+POSIX_TOOLS = {"bash", "sh", "timeout", "true", "false"}
 #: OpenFOAM utilities: a test running one is ``openfoam`` or ``posix_only``
 OPENFOAM_TOOLS = {"gmshToFoam", "checkMesh", "splitMeshRegions", "blockMesh", "decomposePar",
                   "reconstructPar", "simpleFoam", "foamRun", "mapFields", "foamDictionary"}
@@ -131,6 +137,10 @@ POSIX_MARKERS = {"posix_only", "openfoam"}
 POSIX_ALLOWED = {
     ("tests/test_openfoam_output.py", "run_foam"):
         "a helper, called only from openfoam-marked tests (test_openfoam_boundary, via _types)",
+    ("tests/test_openfoam_runner.py", "test_native_command_line"):
+        "compares the native runner's argv; nothing runs it",
+    ("tests/test_volunteer.py", "test_path_runner_runs_the_command_as_it_is"):
+        "compares the path runner's argv; nothing runs it",
 }
 #: (test file, function, line text) comparing text with a bare path: the reason
 PATH_TEXT_ALLOWED: dict[tuple[str, str], str] = {}
@@ -153,6 +163,12 @@ BARE_ALLOWED = {
     ("hexmesh/core/region.py", "MaterialGraph.interface_label", "KeyError"):
         "a lookup by name, in the mapping protocol; internal callers only",
 }
+#: the trees whose text writes name their line ending: what they write is
+#: tracked, or read by OpenFOAM or a shell (task 0174)
+NEWLINE_TREES = ("hexmesh", "validation", "tools", "docs/gallery")
+#: (file, enclosing function) writing text without ``newline=`` on
+#: purpose: the reason
+NEWLINE_ALLOWED: dict[tuple[str, str], str] = {}
 #: ``X.open(...)`` on these modules is not a text-file open (binary by
 #: default, or a dataset or model)
 BINARY_OPENERS = {"gzip", "bz2", "lzma", "tarfile", "zipfile", "wave", "dbm", "shelve",
@@ -467,6 +483,58 @@ def encoding_violations(root: Path, trees: tuple[str, ...] = ()) -> list[str]:
     return out
 
 
+def _owners(tree: ast.Module) -> dict[int, str]:
+    """Each node's innermost enclosing function name (``<module>`` when
+    none), by node id."""
+    out: dict[int, str] = {}
+
+    def visit(node, name):
+        for child in ast.iter_child_nodes(node):
+            inner = child.name if isinstance(child, (ast.FunctionDef,
+                                                     ast.AsyncFunctionDef)) else name
+            out[id(child)] = inner
+            visit(child, inner)
+    visit(tree, "<module>")
+    return out
+
+
+def newline_violations(root: Path, trees: tuple[str, ...] = NEWLINE_TREES) -> list[tuple[str, str, str]]:
+    """``(file:line, function, call)`` for each text write without
+    ``newline=`` in the ``.py`` files under *trees*: ``X.write_text(...)``,
+    and ``open``/``X.open``/``io.open`` whose mode is a string constant
+    with ``w``, ``a`` or ``x`` and no ``b``.  Text mode writes
+    ``os.linesep``, so on Windows each line ends in CRLF and a tracked
+    file is rewritten whole."""
+    out = []
+    for tree in trees:
+        for path in sorted((root / tree).rglob("*.py")):
+            rel = path.relative_to(root).as_posix()
+            parsed = _parse(path)
+            owner = _owners(parsed)
+            for node in ast.walk(parsed):
+                if not isinstance(node, ast.Call):
+                    continue
+                if any(kw.arg == "newline" for kw in node.keywords):
+                    continue
+                f = node.func
+                if isinstance(f, ast.Attribute) and f.attr == "write_text":
+                    pass
+                elif ((isinstance(f, ast.Name) and f.id == "open")
+                      or (isinstance(f, ast.Attribute) and f.attr == "open"
+                          and not (isinstance(f.value, ast.Name) and f.value.id in BINARY_OPENERS))):
+                    position = 1 if isinstance(f, ast.Name) or (
+                        isinstance(f.value, ast.Name) and f.value.id == "io") else 0
+                    mode = _mode(node, position)
+                    if not (isinstance(mode, ast.Constant) and isinstance(mode.value, str)
+                            and set(mode.value) & set("wax") and "b" not in mode.value):
+                        continue
+                else:
+                    continue
+                out.append((f"{rel}:{node.lineno}", owner.get(id(node), "<module>"),
+                            ast.unparse(node)))
+    return out
+
+
 _SUBPROCESS = {"run", "Popen", "call", "check_call", "check_output"}
 
 
@@ -501,13 +569,16 @@ def _test_functions(tree: ast.Module):
 
 
 def posix_tool_violations(root: Path, tree: str = "tests") -> list[tuple[str, str, str]]:
-    """``(file:line, function, call)`` for each ``subprocess.run``/``Popen``/
-    ``call``/``check_call``/``check_output`` in *tree*'s ``.py`` files whose
-    argv is a list or tuple literal starting with a POSIX tool or an
-    OpenFOAM utility (:data:`POSIX_TOOLS`, :data:`OPENFOAM_TOOLS`), in a
-    function without a :data:`POSIX_MARKERS` mark (its own, its class's or
-    the module's ``pytestmark``).  Module-level calls count as unmarked
-    unless ``pytestmark`` has one."""
+    """``(file:line, function, argv)`` for each list or tuple literal in
+    *tree*'s ``.py`` files starting with a POSIX tool or an OpenFOAM
+    utility (:data:`POSIX_TOOLS`, :data:`OPENFOAM_TOOLS`), in a function
+    without a :data:`POSIX_MARKERS` mark (its own, its class's or the
+    module's ``pytestmark``).  Any such argv counts, not only one passed
+    straight to ``subprocess``: one returned by a monkeypatched helper
+    reaches ``Popen`` through library code (task 0174).  Commands as
+    strings (``foam("true", …)``) are not argv lists and stay out.
+    Module-level literals count as unmarked unless ``pytestmark`` has
+    one."""
     out = []
     for path in sorted((root / tree).rglob("*.py")):
         rel = path.relative_to(root).as_posix()
@@ -517,12 +588,9 @@ def posix_tool_violations(root: Path, tree: str = "tests") -> list[tuple[str, st
             for node in ast.walk(fn):
                 owner.setdefault(id(node), (fn.name, marks))
         for node in ast.walk(parsed):
-            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
-                    and node.func.attr in _SUBPROCESS and isinstance(node.func.value, ast.Name)
-                    and node.func.value.id == "subprocess" and node.args
-                    and isinstance(node.args[0], (ast.List, ast.Tuple)) and node.args[0].elts
-                    and isinstance(node.args[0].elts[0], ast.Constant)
-                    and node.args[0].elts[0].value in POSIX_TOOLS | OPENFOAM_TOOLS):
+            if not (isinstance(node, (ast.List, ast.Tuple)) and node.elts
+                    and isinstance(node.elts[0], ast.Constant)
+                    and node.elts[0].value in POSIX_TOOLS | OPENFOAM_TOOLS):
                 continue
             name, marks = owner.get(id(node), ("<module>", None))
             if marks is None:
@@ -532,7 +600,7 @@ def posix_tool_violations(root: Path, tree: str = "tests") -> list[tuple[str, st
                             isinstance(x, ast.Name) and x.id == "pytestmark" for x in top.targets):
                         marks |= _marks([top.value])
             if not marks & POSIX_MARKERS:
-                out.append((f"{rel}:{node.lineno}", name, ast.unparse(node.args[0])))
+                out.append((f"{rel}:{node.lineno}", name, ast.unparse(node)))
     return out
 
 
@@ -746,6 +814,34 @@ def test_text_io_names_its_encoding():
     assert not bad, (f"{RULE_ENCODING}; pass encoding=\"utf-8\" (and newline=\"\\n\" for "
                      "files OpenFOAM or a shell reads):\n  " + "\n  ".join(bad))
 
+
+
+def test_text_writes_name_their_line_ending():
+    bad = [f"{where} in {fn}: {call}" for where, fn, call in newline_violations(ROOT)
+           if (where.split(":")[0], fn) not in NEWLINE_ALLOWED]
+    assert not bad, (f"{RULE_NEWLINE}; pass newline=\"\\n\", or add the function to "
+                     "NEWLINE_ALLOWED with the reason:\n  " + "\n  ".join(bad))
+
+
+def test_newline_allow_list_still_needed():
+    found = {(where.split(":")[0], fn) for where, fn, _ in newline_violations(ROOT)}
+    stale = sorted(set(NEWLINE_ALLOWED) - found)
+    assert not stale, f"NEWLINE_ALLOWED entries no longer needed (remove them): {stale}"
+
+
+@pytest.mark.parametrize("text, flagged", [
+    ("p.write_text('x', encoding='utf-8')\n", True),
+    ("p.write_text('x', encoding='utf-8', newline='\\n')\n", False),
+    ("open(f, 'w', encoding='utf-8')\n", True),
+    ("open(f, 'a', encoding='utf-8')\n", True),
+    ("open(f, 'wb')\n", False),
+    ("open(f, encoding='utf-8')\n", False),                 # a read
+    ("p.open('w', encoding='utf-8', newline='')\n", False),  # endings kept on purpose
+    ("gzip.open(f, 'wt')\n", False),
+])
+def test_planted_newline(tmp_path, text, flagged):
+    root = _tree(tmp_path, {"tools/t.py": text})
+    assert bool(newline_violations(root, ("tools",))) == flagged
 
 
 def test_no_bare_builtin_raise():
@@ -964,6 +1060,12 @@ def test_planted_encoding(tmp_path, text, n):
     ("def test_a():\n    subprocess.run([sys.executable, '-c', s])\n", 0),        # not a tool
     ("def test_a():\n    subprocess.run(['docker', 'ps'])\n", 0),                 # on Windows too
     ("def test_a():\n    subprocess.run(argv)\n", 0),                             # not a literal
+    # an argv that reaches Popen through library code (task 0174: 0173's miss)
+    ("def test_a(monkeypatch):\n"
+     "    monkeypatch.setattr(of, '_argv', lambda *a, **k: ['true'])\n"
+     "    of.foam('x', case, 'log')\n", 1),
+    ("def test_a():\n    run(('false',))\n", 1),
+    ("def test_a():\n    of.foam('true', case, 'log')\n", 0),       # a command string, not argv
 ])
 def test_planted_posix_tools(tmp_path, text, n):
     root = _tree(tmp_path, {"tests/test_x.py": text})

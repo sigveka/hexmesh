@@ -158,7 +158,7 @@ def main(argv=None) -> int:
     rows = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     if "--map" in argv:
         map_(rows)
-        OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+        OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
         return 0
     for angle in ANGLES:
         for ratio in RATIOS:
@@ -179,7 +179,7 @@ def main(argv=None) -> int:
                            "code": getattr(err, "code", None)}
                 rows[key] = row
                 print(key, json.dumps(row), flush=True)
-    OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

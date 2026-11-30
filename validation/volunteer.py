@@ -397,13 +397,32 @@ class PeakMemory:
     """The run's peak resident memory, sampled every *every* seconds: the
     sum over this process's descendants (Linux ``/proc``), plus the
     memory of this process's Docker containers (``docker stats``), whose
-    processes aren't descendants."""
+    processes aren't descendants.  Each part is measured where it can be
+    (task 0174): off Linux there is no ``/proc``, but a Docker runner's
+    solver is in its containers, which ``docker stats`` sees on every
+    platform.  ``how`` names the parts measured; ``available`` is false,
+    and nothing is recorded, when neither is."""
 
     def __init__(self, every: float = 2.0):
         self.every, self.peak, self._stop = every, 0, threading.Event()
-        self.how = ("sum of the resident memory of the run's processes (/proc) and of "
+        self.proc = Path("/proc/self/status").exists()
+        self.docker = shutil.which("docker") is not None
+        self.available = self.proc or self.docker
+        self.how = self.describe(self.proc, self.docker, every)
+
+    @staticmethod
+    def describe(proc: bool, docker: bool, every: float) -> str:
+        """What a run measured with these parts, for ``peak_memory_how``."""
+        if proc and docker:
+            return ("sum of the resident memory of the run's processes (/proc) and of "
                     f"its Docker containers (docker stats), sampled every {every:g} s")
-        self.available = Path("/proc/self/status").exists()
+        if proc:
+            return (f"sum of the resident memory of the run's processes (/proc), sampled "
+                    f"every {every:g} s; no docker, so no containers")
+        if docker:
+            return (f"resident memory of the run's Docker containers only (docker stats; "
+                    f"no /proc, so not the host's processes), sampled every {every:g} s")
+        return "not measured"
 
     def __enter__(self):
         if self.available:
@@ -423,8 +442,13 @@ class PeakMemory:
             except Exception:                       # a vanished process; sample again
                 pass
 
+    def sample(self) -> int:
+        """One sample: the parts this meter measures, summed."""
+        return (self._processes() if self.proc else 0) + (self._docker() if self.docker else 0)
+
     @staticmethod
-    def sample() -> int:
+    def _processes() -> int:
+        """The resident memory of this process's descendants (``/proc``)."""
         parent = {}
         for d in Path("/proc").iterdir():
             if d.name.isdigit():
@@ -444,15 +468,21 @@ class PeakMemory:
                 total += int(m[1]) * 1024 if m else 0
             except OSError:
                 pass
-        return total + PeakMemory._docker()
+        return total
 
     @staticmethod
     def _docker() -> int:
+        """The memory of this process's containers (named
+        ``hexmesh-<pid>-…``, ``openfoam.docker_argv``), from ``docker
+        stats``.  ``docker`` is resolved on ``os.environ``'s ``PATH``
+        (``openfoam._spawnable``): on Windows ``gmsh.initialize()``
+        replaces the native one (task 0173)."""
+        from hexmesh.study.openfoam import _spawnable
         if not shutil.which("docker"):
             return 0
-        out = subprocess.run(["docker", "stats", "--no-stream", "--format",
-                              "{{.Name}} {{.MemUsage}}"], capture_output=True, text=True,
-                             timeout=30).stdout
+        out = subprocess.run(_spawnable(["docker", "stats", "--no-stream", "--format",
+                                         "{{.Name}} {{.MemUsage}}"]), capture_output=True,
+                             text=True, timeout=30).stdout
         units = {"B": 1, "KiB": 2 ** 10, "MiB": 2 ** 20, "GiB": 2 ** 30, "kB": 1e3, "MB": 1e6,
                  "GB": 1e9}
         total = 0
@@ -528,8 +558,8 @@ def cmd_prepare(args) -> int:
              "mesh": mesh_record(fp, out["check"]),
              "prepared": prepared,
              "wall_s": 0.0, "peak_memory_bytes": None, "runs": 0}
-    (d / STATE).write_text(json.dumps(state, indent=1), encoding="utf-8")
-    (d / "job.sh").write_text(job_script(args.case, args.level, d, req, n_proc), encoding="utf-8")
+    (d / STATE).write_text(json.dumps(state, indent=1), encoding="utf-8", newline="\n")
+    (d / "job.sh").write_text(job_script(args.case, args.level, d, req, n_proc), encoding="utf-8", newline="\n")
     (d / "job.sh").chmod(0o755)
     print(f"prepared {args.case} {args.level} in {d}\nmesh topology {fp['topology']}")
     if os.name == "nt":                                    # no bash, no Slurm
@@ -572,7 +602,7 @@ def _job_here(d: Path, state: dict) -> None:
         offered = offered_level(state["case"], state["level"])
         job.write_text(job_script(state["case"], state["level"], d,
                                   offered["requirements"] if offered else None,
-                                  state["n_proc"]), encoding="utf-8")
+                                  state["n_proc"]), encoding="utf-8", newline="\n")
         job.chmod(0o755)
         print(f"note: {d} was moved; job.sh now names it", flush=True)
 
@@ -598,7 +628,7 @@ def cmd_run(args) -> int:
         if meter.available:
             state["peak_memory_bytes"] = max(state["peak_memory_bytes"] or 0, meter.peak)
             state["peak_memory_how"] = meter.how
-        (d / STATE).write_text(json.dumps(state, indent=1), encoding="utf-8")
+        (d / STATE).write_text(json.dumps(state, indent=1), encoding="utf-8", newline="\n")
     print(f"finished; next: {_here()} collect {d}")
     return 0
 

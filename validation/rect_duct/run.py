@@ -239,7 +239,7 @@ def write_case(case: Path, end_time: int, ratio: float) -> None:
         "0/p": H("volScalarField", "p", "0") + pois.P0,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def exact_inlet(case: Path, ratio: float) -> float:
@@ -271,7 +271,7 @@ def exact_inlet(case: Path, ratio: float) -> float:
                   f"fluid_inlet {{ type fixedValue; value {vectors(u)}; }}", path.read_text(encoding="utf-8"))
     text = text.replace("internalField   uniform (0 0 0);", f"internalField   {vectors(uc)};")
     assert "nonuniform" in text.split("boundaryField")[0], "initial field not written"
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     return scale
 
 
@@ -430,7 +430,7 @@ def run_control(ratio: int, k: int, work: Path, end_time: int, n_proc: int = 1) 
     print(f"[{name}] {ny} × {nz} per section, predicted cells: {cells}", flush=True)
     write_case(case, end_time, ratio)
     (case / "system/blockMeshDict").write_text(
-        H("dictionary", "blockMeshDict", "system") + block_mesh_dict(ratio, k), encoding="utf-8")
+        H("dictionary", "blockMeshDict", "system") + block_mesh_dict(ratio, k), encoding="utf-8", newline="\n")
     of.foam("blockMesh", case, "log.blockMesh")
     return _solve(case, ratio, {"mesh": "cartesian", "ratio": ratio, "k": k, "cells": cells,
                                 "section": [ny, nz]}, n_proc)

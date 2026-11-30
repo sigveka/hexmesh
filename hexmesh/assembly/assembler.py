@@ -277,7 +277,7 @@ class Assembly:
 
     def save(self, path) -> None:
         """Write :meth:`to_dict` as indented JSON with sorted keys."""
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(intent.dumps(self))
 
     @classmethod

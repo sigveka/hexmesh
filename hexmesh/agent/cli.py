@@ -201,7 +201,7 @@ def _run(args) -> tuple[bool, object]:
             raise _Failure({**report["error"], "report": report})
         if args.out:
             Path(args.out).write_text(json.dumps(report["table"], indent=1, sort_keys=True)
-                                      + "\n", encoding="utf-8")
+                                      + "\n", encoding="utf-8", newline="\n")
         return report["ok"], report
     if command == "apply":
         if not args.table:
@@ -211,7 +211,7 @@ def _run(args) -> tuple[bool, object]:
         result = agent.apply(asm.to_dict(), _read_json(args.table, "table"))
         if args.out:
             Path(args.out).write_text(json.dumps(result, indent=1, sort_keys=True) + "\n",
-                                      encoding="utf-8")
+                                      encoding="utf-8", newline="\n")
         return True, result
     if command == "build":
         if not args.out:

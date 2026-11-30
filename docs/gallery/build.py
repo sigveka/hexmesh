@@ -465,7 +465,7 @@ def worker(qualname: str, out: Path) -> None:
         m["cutaway"] = True
     m.update(predicted=result.predicted, meshed=result.meshed,
              build_s=round(build, 2))
-    out.write_text(json.dumps(m, indent=1), encoding="utf-8")
+    out.write_text(json.dumps(m, indent=1), encoding="utf-8", newline="\n")
 
 
 HERO = "sections.insulated_network"
@@ -704,7 +704,7 @@ def hero_anim_worker(case: Path, out: Path) -> None:
         frames.append({"t": t, "file": f"field_{n:03d}", "fluid_hot_share": share})
     (out / "frames.json").write_text(json.dumps(
         {"frames": frames, "match_worst": worst, "cmap": HERO_CMAP, "materials": colours,
-         "t_amb": hero_run.T_AMB, "t_hot": hero_run.T_HOT}, indent=1), encoding="utf-8")
+         "t_amb": hero_run.T_AMB, "t_hot": hero_run.T_HOT}, indent=1), encoding="utf-8", newline="\n")
 
 
 def _font(size: int):
@@ -895,7 +895,7 @@ def run_hero_anim(case: Path, out: Path, keep: Path | None = None) -> dict:
             shutil.copyfile(frames / f"open{sfx}.png", out / f"hero{sfx}.png")
     meta = {theme: {k: r[k] for k in ("frames", "mid_frame", "mid_t", "t_end", "encoding")}
             for theme, r in result.items()}
-    (out / "hero.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    (out / "hero.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result, indent=1), flush=True)
     return result
     return result
@@ -932,7 +932,7 @@ def validation_worker(case: str, label: str, out: Path) -> None:
         render(overview, img / f"{label}.png", (1000, 600), "overview", fit=True)
     render(section, img / f"{label}_section.png", (420, 420), "section")
     m.update(predicted=predicted, meshed=meshed)
-    out.write_text(json.dumps(m, indent=1), encoding="utf-8")
+    out.write_text(json.dumps(m, indent=1), encoding="utf-8", newline="\n")
 
 
 def validation_cases() -> list[str]:
@@ -1023,7 +1023,7 @@ def update_readme(case: str, block: str) -> None:
         m = re.search(r"^## Case\b.*?(?=^## )", text, re.M | re.S)
         at = m.end() if m else len(text)
         text = text[:at] + block + "\n\n" + text[at:]
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 # --------------------------------------------------------------------------
@@ -1785,7 +1785,7 @@ def main() -> None:
             update_readme(case, mesh_md(case, vmetrics.get(case, {})))
             print(f"wrote validation/{case}/README.md")
         saved["validation"] = vmetrics
-        METRICS.write_text(json.dumps(saved, indent=1), encoding="utf-8")
+        METRICS.write_text(json.dumps(saved, indent=1), encoding="utf-8", newline="\n")
         write_markdown(metrics, meta)
         print("wrote the gallery pages")
         return
@@ -1799,7 +1799,7 @@ def main() -> None:
                 "gmsh": gmsh.__version__, "python": sys.version.split()[0],
                 "cpus": os.cpu_count(), "jobs": args.jobs}
         METRICS.write_text(json.dumps({**saved, "meta": meta, "examples": metrics},
-                                      indent=1), encoding="utf-8")
+                                      indent=1), encoding="utf-8", newline="\n")
         if not args.only:
             run_hero()
     write_markdown(metrics, meta)

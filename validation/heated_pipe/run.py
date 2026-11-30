@@ -286,7 +286,7 @@ def write_dicts(case: Path, end_time: int) -> None:
             + SOLID_THERMO.format(k=K[r], cp=CP_S, rho=RHO_S))
     for name, text in files.items():
         (case / name).parent.mkdir(parents=True, exist_ok=True)
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def patches(case: Path, region: str) -> list[str]:
@@ -304,7 +304,7 @@ def write_fields(case: Path) -> None:
         (case / f"0/{region}").mkdir(parents=True, exist_ok=True)
         (case / f"0/{region}/{name}").write_text(
             H(cls, name, f"0/{region}") + f"dimensions {dims};\ninternalField {internal};\n"
-            f"boundaryField\n{{\n{body}\n}}\n", encoding="utf-8")
+            f"boundaryField\n{{\n{body}\n}}\n", encoding="utf-8", newline="\n")
 
     fp = patches(case, "fluid")
     wall = [p for p in fp if "_to_" in p]
@@ -371,7 +371,7 @@ def parabolic_inlet(case: Path) -> float:
     text = re.sub(r"fluid_inlet\s*\{[^}]*\}",
                   f"fluid_inlet {{ type fixedValue; value {vectors(u)}; }}", path.read_text(encoding="utf-8"))
     text = text.replace("internalField uniform (0 0 0);", f"internalField {vectors(uc)};")
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     return scale
 
 
@@ -513,7 +513,7 @@ def run_level(k: int, work: Path, end_time: int, n_proc: int) -> dict:
     while end < end_time:
         end += CHUNK
         control.write_text(re.sub(r"^endTime\s+\S+;", f"endTime         {end};",
-                                  control.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+                                  control.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8", newline="\n")
         logs.append(of.run_solver(case, "chtMultiRegionSimpleFoam", n_proc=n_proc,
                                   log=f"log.chtMultiRegionSimpleFoam.{end}", regions=REGIONS))
         cur = results(case)

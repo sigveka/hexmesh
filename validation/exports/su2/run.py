@@ -137,7 +137,7 @@ def write_case(d: Path, k: int, iters: int = ITER) -> dict:
     asm = pois.assembly(k)
     with Session(f"su2-{k}"), asm.to_mesh() as m:
         m.write(str(d / "mesh.su2"))
-    (d / "case.cfg").write_text(CONFIG.format(u=U_IN, nu=NU, iters=iters), encoding="utf-8")
+    (d / "case.cfg").write_text(CONFIG.format(u=U_IN, nu=NU, iters=iters), encoding="utf-8", newline="\n")
     return {"cells": asm.cell_count(), **stored.counts(asm)}
 
 
@@ -147,7 +147,7 @@ def su2(d: Path, threads: int) -> str:
            "-e", f"OMP_NUM_THREADS={threads}", "-v", f"{d.resolve()}:/work", IMAGE,
            "SU2_CFD", "-t", str(threads), "case.cfg"]
     out = subprocess.run(cmd, capture_output=True, text=True)
-    (d / "log.SU2_CFD").write_text(out.stdout + out.stderr, encoding="utf-8")
+    (d / "log.SU2_CFD").write_text(out.stdout + out.stderr, encoding="utf-8", newline="\n")
     if out.returncode or "Exit Success" not in out.stdout:
         raise RuntimeError(f"SU2_CFD failed ({out.returncode}): see {d / 'log.SU2_CFD'}")
     return out.stdout
@@ -209,7 +209,7 @@ def run_level(k: int, work: Path, threads: int) -> dict:
     if d.exists():
         shutil.rmtree(d)
     meta = write_case(d, k)
-    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
     return solve(d, k, threads)
 
 
@@ -283,13 +283,13 @@ def check_level(level: str) -> None:
 def prepare(level: str, d: Path, mesh_only: bool = False) -> dict:
     """Write *level*'s mesh and configuration in *d*."""
     meta = write_case(d, _parse(level))
-    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
     return {"msh": d / "mesh.su2", "check": None}
 
 
 def run(level: str, d: Path, n_proc: int) -> None:
     """Solve *level* in *d* (*n_proc* threads); values to d/level.json."""
-    (d / "level.json").write_text(json.dumps(solve(d, _parse(level), n_proc)), encoding="utf-8")
+    (d / "level.json").write_text(json.dumps(solve(d, _parse(level), n_proc)), encoding="utf-8", newline="\n")
 
 
 def collect(level: str, d: Path) -> dict:

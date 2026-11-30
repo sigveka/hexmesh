@@ -240,13 +240,13 @@ def write_case(case: Path, end_time: float, delta_t: float) -> None:
         "0/p": of.header("volScalarField", "p", "0") + pois.P0,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def set_end_time(case: Path, end_time: float) -> None:
     path = case / "system/controlDict"
     path.write_text(re.sub(r"^endTime\s+\S+;", f"endTime         {end_time:g};",
-                           path.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+                           path.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8", newline="\n")
 
 
 def parabolic_inlet(case: Path) -> float:
@@ -268,7 +268,7 @@ def parabolic_inlet(case: Path) -> float:
     text = re.sub(r"fluid_inlet\s*\{[^}]*\}",
                   f"fluid_inlet  {{ type fixedValue; value nonuniform List<vector>\n"
                   f"{len(u)}\n(\n{values}\n); }}", text)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     return scale
 
 

@@ -186,7 +186,7 @@ boundaryField
 def write_control(case: Path, end: float, write: float, dt: float, co: float) -> None:
     (case / "system/controlDict").write_text(
         of.header("dictionary", "controlDict", "system")
-        + CONTROL.format(end=end, dt=dt, co=co, write=write, sets=sets_text()), encoding="utf-8")
+        + CONTROL.format(end=end, dt=dt, co=co, write=write, sets=sets_text()), encoding="utf-8", newline="\n")
 
 
 def write_case(case: Path, dt: float) -> None:
@@ -208,7 +208,7 @@ def write_case(case: Path, dt: float) -> None:
         "0/p": of.header("volScalarField", "p", "0") + wom.P0,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
     write_control(case, end=dt, write=dt, dt=dt, co=MAX_CO)
 
 
@@ -229,7 +229,7 @@ def write_inlet(case: Path, xi: np.ndarray, t0: float, t1: float) -> None:
     pts = bd / "points"
     if not pts.exists():
         pts.write_text(wom._header("vectorField", "points") + f"{len(xi)}\n(\n"
-                       + wom._vectors(xi) + "\n)\n", encoding="utf-8")
+                       + wom._vectors(xi) + "\n)\n", encoding="utf-8", newline="\n")
     h = PERIOD / INLET_SAMPLES
     i0, i1 = math.floor(t0 / h) - 1, math.ceil(t1 / h) + 1
     keep = {wom.time_name(max(i, 0) * h) for i in range(i0, i1 + 1)}
@@ -246,7 +246,7 @@ def write_inlet(case: Path, xi: np.ndarray, t0: float, t1: float) -> None:
         u = np.zeros_like(xi)
         u[:, 0] = wom.exact_u(r, t)
         (d / "U").write_text(wom._header("vectorField", "U") + f"{len(u)}\n(\n"
-                             + wom._vectors(u) + "\n)\n", encoding="utf-8")
+                             + wom._vectors(u) + "\n)\n", encoding="utf-8", newline="\n")
 
 
 # --- reference ---------------------------------------------------------------

@@ -325,7 +325,7 @@ def write_system(case: Path, end_time: int, nu: float) -> None:
         + FVOPTIONS.format(u=of.num(U_B)),
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def write_fields(case: Path, wall: str) -> None:
@@ -340,7 +340,7 @@ def write_fields(case: Path, wall: str) -> None:
         text = (H(cls, f, "0") + f"dimensions      {dims};\ninternalField   {internal[f]};\n"
                 "boundaryField\n{\n    cyc_in      { type cyclic; }\n"
                 f"    cyc_out     {{ type cyclic; }}\n    fluid_wall  {{ {w} }}\n}}\n")
-        (case / "0" / f).write_text(text, encoding="utf-8")
+        (case / "0" / f).write_text(text, encoding="utf-8", newline="\n")
 
 
 # --- post-processing -----------------------------------------------------------

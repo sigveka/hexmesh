@@ -21,6 +21,18 @@ the run folder is inside OneDrive, Dropbox, Google Drive or iCloud
 Drive.  A run folder can be moved and resumed with `run --dir <new
 place>`, which also rewrites its `job.sh`.
 
+**Volunteers off Linux: peak memory measured, files written with LF**
+(task 0174).  On Windows and macOS, a volunteer run recorded its peak
+memory as "not measured": the meter needed Linux's `/proc` and so never
+started.  It now samples the run's Docker containers (`docker stats`)
+on every platform, adds the host processes where `/proc` exists, and
+says in `peak_memory_how` which parts it measured.  Generated files
+(results, Markdown, JSON, job scripts, the gallery's) are now written
+with LF line endings on every platform, so regenerating them on Windows
+no longer rewrites whole tracked files; a new architecture test keeps
+every text write naming its line ending.  The test that marks tests
+running POSIX tools now also sees an argv a test hands to library code.
+
 **Development: a lint with a ratchet** (task 0209, decision 0062).
 ruff's pyflakes (`F`) and bugbear (`B`) rules now run on `hexmesh`,
 `validation`, `tools` and `tests`: in CI's new `lint` job, in the local

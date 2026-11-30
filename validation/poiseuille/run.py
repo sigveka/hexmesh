@@ -229,7 +229,7 @@ def write_case(case: Path, end_time: int) -> None:
         "0/p": _header("volScalarField", "p", "0") + P0,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 # --- post-processing ---------------------------------------------------------
@@ -566,7 +566,7 @@ def prepare(level: str, d: Path, mesh_only: bool = False) -> dict:
             assembly(factor).write_openfoam(str(msh))
         return {"msh": msh, "check": None}
     mesh = setup_case(d / "case", level, factor, END_TIME, keep_msh=True)
-    (d / "case" / "mesh.json").write_text(json.dumps(mesh), encoding="utf-8")
+    (d / "case" / "mesh.json").write_text(json.dumps(mesh), encoding="utf-8", newline="\n")
     return {"msh": d / "case" / "pipe.msh",
             "check": {k: mesh[k] for k in ("mesh_ok", "cells_foam", "max_non_orthogonality",
                                            "max_skewness")}}

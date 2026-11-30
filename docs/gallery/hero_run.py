@@ -167,7 +167,7 @@ mixture
 def set_control(case: Path, end: float, write: float) -> None:
     (case / "system/controlDict").write_text(
         H("dictionary", "controlDict", "system")
-        + CONTROL.format(end=end, dt=DT, write=write), encoding="utf-8")
+        + CONTROL.format(end=end, dt=DT, write=write), encoding="utf-8", newline="\n")
 
 
 def write_dicts(case: Path) -> None:
@@ -197,7 +197,7 @@ def write_dicts(case: Path) -> None:
             + SOLID_THERMO.format(**SOLID[r]))
     for name, text in files.items():
         (case / name).parent.mkdir(parents=True, exist_ok=True)
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
     set_control(case, *PHASES[0])
 
 
@@ -220,7 +220,7 @@ def write_fields(case: Path) -> dict:
         (case / f"0/{region}").mkdir(parents=True, exist_ok=True)
         (case / f"0/{region}/{name}").write_text(
             H(cls, name, f"0/{region}") + f"dimensions {dims};\ninternalField {internal};\n"
-            f"boundaryField\n{{\n{body}\n}}\n", encoding="utf-8")
+            f"boundaryField\n{{\n{body}\n}}\n", encoding="utf-8", newline="\n")
 
     fp = patches(case, "fluid")
     inlet = [p for p in fp if p.endswith("inlet")]
@@ -313,7 +313,7 @@ def main(argv=None) -> dict:
                           log=f"log.chtMultiRegionFoam.{end}", regions=REGIONS)
         info["wall_s"] = time.monotonic() - t0
     info["peak_rss_gb_children"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1e6
-    (case / "hero_run.json").write_text(json.dumps(info, indent=1, default=str), encoding="utf-8")
+    (case / "hero_run.json").write_text(json.dumps(info, indent=1, default=str), encoding="utf-8", newline="\n")
     print(json.dumps({k: v for k, v in info.items() if k != "checks"}, indent=1, default=str))
     return info
 

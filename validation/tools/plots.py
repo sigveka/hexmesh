@@ -975,7 +975,7 @@ def embed(case: str, graphs) -> None:
         m = re.search(r"^## ", text, flags=re.M)
         at = m.start() if m else len(text)
         text = text[:at] + block + "\n\n" + text[at:]
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def main(argv=None) -> int:

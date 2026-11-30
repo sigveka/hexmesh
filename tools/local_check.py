@@ -164,7 +164,7 @@ def _exe(argv: list[str]) -> list[str]:
 def _run(argv: list[str], log: Path, env: dict | None = None, timeout: float = 3600) -> int:
     """Run *argv* from the repository root, its output to *log*; the exit
     status (124 on a timeout)."""
-    with open(log, "w", encoding="utf-8") as out:
+    with open(log, "w", encoding="utf-8", newline="\n") as out:
         try:
             return subprocess.run(_exe(argv), cwd=ROOT, stdout=out, stderr=subprocess.STDOUT,
                                   env={**os.environ, **(env or {})}, timeout=timeout).returncode
@@ -479,7 +479,7 @@ def main(argv=None) -> int:
           + (f" ({len([r for r in rows if r[2] == SKIP])} skipped)"
              if any(r[2] == SKIP for r in rows) else ""))
     if args.record:
-        (tmp / "times.json").write_text(json.dumps(args.record, indent=1), encoding="utf-8")
+        (tmp / "times.json").write_text(json.dumps(args.record, indent=1), encoding="utf-8", newline="\n")
     if (failed or args.keep) and any(tmp.iterdir()):     # nothing to keep: no step wrote a log
         print(f"  logs kept in {tmp}")
     else:

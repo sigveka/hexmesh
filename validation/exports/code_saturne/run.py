@@ -123,7 +123,7 @@ def preprocess(d: Path, unv: str) -> dict:
     """code_saturne's preprocessor on d/*unv*: what it read."""
     out = _docker(d, "/work", PREPROCESS, unv, "--no-write")
     log = out.stdout
-    (d / f"log.preprocess.{Path(unv).stem}").write_text(log + out.stderr, encoding="utf-8")
+    (d / f"log.preprocess.{Path(unv).stem}").write_text(log + out.stderr, encoding="utf-8", newline="\n")
     if out.returncode or "Preprocessor finish" not in log:
         raise RuntimeError(f"cs_preprocess failed on {unv} ({out.returncode})")
     groups = {m[1]: int(m[3]) for m in re.finditer(
@@ -144,18 +144,18 @@ def write_case(d: Path, k: int) -> dict:
     asm = pois.assembly(k)
     with Session(f"cs-{k}"), asm.to_mesh() as m:
         m.write(str(d / "MESH" / "mesh.unv"))
-    (d / "pipe/DATA/setup.xml").write_text(SETUP, encoding="utf-8")
+    (d / "pipe/DATA/setup.xml").write_text(SETUP, encoding="utf-8", newline="\n")
     (d / "pipe/DATA/run.cfg").write_text("[job_defaults]\n\nn_procs: 1\nn_threads: \n",
-                                         encoding="utf-8")
+                                         encoding="utf-8", newline="\n")
     dt = 1.0 / k
     src = SOURCE.read_text(encoding="utf-8")
     for name, value in (("HEXMESH_NU", NU), ("HEXMESH_DT", dt), ("HEXMESH_U", U_IN),
                         ("HEXMESH_NT_MAX", round(PHYSICAL_TIME / dt))):
         src = src.replace(name, repr(value))
-    (d / "pipe/SRC" / SOURCE.name).write_text(src, encoding="utf-8")
+    (d / "pipe/SRC" / SOURCE.name).write_text(src, encoding="utf-8", newline="\n")
     meta = {"cells": asm.cell_count(), **stored.counts(asm), "dt": dt,
             "steps": round(PHYSICAL_TIME / dt)}
-    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
     return meta
 
 
@@ -164,7 +164,7 @@ def solve(d: Path, k: int) -> dict:
     imp = preprocess(d / "MESH", "mesh.unv")
     out = _docker(d, "/work/pipe/DATA", "code_saturne", "run", "--id", "run")
     res = d / "pipe/RESU/run"
-    (d / "log.code_saturne").write_text(out.stdout + out.stderr, encoding="utf-8")
+    (d / "log.code_saturne").write_text(out.stdout + out.stderr, encoding="utf-8", newline="\n")
     if out.returncode or not (res / "cells.csv").exists():
         raise RuntimeError(f"code_saturne failed ({out.returncode}): see {res}")
     return {"k": k, **meta, "import": imp, **results(res, k)}
@@ -230,20 +230,20 @@ def write_mms(d: Path, case: str, k: int) -> dict:
         c1 = mms._centroids(a1)[0]
     w = mms.wave_numbers(c1.min(axis=0), c1.max(axis=0), 2 * mms.R)
     np.savez(d / "fittings.npz", cents=cents, owners=owners)
-    (d / "pipe/DATA/setup.xml").write_text(SETUP, encoding="utf-8")
+    (d / "pipe/DATA/setup.xml").write_text(SETUP, encoding="utf-8", newline="\n")
     (d / "pipe/DATA/run.cfg").write_text("[job_defaults]\n\nn_procs: 1\nn_threads: \n",
-                                         encoding="utf-8")
+                                         encoding="utf-8", newline="\n")
     src = MMS_SOURCE.read_text(encoding="utf-8").replace("HEXMESH_NT_MAX", str(MMS_STEPS))
     for i in range(3):
         src = src.replace(f"HEXMESH_W{i}", repr(float(w[i])))
         src = src.replace(f"HEXMESH_P{i}", repr(float(mms.PHASES[i])))
-    (d / "pipe/SRC" / MMS_SOURCE.name).write_text(src, encoding="utf-8")
+    (d / "pipe/SRC" / MMS_SOURCE.name).write_text(src, encoding="utf-8", newline="\n")
     names = {e.index: e.name for e in asm.edges}
     meta = {"case": case, "k": k, "cells": asm.cell_count(), **stored.counts(asm),
             "focus": [names[i] for i in focus], "wave_numbers": w.tolist(),
             "groups_expected": groups,
             "names": {str(i): n for i, n in names.items()}}
-    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    (d / "meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
     return meta
 
 
@@ -264,7 +264,7 @@ def solve_mms(d: Path) -> dict:
     imp = preprocess(d / "MESH", "mesh.unv")
     out = _docker(d, "/work/pipe/DATA", "code_saturne", "run", "--id", "run")
     res = d / "pipe/RESU/run"
-    (d / "log.code_saturne").write_text(out.stdout + out.stderr, encoding="utf-8")
+    (d / "log.code_saturne").write_text(out.stdout + out.stderr, encoding="utf-8", newline="\n")
     if out.returncode or not (res / "cells.csv").exists():
         raise RuntimeError(f"code_saturne failed ({out.returncode}): see {res}")
     log = (res / "run_solver.log").read_text(encoding="utf-8")
@@ -427,7 +427,7 @@ def prepare(level: str, d: Path, mesh_only: bool = False) -> dict:
 def run(level: str, d: Path, n_proc: int) -> None:
     """Solve *level* in *d* (one process: cells.csv is written by rank 0
     alone); the values go to d/level.json."""
-    (d / "level.json").write_text(json.dumps(solve(d, _parse(level))), encoding="utf-8")
+    (d / "level.json").write_text(json.dumps(solve(d, _parse(level))), encoding="utf-8", newline="\n")
 
 
 def collect(level: str, d: Path) -> dict:

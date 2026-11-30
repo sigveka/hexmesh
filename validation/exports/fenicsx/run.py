@@ -191,7 +191,7 @@ def solve(mesh: Path, w: list[float], walls: list[dict], order: int, work: Path,
         jobs = work / f"{mesh.stem}.{i}.jobs.json"
         res = work / f"{mesh.stem}.{i}.out.json"
         jobs.write_text(json.dumps({"w": w, "phases": PHASES, "walls": walls,
-                                    "jobs": [{"degree": d, "variant": v}]}), encoding="utf-8")
+                                    "jobs": [{"degree": d, "variant": v}]}), encoding="utf-8", newline="\n")
         subprocess.run(["docker", "run", "--rm", "-u", user, "-e", "HOME=/tmp", *cap,
                         "-v", f"{work}:/work", "-v", f"{HERE}:/case:ro", "-w", "/work", IMAGE,
                         "python3", "/case/solve.py", mesh.name, jobs.name, res.name],

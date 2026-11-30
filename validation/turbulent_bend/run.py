@@ -249,7 +249,7 @@ def _common(case: Path, end_time: int) -> None:
         + tp.TURBULENCE,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def _start() -> tuple[float, float]:
@@ -262,10 +262,10 @@ def write_precursor(case: Path, end_time: int) -> None:
     _common(case, end_time)
     (case / "system/createPatchDict").write_text(
         H("dictionary", "createPatchDict", "system")
-        + tp.CREATE_PATCH.format(L=of.num(PRECURSOR)), encoding="utf-8")
+        + tp.CREATE_PATCH.format(L=of.num(PRECURSOR)), encoding="utf-8", newline="\n")
     (case / "constant/fvOptions").write_text(
         H("dictionary", "fvOptions", "constant") + tp.FVOPTIONS.format(u=of.num(U_B)),
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     k, omega = _start()
     internal = {"U": f"uniform ({of.num(U_B)} 0 0)", "p": "uniform 0", "k": f"uniform {of.num(k)}",
                 "omega": f"uniform {of.num(omega)}", "nut": "uniform 0"}
@@ -276,7 +276,7 @@ def write_precursor(case: Path, end_time: int) -> None:
             H(cls, f, "0") + f"dimensions      {tp.DIMS[f]};\ninternalField   {internal[f]};\n"
             "boundaryField\n{\n    cyc_in      { type cyclic; }\n"
             f"    cyc_out     {{ type cyclic; }}\n    fluid_wall  {{ {w} }}\n}}\n",
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
 
 
 def _nonuniform(values: np.ndarray) -> str:
@@ -312,7 +312,7 @@ def write_bend(case: Path, end_time: int, inlet: dict) -> None:
             H(cls, f, "0") + f"dimensions      {tp.DIMS[f]};\ninternalField   {internal[f]};\n"
             f"boundaryField\n{{\n    fluid_inlet  {{ {inl[f]} }}\n"
             f"    fluid_outlet {{ {out[f]} }}\n    fluid_wall   {{ {w} }}\n}}\n",
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
 
 
 # --- the mesh's geometry, read back ---------------------------------------------------
@@ -457,7 +457,7 @@ def setup(d: Path, k: int, end_time: int, fam: str = None) -> dict:
             "check": check, "counts": stored.counts(asm),
             "first_cell": (None if FAMILIES[fam] is None              # refined(k): split k ways
                            else first_cell(FAMILIES[fam]))}
-    (d / "setup.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    (d / "setup.json").write_text(json.dumps(meta, indent=1), encoding="utf-8", newline="\n")
     return meta
 
 
@@ -503,7 +503,7 @@ def mapped_start(d: Path, k: int, src: Path) -> dict:
         mapped = (bend / "0" / f).read_text(encoding="utf-8")
         a, b = _block(mapped, "fluid_inlet")
         c, e = _block(text, "fluid_inlet")
-        (bend / "0" / f).write_text(mapped[:a] + text[c:e] + mapped[b:], encoding="utf-8")
+        (bend / "0" / f).write_text(mapped[:a] + text[c:e] + mapped[b:], encoding="utf-8", newline="\n")
     return {"precursor": pr, "steps": 0, "k_bend": None,
             "start": f"mapped from {src.parent.name}"}
 
@@ -519,7 +519,7 @@ def solve(d: Path, k: int, end_time: int, n_proc: int, bend_steps: int | None = 
     if meta.get("family") == SIMPLEC:                   # design answer Q5
         for name, text in (("fvSchemes", SIMPLEC_SCHEMES), ("fvSolution", SIMPLEC_SOLUTION)):
             (bend / "system" / name).write_text(H("dictionary", name, "system") + text,
-                                                encoding="utf-8")
+                                                encoding="utf-8", newline="\n")
     # from rest (U = 0 inside, the precursor's profile at the inlet), no
     # potentialFoam: on fixed_k2 its first Phi solve stalled at 1000
     # iterations and its velocity reached 2.7e4 m/s in the thin wall cells,
@@ -703,7 +703,7 @@ def _cell_zones(case: Path, k: int) -> dict:
         body += (f"{name}\n{{\n    type cellZone;\ncellLabels      List<label> {len(idx)}\n(\n"
                  + "\n".join(map(str, idx)) + "\n)\n;\n}\n")
     (case / "constant/polyMesh/cellZones").write_text(
-        H("regIOobject", "cellZones", "constant/polyMesh") + body + ")\n", encoding="utf-8")
+        H("regIOobject", "cellZones", "constant/polyMesh") + body + ")\n", encoding="utf-8", newline="\n")
     return {n: int(m.sum()) for n, m in zones.items()}
 
 
@@ -730,7 +730,7 @@ def write_transient(steady: Path, case: Path, k: int, avg_start: float, chunk: i
     for f in FIELDS:
         text = (t / f).read_text(encoding="utf-8")
         (case / "0" / f).write_text(re.sub(r'location\s+"[^"]*";', 'location    "0";', text),
-                                    encoding="utf-8")
+                                    encoding="utf-8", newline="\n")
     zones = _cell_zones(case, k)
     files = {"controlDict": _pimple_control(chunk, avg_start, _lda_points()[0], lts),
              "fvSchemes": LTS_SCHEMES if lts else PIMPLE_SCHEMES,
@@ -740,7 +740,7 @@ def write_transient(steady: Path, case: Path, k: int, avg_start: float, chunk: i
             "PIMPLE\n{\n", "PIMPLE\n{\n    ddtCorr         false;\n", 1)
     for name, text in files.items():
         (case / "system" / name).write_text(H("dictionary", name, "system") + text,
-                                            encoding="utf-8")
+                                            encoding="utf-8", newline="\n")
     return {"steady_steps": int(float(t.name)), "zones": zones}
 
 
@@ -889,7 +889,7 @@ def _json(path: Path, make):
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     value = make()
-    path.write_text(json.dumps(value), encoding="utf-8")
+    path.write_text(json.dumps(value), encoding="utf-8", newline="\n")
     return value
 
 
@@ -950,7 +950,7 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
     # by a broken one (NumPy 2's probes, task 0196) resumes on the fix
     (case / "system" / "controlDict").write_text(
         H("dictionary", "controlDict", "system")
-        + _pimple_control(chunk_steps, avg_start, _lda_points()[0], lts), encoding="utf-8")
+        + _pimple_control(chunk_steps, avg_start, _lda_points()[0], lts), encoding="utf-8", newline="\n")
     chunks_path = d / "chunks.json"
     chunks = json.loads(chunks_path.read_text(encoding="utf-8")) if chunks_path.exists() else []
     while True:
@@ -981,7 +981,7 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
         chunks.append({"end_s": float(last.name), "steps": steps,
                        "wall_s": time.monotonic() - c0, "co_max": max(cos) if cos else None,
                        "k_band": conv["k_band"], "w_band": conv["w_band"]})
-        chunks_path.write_text(json.dumps(chunks), encoding="utf-8")
+        chunks_path.write_text(json.dumps(chunks), encoding="utf-8", newline="\n")
         for t in case.iterdir():         # each chunk's state, about 120 MB at k = 2; after the record
             if t != last and t.name != "0" and re.fullmatch(r"[\d.e+-]+", t.name):
                 house.tidy(t)
@@ -1011,7 +1011,7 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
            "n_proc": n_proc, "time_mean": mean,
            "k_bend_series": {"t": h["t"][::max(1, len(h["t"]) // 2000)].tolist(),
                              "k": h["k_bend"][::max(1, len(h["t"]) // 2000)].tolist()}}
-    (d / "result.json").write_text(json.dumps(stored._finite(out)), encoding="utf-8")
+    (d / "result.json").write_text(json.dumps(stored._finite(out)), encoding="utf-8", newline="\n")
     return out
 
 
@@ -1241,13 +1241,13 @@ def run(level: str, d: Path, n_proc: int) -> None:
             (d / "source.json").write_text(json.dumps(stored._finite({
                 "k": acc - 1, "k_bend": r["final"]["k_bend"], "settled": r["settled"],
                 "end_s": r["end_s"], "steps": r["transient_steps"],
-                "wall_s": r["steady_wall_s"] + r["transient_wall_s"]})), encoding="utf-8")
+                "wall_s": r["steady_wall_s"] + r["transient_wall_s"]})), encoding="utf-8", newline="\n")
             src = d / "source" / "transient"
         transient_run(d / "level", acc, FIXED, n_proc, init_from=src, **kw)
         house.tidy(d / "source")
         return
     k, _ = _parse(level)
-    (d / "level.json").write_text(json.dumps(solve(d, k, END_TIME, n_proc)), encoding="utf-8")
+    (d / "level.json").write_text(json.dumps(solve(d, k, END_TIME, n_proc)), encoding="utf-8", newline="\n")
 
 
 def accurate_values(r: dict) -> dict:

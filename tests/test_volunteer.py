@@ -792,3 +792,51 @@ def test_a_bend_level_3_contribution_matches_the_schema_and_is_checked(tmp_path)
     assert len(json.dumps(contrib)) < vol.MAX_CONTRIB_BYTES
     ok, lines = _check(tmp_path, contrib, results)
     assert ok, lines
+
+
+# --- peak memory off Linux (task 0174) ---------------------------------------------
+
+def _meter_without_proc(monkeypatch, docker_lines):
+    """A meter on a host with no /proc and a docker whose ``stats`` prints
+    *docker_lines* (None: no docker at all)."""
+    real_exists = pathlib.Path.exists
+    monkeypatch.setattr(pathlib.Path, "exists",
+                        lambda self: False if str(self).startswith("/proc") else real_exists(self))
+    docker = docker_lines is not None
+    monkeypatch.setattr(vol.shutil, "which",
+                        lambda name, *a, **k: "/fake/bin/docker" if docker and name == "docker"
+                        else None)
+    calls = []
+
+    def run(argv, **kw):
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 0, stdout="\n".join(docker_lines or []),
+                                           stderr="")
+    monkeypatch.setattr(vol.subprocess, "run", run)
+    return vol.PeakMemory(every=1), calls
+
+
+def test_peak_memory_without_proc_measures_the_docker_containers(monkeypatch):
+    me = f"hexmesh-{os.getpid()}"
+    meter, calls = _meter_without_proc(monkeypatch, [
+        f"{me}-1 1.5GiB / 15.5GiB", f"{me}-2 512MiB / 15.5GiB",
+        "someone-else 9GiB / 15.5GiB"])        # not this run's: left out
+    assert meter.available and not meter.proc and meter.docker
+    assert meter.sample() == int(1.5 * 2 ** 30) + 512 * 2 ** 20
+    assert calls[0][0] == "/fake/bin/docker"           # resolved on PATH (task 0173)
+    assert "Docker containers only" in meter.how and "not the host's processes" in meter.how
+    assert "(/proc)" not in meter.how.split(";")[0]
+
+
+def test_peak_memory_with_neither_part_is_not_measured(monkeypatch):
+    meter, _ = _meter_without_proc(monkeypatch, None)
+    assert not meter.available
+    assert meter.how == "not measured"
+
+
+def test_peak_memory_how_names_the_parts_measured():
+    both = vol.PeakMemory.describe(True, True, 2)
+    assert both == ("sum of the resident memory of the run's processes (/proc) and of "
+                    "its Docker containers (docker stats), sampled every 2 s")   # as before 0174
+    assert "no docker" in vol.PeakMemory.describe(True, False, 2)
+    assert "Docker containers only" in vol.PeakMemory.describe(False, True, 2)

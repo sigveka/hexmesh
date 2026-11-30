@@ -159,7 +159,7 @@ def _write(rows: list[dict], done: dict) -> list[dict]:
     OUT.write_text(json.dumps({"task": "0108", "gmshToFoam": "v2406 orientation test, "
                                "reimplemented (hexmesh.study.openfoam.foam_would_invert)",
                                "levels": table, "meshes": done}, indent=1) + "\n",
-                   encoding="utf-8")
+                   encoding="utf-8", newline="\n")
     return table
 
 

@@ -172,8 +172,8 @@ def mesh(study: Study, rows: list[dict], *, jobs: int | None = None) -> list[str
         d = variant_dir(study, r["hash"])
         d.mkdir(parents=True, exist_ok=True)
         (d / "result.json").unlink(missing_ok=True)
-        (d / "network.json").write_text(_network_text(r["network"]), encoding="utf-8")
-        (d / "params.json").write_text(json.dumps(canonical(r["params"]), indent=1), encoding="utf-8")
+        (d / "network.json").write_text(_network_text(r["network"]), encoding="utf-8", newline="\n")
+        (d / "params.json").write_text(json.dumps(canonical(r["params"]), indent=1), encoding="utf-8", newline="\n")
 
     def run(row):
         d = variant_dir(study, row["hash"])
@@ -187,7 +187,7 @@ def mesh(study: Study, rows: list[dict], *, jobs: int | None = None) -> list[str
             (d / "result.json").write_text(json.dumps({
                 "status": "mesh_failed",
                 "error": f"worker exited {proc.returncode}: "
-                         + (proc.stderr.strip().splitlines() or ["(no output)"])[-1]}), encoding="utf-8")
+                         + (proc.stderr.strip().splitlines() or ["(no output)"])[-1]}), encoding="utf-8", newline="\n")
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         list(pool.map(run, todo))
@@ -242,7 +242,7 @@ def mesh_worker(d: Path, fmt: str, walls_by_fitting: bool) -> int:
         out["error"] = f"{type(e).__name__}: {e}"
         out["traceback"] = traceback.format_exc()[-4000:]
     out["mesh_time"] = time.perf_counter() - t0
-    (d / "result.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (d / "result.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     return 0 if out["status"] == "meshed" else 1
 
 
@@ -351,7 +351,7 @@ def case_stage(study: Study, rows: list[dict], *, jobs: int | None = None) -> li
             out["status"] = "case_ready"
         except Exception as e:                               # recorded, not raised
             out["status"], out["error"] = "case_failed", f"{type(e).__name__}: {e}"
-        (d / "case.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+        (d / "case.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
         row.update({k: v for k, v in out.items() if k != "fingerprint"})
 
     with ThreadPoolExecutor(max_workers=jobs or study.jobs) as pool:
@@ -477,7 +477,7 @@ def run_stage(study: Study, rows: list[dict], *, jobs: int | None = None,
         out: dict[str, Any] = {"fingerprint": run_fingerprint(study, row), "run_log": str(log)}
         t0 = time.perf_counter()
         try:
-            with open(log, "w", encoding="utf-8") as f:
+            with open(log, "w", encoding="utf-8", newline="\n") as f:
                 proc = subprocess.run(
                     ["bash", "-c", f"source {OPENFOAM_RC} >/dev/null 2>&1; {_run(study)['command']}"],
                     cwd=case, stdout=f, stderr=subprocess.STDOUT, timeout=timeout)
@@ -499,7 +499,7 @@ def run_stage(study: Study, rows: list[dict], *, jobs: int | None = None,
         else:
             out["status"] = "run_failed"
             out.setdefault("error", f"command exited {out['run_exit']} (see {log})")
-        (d / "run.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+        (d / "run.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
         row.update({k: v for k, v in out.items() if k != "fingerprint"})
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:

@@ -344,7 +344,7 @@ def main(argv=None) -> int:
                 row["gates"] = gates(row)
             rows[key] = row
             print(key, json.dumps(row), flush=True)
-            OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+            OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

@@ -189,7 +189,7 @@ def write_case(case: Path, end_time: int) -> None:
         "0/T": H("volScalarField", "T", "0") + T0,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def results(case: Path) -> dict:

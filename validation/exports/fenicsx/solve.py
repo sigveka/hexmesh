@@ -105,4 +105,4 @@ for job in spec["jobs"]:
                  "peak_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2)})
 out = {"mesh": path, "geometry_degree": m.geometry.cmap.degree,
        "cells": m.topology.index_map(3).size_global, "rows": rows}
-json.dump(out, open(out_path, "w", encoding="utf-8"), indent=1)
+json.dump(out, open(out_path, "w", encoding="utf-8", newline="\n"), indent=1)

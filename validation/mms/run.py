@@ -419,7 +419,7 @@ boundaryField
         "0/T": H("volScalarField", "T", "0") + t0,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 # --- one level ----------------------------------------------------------------

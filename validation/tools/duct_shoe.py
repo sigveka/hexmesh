@@ -142,7 +142,7 @@ def main(argv=None) -> int:
                     rows[key] = {"failed": f"{type(err).__name__}: {err}",
                                  "code": getattr(err, "code", None)}
                 print(key, json.dumps(rows[key]), flush=True)
-    OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

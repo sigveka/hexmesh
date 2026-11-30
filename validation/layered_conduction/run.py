@@ -212,7 +212,7 @@ def write_dicts(case: Path, end_time: int) -> None:
     files["system/rod/fvOptions"] = H("dictionary", "fvOptions", "system/rod") + FVOPTIONS
     for name, text in files.items():
         (case / name).parent.mkdir(parents=True, exist_ok=True)
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 def patches(case: Path, region: str) -> list[str]:
@@ -241,11 +241,11 @@ def write_fields(case: Path, variant: str) -> None:
         (case / f"0/{r}/T").write_text(
             H("volScalarField", "T", f"0/{r}")
             + f"dimensions [0 0 0 1 0 0 0];\ninternalField uniform {T_OUT};\n"
-              f"boundaryField\n{{\n{body}\n}}\n", encoding="utf-8")
+              f"boundaryField\n{{\n{body}\n}}\n", encoding="utf-8", newline="\n")
         (case / f"0/{r}/p").write_text(
             H("volScalarField", "p", f"0/{r}")
             + "dimensions [1 -1 -2 0 0 0 0];\ninternalField uniform 1e5;\n"
-              "boundaryField\n{\n    \".*\" { type calculated; value uniform 1e5; }\n}\n", encoding="utf-8")
+              "boundaryField\n{\n    \".*\" { type calculated; value uniform 1e5; }\n}\n", encoding="utf-8", newline="\n")
 
 
 # --- post-processing ---------------------------------------------------------

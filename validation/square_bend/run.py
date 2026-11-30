@@ -258,7 +258,7 @@ def write_case(case: Path, end_time: int) -> None:
         "0/p": HDR("volScalarField", "p", "0") + P0,
     }
     for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8")
+        (case / name).write_text(text, encoding="utf-8", newline="\n")
 
 
 # --- post-processing -----------------------------------------------------------
