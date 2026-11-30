@@ -53,10 +53,10 @@ def stopped(tmp_path, monkeypatch):
     def run_solver(c, solver, *, n_proc, log):
         start = run._times(c)[-1].name
         calls.append(f"{solver} from {start} -> {log}")
-        end = re.search(r"endTime\s+(\S+);", (c / "system/controlDict").read_text()).group(1)
+        end = re.search(r"endTime\s+(\S+);", (c / "system/controlDict").read_text(encoding="utf-8")).group(1)
         (c / end).mkdir()
         (c / log).write_text(_log(20, 400.0), encoding="utf-8")
-        return (c / log).read_text()
+        return (c / log).read_text(encoding="utf-8")
 
     monkeypatch.setattr(run.of, "foam", foam)
     monkeypatch.setattr(run.of, "run_solver", run_solver)
@@ -70,7 +70,7 @@ def test_a_stopped_chunk_resumes_from_its_last_save(stopped):
     assert "pimpleFoam from 1 -> log.pimpleFoam.0r1" in calls       # not from 0
     assert not list(case.glob("processor*"))
     assert float(last.name) == 2.0
-    control = (case / "system/controlDict").read_text()
+    control = (case / "system/controlDict").read_text(encoding="utf-8")
     assert re.search(r"writeInterval\s+0\.5;", control) and re.search(r"purgeWrite\s+2;", control)
     rec = run.chunk_record(case, 0, last)
     assert rec == {"end": 2.0, "steps": 50, "clock_s": pytest.approx(1000.0), "attempts": 2}
