@@ -8,7 +8,13 @@ fitting, and the canonical vascular case (decision 0018).  It combines
 the steady case's mesh (`validation/stenosis/`, task 0032) with the
 Womersley inlet (`validation/womersley/`, task 0067).
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+A level at Co 0.25, `<level>-co0.25`, starts from its base level's
+directory, so run the base level first and keep it.
+
 ```bash
+python3 -m validation run stenosis_pulsatile --level coarse --runner docker:opencfd/openfoam-default:2406
 python3 validation/stenosis_pulsatile/run.py --levels coarse --periods-max 1   # ~5 min
 python3 validation/stenosis_pulsatile/run.py --levels coarse k2 k3 --dt-halved k2 \
     --np 4 --json out.json                                                     # ~1 day

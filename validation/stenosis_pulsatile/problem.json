@@ -1,0 +1,268 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "stenosis_pulsatile",
+  "title": "Pulsatile laminar flow through the smooth cosine constriction (Womersley inlet, α 7.5), against the DNS",
+  "units": "nondimensional: D = 1, u_c = 1; pressure is kinematic, p/ρ",
+  "geometry": {
+    "diameter": 1.0,
+    "axis": [
+      1,
+      0,
+      0
+    ],
+    "note": "the steady stenosis's (validation/stenosis/problem.json): the constriction L = 2 D, s0 = 0.25, from x = −3 D to 16 D"
+  },
+  "fluid": {
+    "kinematic_viscosity": 0.0016666666666666668
+  },
+  "boundaries": {
+    "fluid_inlet": {
+      "type": "velocity",
+      "profile": "developed",
+      "value": 1.0,
+      "with": {
+        "womersley_number": 7.5,
+        "amplitude": 0.667
+      },
+      "note": "the exact Womersley profile (validation/womersley/problem.json) at the face centres, on 480 boundaryData times per period"
+    },
+    "fluid_outlet": {
+      "type": "pressure",
+      "value": 0
+    },
+    "fluid_wall": {
+      "type": "no-slip"
+    }
+  },
+  "initial": {
+    "velocity": [
+      0,
+      0,
+      0
+    ],
+    "pressure": 0
+  },
+  "time": {
+    "kind": "transient",
+    "stop": {
+      "max_periods": 10,
+      "periodic_change": 0.005,
+      "max_co": 0.5,
+      "inlet_samples": 480,
+      "phases": [
+        0.051843,
+        0.09,
+        0.256667,
+        0.262467,
+        0.417652,
+        0.423333,
+        0.562746,
+        0.59,
+        0.754585,
+        0.756667,
+        0.891987,
+        0.923333
+      ],
+      "note": "from rest, one period at a time, writing and sampling at each phase (t/T): the DNS files' flow-rate phases on the inlet waveform and the paper's nominal ones, 0.09 + k/6 (main recomputes them from the files and checks); periodic when the centreline changes by less than periodic_change of its peak, at every phase, between periods.  A level at Co 0.25 starts from its base level's last state"
+    },
+    "averaging": "none: the last period, at each phase"
+  },
+  "samples": {
+    "axis": {
+      "kind": "line",
+      "start": [
+        -2.999999,
+        0,
+        0
+      ],
+      "end": [
+        15.999999,
+        0,
+        0
+      ],
+      "n": 3801,
+      "columns": [
+        "t",
+        "x",
+        "Ux"
+      ],
+      "at": "each target phase of the last period: OpenFOAM's sets, cellPoint interpolation"
+    },
+    "probe": {
+      "kind": "line",
+      "start": [
+        -2.999999,
+        0.48,
+        0
+      ],
+      "end": [
+        15.999999,
+        0.48,
+        0
+      ],
+      "n": 3801,
+      "columns": [
+        "t",
+        "x",
+        "Ux"
+      ],
+      "at": "as axis, at r = 0.48 D (the recirculation probe)"
+    },
+    "station0": {
+      "kind": "line",
+      "point": [
+        -2.0,
+        0,
+        0
+      ],
+      "n": 401,
+      "columns": [
+        "t",
+        "y",
+        "Ux"
+      ],
+      "points": "the diameter along y at the point's x, to within 1e-6 D of the wall R(x)",
+      "at": "as axis"
+    },
+    "station1": {
+      "kind": "line",
+      "point": [
+        0.0,
+        0,
+        0
+      ],
+      "n": 401,
+      "columns": [
+        "t",
+        "y",
+        "Ux"
+      ],
+      "points": "the diameter along y at the point's x, to within 1e-6 D of the wall R(x)",
+      "at": "as axis"
+    },
+    "station2": {
+      "kind": "line",
+      "point": [
+        1.0,
+        0,
+        0
+      ],
+      "n": 401,
+      "columns": [
+        "t",
+        "y",
+        "Ux"
+      ],
+      "points": "the diameter along y at the point's x, to within 1e-6 D of the wall R(x)",
+      "at": "as axis"
+    },
+    "station3": {
+      "kind": "line",
+      "point": [
+        2.0,
+        0,
+        0
+      ],
+      "n": 401,
+      "columns": [
+        "t",
+        "y",
+        "Ux"
+      ],
+      "points": "the diameter along y at the point's x, to within 1e-6 D of the wall R(x)",
+      "at": "as axis"
+    },
+    "station4": {
+      "kind": "line",
+      "point": [
+        3.0,
+        0,
+        0
+      ],
+      "n": 401,
+      "columns": [
+        "t",
+        "y",
+        "Ux"
+      ],
+      "points": "the diameter along y at the point's x, to within 1e-6 D of the wall R(x)",
+      "at": "as axis"
+    },
+    "station5": {
+      "kind": "line",
+      "point": [
+        4.0,
+        0,
+        0
+      ],
+      "n": 401,
+      "columns": [
+        "t",
+        "y",
+        "Ux"
+      ],
+      "points": "the diameter along y at the point's x, to within 1e-6 D of the wall R(x)",
+      "at": "as axis"
+    },
+    "station6": {
+      "kind": "line",
+      "point": [
+        6.0,
+        0,
+        0
+      ],
+      "n": 401,
+      "columns": [
+        "t",
+        "y",
+        "Ux"
+      ],
+      "points": "the diameter along y at the point's x, to within 1e-6 D of the wall R(x)",
+      "at": "as axis"
+    },
+    "station7": {
+      "kind": "line",
+      "point": [
+        10.0,
+        0,
+        0
+      ],
+      "n": 401,
+      "columns": [
+        "t",
+        "y",
+        "Ux"
+      ],
+      "points": "the diameter along y at the point's x, to within 1e-6 D of the wall R(x)",
+      "at": "as axis"
+    }
+  },
+  "quantities": {
+    "u_peak": {
+      "unit": "u_c",
+      "formula": "per phase: the largest axis Ux"
+    },
+    "x_reattachment_probe": {
+      "unit": "D",
+      "formula": "per phase: the last − → + zero of the probe's Ux past x = L/2"
+    },
+    "features": {
+      "formula": "per phase, from the probe's Ux: reverse flow past the constriction (its fraction of the length and its extent) and upstream of it (x in [−2.5 D, −1 D])"
+    },
+    "stations": {
+      "unit": "u_c",
+      "formula": "per phase and station: RMS and max of Ux − the DNS (interpolated onto our points), the centre values, and at x = −2 D the max departure from the exact Womersley profile; the asymmetry is max |u(y) − u(−y)|"
+    },
+    "throat_peak": {
+      "unit": "u_c",
+      "formula": "the station x = 0's centre value at the DNS file p2's flow-rate phase"
+    }
+  },
+  "references": {
+    "dns": {
+      "key": "varghese_and_frankel_etal_2007b",
+      "file": "the Purdue database's Axi_puls/vel_p1…6.dat, downloaded once into the work directory's reference/ (no licence: not in the repository); velocities in u_c units"
+    }
+  }
+}

@@ -262,6 +262,27 @@ Contributions from older tags are checked by today's fingerprint and
   `time_name`) that the pulsatile stenosis took from it; the pulsatile
   baseline found it.  Fixed in the Womersley commit, and a new test
   checks every name a driver takes from another case's module.
+- **stenosis_pulsatile** (10/14):
+  - split into `mesh.py` (the steady stenosis's), `problem.json`,
+    `openfoam.py` and `quantities.py`; `run.py` went from 669 to
+    320 lines;
+  - the twelve phases to write and sample at (the DNS files' flow-rate
+    phases and the nominal ones) are data in `problem.json` now, so the
+    run stage doesn't need the DNS files; `main` recomputes them from the
+    files and stops if they differ;
+  - extract converts the `sets` function object's lines (axis, probe,
+    the eight station diameters) at the last period's phases to CSV; the
+    rows, features and DNS comparison are in evaluate, which compares
+    when the six files are in the work directory's `reference/` (optional
+    reads, so they enter the stamp);
+  - levels coarse … k4 and `<level>-co0.25`, whose setup warm-starts
+    from its base level's directory;
+  - `resample` is gone: rerun a kept level's extract and evaluate;
+  - coarse and coarse-co0.25, run before and after the port on v2406,
+    give the same values key for key (rows, comparison, extras);
+    `recheck` prints the same 6 lines, and the `sets` dictionary text is
+    the same character for character.  The stored levels are rounded
+    from RESULTS.md, so `REPRODUCE` is empty.
 
 ## Questions for design
 
