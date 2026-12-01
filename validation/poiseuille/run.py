@@ -155,6 +155,11 @@ def evaluate(lv) -> None:
     qty.evaluate(lv.dir, lv.args["level"], lv.args["factor"], st.read_samples)
 
 
+def reference(args: dict) -> tuple[list[str], list[list]]:
+    """The reference as a table, for the bundle (the same at every level)."""
+    return qty.reference()
+
+
 def plot(lv) -> None:
     qty.plot(lv.dir, st.read_samples)
 

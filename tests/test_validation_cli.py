@@ -353,3 +353,56 @@ def test_every_reproduce_quantity_is_a_stored_number(case):
         have = [v for v in got if v is not None]
         assert len(have) > len(got) / 2, q
         assert all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in have), q
+
+
+# --- compare: another solver's samples (task 0200) ----------------------------------
+
+def test_compare_our_own_samples_gives_the_stored_level_and_verdict(run, tmp_path):
+    code, out, err = run("compare", "poiseuille", ROOT / "validation/poiseuille/example_samples/coarse",
+                         "--level", "coarse", "--dir", tmp_path / "c")
+    assert code == 0, err
+    assert "**The same values as ours.**" in out
+    assert "| u_max, observed order    | 1.91" in out and "miss" not in out
+    assert (tmp_path / "c/plots/profile.png").is_file()
+
+
+def test_compare_names_a_missing_samples_file(run, tmp_path):
+    src = tmp_path / "mine"
+    src.mkdir()
+    (src / "planeM.csv").write_text("x\n", encoding="utf-8")
+    code, _, err = run("compare", "poiseuille", src, "--level", "coarse", "--dir", tmp_path / "c")
+    assert code == 1 and "no planeA.csv, planeB.csv, inlet.csv, outlet.csv in" in err
+
+
+def test_compare_one_file_for_a_case_with_several_asks_for_the_directory(run, tmp_path):
+    code, _, err = run("compare", "poiseuille",
+                       ROOT / "validation/poiseuille/example_samples/coarse/planeM.csv")
+    assert code == 1 and "poiseuille reads 5 samples files, not one" in err
+
+
+def test_compare_a_case_without_stages_says_so(run, tmp_path):
+    code, _, err = run("compare", "junction_loss", tmp_path)
+    assert code == 1 and "doesn't run as stages yet" in err
+
+
+def test_bundle_holds_our_mesh_the_problem_the_reference_and_the_samples(run, tmp_path):
+    code, out, err = run("bundle", "poiseuille", "--level", "coarse", "--out", tmp_path)
+    assert code == 0, err
+    b = tmp_path / "poiseuille-coarse"
+    assert (tmp_path / "poiseuille-coarse.zip").is_file()
+    for f in ("mesh/mesh.msh", "mesh/mesh41.msh", "mesh/mesh.unv", "mesh/mesh.su2",
+              "mesh/mesh.json", "problem.json", "reference.csv", "README.md",
+              "samples/planeM.csv"):
+        assert (b / f).is_file(), f
+    assert "MARKER_TAG= fluid_inlet" in (b / "mesh/mesh.su2").read_text(encoding="utf-8")
+    readme = (b / "README.md").read_text(encoding="utf-8")
+    assert "| `fluid_wall` | no-slip | `U` noSlip" in readme and "`CS_SMOOTHWALL`" in readme
+    assert "compare poiseuille <your samples directory> --level coarse" in readme
+    assert not list(tmp_path.glob(".poiseuille-*"))            # the mesh stage's directory
+
+
+def test_bundle_samples_compare_as_ours(run, tmp_path):
+    run("bundle", "poiseuille", "--level", "coarse", "--out", tmp_path)
+    code, out, _ = run("compare", "poiseuille", tmp_path / "poiseuille-coarse",
+                       "--level", "coarse", "--dir", tmp_path / "c")
+    assert code == 0 and "**The same values as ours.**" in out

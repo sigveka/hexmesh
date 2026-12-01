@@ -29,4 +29,5 @@ validation/exports/*/work/
 
 # python3 -m validation run: run directories and contribution files (task 0203)
 /runs/
+/bundles/
 /*.contrib.json

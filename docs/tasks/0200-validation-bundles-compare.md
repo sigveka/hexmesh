@@ -1,6 +1,6 @@
 # 0200 — Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee
 
-- **Status:** ready (after 0198; the tee after 0186 and 0187)
+- **Status:** in progress (Poiseuille and the bend; the tee after 0186 and 0187)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   point 4
 - **Depends on:** 0198 (the stages and formats).  0186/0187 for the tee,
@@ -51,6 +51,38 @@ and get the same verdict.
 - The bend's and the tee's levels reproduce on the converted drivers.
 
 ## Agent notes
+
+- **Step 1, the bend:** done by task 0213 (13/14 and step 2): `mesh.py`,
+  `problem.json`, `openfoam.py`, `quantities.py`; the chunked run from
+  `validation/tools/march.py`.  Its compare from samples needs step 4's
+  fixes (below).
+- **`compare`** (`validation/cli.py`, `cmd_compare`):
+  - takes a directory of samples files (or its `samples/`), or one file
+    for a case with one set; the decision's `samples.csv` is one file
+    per set here, as 0198 made them;
+  - puts them in a level directory, runs the mesh stage (for
+    `mesh.json`: cells, counts, quality), `evaluate` and `plot`, then
+    the table `run` gives: our stored level against yours (`REPRODUCE`)
+    and the gates with your level in place of ours;
+  - refuses a case whose `evaluate` reads a solver stage's files, saying
+    so, rather than mixing our run's files with the user's samples;
+  - our own Poiseuille coarse samples (from `run --to extract`) give the
+    stored values (Δ 3e-8 against 1e-5) and every gate passes.
+- **`bundle`** (`validation/tools/bundle.py`, `cmd_bundle`): the level's
+  mesh stage, then `mesh/` (our MSH 2.2 as is, MSH 4.1, `.unv`, `.su2`;
+  `.cgns` where gmsh has CGNS, said otherwise), `mesh.json`,
+  `problem.json`, `reference.csv` (a driver's optional
+  `reference(args)`), `samples/` (the case's
+  `example_samples/<level>/`), a README, and a zip.
+  - the group names and the 5184 hexes read back from MSH 4.1 and
+    `.unv` with gmsh; `.su2` has the three markers by name;
+  - the README's boundary-condition table: OpenFOAM as our runs,
+    code_saturne and SU2 as their export checks set them for
+    Poiseuille (the developed-profile inlet marked untried), Fluent from
+    its documentation only (decision 0056);
+  - Poiseuille's coarse samples (68 KB) are committed as the example,
+    so `compare` is tested without OpenFOAM, and the bundle's samples
+    compare as ours.
 
 ## Questions for design
 

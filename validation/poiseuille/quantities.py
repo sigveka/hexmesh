@@ -86,6 +86,15 @@ def flow(d: Path, read_samples) -> dict:
     }
 
 
+def reference() -> tuple[list[str], list[list]]:
+    """The exact solution as a table (the bundle's ``reference.csv``)."""
+    refs = PROBLEM["references"]
+    return (["quantity", "value", "unit", "how"],
+            [["dp_exact", DP_EXACT, refs["dp_exact"]["unit"], refs["dp_exact"]["formula"]],
+             ["u_max_exact", U_MAX_EXACT, refs["u_max_exact"]["unit"],
+              refs["u_max_exact"]["formula"]]])
+
+
 def evaluate(d: Path, level: str, factor: int, read_samples) -> dict:
     """Level *level*'s values from *d*'s samples, ``mesh.json`` and
     ``solver.json`` (if there), written to ``d/level.json``."""

@@ -775,6 +775,140 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
                 "contribution": contrib.name, "dir": str(d) if args.keep else None}, doc
 
 
+def _stage_driver(case: str):
+    """*case*'s driver module, when it runs as stages; else a CliError."""
+    try:
+        drv = vol.driver(case)
+    except FileNotFoundError:
+        drv = None
+    if drv is None or not hasattr(drv, "module"):
+        raise CliError(f"{case} doesn't run as stages yet", "pick a case that does",
+                       f"{PROG} list")
+    return drv.module
+
+
+def _sample_files(drv, src: Path) -> dict[str, Path]:
+    """The samples the evaluate stage reads (published path → the user's
+    file): from directory *src* (or its ``samples/``), or *src* itself when
+    the case has one set."""
+    reads, _ = drv.FILES["evaluate"]
+    sets = [r for r in (*reads, *drv.OPTIONAL.get("evaluate", ())) if r.startswith("samples/")]
+    need = [r for r in reads if r.startswith("samples/")]
+    if src.is_file():
+        if len(need) != 1:
+            raise CliError(f"{drv.CASE} reads {len(need)} samples files, not one",
+                           "give the directory that holds them: " + ", ".join(
+                               Path(r).name for r in need),
+                           f"{PROG} compare {drv.CASE} <directory>")
+        return {need[0]: src}
+    base = src / "samples" if (src / "samples").is_dir() else src
+    got = {r: base / Path(r).name for r in sets if (base / Path(r).name).is_file()}
+    missing = [Path(r).name for r in need if r not in got]
+    if missing:
+        raise CliError(f"no {', '.join(missing)} in {base}",
+                       "the bundle's README names each samples file and its columns",
+                       f"{PROG} show {drv.CASE}")
+    return got
+
+
+def cmd_compare(args) -> tuple[bool, dict, out.Doc]:
+    """``compare <case> <samples> [--level L]``: another solver's samples,
+    evaluated as ours are, against the stored level and the gates."""
+    _case(args.case)
+    drv = _stage_driver(args.case)
+    level = args.level or next(iter(drv.LEVEL_ARGS))
+    if level not in drv.LEVEL_ARGS:
+        raise CliError(_unknown(f"level of {args.case}", level, list(drv.LEVEL_ARGS)),
+                       f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
+    src = Path(args.samples)
+    if not src.exists():
+        raise CliError(f"no {src}", "give the directory with your samples files",
+                       f"{PROG} compare {args.case} <directory> --level {level}")
+    files = _sample_files(drv, src)
+    iface = vol.driver_interface()
+    st = iface.st
+    d = (Path(args.dir) if args.dir else Path("runs") / f"{args.case}-{level}-compare").resolve()
+    reads = set(drv.FILES["evaluate"][0])
+    before = tuple(n for n in iface.STAGES[:iface.STAGES.index("evaluate")]
+                   if set(drv.FILES[n][1]) & (reads - set(files)))
+    if set(before) & set(iface.SOLVER_STAGES):
+        raise CliError(f"{args.case}'s evaluate reads more than the samples and the mesh "
+                       f"(the {', '.join(n for n in before if n in iface.SOLVER_STAGES)} "
+                       "stage's files)", "this case can't be compared from samples yet",
+                       f"{PROG} show {args.case}")
+    lv = iface.level(drv, level, d)
+    for rel, path in files.items():
+        (d / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, d / rel)
+    stages = iface.stages(drv)
+    only = (*before, "evaluate", "plot")
+    out.progress(f"{args.case} {level}: {', '.join(only)} on the samples in {src}")
+    try:
+        with contextlib.redirect_stdout(_Progress()):
+            st.run(stages, lv, only=only, say=out.progress)
+    except st.StageError as e:
+        raise CliError(str(e), "check the samples against the bundle's README",
+                       f"{PROG} show {args.case}") from None
+    values = json.loads((d / "level.json").read_text(encoding="utf-8"))
+    reproduced, rows, gates = _reproduce(drv, args.case, level, values)
+    doc = out.Doc().h(f"{args.case} {level}: your samples", 2)
+    if reproduced is None:
+        doc.p(f"No stored level {level} to compare with.")
+    else:
+        doc.h("Against our stored level", 3)
+        doc.table(["quantity", "ours", "yours", "difference", "tolerance", "within"], rows)
+        doc.p("**The same values as ours.**" if reproduced else
+              "**Not the same values as ours** (outside the reproduction tolerances).")
+        doc.h("The gates, with your level", 3)
+        doc.table(["quantity", "value", "verdict"], gates)
+    plots = sorted(p.relative_to(d).as_posix() for p in (d / "plots").glob("*")) \
+        if (d / "plots").is_dir() else []
+    doc.p(f"Your level's values are in `{d / 'level.json'}`"
+          + (f", its plots in `{d / 'plots'}`." if plots else "."))
+    doc.next([(f"{PROG} show {args.case}", "the case's sheet")])
+    ok = reproduced is not False and all(g[2] != "miss" for g in gates)
+    return ok, {"case": args.case, "level": level, "dir": str(d), "reproduced": reproduced,
+                "gates": gates, "values": {k: v for k, v in values.items() if k != "profile"},
+                "plots": plots}, doc
+
+
+def cmd_bundle(args) -> tuple[bool, dict, out.Doc]:
+    """``bundle <case> [--level L]``: the level's mesh in each format,
+    ``problem.json``, the reference, example samples and a README, for
+    another solver."""
+    _case(args.case)
+    drv = _stage_driver(args.case)
+    level = args.level or next(iter(drv.LEVEL_ARGS))
+    if level not in drv.LEVEL_ARGS:
+        raise CliError(_unknown(f"level of {args.case}", level, list(drv.LEVEL_ARGS)),
+                       f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
+    iface = vol.driver_interface()
+    bundle = vol._load("bundle", vol.VALIDATION / "tools" / "bundle.py")
+    dest = (Path(args.out) if args.out else Path("bundles")).resolve() / f"{args.case}-{level}"
+    work = dest.parent / f".{args.case}-{level}-mesh"
+    out.progress(f"{args.case} {level}: the mesh stage, then the bundle in {dest}")
+    try:
+        with contextlib.redirect_stdout(_Progress()):
+            iface.run_stages(drv, level, work, only=("mesh",), runner="-", say=out.progress)
+            got = bundle.make(drv, cases_module().path(args.case, ROOT), level, dest, work)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    archive = shutil.make_archive(str(dest), "zip", dest.parent, dest.name)
+    doc = out.Doc().h(f"{args.case} {level}: the bundle", 2)
+    doc.table(["file", "what it is"], [[f"mesh/{n}", w] for n, w in got["meshes"]]
+              + [["problem.json", "the problem in physical terms"]]
+              + ([["reference.csv", "the reference"]] if got["reference"] else [])
+              + ([["samples/", "an example of each samples file, from our run"]]
+                 if got["example"] else [])
+              + [["README.md", "what to run, the boundary conditions in four codes' terms, "
+                               "the samples to write"]])
+    doc.p(f"In `{dest}`, and zipped as `{Path(archive).name}`.")
+    doc.next([(f"{PROG} compare {args.case} <your samples> --level {level}",
+               "judge your solver's samples")])
+    return True, {"case": args.case, "level": level, "dir": str(dest), "zip": archive,
+                  "files": got}, doc
+
+
 def cmd_dev(args) -> int:
     """The maintainers' tools, each with its own arguments and output."""
     rest = args.rest
@@ -790,7 +924,7 @@ def cmd_dev(args) -> int:
 
 
 COMMANDS = {"doctor": cmd_doctor, "list": cmd_list, "show": cmd_show, "run": cmd_run,
-            "check": cmd_check}
+            "check": cmd_check, "compare": cmd_compare, "bundle": cmd_bundle}
 
 
 def _common(prefix: str = "") -> argparse.ArgumentParser:
@@ -864,6 +998,21 @@ def parser() -> argparse.ArgumentParser:
     p = add("check", "Check a contribution file, as the maintainers will.",
             "check poiseuille-try_np2.contrib.json")
     p.add_argument("file", help="the .contrib.json that run wrote")
+    p = add("compare", "Another solver's samples, evaluated as ours: the values against our "
+                       "stored level and the gates' verdict.",
+            "compare poiseuille my_run/ --level coarse")
+    p.add_argument("case", help="the case, as `list` names it")
+    p.add_argument("samples", help="the directory with your samples files (or its samples/), "
+                                   "or the file, for a case with one")
+    p.add_argument("--level", help="the level your mesh is (default: the case's first)")
+    p.add_argument("--dir", help="where the evaluation goes (default: "
+                                 "runs/<case>-<level>-compare)")
+    p = add("bundle", "A case's level for another solver: its mesh in each format, the "
+                      "problem, the reference, example samples and a README.",
+            "bundle poiseuille --level coarse")
+    p.add_argument("case", help="the case, as `list` names it")
+    p.add_argument("--level", help="the level (default: the case's first)")
+    p.add_argument("--out", help="where the bundle goes (default: bundles/)")
     p = sub.add_parser("dev", help="The maintainers' tools: " + ", ".join(DEV) + ".",
                        description="The maintainers' tools.", formatter_class=raw,
                        epilog="tools:\n" + "\n".join(f"  {k:12s} {v}" for k, v in DEV.items()))
