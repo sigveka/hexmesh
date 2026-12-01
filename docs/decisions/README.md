@@ -77,6 +77,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0060](0060-validation-readable-and-solver-neutral.md) | Validation people can read and other solvers can run: a case sheet, standard plots, a staged pipeline (mesh, setup, run, extract, evaluate, plot), bundles | accepted |
 | [0061](0061-cli-ergonomics.md) | Two clear front doors (`hexmesh`, `python3 -m validation`), Markdown output with `--json` for agents, a next step after every command; validation and volunteer levels as one story; before 1.0 | accepted |
 | [0062](0062-maintainability-before-1-0.md) | Maintainability before 1.0: ruff lint ratchet, a reading map, mypy on the public modules, the long geometry functions split, one validation driver interface | accepted |
+| [0063](0063-gates-at-realised-conditions-compare-series.md) | Gates judged at the conditions a run realised (flow, Re; geometry as specified), for every solver; `compare` takes whole series and never mixes solvers' levels | accepted |
 
 ## Future expansions
 

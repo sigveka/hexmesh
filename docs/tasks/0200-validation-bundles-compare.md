@@ -1,8 +1,8 @@
 # 0200 — Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee
 
-- **Status:** blocked (questions 1 and 2 below; the tee after 0186 and 0187)
+- **Status:** ready (questions 1 and 2 answered by decision 0063; the tee after 0186 and 0187)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
-  point 4
+  point 4; [0063](../decisions/0063-gates-at-realised-conditions-compare-series.md)
 - **Depends on:** 0198 (the stages and formats).  0186/0187 for the tee,
   whose runs are in flight on today's driver.
 - **Blocks:** none.  Before 1.0.
@@ -173,5 +173,48 @@ and get the same verdict.
    only when the series is whole, else each level's errors against the
    reference alone; (b) keep one level, and mark the series gates
    "ours, with your level" (as now).  Recommendation: (a).
+
+**Answers** (design session, 2026-12-02; the user chose both;
+[decision 0063](../decisions/0063-gates-at-realised-conditions-compare-series.md)):
+
+1. **Neither (a) nor (b) as written: one rule for every solver, ours
+   included.**  A gated quantity is compared with the reference at the
+   conditions the run realised (the flow measured from the samples), with
+   the geometry as specified (radius R, not the meshed area).
+   `dp_ref_mesh` stays a diagnostic.  The design session's re-evaluation
+   of our stored Poiseuille levels: Δp at the realised flow is +1.606 %,
+   +0.493 %, +0.175 %, extrapolated +0.048 %, order 1.81; u_max is
+   +0.21 %, +0.03 %, −0.002 %.  Every gate passes.
+2. **(a):** `compare` takes several levels, judges a series gate only on
+   the user's complete series, and otherwise gives per-level errors and
+   says "not judged (needs …)", with the verdict "incomplete".
+
+**Steps added by the answers:**
+
+6. **Poiseuille at the realised flow:**
+   - `quantities.py` gives the reference at the realised flow, radius R
+     (`dp_ref_q`, `u_max_ref_q`, or names you prefer), and the gates use
+     it;
+   - `problem.json` states the intended flow rate (and Re) as the
+     problem.  "Uniform velocity" is how our runs impose it;
+   - `q_err` and Re are reported for every level;
+   - re-evaluate the stored levels from their samples, or from stored
+     fields; rerun the coarse level if neither is kept.  They must agree
+     with the decision's table to its rounding.  If they don't, record
+     it here;
+   - update `case.json`'s gate wording, the headline, `RESULTS.md`, the
+     recheck tolerances and the README.
+7. **The bend and the tee:** report the realised flow and Re for each
+   level, and gate Re within 1 % on the levels that carry the gates.  If
+   a stored gated level misses that, record it under *Questions for
+   design*, and don't widen the limit.
+8. **`compare` over a series:** `--level L DIR`, repeatable; series
+   gates only on the user's complete series; otherwise each level's
+   errors beside our same level's, and "incomplete".  Test it on SU2's
+   three Poiseuille levels (task 0183's k = 1, 2, 3; their refinement
+   ratios come from `mesh.json`), and with one level.  Record SU2's
+   verdict and observed orders under *Outcome*, whatever they are.
+9. **The bundle's README** says the gates use the realised flow, and
+   why (a vertex-based code's inlet rim nodes are the wall's).
 
 ## Outcome
