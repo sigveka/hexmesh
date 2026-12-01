@@ -344,6 +344,37 @@ Contributions from older tags are checked by today's fingerprint and
     after the port on v2406, give the same values key for key; within
     1e-12 of the stored levels (`REPRODUCE` 1e-6); `recheck` prints the
     same 34 lines.
+- **turbulent_bend** (13/14):
+  - split into `mesh.py` (the families, the bend network and the
+    precursor), `problem.json` (lengths in D, so the code computes the
+    same floats), `openfoam.py` and `quantities.py`; `run.py` went from
+    1372 to 472 lines;
+  - the mesh stage writes the bend's and the precursor's meshes (and a
+    time-accurate level's source meshes, the level below) and
+    `mesh/meshes.json`; setup converts them into the layout volunteers'
+    runs have had (`precursor/`, `bend/`; `level/`, `source/`);
+  - extract writes each LDA plane's slab of cells and K's two slabs
+    (and the averaged fields' twins); evaluate interpolates and takes K.
+    The time-accurate run judges its chunks, and records its source's
+    final K, with the same functions in memory;
+  - levels: the steady families at k = 1 … 4 and
+    `transient_fixed_k1` … `_k4`; the `--transient` studies (stored
+    as extras) stay `main`'s;
+  - `REPRODUCE` is `k_bend` only: the planes' keys (`2.43`) hold a dot,
+    which a dotted name can't address;
+  - k1 and fixed_k1 (steady), run before and after the port on v2406,
+    give the same values key for key (new key `finished`); within 2e-7
+    of the stored K; `recheck` prints the same 18 lines; every constant
+    and dictionary template is the old one's;
+  - the time-accurate path, checked in scratch with both drivers'
+    `transient_run` capped (`max_ft`, `washout_ft` 1e-6) through their
+    volunteer hooks on transient_fixed_k2: the same k1 and k2 meshes
+    byte for byte, the same setup, source start (703 steps), source
+    chunk and `source.json`, mapped start, `0/` fields, controlDict and
+    cell zones, and the k2 chunk's first 4 steps identical.  The user
+    stopped both there (one core each, about 3 min per step): the k2
+    chunk's end, its extract and evaluate, and the averaged fields
+    weren't compared.
 
 ## Questions for design
 

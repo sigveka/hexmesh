@@ -7,7 +7,13 @@ Berlin as Ekat et al. (2023) report them: the axial velocity on the
 horizontal line through the axis at six planes, 2.43 to 30.82 D after
 the bend (`reference/`).
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+Levels: `k<k>`, `fixed_k<k>`, `fixed25_k<k>`, `simplec_k<k>` (steady) and
+`transient_fixed_k<k>` (time-accurate, mapped from the level below).
+
 ```bash
+python3 -m validation run turbulent_bend --level fixed_k1 --runner docker:opencfd/openfoam-default:2406
 python3 validation/turbulent_bend/run.py --transient --levels 1 2 --np 4   # the verdict's levels
 python3 -m validation.tools.recheck turbulent_bend                 # the table, from results.json
 python3 validation/turbulent_bend/run.py --family refined --np 4   # the first study (steady)

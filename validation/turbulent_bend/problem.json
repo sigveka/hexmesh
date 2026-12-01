@@ -1,0 +1,110 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "turbulent_bend",
+  "title": "Turbulent flow through a 90° bend, RANS k-ω SST, against the PTB LDA measurements",
+  "units": "SI: m, s, m/s; lengths in geometry are in diameters D",
+  "geometry": {
+    "diameter": 0.1,
+    "bend_radius_D": 1.425,
+    "upstream_D": 7,
+    "downstream_D": 32,
+    "tail_D": 10,
+    "tail_growth": 4.0,
+    "precursor_length_D": 0.5,
+    "note": "7 D of straight pipe, the 90° bend (curvature radius 1.425 D, turning from +x toward +y in z = 0), 32 D straight, then 10 D whose axial cells grow 4× to the outlet; the precursor is a periodic pipe 0.5 D long on the same section"
+  },
+  "fluid": {
+    "kinematic_viscosity": 8.007e-07
+  },
+  "boundaries": {
+    "fluid_inlet": {
+      "type": "velocity",
+      "profile": "developed",
+      "note": "the precursor's last cell values of U, k and ω, face by face (task 0049's periodic pipe on the same section, driven to the bulk velocity); water at 30 °C, w_vol = 0.40035 m/s; ν as Re = 50 000 gives it",
+      "with": {
+        "bulk_velocity": 0.40035,
+        "reynolds": 50000
+      }
+    },
+    "fluid_outlet": {
+      "type": "pressure",
+      "value": 0,
+      "note": "inletOutlet for U, k and ω"
+    },
+    "fluid_wall": {
+      "type": "no-slip",
+      "note": "task 0049's wall functions: kqRWall, omegaWall, nutUSpaldingWallFunction"
+    }
+  },
+  "initial": {
+    "velocity": 0,
+    "note": "at rest inside, k from 5 % intensity and ω from a 0.07 D mixing length; the time-accurate levels start from 2000 steady iterations, or from the level below mapped"
+  },
+  "time": {
+    "kind": "steady",
+    "stop": {
+      "max_iterations": 20000,
+      "note": "simpleFoam to task 0049's residualControl"
+    },
+    "averaging": "none (steady); the time-accurate levels run pimpleFoam until K and the LDA points are still over a flow-through"
+  },
+  "samples": {
+    "planes": {
+      "kind": "volume",
+      "columns": [
+        "plane",
+        "x",
+        "y",
+        "z",
+        "w"
+      ],
+      "at": "each LDA plane's cells: past the bend, within 1.5 axial cells of the plane and |z| < 0.6 R; w is the axial velocity (U_y)"
+    },
+    "k_slabs": {
+      "kind": "volume",
+      "columns": [
+        "slab",
+        "volume",
+        "p"
+      ],
+      "at": "K's slabs, one axial cell thick, 1 D before the bend (slab 0) and 30 D after it (slab 1)"
+    }
+  },
+  "quantities": {
+    "planes": {
+      "unit": "",
+      "formula": "w/U_b at each plane's LDA points (linear in the slab's cells), its RMS difference from the LDA and the peak's side"
+    },
+    "k_bend": {
+      "unit": "",
+      "formula": "(p̄_before − p̄_after)/(½ U_b²) − f L/D, f the precursor's, L the taps' distance along the axis"
+    }
+  },
+  "references": {
+    "lda": {
+      "file": "reference/lda_fig3.json",
+      "source": "Straka et al. 2020's LDA as Ekat et al. 2023 Fig. 3 gives it",
+      "planes_D": [
+        2.43,
+        5.56,
+        10.7,
+        15.69,
+        20.82,
+        30.82
+      ]
+    },
+    "k_taps_D": {
+      "before": 1.0,
+      "after": 30.0
+    },
+    "ito": {
+      "note": "Ito (1960)'s loss coefficient of a smooth 90° bend (run.py's ito_k)"
+    },
+    "gates": {
+      "rms": 0.1,
+      "precursor_f": 0.05,
+      "note": "RMS of w/w_vol at every plane within 10 % (design answer Q1); the precursor's f within 5 % of McKeon (task 0049)"
+    }
+  }
+}

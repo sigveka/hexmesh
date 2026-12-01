@@ -305,7 +305,7 @@ def test_run_stage_mistakes_are_one_line(run, tmp_path, argv, says):
 
 
 def test_stage_options_on_a_case_without_stages_say_so(run, tmp_path):
-    code, _, err = run("run", "turbulent_bend", "--level", "k1", "--stage", "mesh",
+    code, _, err = run("run", "junction_loss", "--level", "k1", "--stage", "mesh",
                        "--dir", tmp_path / "x")
     assert code == 1 and "doesn't run as stages yet" in err
 
@@ -340,7 +340,8 @@ def test_a_quantity_the_stored_level_lacks_is_not_compared():
 
 @pytest.mark.parametrize("case", ["poiseuille", "heated_rod", "layered_conduction", "rect_duct",
                                   "square_bend", "heated_pipe", "turbulent_pipe", "womersley",
-                                  "stenosis", "stenosis_pulsatile", "helical_pipe", "mms"])
+                                  "stenosis", "stenosis_pulsatile", "helical_pipe", "mms",
+                                  "turbulent_bend"])
 def test_every_reproduce_quantity_is_a_stored_number(case):
     """What ``run --level`` compares (a driver's REPRODUCE) is a number in
     the stored levels that have it, and most have it (a dotted name goes

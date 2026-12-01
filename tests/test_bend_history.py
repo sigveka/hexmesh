@@ -150,7 +150,7 @@ def test_a_crashed_level_resumes_into_its_first_chunk(tmp_path, monkeypatch):
     case = _crashed_level(tmp_path / "source")
     monkeypatch.setattr(run.of, "latest_time", lambda c: c / "0")
     monkeypatch.setattr(run.of, "run_solver", _solver)
-    monkeypatch.setattr(run, "solve", lambda *a, **k: pytest.fail("the steady start ran again"))
+    monkeypatch.setattr(run.foam_, "solve", lambda *a, **k: pytest.fail("the steady start ran again"))
     with pytest.raises(_Chunk):
         run.transient_run(tmp_path / "source", 1, "fixed", 1)
     assert (case / "0").is_dir()
