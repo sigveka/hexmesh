@@ -582,6 +582,15 @@ def _staged(args, offered: dict):
     return drv, args.level
 
 
+def _stage_levels(case: str) -> list[str]:
+    """The levels of *case*'s driver when it runs as stages (task 0213)."""
+    try:
+        drv = vol.driver(case)
+    except FileNotFoundError:
+        return []
+    return list(drv.module.LEVEL_ARGS) if hasattr(drv, "module") else []
+
+
 def _reproduce(drv, case: str, level: str, values: dict) -> tuple[bool | None, list, list]:
     """The re-run against the stored level: ``(reproduced, table rows,
     gate rows)``; reproduced is None with no stored level to compare."""
@@ -687,6 +696,12 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
     if staged:
         return _run_stages(args, c, *staged)
     if not offered:
+        staged_levels = _stage_levels(args.case)
+        if staged_levels:
+            raise CliError(f"{args.case} offers no level to volunteers; its levels run "
+                           f"as stages with --level ({', '.join(staged_levels)})",
+                           "name a level; the solver levels may need --runner",
+                           f"{PROG} run {args.case} --level {staged_levels[0]}")
         raise CliError(f"{args.case} has no level that runs from here yet",
                        "its levels are run by the maintainers' driver; pick a case with a "
                        "level to run", f"{PROG} list")

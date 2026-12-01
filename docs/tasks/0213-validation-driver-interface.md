@@ -170,6 +170,33 @@ Contributions from older tags are checked by today's fingerprint and
     the cap is `problem.json`'s;
   - `REPRODUCE` is empty: the gated quantities are per station, which
     the flat comparison doesn't reach.
+- **heated_pipe** (6/14):
+  - split into `mesh.py`, `problem.json`, `openfoam.py` and
+    `quantities.py`; `run.py` went from 613 to 216 lines; `recheck` prints the same lines;
+  - the run stage marches in chunks of 500 iterations until Nu, dT_b/dx
+    and the solid drops each change by less than 1e-6 between chunks
+    (`problem.json`'s `time.stop`).  After each chunk it writes the
+    extract's samples into `d/probe` and computes the quantities from
+    them, so convergence is judged on exactly the values evaluate
+    reports.  `run.json` records the march, and a stopped march starts
+    again from the set-up state;
+  - k1, run before and after the port on v2406, gives the same values
+    key for key (2 000 iterations; 1 869 s before, 1 650 s after);
+  - against the stored k1 (rounded from RESULTS.md, hexmesh
+    `d1baada+local`), Nu agrees within 1e-6, and so do the errors
+    against the meshed reference (`dt_steel_err`, `dt_insulation_err`,
+    `dtb_dx_err`), to their 3 digits.  But the absolute values are off:
+    `dt_steel` and `dt_insulation` 0.29 % lower, `dtb_dx` 0.86 % higher.
+    The old driver gives today's values too, so the port isn't the
+    cause.  It looks like a different meshed reference when RESULTS.md
+    was written.  `REPRODUCE` is on `nu` (1e-5) and the two errors
+    (5e-3); rerunning the stored levels at full precision would settle
+    it (about 17 h);
+  - `run heated_pipe` without `--level` now names a level to run (any
+    case on the interface without volunteer levels); the CLI test for a
+    case with no runnable level uses junction_loss, the last to be
+    ported;
+  - `--end-time` was dropped: the cap is `problem.json`'s.
 
 ## Questions for design
 

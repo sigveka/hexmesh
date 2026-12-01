@@ -9,7 +9,13 @@ independent exact quantities locate an error: the energy balance
 (fluid), the Nusselt number (the fluid side of the wall) and the log
 profiles (solids).
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs));
+the run stage marches in chunks of 500 iterations until Nu, dT_b/dx and the
+solid drops settle.
+
 ```bash
+python3 -m validation run heated_pipe --level k1 --runner docker:opencfd/openfoam-default:2406
 python3 validation/heated_pipe/run.py --levels 1 2 3 --np 4 --json out.json   # ~17 h
 python3 validation/heated_pipe/run.py --levels 1                              # ~15 min
 ```

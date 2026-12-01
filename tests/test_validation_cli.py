@@ -246,8 +246,13 @@ def test_ctrl_c_says_rerun_the_same_command(run, stages, monkeypatch):
 
 
 def test_run_on_a_case_without_runnable_levels(run):
-    code, _, err = run("run", "heated_pipe")
+    code, _, err = run("run", "junction_loss")         # the last to be staged (0213)
     assert code == 1 and "has no level that runs from here yet" in err
+
+
+def test_run_a_staged_case_without_a_level_names_one(run):
+    code, _, err = run("run", "heated_pipe")
+    assert code == 1 and "--level" in err and f"{P} run heated_pipe --level k1" in err
 
 
 def test_run_an_unknown_level(run):

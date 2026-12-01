@@ -1,0 +1,79 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "heated_pipe",
+  "title": "Laminar flow in a steel and insulation pipe with uniform heat flux into its outer surface (conjugate heat transfer)",
+  "units": "SI; pressure absolute (Pa); constant fluid properties, Re 100 and Pr 1",
+  "geometry": {"radii": {"fluid": 0.01, "steel": 0.012, "insulation": 0.02}, "length": 0.6,
+               "axis": [1, 0, 0],
+               "note": "the pipe runs from x = 0 to x = length (30 D); mesh.py builds it, with interfaces at the planes sampled below"},
+  "fluid": {"density": 1000.0, "specific_heat": 4000.0, "kinematic_viscosity": 1e-06,
+            "conductivity": 4.0},
+  "solid": {
+    "regions": ["steel", "insulation"],
+    "conductivity": {"steel": 50.0, "insulation": 0.05},
+    "specific_heat": 500.0, "density": 8000.0,
+    "note": "W/(m K); c and ρ don't matter at steady state"
+  },
+  "boundaries": {
+    "fluid_inlet": {"type": "velocity", "profile": "parabolic", "value": 0.005,
+                    "with": {"temperature": 300.0},
+                    "note": "the developed profile 2Ū(1 − r²/R²), scaled so the discrete flow is Ū × the meshed area; also the initial field"},
+    "fluid_outlet": {"type": "pressure", "value": 100000.0,
+                     "with": {"temperature": "zero gradient; 300 K if flow enters"}},
+    "fluid_to_steel": {"type": "coupled", "with": {"velocity": "no-slip"}},
+    "steel_to_fluid": {"type": "coupled"}, "steel_to_insulation": {"type": "coupled"},
+    "insulation_to_steel": {"type": "coupled"},
+    "insulation_wall": {"type": "heat-flux", "value": 800.0, "note": "W/m² into the region"},
+    "steel_inlet": {"type": "heat-flux", "value": 0}, "steel_outlet": {"type": "heat-flux", "value": 0},
+    "insulation_inlet": {"type": "heat-flux", "value": 0},
+    "insulation_outlet": {"type": "heat-flux", "value": 0}
+  },
+  "initial": {"temperature": 300.0, "pressure": 100000.0,
+              "velocity": "the inlet's developed profile in every cell"},
+  "time": {
+    "kind": "steady",
+    "stop": {"chunk": 500, "max_iterations": 20000, "converged_change": 1e-6,
+             "judged_on": ["nu", "dtb_dx", "dt_steel", "dt_insulation"],
+             "note": "the solver runs in chunks; it stops once every judged quantity changes by less than converged_change, relative, between chunks (v2406 ignored the regions' residualControl here; docs/integrations/openfoam.md)"},
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "planeA": {"kind": "plane", "region": "fluid", "point": [0.4, 0, 0], "normal": [1, 0, 0],
+               "columns": ["x", "y", "z", "area", "Ux", "T"],
+               "at": "the faces of the mesh interface at x = 0.4 (20 D); values the mean of the two cells, which are equal"},
+    "planeB": {"kind": "plane", "region": "fluid", "point": [0.5, 0, 0], "normal": [1, 0, 0],
+               "columns": ["x", "y", "z", "area", "Ux", "T"],
+               "at": "as planeA, at x = 0.5 (25 D)"},
+    "inlet": {"kind": "boundary", "region": "fluid", "group": "fluid_inlet",
+              "columns": ["x", "y", "z", "area", "T", "heat_flow", "mass_flow"],
+              "at": "heat_flow: conducted out of the region through each face (W); mass_flow: out of the region (kg/s)"},
+    "outlet": {"kind": "boundary", "region": "fluid", "group": "fluid_outlet",
+               "columns": ["x", "y", "z", "area", "T", "heat_flow", "mass_flow"]},
+    "fluid_wall": {"kind": "boundary", "region": "fluid", "group": "fluid_to_steel",
+                   "columns": ["x", "y", "z", "area", "T", "heat_flow"]},
+    "steel_in": {"kind": "boundary", "region": "steel", "group": "steel_to_fluid",
+                 "columns": ["x", "y", "z", "area", "T", "heat_flow"]},
+    "steel_out": {"kind": "boundary", "region": "steel", "group": "steel_to_insulation",
+                  "columns": ["x", "y", "z", "area", "T", "heat_flow"]},
+    "insulation_in": {"kind": "boundary", "region": "insulation", "group": "insulation_to_steel",
+                      "columns": ["x", "y", "z", "area", "T", "heat_flow"]},
+    "insulation_out": {"kind": "boundary", "region": "insulation", "group": "insulation_wall",
+                       "columns": ["x", "y", "z", "area", "T", "heat_flow"]}
+  },
+  "quantities": {
+    "tb_planeA": {"unit": "K", "formula": "Σ(Ux T area)/Σ(Ux area) over planeA; likewise planeB"},
+    "mdot": {"unit": "kg/s", "formula": "Σ mass_flow over outlet"},
+    "mass_err": {"unit": "", "formula": "|Σ mass_flow over outlet and inlet| / mdot"},
+    "heat_in": {"unit": "W", "formula": "q″ Σ area over insulation_out"},
+    "energy_err": {"unit": "", "formula": "(c_p Σ(mass_flow T) over inlet and outlet + Σ heat_flow over inlet and outlet − heat_in) / heat_in"},
+    "t_wall": {"unit": "K", "formula": "per wall set: Σ(T area)/Σarea over the faces with x_A < x < x_B"},
+    "dtb_dx": {"unit": "K/m", "formula": "(tb_planeB − tb_planeA) / (x_B − x_A)"},
+    "nu": {"unit": "", "formula": "q′ / (2π R₁) · D / (k (t_wall.fluid − (tb_planeA + tb_planeB)/2)), q′ = heat_in / length"},
+    "dt_steel": {"unit": "K", "formula": "t_wall.steel_out − t_wall.steel_in; dt_insulation likewise"}
+  },
+  "references": {
+    "exact": {"formula": "developed and uniform flux: Nu = 48/11; dtb_dx = q′/(ṁ c_p); each solid layer's drop q′/(2π k) ln(r_out/r_in)"},
+    "exact_mesh": {"formula": "the same with q′ from the meshed outer area and ṁ as measured (decision 0015)"}
+  }
+}
