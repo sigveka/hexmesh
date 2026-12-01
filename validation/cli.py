@@ -607,9 +607,13 @@ def _reproduce(drv, case: str, level: str, values: dict) -> tuple[bool | None, l
     gate rows)``; reproduced is None with no stored level to compare."""
     stored = vol.results_module()
     store = stored.Store(vol.VALIDATION / case / "results.json", case)
-    old = store.level(level)
-    if old is None:
-        return None, [], []
+    old = (drv.stored_level(store.data, level) if hasattr(drv, "stored_level")
+           else store.level(level))
+    data = json.loads(json.dumps(store.data))
+    if old is None:                                    # the gates, with this level added
+        data["levels"] = [*data["levels"], {**values, "name": level}]
+        return None, [], [[r["quantity"], str(r["value"] or r["status"]),
+                           r["verdict"] or "reported"] for r in drv.recheck(data)]
     rows, ok = [], True
     for q, tol in getattr(drv, "REPRODUCE", {}).items():
         was, now = _quantity(old, q), _quantity(values, q)
@@ -621,7 +625,6 @@ def _reproduce(drv, case: str, level: str, values: dict) -> tuple[bool | None, l
         ok &= abs(diff) <= tol
         rows.append([q, f"{was:.7g}", f"{now:.7g}", f"{diff:+.1e}", f"{tol:g}",
                      "yes" if abs(diff) <= tol else "**no**"])
-    data = json.loads(json.dumps(store.data))
     data["levels"] = [lv for lv in data["levels"] if lv["name"] != level] + [
         {**old, **values, "name": level}]
     gates = [[r["quantity"], str(r["value"] or r["status"]), r["verdict"] or "reported"]
@@ -816,7 +819,7 @@ def cmd_compare(args) -> tuple[bool, dict, out.Doc]:
     evaluated as ours are, against the stored level and the gates."""
     _case(args.case)
     drv = _stage_driver(args.case)
-    level = args.level or next(iter(drv.LEVEL_ARGS))
+    level = args.level or getattr(drv, "COMPARE_LEVEL", next(iter(drv.LEVEL_ARGS)))
     if level not in drv.LEVEL_ARGS:
         raise CliError(_unknown(f"level of {args.case}", level, list(drv.LEVEL_ARGS)),
                        f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
@@ -859,8 +862,8 @@ def cmd_compare(args) -> tuple[bool, dict, out.Doc]:
         doc.table(["quantity", "ours", "yours", "difference", "tolerance", "within"], rows)
         doc.p("**The same values as ours.**" if reproduced else
               "**Not the same values as ours** (outside the reproduction tolerances).")
-        doc.h("The gates, with your level", 3)
-        doc.table(["quantity", "value", "verdict"], gates)
+    doc.h("The gates, with your level", 3)
+    doc.table(["quantity", "value", "verdict"], gates)
     plots = sorted(p.relative_to(d).as_posix() for p in (d / "plots").glob("*")) \
         if (d / "plots").is_dir() else []
     doc.p(f"Your level's values are in `{d / 'level.json'}`"
@@ -878,7 +881,7 @@ def cmd_bundle(args) -> tuple[bool, dict, out.Doc]:
     another solver."""
     _case(args.case)
     drv = _stage_driver(args.case)
-    level = args.level or next(iter(drv.LEVEL_ARGS))
+    level = args.level or getattr(drv, "COMPARE_LEVEL", next(iter(drv.LEVEL_ARGS)))
     if level not in drv.LEVEL_ARGS:
         raise CliError(_unknown(f"level of {args.case}", level, list(drv.LEVEL_ARGS)),
                        f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
@@ -1004,14 +1007,14 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("case", help="the case, as `list` names it")
     p.add_argument("samples", help="the directory with your samples files (or its samples/), "
                                    "or the file, for a case with one")
-    p.add_argument("--level", help="the level your mesh is (default: the case's first)")
+    p.add_argument("--level", help="the level your mesh is (default: the case's)")
     p.add_argument("--dir", help="where the evaluation goes (default: "
                                  "runs/<case>-<level>-compare)")
     p = add("bundle", "A case's level for another solver: its mesh in each format, the "
                       "problem, the reference, example samples and a README.",
             "bundle poiseuille --level coarse")
     p.add_argument("case", help="the case, as `list` names it")
-    p.add_argument("--level", help="the level (default: the case's first)")
+    p.add_argument("--level", help="the level (default: the case's)")
     p.add_argument("--out", help="where the bundle goes (default: bundles/)")
     p = sub.add_parser("dev", help="The maintainers' tools: " + ", ".join(DEV) + ".",
                        description="The maintainers' tools.", formatter_class=raw,

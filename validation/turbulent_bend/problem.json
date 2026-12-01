@@ -17,6 +17,11 @@
   "fluid": {
     "kinematic_viscosity": 8.007e-07
   },
+  "turbulence": {
+    "model": "k-omega SST (Menter et al. 2003)",
+    "wall": "wall functions on the first cell: zero gradient for k, omega's wall value blended between the viscous sublayer and the log law, nu_t from Spalding's law (task 0049)",
+    "inlet": "k and omega from the precursor, face by face, as the velocity"
+  },
   "boundaries": {
     "fluid_inlet": {
       "type": "velocity",
@@ -49,6 +54,26 @@
     },
     "averaging": "none (steady); the time-accurate levels run pimpleFoam until K and the LDA points are still over a flow-through"
   },
+  "variants": {
+    "time_accurate": {
+      "boundaries": {},
+      "note": "the levels the gates are on (transient_fixed_k1, transient_fixed_k2): the same conditions, solved in time",
+      "initial": {
+        "velocity": "the steady solution after 2000 iterations from rest, or the level below's final fields mapped onto this mesh"
+      },
+      "time": {
+        "kind": "transient",
+        "stop": {
+          "max_courant": 1.0,
+          "k_band": 1e-4,
+          "w_band": 1e-3,
+          "max_flow_throughs": 12,
+          "note": "the time step adjusted to the Courant limit; stopped once K varies by less than k_band (relative) and w/U_b at every LDA point by less than w_band over the last flow-through (51.2 D / U_b), or after max_flow_throughs; the gates take the final fields"
+        },
+        "averaging": "U and p averaged from one flow-through on: the time mean, reported beside the final fields, not gated"
+      }
+    }
+  },
   "samples": {
     "planes": {
       "kind": "volume",
@@ -69,6 +94,13 @@
         "p"
       ],
       "at": "K's slabs, one axial cell thick, 1 D before the bend (slab 0) and 30 D after it (slab 1)"
+    },
+    "precursor": {
+      "kind": "value",
+      "columns": [
+        "f"
+      ],
+      "at": "one row: the Darcy friction factor of the developed pipe flow the inlet profile comes from (our precursor: a periodic pipe of the same section, driven to the bulk velocity); K_bend takes the pipe's friction out with it"
     }
   },
   "quantities": {

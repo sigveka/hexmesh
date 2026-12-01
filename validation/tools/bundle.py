@@ -152,6 +152,11 @@ def readme(case: str, level: str, meta: dict, problem: dict, meshes: list, mesh:
           "   It evaluates your samples with our code, compares the values with our",
           "   stored level, and gives the gates' verdict with your level in place of",
           "   ours.", "",
+          *([drv.COMPARE_NOTE, ""] if hasattr(drv, "COMPARE_NOTE") else []),
+          *([f"This level is `problem.json`'s variant `{problem['variant']}`: "
+             f"{problem['variants'][problem['variant']].get('note', '')}.  The conditions, "
+             "initial state and time below are the variant's.", ""]
+            if problem.get("variant") else []),
           "## The mesh", "",
           f"{mesh.get('cells', '?')} hexahedra.  Its groups, by name in every file (gmsh "
           "physical groups; OpenFOAM patches and cell zones, code_saturne groups, SU2 "
@@ -178,6 +183,9 @@ def readme(case: str, level: str, meta: dict, problem: dict, meshes: list, mesh:
     if fluid:
         p += ["The fluid: " + ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in fluid.items())
               + ".", ""]
+    turb = problem.get("turbulence")
+    p += [("Turbulence: " + "; ".join(f"{k} {v}" for k, v in turb.items()) + ".") if turb
+          else "Laminar flow: no turbulence model.", ""]
     init = problem.get("initial")
     if init:
         p += ["The initial state: " + "; ".join(f"{k} {json.dumps(v, ensure_ascii=False)}"
@@ -224,10 +232,15 @@ def make(drv, case_dir: Path, level: str, out: Path, mesh_dir: Path) -> dict:
         shutil.rmtree(out)
     out.mkdir(parents=True)
     meshes = write_meshes(mesh_dir / drv.MSH, out / "mesh")
+    variant = drv.LEVEL_ARGS[level].get("variant")
     shutil.copyfile(mesh_dir / "mesh.json", out / "mesh" / "mesh.json")
     meshes.append(("mesh.json", "cells, groups and quality; `compare` reads it"))
     shutil.copyfile(case_dir / "problem.json", out / "problem.json")
     problem = json.loads((case_dir / "problem.json").read_text(encoding="utf-8"))
+    if variant:                          # the level's variant: its conditions, start, time
+        v = problem["variants"][variant]
+        problem = {**problem, "boundaries": {**problem["boundaries"], **v["boundaries"]},
+                   **{k: v[k] for k in ("initial", "time") if k in v}, "variant": variant}
     meta = json.loads((case_dir / "case.json").read_text(encoding="utf-8")) \
         if (case_dir / "case.json").exists() else {}
     has_reference = hasattr(drv, "reference")

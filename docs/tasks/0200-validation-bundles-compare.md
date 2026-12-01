@@ -83,6 +83,41 @@ and get the same verdict.
   - Poiseuille's coarse samples (68 KB) are committed as the example,
     so `compare` is tested without OpenFOAM, and the bundle's samples
     compare as ours.
+- **The bend from samples** (step 4's "what `problem.json` lacked",
+  found on the bend, and fixed):
+  - `evaluate` read OpenFOAM-side files: `setup.json` (mesh facts,
+    checkMesh) and `run.json` (the precursor's f, the run's record).
+    Now the mesh facts come from the mesh stage (`mesh/meshes.json`), f
+    from a samples file (`samples/precursor.csv`, kind `value`, new in
+    the schema: one row for the whole run), and checkMesh and the run's
+    record from an optional `solver.json` that `extract` writes.  With
+    f alone, the precursor's record is computed as our run computes it
+    (f against McKeon at the bend's Re), equal to the stored one;
+  - the gates are on the time-accurate levels, not the steady ones.
+    Their values (f, K, the planes' RMS and peak side) all come from
+    samples of the final fields, so a time-accurate level evaluates
+    from samples too, with `run.json` optional.  The averaged fields'
+    samples are optional for every level;
+  - `problem.json` lacked the turbulence model (only notes named
+    OpenFOAM's wall functions): a `turbulence` entry (model, wall,
+    inlet), new in the schema;
+  - it described the steady levels' time only: a variant may now carry
+    `initial` and `time` as well as boundaries, and the gated levels
+    name the bend's `time_accurate` variant (Courant limit, the
+    K and LDA-point bands over a flow-through, at most 12
+    flow-throughs, the time mean reported, not gated);
+  - a driver may give `stored_level(data, name)` (the bend's
+    time-accurate levels are records under `extra`), `COMPARE_LEVEL`
+    (the bend: `transient_fixed_k2`, where the plane gates are) and
+    `COMPARE_NOTE` (printed in the bundle's README);
+  - `compare` gives the gates with the user's level even when no stored
+    level matches it;
+  - checked: the bend k1, run through extract today, evaluates key for
+    key as the pre-port run did and within 2e-7 of the stored K, with
+    `solver.json` and from three samples files alone; recheck is
+    unchanged for the bend and Poiseuille.  The bend's k2 bundle is
+    305 MB (43 MB zipped), so the docs site can't simply host every
+    level's bundle; it isn't published there yet.
 
 ## Questions for design
 

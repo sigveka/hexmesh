@@ -853,8 +853,16 @@ def run(d: Path, args: dict, n_proc: int) -> None:
 def extract(d: Path, args: dict, problem: dict, write_samples) -> None:
     """``samples/planes.csv`` and ``samples/k_slabs.csv`` from the final
     fields; the ``_mean`` twins from a time-accurate level's averaged ones
-    (no rows when there are none)."""
+    (no rows when there are none); ``samples/precursor.csv``, the
+    precursor's f; ``solver.json``, checkMesh's facts and the run's
+    record (task 0200: evaluate needs no OpenFOAM file)."""
     d = Path(d)
+    rec = json.loads((d / "run.json").read_text(encoding="utf-8"))
+    check = json.loads((d / "setup.json").read_text(encoding="utf-8"))["check"]
+    write_samples(d / "samples/precursor.csv", problem["samples"]["precursor"]["columns"],
+                  [(rec["precursor"]["f"],)])
+    (d / "solver.json").write_text(json.dumps({"check": check, "run": rec}), encoding="utf-8",
+                                   newline="\n")
     case = d / "level" / "transient" if args["accurate"] else d / "bend"
     s = problem["samples"]
     mean = args["accurate"] and (of.latest_time(case) / "UMean").exists()

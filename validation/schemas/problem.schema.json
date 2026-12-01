@@ -24,6 +24,19 @@
       }
     },
     "solid": {"type": "object"},
+    "turbulence": {
+      "description": "the turbulence model in solver-neutral words; absent: laminar",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model"],
+      "properties": {
+        "model": {"type": "string", "maxLength": 200,
+                  "description": "the model by its common name, e.g. k-omega SST"},
+        "wall": {"type": "string", "maxLength": 300, "description": "the near-wall treatment"},
+        "inlet": {"type": "string", "maxLength": 300,
+                  "description": "the turbulence quantities at the inlet"}
+      }
+    },
     "boundaries": {
       "description": "the condition on each named group of the mesh",
       "type": "object",
@@ -42,12 +55,14 @@
       }
     },
     "variants": {
-      "description": "named variants of the problem, each replacing the conditions on some groups; a level names its variant",
+      "description": "named variants of the problem, each replacing the conditions on some groups, and the initial state or the time stepping if it gives them; a level names its variant",
       "type": "object",
       "additionalProperties": {
         "type": "object",
         "required": ["boundaries"],
-        "properties": {"boundaries": {"type": "object"}, "note": {"type": "string"}}
+        "properties": {"boundaries": {"type": "object"}, "note": {"type": "string"},
+                       "initial": {"$ref": "#/properties/initial"},
+                       "time": {"$ref": "#/properties/time"}}
       }
     },
     "initial": {"type": "object"},
@@ -68,8 +83,9 @@
         "type": "object",
         "required": ["kind", "columns"],
         "properties": {
-          "kind": {"enum": ["point", "line", "plane", "slab", "boundary", "volume", "series"],
-                   "description": "series: a value per solver iteration, such as the force a constraint applies"},
+          "kind": {"enum": ["point", "line", "plane", "slab", "boundary", "volume", "series",
+                            "value"],
+                   "description": "series: a value per solver iteration, such as the force a constraint applies; value: one row for the whole run, such as the friction factor of the developed flow an inlet profile comes from"},
           "point": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
           "normal": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
           "start": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},

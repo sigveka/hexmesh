@@ -163,3 +163,28 @@ def test_a_chunk_that_writes_no_rows_names_its_log(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match=r"the chunk from t = 0 wrote no pBefore/pAfter/lda "
                                          r"rows; see transient/log\.pimpleFoam\.0"):
         run.transient_run(tmp_path / "source", 1, "fixed", 1)
+
+
+# --- from another solver's samples (task 0200) --------------------------------------
+
+def test_the_precursor_record_from_f_alone_is_ours():
+    data = json.loads((run.HERE / "results.json").read_text(encoding="utf-8"))
+    ours = data["extra"]["transient_fixed_k1"]["precursor"]
+    p = run.qty.precursor(ours["f"])
+    assert p == {k: ours[k] for k in ("f", "f_mckeon", "f_err_mckeon")}
+
+
+def test_a_time_accurate_level_is_found_in_extra_as_values():
+    data = json.loads((run.HERE / "results.json").read_text(encoding="utf-8"))
+    got = run.stored_level(data, "transient_fixed_k2")
+    assert got["k_bend"] == data["extra"]["transient_fixed_k2"]["final"]["k_bend"]
+    assert run.stored_level(data, "k1")["name"] == "k1"
+    assert run.stored_level(data, "transient_fixed_k4") is None
+
+
+def test_the_gated_levels_name_the_time_accurate_variant():
+    v = run.qty.PROBLEM["variants"]["time_accurate"]
+    assert v["time"]["kind"] == "transient"
+    assert {a.get("variant") for n, a in run.LEVEL_ARGS.items()
+            if n.startswith("transient")} == {"time_accurate"}
+    assert run.COMPARE_LEVEL in run.LEVEL_ARGS

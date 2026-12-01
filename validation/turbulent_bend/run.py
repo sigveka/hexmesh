@@ -144,7 +144,7 @@ LEVEL_ARGS = {
                             "accurate": False}
        for fam in STUDIES for k in (1, 2, 3, 4)},
     **{f"transient_fixed_k{k}": {"level": f"transient_fixed_k{k}", "k": k, "family": FIXED,
-                                 "accurate": True}
+                                 "accurate": True, "variant": "time_accurate"}
        for k in (1, 2, 3, 4)},
 }
 #: ``python3 -m validation run turbulent_bend --level L`` reproduces the
@@ -158,13 +158,17 @@ FILES = {
     "mesh": ((), (MSH, mesh_.MESHES, "mesh.json")),
     "setup": ((mesh_.MESHES, MSH), ("setup.json",)),
     "run": (("setup.json",), ("run.json",)),
-    "extract": (("setup.json", "run.json"), _SAMPLES),
-    "evaluate": ((*_SAMPLES, "setup.json", "run.json"), ("level.json",)),
+    "extract": (("setup.json", "run.json"), (*_SAMPLES, "samples/precursor.csv", "solver.json")),
+    "evaluate": ((*_SAMPLES[:2], "samples/precursor.csv", mesh_.MESHES), ("level.json",)),
     "plot": (("level.json",), ("plots/planes.png",)),
 }
-#: a mapped start's source record
-OPTIONAL = {"evaluate": ("source.json",)}
-_QTY = st.code(HERE / "quantities.py", HERE / "problem.json", HERE / "reference" / "lda_fig3.json")
+#: evaluate's optional files: the averaged fields' samples, our solver's
+#: facts (checkMesh, the run's record), the time-accurate levels' record
+#: (they need it) and a mapped start's source record (task 0200: a steady
+#: level evaluates from samples and the mesh stage's record alone)
+OPTIONAL = {"evaluate": (*_SAMPLES[2:], "solver.json", "run.json", "source.json")}
+_QTY = st.code(HERE / "quantities.py", HERE / "problem.json", HERE / "reference" / "lda_fig3.json",
+               ROOT / "validation/turbulent_pipe/mesh.py")
 _OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py",
               ROOT / "validation/tools/march.py",
               ROOT / "validation/turbulent_pipe/openfoam.py", *_QTY)
@@ -203,6 +207,33 @@ def evaluate(lv) -> None:
 
 def plot(lv) -> None:
     qty.plot(lv.dir)
+
+
+#: the level ``compare`` and ``bundle`` take by default: the plane gates are
+#: on the finest time-accurate level (design answers Q5, Q6)
+COMPARE_LEVEL = "transient_fixed_k2"
+#: the bundle README's word on the levels
+COMPARE_NOTE = ("The gates are on the time-accurate levels (`transient_fixed_k1`, "
+                "`transient_fixed_k2`): the precursor's f and K at each, the planes' RMS and "
+                "peak side at the finer, k = 2 (450 000 cells; 5.3 h on 4 cores here).  Give "
+                "the final fields' samples; the averaged ones (`*_mean.csv`) are reported, not "
+                "gated.  `transient_fixed_k1` (59 200 cells) is a cheaper check of f and K "
+                "alone: the plane gates then stay ours.")
+
+
+def stored_level(data: dict, name: str) -> dict | None:
+    """Level *name*'s stored values in REPRODUCE's terms: a level's, or a
+    time-accurate run's record (kept under ``extra``) as its values."""
+    got = next((lv for lv in data["levels"] if lv["name"] == name), None)
+    if got is None and isinstance(data.get("extra", {}).get(name), dict) \
+            and "final" in data["extra"][name]:
+        got = accurate_values(data["extra"][name])
+    return got
+
+
+def reference(args: dict) -> tuple[list[str], list[list]]:
+    """The LDA profiles as a table, for the bundle (the same at every level)."""
+    return qty.reference_table()
 
 
 def transient(k: int, fam: str, work: Path, n_proc: int, *, lts: bool = False,
@@ -279,7 +310,8 @@ def _recheck_accurate(levels: list[dict]) -> list[dict]:
                               gate=f"|e| <= {F_GATE:g} (task 0049)",
                               ok=abs(p["f_err_mckeon"]) <= F_GATE,
                               value=f"{p['f_err_mckeon']:+.4f}",
-                              note=f"first-cell y+ {p['yplus_first_mean']:.1f} mean"))
+                              note=(f"first-cell y+ {p['yplus_first_mean']:.1f} mean"
+                                    if "yplus_first_mean" in p else "")))
     lv = levels[-1]
     fin = lv["final"]
     for z in PLANES:
@@ -330,7 +362,8 @@ def recheck(data: dict) -> list[dict]:
                               gate=f"|e| <= {F_GATE:g} (task 0049)",
                               ok=abs(p["f_err_mckeon"]) <= F_GATE,
                               value=f"{p['f_err_mckeon']:+.4f}",
-                              note=f"first-cell y+ {p['yplus_first_mean']:.1f} mean"))
+                              note=(f"first-cell y+ {p['yplus_first_mean']:.1f} mean"
+                                    if "yplus_first_mean" in p else "")))
     lv = rows[-1]
     for z in PLANES:
         pl = lv["planes"][f"{z:g}"]

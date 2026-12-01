@@ -10,6 +10,7 @@ chunks with the same functions, on samples it takes in memory.
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
 from pathlib import Path
@@ -17,6 +18,10 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location(
+    "turbulent_pipe_mesh", HERE.parent / "turbulent_pipe" / "mesh.py")
+_tpm = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_tpm)                  # mckeon(): the precursor's reference f
 PROBLEM = json.loads((HERE / "problem.json").read_text(encoding="utf-8"))
 _G = PROBLEM["geometry"]
 _IN = PROBLEM["boundaries"]["fluid_inlet"]["with"]
@@ -60,6 +65,16 @@ def plane_points(z_over_d: float, x_over_r) -> np.ndarray:
 
 def reference() -> dict:
     return json.loads(REFERENCE.read_text(encoding="utf-8"))
+
+
+def reference_table() -> tuple[list[str], list[list]]:
+    """The LDA profiles as a table (the bundle's ``reference.csv``): each
+    plane's points, x/R along y = 0 (−1 the outer wall) and w/w_vol."""
+    ref = reference()
+    rows = [[f"{z:g}", x, w] for z in PLANES
+            for x, w in zip(ref["planes"][f"{z:g}"]["x_over_R"],
+                            ref["planes"][f"{z:g}"]["w_over_wvol"])]
+    return ["plane_D", "x_over_R", "w_over_wvol"], rows
 
 
 def ito_k(re: float = RE, r_over_d: float = R_K / D, theta: float = 90.0) -> float:
@@ -146,8 +161,11 @@ def plane_rms(w_mean: np.ndarray, order: list[tuple[str, int]]) -> dict:
 
 def _read(d: Path, tail: str, read_samples) -> tuple[dict, tuple] | None:
     """The plane cells and K slabs from ``samples/planes{tail}.csv`` and
-    ``samples/k_slabs{tail}.csv``; None when they hold no rows."""
+    ``samples/k_slabs{tail}.csv``; None when they are missing or hold no
+    rows."""
     s = PROBLEM["samples"]
+    if not (d / f"samples/planes{tail}.csv").exists():
+        return None
     p = {k: np.asarray(v) for k, v in read_samples(
         d / f"samples/planes{tail}.csv", s["planes"]["columns"]).items()}
     q = {k: np.asarray(v) for k, v in read_samples(
@@ -162,21 +180,33 @@ def _read(d: Path, tail: str, read_samples) -> tuple[dict, tuple] | None:
     return planes, slabs
 
 
+def precursor(f: float) -> dict:
+    """The precursor's record from its f alone (another solver's samples):
+    f against McKeon et al. (2005) at the bend's Re, as our run records it."""
+    return {"f": f, "f_mckeon": _tpm.mckeon(RE), "f_err_mckeon": f / _tpm.mckeon(RE) - 1}
+
+
 def evaluate(d: Path, args: dict, read_samples, finite) -> dict:
     """Level *args*: its values, written to ``d/level.json`` (and a mapped
-    start's source to ``d/extra.json``).  A steady level's from
-    ``setup.json`` and ``run.json``; a time-accurate one's from the run's
-    record (``run.json``, task 0190), with the final and averaged fields'
-    results; *finite* is ``results._finite``."""
+    start's source to ``d/extra.json``).  A steady level's from the
+    samples (the precursor's f too) and the mesh stage's
+    ``mesh/meshes.json``, with our solver's facts (``solver.json``) when
+    there; a time-accurate one's from the final and averaged fields'
+    samples, with the run's record (``run.json``, task 0190) when there;
+    *finite* is ``results._finite``."""
     d = Path(d)
+    f = float(read_samples(d / "samples/precursor.csv",
+                           PROBLEM["samples"]["precursor"]["columns"])["f"][0])
     if args["accurate"]:
-        r = json.loads((d / "run.json").read_text(encoding="utf-8"))
-        f = r["precursor"]["f"]
+        r = (json.loads((d / "run.json").read_text(encoding="utf-8"))
+             if (d / "run.json").exists()                # our run's record; another solver's
+             else {"k": args["k"], "family": args["family"], "precursor": precursor(f)})
         final = results(*_read(d, "", read_samples), f)
         mean = _read(d, "_mean", read_samples)
         r = finite({**r, "final": final, "time_mean": None if mean is None else results(*mean, f)})
         values = {**r, "k_bend": r["final"]["k_bend"],
-                  "steps": r["transient_steps"], "converged": r["settled"],
+                  **({"steps": r["transient_steps"], "converged": r["settled"]}
+                     if "settled" in r else {}),
                   **{f"rms_{z}": pl["rms"] for z, pl in r["final"]["planes"].items()},
                   "finished": True}
         src = d / "source.json"
@@ -184,14 +214,17 @@ def evaluate(d: Path, args: dict, read_samples, finite) -> dict:
             (d / "extra.json").write_text(json.dumps({"map_sources": {args["level"]: json.loads(
                 src.read_text(encoding="utf-8"))}}), encoding="utf-8", newline="\n")
     else:
-        meta = json.loads((d / "setup.json").read_text(encoding="utf-8"))
-        run = json.loads((d / "run.json").read_text(encoding="utf-8"))
-        values = {"k": meta["k"], "family": meta["family"], "cells": meta["cells"],
-                  "precursor_cells": meta["precursor_cells"],
-                  **meta["counts"], "min_sj": meta["min_sj"], "min_sicn": meta["min_sicn"],
-                  **{f"check_{key}": v for key, v in meta["check"].items()},
-                  "re": RE, "u_b": U_B, "nu": NU, "start": START, **run,
-                  **results(*_read(d, "", read_samples), run["precursor"]["f"]),
+        meshes = json.loads((d / "mesh/meshes.json").read_text(encoding="utf-8"))
+        b = meshes["bend"]
+        solver = (json.loads((d / "solver.json").read_text(encoding="utf-8"))
+                  if (d / "solver.json").exists()
+                  else {"check": {}, "run": {"precursor": precursor(f)}})
+        values = {"k": b["k"], "family": b["family"], "cells": b["cells"],
+                  "precursor_cells": meshes["precursor"]["cells"],
+                  **b["counts"], "min_sj": b["min_sj"], "min_sicn": b["min_sicn"],
+                  **{f"check_{key}": v for key, v in solver["check"].items()},
+                  "re": RE, "u_b": U_B, "nu": NU, "start": START, **solver["run"],
+                  **results(*_read(d, "", read_samples), f),
                   "finished": True}
     (d / "level.json").write_text(json.dumps(values), encoding="utf-8", newline="\n")
     return values
