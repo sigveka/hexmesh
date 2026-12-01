@@ -3,7 +3,11 @@
 Fully developed turbulent flow in a smooth pipe, against DNS profiles
 and the Superpipe friction factor (decision 0012, V2; task 0049).
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+
 ```bash
+python3 -m validation run turbulent_pipe --level wfs_550_k1 --runner docker:opencfd/openfoam-default:2406
 python3 validation/turbulent_pipe/run.py --np 4         # every case
 python3 validation/turbulent_pipe/run.py --cases lowre_550 --levels 1
 python3 -m validation.tools.recheck turbulent_pipe       # gates, from results.json

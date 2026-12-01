@@ -1,0 +1,47 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "turbulent_pipe",
+  "title": "Fully developed turbulent pipe flow, RANS k-ω SST, at Re_b 19 000, 37 700 and 10⁵",
+  "units": "SI; pressure is kinematic, p/ρ (m²/s²)",
+  "geometry": {
+    "radius": 0.05, "length": 0.05, "axis": [1, 0, 0],
+    "note": "a periodic pipe one radius long; ν = U_b D / Re_b, with Re_b and the wall treatment per level (mesh.py's CASES)"
+  },
+  "fluid": {},
+  "boundaries": {
+    "fluid_inlet": {"type": "periodic", "with": {"partner": "fluid_outlet", "bulk_velocity": 1.0},
+                    "note": "a translational cyclic pair with the outlet; a uniform axial force (meanVelocityForce) holds the bulk velocity at U_b"},
+    "fluid_outlet": {"type": "periodic", "with": {"partner": "fluid_inlet"}},
+    "fluid_wall": {"type": "no-slip",
+                   "note": "k-ω SST: wall-resolved (lowre: k = 0, nutLowReWallFunction) or wall functions (wf: kqR, omega and nutk; wfu: nutU; wfs: nutUSpalding)"}
+  },
+  "initial": {"velocity": [1.0, 0, 0], "pressure": 0,
+              "turbulence": "5 % intensity, a mixing length of 0.07 D"},
+  "time": {
+    "kind": "steady",
+    "stop": {"residuals": {"pressure": 1e-06, "velocity": 1e-07, "k": 1e-07, "omega": 1e-07},
+             "max_iterations": 20000},
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "cells": {"kind": "volume", "columns": ["x", "y", "z", "volume", "Ux"]},
+    "wall": {"kind": "boundary", "group": "fluid_wall",
+             "columns": ["x", "y", "z", "area", "nx", "ny", "nz", "wall_cell_distance"],
+             "at": "each wall face: its unit normal, and its cell centre's distance from the face along it"},
+    "drive": {"kind": "series", "columns": ["step", "dpdx"],
+              "at": "the pressure gradient meanVelocityForce applies, each iteration"}
+  },
+  "quantities": {
+    "tau_w": {"unit": "m²/s²", "formula": "dpdx (the last) Σ volume / Σ area over wall: the periodic pipe's momentum balance"},
+    "f": {"unit": "", "formula": "8 τ_w / U_b², U_b = Σ(volume·Ux)/Σvolume"},
+    "yplus_first_max": {"unit": "", "formula": "max u_τ wall_cell_distance / ν"},
+    "uc_over_ub": {"unit": "", "formula": "U at the centre / U_b, interpolated from the first cross-section's cell centres"},
+    "u_plus_at": {"unit": "", "formula": "u⁺ at y⁺ 1, 10, 30 and 100 along the 45° radius of the first cross-section, linear in (wall distance, angle)"},
+    "dpdx_drift_50": {"unit": "", "formula": "|dpdx(last) − dpdx(50 iterations before)| / |dpdx(last)|"}
+  },
+  "references": {
+    "f": {"formula": "McKeon, Zagarola & Smits (2005) eq. 3.5"},
+    "profiles": {"formula": "El Khoury et al. (2013) DNS at Re_τ 550 and 1000 (data/, CC-BY-4.0): U_c/U_b and u⁺(y⁺)"}
+  }
+}

@@ -197,6 +197,25 @@ Contributions from older tags are checked by today's fingerprint and
     case with no runnable level uses junction_loss, the last to be
     ported;
   - `--end-time` was dropped: the cap is `problem.json`'s.
+- **turbulent_pipe** (7/14):
+  - split into `mesh.py` (with the cases: Re_b, DNS, wall cell, wall
+    treatment), `problem.json`, `openfoam.py` and `quantities.py`;
+    `run.py` went from 566 to 259 lines;
+  - extract writes the cells, the wall's faces (unit normal, the wall
+    cell's distance along it) and a new sample kind, `series`: the
+    pressure gradient `meanVelocityForce` applies, each iteration (in the
+    schema).  The wall shear and the drift come from it in evaluate;
+  - the run stage is Poiseuille's (shared).  `run.py` re-exports the
+    templates the turbulent bend and junction loss use (`CONTROL`,
+    `SCHEMES`, `SOLUTION`, `TURBULENCE`, `FVOPTIONS`, `CREATE_PATCH`,
+    `WALL`, `DIMS`);
+  - lowre_550, wf_550, wfs_550 and wfs_1e5 at k1, run before and after
+    the port on v2406, give the same values key for key; `recheck`
+    prints the same 24 lines;
+  - against the stored levels (hexmesh of 2026-11-05), today's
+    wall-function levels are within 3e-8 and lowre_550_k1 within
+    8.8e-6.  `REPRODUCE` is 2e-5 on `f` and `uc_over_ub`;
+  - `--end-time` was dropped: the cap is `problem.json`'s.
 
 ## Questions for design
 
