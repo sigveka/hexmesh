@@ -198,6 +198,76 @@ def results(d: Path) -> dict:
             "dp_err": dp / dp_exact - 1, "u_max": u_max, "u_max_err": u_max / (2 * u_b) - 1}
 
 
+# --- samples for compare (task 0200): Poiseuille's, from SU2's nodal values ---------
+
+#: a hexahedron's faces, VTK node order (as .su2 writes it)
+HEX_FACES = ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
+
+
+def read_su2(path: Path) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
+    """The points, the hexahedra (8 point indices each) and each marker's
+    quads (4 each) of an ``.su2`` file."""
+    lines = iter(path.read_text(encoding="utf-8").splitlines())
+    hexes: list = []
+    points: list = []
+    markers: dict[str, list] = {}
+    for line in lines:
+        key, _, val = line.partition("=")
+        if key.strip() == "NELEM":
+            for _ in range(int(val)):
+                f = next(lines).split()
+                if f[0] == "12":                       # VTK_HEXAHEDRON
+                    hexes.append([int(v) for v in f[1:9]])
+        elif key.strip() == "NPOIN":
+            n = int(val.split()[0])
+            points = [[float(v) for v in next(lines).split()[:3]] for _ in range(n)]
+        elif key.strip() == "MARKER_TAG":
+            name = val.strip()
+            n = int(next(lines).partition("=")[2])
+            markers[name] = [[int(v) for v in next(lines).split()[1:5]] for _ in range(n)]
+    return (np.array(points), np.array(hexes, dtype=int),
+            {k: np.array(v, dtype=int) for k, v in markers.items()})
+
+
+def _quads(xyz: np.ndarray, quads: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The centroids and areas of planar quads."""
+    q = xyz[quads]
+    area = 0.5 * np.linalg.norm(np.cross(q[:, 2] - q[:, 0], q[:, 3] - q[:, 1]), axis=1)
+    return q.mean(axis=1), area
+
+
+def compare_samples(d: Path, out: Path, problem: dict, write_samples) -> None:
+    """Poiseuille's samples (``problem.json``'s sets) from the SU2 run in
+    *d* into *out*: each face's value the mean of its four nodes' (SU2 is
+    vertex-based; ours are face values), its area from its nodes.  The
+    planes are the mesh's faces at the plane's x; inlet and outlet the
+    markers' faces, the flux along +x."""
+    xyz, hexes, markers = read_su2(d / "mesh.su2")
+    head = (d / "restart.csv").read_text(encoding="utf-8").splitlines()[0]
+    names = [c.strip().strip('"') for c in head.split(",")]
+    data = np.genfromtxt(d / "restart.csv", delimiter=",", skip_header=1)
+    col = {n: data[:, i] for i, n in enumerate(names)}
+    order = np.argsort(col["PointID"].astype(int))
+    p = col["Pressure"][order]
+    u = np.c_[col["Velocity_x"], col["Velocity_y"], col["Velocity_z"]][order]
+    faces = np.array(sorted({tuple(sorted(f)): f for h in hexes
+                             for f in (tuple(h[list(i)]) for i in HEX_FACES)}.values()))
+    tol = 1e-9 * D
+    out = Path(out)
+    for name, spec in problem["samples"].items():
+        if spec["kind"] == "plane":
+            x0 = spec["point"][0]
+            on = faces[np.all(np.abs(xyz[faces][:, :, 0] - x0) < tol, axis=1)]
+        else:
+            on = markers[spec.get("group", f"fluid_{name}")]
+        c, area = _quads(xyz, on)
+        pf, uf = p[on].mean(axis=1), u[on].mean(axis=1)
+        cols = {"x": c[:, 0], "y": c[:, 1], "z": c[:, 2], "area": area, "p": pf,
+                "Ux": uf[:, 0], "Uy": uf[:, 1], "Uz": uf[:, 2], "flux": area * uf[:, 0]}
+        write_samples(out / f"{name}.csv", spec["columns"],
+                      list(zip(*(cols[k] for k in spec["columns"]))))
+
+
 def solve(d: Path, k: int, threads: int) -> dict:
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     log = su2(d, threads)
@@ -317,6 +387,9 @@ def main(argv=None) -> dict:
                          "unless --keep-work")
     ap.add_argument("--threads", type=int, default=1,
                     help="OpenMP threads per solve (check other runs first, CLAUDE.md)")
+    ap.add_argument("--samples", type=Path,
+                    help="also write each level's samples for `python3 -m validation compare "
+                         "poiseuille` into SAMPLES/k<k>/ (k = 1 is Poiseuille's coarse level)")
     stored.add_arguments(ap, HERE)
     args = ap.parse_args(argv)
     store = stored.Store(args.json, "su2_poiseuille")
@@ -332,6 +405,11 @@ def main(argv=None) -> dict:
         store.begin()
         r = run_level(k, args.work, args.threads)
         store.put(name, r, env=_environment(store), cores=args.threads)   # OpenMP threads
+        if args.samples:
+            st = _load("stages", "validation/tools/stages.py")
+            problem = json.loads((ROOT / "validation/poiseuille/problem.json").read_text(
+                encoding="utf-8"))
+            compare_samples(args.work / name, args.samples / name, problem, st.write_samples)
         print(f"[k={k}] {r['hexahedra']} hexahedra of {r['cells']}, markers "
               f"{sorted(r['markers'])}, U_b/U_in {r['u_b'] / U_IN:.4f}, "
               f"Δp {r['dp_err']:+.4f}, u_max {r['u_max_err']:+.4f}", flush=True)

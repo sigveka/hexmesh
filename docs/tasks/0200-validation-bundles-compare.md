@@ -1,6 +1,6 @@
 # 0200 — Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee
 
-- **Status:** in progress (Poiseuille and the bend; the tee after 0186 and 0187)
+- **Status:** blocked (questions 1 and 2 below; the tee after 0186 and 0187)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   point 4
 - **Depends on:** 0198 (the stages and formats).  0186/0187 for the tee,
@@ -118,7 +118,60 @@ and get the same verdict.
     unchanged for the bend and Poiseuille.  The bend's k2 bundle is
     305 MB (43 MB zipped), so the docs site can't simply host every
     level's bundle; it isn't published there yet.
+- **Step 4, SU2** (2026-12-02): `validation/exports/su2/run.py --samples
+  DIR` writes Poiseuille's samples from an SU2 run (`compare_samples`:
+  SU2 is vertex-based, so each face's value is the mean of its four
+  nodes', its area from its nodes; the planes are the mesh's faces at
+  the plane's x, inlet and outlet the markers' faces).  The coarse
+  level (k = 1, 5184 hexes, 2 min):
+  - against Poiseuille at the flow SU2 carries, Δp is −0.61 % and u_max
+    −0.99 % (`dp_err_mesh`, `u_max_err_mesh`); mass is conserved to
+    0.37 %;
+  - but SU2 carries 15.6 % less flow than the inlet velocity implies
+    (`q_err`; the export check's `inlet_deficit`, 0.84): the inlet's
+    rim nodes are the wall's, held at zero.  Against the imposed
+    velocity, Δp is −13.9 % and u_max −15.2 %;
+  - `compare` puts this one level into our three-level series, so the
+    extrapolated Δp mixes two solvers and reads "oscillatory, fail".
+  Both raise the questions below.  code_saturne is not tried yet: its
+  image isn't on this machine (20 GB of disk free).
 
 ## Questions for design
+
+1. **What the inlet condition states.**  Poiseuille's inlet is "velocity,
+   uniform: 0.005 m/s".  In a vertex-based code (SU2) the inlet's rim
+   nodes belong to the no-slip wall, so the same words give 15.6 % less
+   flow at k = 1 (task 0183's inlet deficit), and the gates, written
+   against the exact solution at the imposed velocity, read −14 %.
+   Options: (a) state the inlet as a flow rate (q = Ū πR²) with a
+   uniform profile, so each code imposes what carries that flow; (b)
+   keep the velocity, and judge another solver's level against
+   Poiseuille at its realised flow (`dp_err_mesh`, as the export check
+   does).  That changes the quantity gated, not the limits; (c) both:
+   state the flow rate and keep the gates.  The numbers:
+   - the gates use the exact solution at the imposed velocity
+     (`DP_EXACT`, `dp_err`).  Our meshed inlet is 1.14 % smaller than
+     πR² at the coarse level (0.28 %, 0.07 % finer;
+     `area_err_signed`), so our flow is short by as much; that shrinks
+     at second order and our extrapolated values land within 0.03 %;
+   - SU2's shortfall shrinks at first order: 15.9 %, 8.1 %, 5.5 % at
+     k = 1, 2, 3 (task 0183's `inlet_deficit`), so even its finest
+     level is −5.3 % against the imposed-velocity exact Δp, while
+     within 0.3 % of Poiseuille at its realised flow (`dp_err`
+     there);
+   - (a) would change our stored levels by up to 1.1 % (coarse), and
+     needs each code to impose the flow; (b) leaves them as they are,
+     and is what the export checks already judge.
+   Recommendation: (b): gate another solver's levels against
+   Poiseuille at its realised flow, and say so in the bundle's README;
+   our own levels keep their gates as fixed.
+2. **`compare` and a convergence series.**  Poiseuille's gates are on
+   three levels (extrapolated values, error over levels, observed
+   order).  `compare` with one level puts it into our series, mixing
+   solvers.  Options: (a) `compare` takes every level of a series
+   (`--level coarse DIR1 --level medium DIR2 ...`) and gives the gates
+   only when the series is whole, else each level's errors against the
+   reference alone; (b) keep one level, and mark the series gates
+   "ours, with your level" (as now).  Recommendation: (a).
 
 ## Outcome
