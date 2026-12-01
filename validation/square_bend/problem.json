@@ -1,0 +1,43 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "square_bend",
+  "title": "Laminar flow through a 90° square-duct bend, Re 790, against Taylor, Whitelaw & Yianneskis (1981)",
+  "units": "SI; pressure is kinematic, p/ρ (m²/s²)",
+  "geometry": {
+    "side": 0.04, "bend_radii": {"inner": 0.072, "outer": 0.112}, "rig_upstream": 0.3,
+    "downstream": 0.4, "match_length": 1.6,
+    "note": "the bend entry at the origin, the duct along +x, turning toward +z about (0, 0, mean radius); a level's l_up is the straight duct from the plug inlet to the bend (the rig's 0.3 m, or the matched length); the inlet level is a straight duct of match_length"
+  },
+  "fluid": {"kinematic_viscosity": 1.0025316455696204e-06},
+  "boundaries": {
+    "fluid_inlet": {"type": "velocity", "profile": "uniform", "value": [0.0198, 0, 0],
+                    "note": "a plug at the bulk velocity V_c"},
+    "fluid_outlet": {"type": "pressure", "value": 0},
+    "fluid_wall": {"type": "no-slip"}
+  },
+  "initial": {"velocity": [0.0198, 0, 0], "pressure": 0},
+  "time": {
+    "kind": "steady",
+    "stop": {"residuals": {"pressure": 1e-07, "velocity": 1e-08}, "max_iterations": 5000},
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "stations": {"kind": "point", "columns": ["station", "row", "x", "y", "z", "Ux", "Uy", "Uz"],
+                 "points": "every measured point of data/taylor_1981_table1.csv: station is its index in the file's order, row its index within the station",
+                 "at": "U linear in the Delaunay tetrahedra of the 40 cell centres nearest each point, the points of one station together; NaN outside them"},
+    "symmetry": {"kind": "line", "n": 81, "columns": ["station", "g", "x", "y", "z", "Ux", "Uy", "Uz"],
+                 "points": "per station, the symmetry plane across the gap",
+                 "at": "per station, 81 points on the symmetry plane across the gap, g = 0.02 to 0.98 (outer wall 0, inner 1), sampled as stations"},
+    "cells": {"kind": "volume", "columns": ["x", "y", "z", "Ux", "Uy", "Uz"],
+              "at": "the inlet level only: every cell's centre and velocity; evaluate samples the X_H = -0.50 points moved along the duct (2 D to 35 D in 0.25 D steps) and the X_H = -0.25 check from them, as stations"}
+  },
+  "quantities": {
+    "stations": {"formula": "per station: U/V_c and V/V_c (the streamwise and gapwise components) at the measured points; the RMS and largest difference from the measured U/V_c; the V RMS difference where V was measured; the measured and computed gapwise position of the peak U on the symmetry plane; the grid flux (trapezoid rule on the measured grid) of both"},
+    "peak_u_symmetry": {"formula": "per station: the largest U/V_c over the symmetry samples"},
+    "x_star": {"unit": "m", "formula": "the inlet level: the shift whose U profile best matches X_H = -0.50 (least RMS; the parabola through the best three); l_up = x_star + D/2"}
+  },
+  "references": {
+    "measured": {"formula": "Taylor, Whitelaw & Yianneskis (1981), NASA CR-3367, Table I: U/V_c (and V/V_c where measured) at 8 stations"}
+  }
+}

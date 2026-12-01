@@ -145,6 +145,31 @@ Contributions from older tags are checked by today's fingerprint and
   - the schema's inlet `profile` gained `developed` (the exact developed
     profile of the section, scaled to the meshed area);
   - `--end-time` was dropped: the cap is `problem.json`'s.
+- **square_bend** (5/14):
+  - split into `mesh.py`, `problem.json`, `openfoam.py` and
+    `quantities.py`; `run.py` went from 539 to 287 lines;
+  - the inlet match (`match_inlet`) is now a level of its own,
+    `inlet_k2`.  `main` runs it and stores its values as `results.json`'s
+    `inlet` extra, as before; the matched levels take `l_up` from there
+    (`LEVEL_ARGS` lists them once it is stored);
+  - the interpolation from cell centres (linear in the Delaunay
+    tetrahedra of the 40 nearest) is solver-neutral, so it is in
+    `quantities.sample`.  A bend level's extract samples at the measured
+    points and the symmetry lines, a station at a time as before.  The
+    inlet level's extract writes its cells, and evaluate samples them,
+    because the check at x* + 0.25 D can only be placed once x* is
+    known;
+  - extract writes a `samples/` directory, as its files differ by level
+    kind;
+  - the schema's point and line sets may name generated points
+    (`points`, a description) instead of coordinates;
+  - `matched_k1`, `rig_k1` and `inlet_k2`, run before and after the port
+    on v2406, give the same values exactly, x* included; `recheck`
+    prints the same 34 lines;
+  - the run stage is Poiseuille's (shared); `--end-time` was dropped:
+    the cap is `problem.json`'s;
+  - `REPRODUCE` is empty: the gated quantities are per station, which
+    the flat comparison doesn't reach.
 
 ## Questions for design
 

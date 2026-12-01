@@ -77,6 +77,8 @@
           "thickness": {"type": "number", "exclusiveMinimum": 0},
           "group": {"type": "string"},
           "region": {"type": "string", "description": "the mesh region (cell zone) the set lies in"},
+          "points": {"type": "string", "maxLength": 500,
+                     "description": "a set of points made by quantities.py (from data, or per level), described; the extract stage samples at them"},
           "columns": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
                       "minItems": 1, "uniqueItems": true},
           "at": {"type": "string", "maxLength": 300}
@@ -84,8 +86,10 @@
         "allOf": [
           {"if": {"properties": {"kind": {"const": "plane"}}}, "then": {"required": ["point", "normal"]}},
           {"if": {"properties": {"kind": {"const": "slab"}}}, "then": {"required": ["point", "normal", "thickness"]}},
-          {"if": {"properties": {"kind": {"const": "line"}}}, "then": {"required": ["start", "end", "n"]}},
-          {"if": {"properties": {"kind": {"const": "point"}}}, "then": {"required": ["point"]}},
+          {"if": {"properties": {"kind": {"const": "line"}}},
+           "then": {"anyOf": [{"required": ["start", "end", "n"]}, {"required": ["points"]}]}},
+          {"if": {"properties": {"kind": {"const": "point"}}},
+           "then": {"anyOf": [{"required": ["point"]}, {"required": ["points"]}]}},
           {"if": {"properties": {"kind": {"const": "boundary"}}}, "then": {"required": ["group"]}}
         ]
       }

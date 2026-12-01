@@ -3,7 +3,13 @@
 Developing laminar flow through a strongly curved bend of square section,
 against LDV measurements (decision 0012, V3; task 0072).
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+The inlet match is a level of its own, `inlet_k2`; its result is stored as
+`results.json`'s `inlet`, which the matched levels take.
+
 ```bash
+python3 -m validation run square_bend --level rig_k1 --runner docker:opencfd/openfoam-default:2406
 python3 validation/square_bend/run.py --np 4             # inlet match, then both inlets at k = 1, 2, 3
 python3 -m validation.tools.recheck square_bend           # gates, from results.json
 ```

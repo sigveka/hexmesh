@@ -32,6 +32,14 @@ boundary layers start inside the honeycomb and contraction.
 (``layout="h"``, decision 0036) graded to the walls (``first_cell``).
 Laminar steady ``simpleFoam``.
 
+**The stages** (task 0213, on 0198's): ``mesh.py`` (``mesh/mesh.msh``,
+``mesh.json``), ``openfoam.py`` (setup, run, extract: ``case/``,
+``samples/``, ``solver.json``), ``quantities.py`` (evaluate, plot:
+``level.json``, ``plots/stations.png``), ``problem.json``.  The matched
+inlet's length is the level ``inlet_k2``'s result, stored as the
+``inlet`` extra; the matched levels take it.  One level:
+``python3 -m validation run square_bend --level rig_k1``.
+
 **The comparison** (``data/taylor_1981_table1.csv``, Table I transcribed
 from the report's page images): U/V_c at every measured point of the 8
 stations, interpolated from the cell centres (linear, in 3-D), and the
@@ -45,380 +53,123 @@ OpenFOAM v2406 in Docker by default.
 from __future__ import annotations
 
 import argparse
-import csv
 import importlib.util
-import math
-import re
-import shutil
+import json
 import sys
 from pathlib import Path
-
-import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
-from hexmesh import Assembly, Bend, PipeSpec, Session, Straight      # noqa: E402
-from hexmesh.study import openfoam as of                             # noqa: E402
+from hexmesh.study.openfoam import V2406                       # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("convergence",
-                                               ROOT / "validation/tools/convergence.py")
-conv = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(conv)       # richardson() (task 0089)
-_spec = importlib.util.spec_from_file_location("stored", ROOT / "validation/tools/results.py")
-stored = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(stored)                # results.json (task 0093)
 
-# --- the rig -------------------------------------------------------------------
-D = 0.040                     # side = hydraulic diameter [m]
-H = D / 2
-R_I, R_O = 0.072, 0.112       # bend radii [m]
-R_MEAN = 0.5 * (R_I + R_O)
-L_UP = 0.3                    # contraction exit → bend entry [m]
-L_DOWN = 10 * D               # bend exit → outlet [m]
-V_C = 0.0198                  # bulk velocity [m/s]
-RE = 790
-NU = V_C * D / RE
-DATA = HERE / "data/taylor_1981_table1.csv"
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
-# --- the mesh at k = 1 ---------------------------------------------------------
-N = 12                        # cells per side
-FIRST_CELL = D / 120          # wall cell, every side
-AXIAL = {"up": 45, "bend": 24, "down": 60}
-LEVELS = (1, 2, 3)
+
+conv = _load("convergence", ROOT / "validation/tools/convergence.py")   # richardson() (0089)
+stored = _load("stored", ROOT / "validation/tools/results.py")          # results.json (0093)
+house = _load("housekeeping", ROOT / "validation/tools/housekeeping.py")
+st = _load("stages", ROOT / "validation/tools/stages.py")
+drv_ = _load("driver", ROOT / "validation/tools/driver.py")             # the interface (0213)
+mesh_ = _load("square_bend_mesh", HERE / "mesh.py")
+foam_ = _load("square_bend_openfoam", HERE / "openfoam.py")
+qty = _load("square_bend_quantities", HERE / "quantities.py")
+
+D, H, R_I, R_O, R_MEAN, L_UP, L_DOWN = (mesh_.D, mesh_.H, mesh_.R_I, mesh_.R_O, mesh_.R_MEAN,
+                                        mesh_.L_UP, mesh_.L_DOWN)
+N, FIRST_CELL, AXIAL, LEVELS = mesh_.N, mesh_.FIRST_CELL, mesh_.AXIAL, mesh_.LEVELS
+MATCH_LENGTH, INLET_K = mesh_.MATCH_LENGTH, mesh_.INLET_K
+assembly, inlet_assembly, meshes = mesh_.assembly, mesh_.inlet_assembly, mesh_.meshes
+V_C, DATA, MATCH_STATION = qty.V_C, qty.DATA, qty.MATCH_STATION
+station_frame, read_data, station_points, grid_flux = (qty.station_frame, qty.read_data,
+                                                       qty.station_points, qty.grid_flux)
+PROBLEM = qty.PROBLEM
 #: the stations whose peak U on the symmetry plane gets a GCI
 GCI_STATIONS = ("theta=60", "theta=77.5")
 
 
-def _spec() -> PipeSpec:
-    return PipeSpec(n_width=N, n_height=N).core("fluid", half_w=H, half_h=H, layout="h",
-                                             first_cell=FIRST_CELL)
+# --- the driver interface (validation/tools/driver.py, task 0213) ------------------
+
+CASE = "square_bend"
 
 
-def assembly(k: int = 1, l_up: float = L_UP) -> Assembly:
-    """The rig at level *k*, with *l_up* of straight duct from the plug inlet
-    to the bend (the axial count scaled with it)."""
-    asm = Assembly(_spec(), position=[-l_up, 0, 0], direction=[1, 0, 0], up=[0, 0, 1])
-    asm.add(Straight(l_up, n_layers=max(1, round(AXIAL["up"] * l_up / L_UP))))
-    asm.add(Bend(R_MEAN, 90, n_layers=AXIAL["bend"]))              # toward +z
-    asm.add(Straight(L_DOWN, n_layers=AXIAL["down"]))
-    return asm if k == 1 else asm.refined(k)
+def _matched(l_up: float) -> dict:
+    return {f"matched_k{k}": {"level": f"matched_k{k}", "kind": "bend", "inlet": "matched",
+                              "k": k, "l_up": l_up} for k in LEVELS}
 
 
-def meshes():
-    """(label, caption, build) per mesh shown in README.md."""
-    return [(f"k{k}", f"k = {k}: {N * k} cells per side", lambda k=k: assembly(k))
-            for k in (1, 2)]
-
-
-# --- the stations ------------------------------------------------------------------
-# The bend entry is at the origin, the duct along +x, turning toward +z
-# about the centre C = (0, 0, R_MEAN).  r is the distance from the bend's
-# axis; the gapwise coordinate g = (r − r_o)/(r_i − r_o) runs from the outer
-# wall (0) to the inner (1); the span z/z½ runs along y from the symmetry
-# plane.
-
-def station_frame(station: str):
-    """(point(r, s), streamwise unit vector, gapwise unit vector toward the
-    inner wall) at *station* ("xh=-0.50", "theta=30", "xh=+0.25")."""
-    kind, value = station.split("=")
-    v = float(value)
-    c = np.array([0.0, 0.0, R_MEAN])
-    if kind == "theta":
-        th = math.radians(v)
-        out = np.array([math.sin(th), 0.0, -math.cos(th)])         # from C to the outer wall
-        t = np.array([math.cos(th), 0.0, math.sin(th)])            # streamwise
-        return (lambda r, s: c + r * out + s * np.array([0, 1.0, 0])), t, -out
-    if v < 0:                                   # upstream: x = X_H · D before the entry
-        x = v * D
-        return (lambda r, s: np.array([x, s, R_MEAN - r])), np.array([1.0, 0, 0]), \
-            np.array([0, 0, 1.0])
-    # downstream of the exit (θ = 90°): the duct along +z, the outer wall at +x
-    zz = R_MEAN + v * D
-    return (lambda r, s: np.array([r, s, zz])), np.array([0, 0, 1.0]), np.array([-1.0, 0, 0])
-
-
-def read_data(path: Path = DATA) -> dict[str, list[dict]]:
-    rows = list(csv.DictReader(line for line in path.open(encoding="utf-8")
-                               if not line.startswith("#")))
-    out: dict[str, list[dict]] = {}
-    for r in rows:
-        out.setdefault(r["station"], []).append(
-            {"z": float(r["z"]), "gap": float(r["gap"]), "U": float(r["U"]),
-             "V": float(r["V"]) if r["V"] else None})
+def _levels() -> dict:
+    """The inlet level, the rig's, and the matched ones once the inlet
+    level's result is stored (``results.json``'s ``inlet`` extra)."""
+    out = {f"inlet_k{INLET_K}": {"level": f"inlet_k{INLET_K}", "kind": "inlet", "k": INLET_K}}
+    try:
+        match = json.loads((HERE / "results.json").read_text(encoding="utf-8"))["extra"]["inlet"]
+        out.update(_matched(match["l_up"]))
+    except (OSError, KeyError):
+        pass
+    out.update({f"rig_k{k}": {"level": f"rig_k{k}", "kind": "bend", "inlet": "rig", "k": k,
+                              "l_up": L_UP} for k in LEVELS})
     return out
 
 
-def station_points(station: str, rows: list[dict]):
-    point, t, g = station_frame(station)
-    pts = np.array([point(R_O + r["gap"] * (R_I - R_O), r["z"] * H) for r in rows])
-    return pts, t, g
-
-
-# --- OpenFOAM dictionaries ---------------------------------------------------
-
-HDR = of.header
-
-CONTROL = """application     simpleFoam;
-startFrom       startTime;
-startTime       0;
-stopAt          endTime;
-endTime         {end_time};
-deltaT          1;
-writeControl    timeStep;
-writeInterval   {end_time};
-purgeWrite      0;
-writeFormat     ascii;
-writePrecision  12;
-timeFormat      general;
-runTimeModifiable false;
-"""
-
-SCHEMES = """ddtSchemes      { default steadyState; }
-gradSchemes     { default Gauss linear; }
-divSchemes
-{
-    default         none;
-    div(phi,U)      bounded Gauss linearUpwind grad(U);
-    div((nuEff*dev2(T(grad(U))))) Gauss linear;
+LEVEL_ARGS = _levels()
+#: ``python3 -m validation run square_bend --level L`` reproduces the
+#: stored level when these are within these tolerances, relative to the
+#: stored value (stored at full precision on v2406)
+REPRODUCE: dict[str, float] = {}
+MSH = mesh_.MSH
+FILES = {
+    "mesh": ((), (MSH, "mesh.json")),
+    "setup": ((MSH, "mesh.json"), ("case/", "setup.json")),
+    "run": (("case/",), (foam_.LOG,)),
+    "extract": (("case/", foam_.LOG, "setup.json"), ("samples/", "solver.json")),
+    "evaluate": (("samples/", "mesh.json"), ("level.json",)),
+    "plot": (("samples/", "level.json"), ("plots/stations.png",)),
 }
-laplacianSchemes { default Gauss linear corrected; }
-interpolationSchemes { default linear; }
-snGradSchemes   { default corrected; }
-"""
-
-SOLUTION = """solvers
-{
-    p
-    {
-        solver          GAMG;
-        smoother        GaussSeidel;
-        tolerance       1e-10;
-        relTol          0.05;
-    }
-    U
-    {
-        solver          smoothSolver;
-        smoother        symGaussSeidel;
-        tolerance       1e-12;
-        relTol          0.1;
-    }
-}
-SIMPLE
-{
-    nNonOrthogonalCorrectors 1;
-    consistent      yes;
-    residualControl
-    {
-        p               1e-7;
-        U               1e-8;
-    }
-}
-relaxationFactors
-{
-    equations       { U 0.9; ".*" 0.9; }
-}
-"""
-
-U0 = """dimensions      [0 1 -1 0 0 0 0];
-internalField   uniform ({u} 0 0);
-boundaryField
-{{
-    fluid_inlet     {{ type fixedValue; value uniform ({u} 0 0); }}
-    fluid_outlet    {{ type zeroGradient; }}
-    fluid_wall      {{ type noSlip; }}
-}}
-"""
-
-P0 = """dimensions      [0 2 -2 0 0 0 0];
-internalField   uniform 0;
-boundaryField
-{
-    fluid_inlet     { type zeroGradient; }
-    fluid_outlet    { type fixedValue; value uniform 0; }
-    fluid_wall      { type zeroGradient; }
-}
-"""
+OPTIONAL = {"evaluate": ("solver.json",)}
+_OF = st.code(HERE / "openfoam.py", ROOT / "validation/poiseuille/openfoam.py",
+              ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json")
+_QTY = st.code(HERE / "quantities.py", HERE / "problem.json", DATA)
+SOURCES = {"mesh": st.code(HERE / "mesh.py", ROOT / "hexmesh"), "setup": _OF, "run": _OF,
+           "extract": (*_OF, *_QTY),      # the points, and the sampling
+           "evaluate": _QTY, "plot": _QTY}
 
 
-def write_case(case: Path, end_time: int) -> None:
-    for d in ("0", "constant", "system"):
-        (case / d).mkdir(parents=True, exist_ok=True)
-    files = {
-        "system/controlDict": HDR("dictionary", "controlDict", "system")
-        + CONTROL.format(end_time=end_time),
-        "system/fvSchemes": HDR("dictionary", "fvSchemes", "system") + SCHEMES,
-        "system/fvSolution": HDR("dictionary", "fvSolution", "system") + SOLUTION,
-        "constant/transportProperties": HDR("dictionary", "transportProperties", "constant")
-        + f"transportModel  Newtonian;\nnu              {of.num(NU)};\n",
-        "constant/turbulenceProperties": HDR("dictionary", "turbulenceProperties", "constant")
-        + "simulationType  laminar;\n",
-        "0/U": HDR("volVectorField", "U", "0") + U0.format(u=of.num(V_C)),
-        "0/p": HDR("volScalarField", "p", "0") + P0,
-    }
-    for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8", newline="\n")
+def _self():
+    """This driver as the interface's functions take it."""
+    import types
+    return types.SimpleNamespace(**globals())
 
 
-# --- post-processing -----------------------------------------------------------
-
-def _sample(cc: np.ndarray, U: np.ndarray, pts: np.ndarray) -> np.ndarray:
-    """U at *pts*, linear in the Delaunay tetrahedra of the 40 cell centres
-    nearest each."""
-    from scipy.interpolate import LinearNDInterpolator
-    from scipy.spatial import cKDTree
-    near = np.unique(cKDTree(cc).query(pts, k=40)[1])
-    return LinearNDInterpolator(cc[near], U[near])(pts)
+def mesh(lv) -> None:
+    mesh_.mesh(lv.dir, lv.args["kind"], lv.args["k"], lv.args.get("l_up"))
 
 
-def compare(cc: np.ndarray, U: np.ndarray, data: dict) -> dict:
-    out = {}
-    for station, rows in data.items():
-        pts, t, g = station_points(station, rows)
-        u = _sample(cc, U, pts)
-        us, vs = u @ t / V_C, u @ g / V_C
-        meas = np.array([r["U"] for r in rows])
-        ok = np.isfinite(us)
-        dv = [(vs[i], r["V"]) for i, r in enumerate(rows) if r["V"] is not None and ok[i]]
-        sym = [i for i, r in enumerate(rows) if r["z"] == 0.0]
-        # the measured values scaled to carry the computed flux through the
-        # same points (a diagnostic: at k = 3 the measured grid carries
-        # 0-3 % more than the computed field, task 0072 Agent notes)
-        scale = grid_flux(rows, us) / grid_flux(rows, meas) if ok.all() else None
-        gaps = np.array([rows[i]["gap"] for i in sym])
-        out[station] = {
-            "points": int(ok.sum()),
-            "u_rms_diff": float(np.sqrt(np.mean((us[ok] - meas[ok]) ** 2))),
-            "u_max_abs_diff": float(np.max(np.abs(us[ok] - meas[ok]))),
-            "measured_grid_flux": grid_flux(rows, meas),
-            "computed_grid_flux": grid_flux(rows, us) if ok.all() else None,
-            "u_rms_diff_flux_matched": float(np.sqrt(np.mean((us - scale * meas) ** 2)))
-            if scale else None,
-            "v_rms_diff": float(np.sqrt(np.mean([(a - b) ** 2 for a, b in dv]))) if dv else None,
-            "u": [None if not np.isfinite(v) else float(v) for v in us],
-            "v": [None if not np.isfinite(v) else float(v) for v in vs],
-            "peak_gap_measured": float(gaps[np.argmax(meas[sym])]),
-            "peak_gap_computed": float(gaps[np.nanargmax(us[sym])]),
-            "peak_u_symmetry": peak_on_symmetry(cc, U, station),
-        }
-    return out
+def setup(lv) -> None:
+    foam_.setup(lv.dir, PROBLEM, house.remove)
 
 
-def grid_flux(rows: list[dict], u) -> float:
-    """∫∫ U/V_c over the half section by the trapezoid rule on the
-    measured grid (gap 0.1–0.9, z/z½ 0–0.9), U = 0 at the walls: about
-    0.9 for these profiles, whose true value is 1, so compare it between
-    measurement and computation, not with 1."""
-    gi = {0.1: 1, 0.3: 2, 0.5: 3, 0.7: 4, 0.9: 5}
-    G = np.zeros((7, 11))
-    for r, v in zip(rows, u):
-        G[gi[r["gap"]], int(round(r["z"] * 10))] = v
-    g = np.array([0, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0])
-    z = np.r_[np.arange(10) / 10, 1.0]
-    return float(np.trapz(np.trapz(G, z, axis=1), g))
+def run(lv) -> None:
+    foam_.run(lv.dir, lv.n_proc, house.remove)
 
 
-def peak_on_symmetry(cc: np.ndarray, U: np.ndarray, station: str, n: int = 81) -> float:
-    """The largest U/V_c along the gap on the symmetry plane (fine line)."""
-    point, t, _ = station_frame(station)
-    g = np.linspace(0.02, 0.98, n)
-    pts = np.array([point(R_O + x * (R_I - R_O), 0.0) for x in g])
-    return float(np.nanmax(_sample(cc, U, pts) @ t / V_C))
+def extract(lv) -> None:
+    sets = None if lv.args["kind"] == "inlet" else qty.point_sets()
+    foam_.extract(lv.dir, PROBLEM, sets, qty.sample, st.write_samples)
 
 
-def run_level(k: int, work: Path, end_time: int, n_proc: int, l_up: float = L_UP,
-              inlet: str = "rig") -> dict:
-    case = work / f"{inlet}_k{k}"
-    if case.exists():
-        shutil.rmtree(case)
-    case.mkdir(parents=True)
-    asm = assembly(k, l_up)
-    with Session(f"square-bend-{k}"):
-        cells = asm.cell_count()
-        print(f"[k={k}] predicted cells: {cells}", flush=True)
-        msh = case / "mesh.msh"
-        asm.write_openfoam(str(msh))
-        sj = asm.check_quality("scaled_jacobian").worst
-    write_case(case, end_time)
-    of.convert(case, msh, keep_orientation=sj > 0)
-    check = of.check_mesh(case)
-    log = of.run_solver(case, "simpleFoam", n_proc=n_proc)
-    steps = re.findall(r"^Time = (\d+)", log, re.M)
-    cc, U = _fields(case)
-    return {"k": k, "inlet": inlet, "cells": cells, "l_up": l_up, "min_scaled_jacobian": sj,
-            **stored.counts(asm),
-            **{f"check_{key}": v for key, v in check.items()},
-            "steps": int(steps[-1]) if steps else 0,
-            "converged": "solution converged in" in log,
-            "stations": compare(cc, U, read_data())}
+def evaluate(lv) -> None:
+    qty.evaluate(lv.dir, lv.args, st.read_samples)
 
 
-# --- the inlet: the development length matched to X_H = -0.50 ----------------
-MATCH_STATION = "xh=-0.50"
-MATCH_LENGTH = 40 * D           # the straight duct the match is made in
-INLET_K = 2                     # its level: one inlet for every level of the study
-
-
-def inlet_assembly(k: int) -> Assembly:
-    """The straight duct :func:`match_inlet` solves in, at level *k*."""
-    asm = Assembly(_spec(), position=[0, 0, 0], direction=[1, 0, 0], up=[0, 0, 1])
-    asm.add(Straight(MATCH_LENGTH, n_layers=round(AXIAL["up"] * MATCH_LENGTH / L_UP)))
-    return asm if k == 1 else asm.refined(k)
-
-
-def match_inlet(k: int, work: Path, end_time: int, n_proc: int) -> dict:
-    """Developing flow from a plug inlet in a straight duct: the distance
-    x* from the inlet whose U profile best matches *MATCH_STATION* (least
-    RMS difference, parabola through the best three of 0.25 D steps).
-    The rig's plug inlet then sits x* + 0.5 D upstream of the bend."""
-    case = work / f"inlet_k{k}"
-    if case.exists():
-        shutil.rmtree(case)
-    case.mkdir(parents=True)
-    asm = inlet_assembly(k)
-    with Session(f"square-bend-inlet-{k}"):
-        msh = case / "mesh.msh"
-        asm.write_openfoam(str(msh))
-        sj = asm.check_quality("scaled_jacobian").worst
-    write_case(case, end_time)
-    of.convert(case, msh, keep_orientation=sj > 0)
-    log = of.run_solver(case, "simpleFoam", n_proc=n_proc)
-    cc, U = _fields(case)
-    data = read_data()
-    rows = data[MATCH_STATION]
-    meas = np.array([r["U"] for r in rows])
-    rel = np.array([[0.0, r["z"] * H, R_MEAN - (R_O + r["gap"] * (R_I - R_O))] for r in rows])
-    xs = np.arange(2.0, 35.01, 0.25) * D
-    rms = []
-    for x in xs:
-        u = _sample(cc, U, rel + [x, 0, 0])[:, 0] / V_C
-        rms.append(float(np.sqrt(np.mean((u - meas) ** 2))))
-    i = int(np.clip(np.argmin(rms), 1, len(xs) - 2))
-    a, b, c = np.polyfit(xs[i - 1:i + 2], rms[i - 1:i + 2], 2)
-    x_star = float(-b / (2 * a))
-    # the check: the same field 0.25 D further on against X_H = -0.25
-    r25 = data["xh=-0.25"]
-    m25 = np.array([r["U"] for r in r25])
-    p25 = np.array([[x_star + 0.25 * D, r["z"] * H, R_MEAN - (R_O + r["gap"] * (R_I - R_O))]
-                    for r in r25])
-    u25 = _sample(cc, U, p25)[:, 0] / V_C
-    return {"k": k, "converged": "solution converged in" in log, "x_star": x_star,
-            "x_star_over_D": x_star / D, "l_up": x_star + 0.5 * D,
-            "rms_at_x_star": float(np.interp(x_star, xs, rms)),
-            "rms_at_rig_length": float(np.interp(L_UP - 0.5 * D, xs, rms)),
-            "check_xh_m025_rms": float(np.sqrt(np.nanmean((u25 - m25) ** 2))),
-            "rms_curve": {"x_over_D": (xs / D).tolist(), "rms": rms}}
-
-
-def _fields(case: Path):
-    mesh = case / "constant/polyMesh"
-    pts, faces = of.read_points(mesh / "points"), of.read_faces(mesh / "faces")
-    owner, neigh = of.read_labels(mesh / "owner"), of.read_labels(mesh / "neighbour")
-    U = of.read_internal(of.latest_time(case) / "U", 3)
-    fc, sf = of.face_geometry(pts, faces)
-    cc, _ = of.cell_geometry(fc, sf, owner, neigh, len(U))
-    return cc, U
+def plot(lv) -> None:
+    qty.plot(lv.dir, lv.args, st.read_samples)
 
 
 # --- analysis -----------------------------------------------------------------
@@ -502,33 +253,30 @@ def main(argv=None) -> dict:
                     help="where the uniform inlet starts: 'matched', 12.6 hydraulic diameters before the bend, the length that best matches the measured profile (the gated run); 'rig', at the rig's contraction exit, 7.5 diameters before (a sensitivity check) (default: both)")
     ap.add_argument("--work", type=Path, default=HERE / "work",
                     help="folder for each level's OpenFOAM case (default: validation/square_bend/work/, not committed); a level's case is deleted once its results are stored, unless --keep-work")
-    ap.add_argument("--end-time", type=int, default=5000,
-                    help="the solver's last iteration (default %(default)s); the solve stops earlier once its residuals converge")
     ap.add_argument("--np", type=int, default=1, dest="n_proc",
                     help="MPI processes per solve (check other runs first, CLAUDE.md)")
     stored.add_arguments(ap, HERE)
-    stored.add_openfoam_argument(ap, of.V2406)
+    stored.add_openfoam_argument(ap, V2406)
     args = ap.parse_args(argv)
-    of.set_runner(args.openfoam)
+    from hexmesh.study.openfoam import set_runner
+    set_runner(args.openfoam)
     store = stored.Store(args.json, "square_bend")
     store.put_extra("reference", "Taylor, Whitelaw & Yianneskis (1981), NASA CR-3367, Table I")
     match = store.data["extra"].get("inlet")
     if match is None:
-        match = match_inlet(INLET_K, args.work, args.end_time, args.n_proc)
+        d = args.work / f"inlet_k{INLET_K}"
+        drv_.run_stages(_self(), f"inlet_k{INLET_K}", d, n_proc=args.n_proc)
+        match = drv_.values(d)
         store.put_extra("inlet", match)
         if not args.keep_work:
-            stored.remove_work(args.work / f"inlet_k{INLET_K}")
+            stored.remove_work(d)
+        LEVEL_ARGS.update(_matched(match["l_up"]))
     print(f"matched inlet: plug {match['l_up'] / D:.2f} D_h upstream of the bend (to "
           f"{MATCH_STATION}: RMS {match['rms_at_x_star']:.3f})", flush=True)
-    l_ups = {"rig": L_UP, "matched": match["l_up"]}
     for inlet in args.inlets:
         for k in args.levels:
-            r = stored.run_level(store, f"{inlet}_k{k}",
-                                 lambda k=k, inlet=inlet: run_level(
-                                     k, args.work, args.end_time, args.n_proc,
-                                     l_ups[inlet], inlet),
-                                 args.work / f"{inlet}_k{k}", args.keep_work,
-                                 cores=args.n_proc)
+            r = drv_.run_level(_self(), store, f"{inlet}_k{k}", args.work, args.keep_work,
+                               n_proc=args.n_proc)
             print(f"{inlet} inlet, " + table(r), flush=True)
     rich = {inlet: analyse(store.levels(), inlet) for inlet in INLETS}
     store.put_extra("richardson_peak_u", rich)
