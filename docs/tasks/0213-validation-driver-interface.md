@@ -314,6 +314,36 @@ Contributions from older tags are checked by today's fingerprint and
   - a mapped start's source mesh record is `mesh/source.json`, not a
     key of `mesh.json`, whose schema allows no other keys (found while
     porting MMS; a test checks it on a small rod).
+- **mms** (12/14):
+  - split into `mesh.py` (the case catalogue: `CASES`, the scheme and
+    wall-flux variants), `problem.json`, `openfoam.py` and
+    `quantities.py`; `run.py` went from 772 to 345 lines;
+  - what only gmsh knows goes out of the mesh stage as files: each hex's
+    vertex centroid, fitting and block (`mesh/hexes.csv`) and
+    `mesh/fittings.json` (names, focus, the wave numbers from the k = 1
+    mesh, gmshToFoam's would-be flips, the largest edge ratio).
+    `mesh.json`'s schema has no room for them;
+  - extract writes every cell (centre, volume, T, at a patch, at a wall),
+    every interior face's two cells, and every wall face's cell and
+    non-orthogonality; evaluate matches cells to hexes and computes the
+    errors from those;
+  - a level's arguments carry its `fvSchemes` edits and wall condition,
+    so they enter the stamps; levels `<case>_k1` … `_k4`;
+  - the level's `focus` is the focus fittings' errors, as stored before:
+    `results()` overwrote the names under the same key in the old driver
+    too.  The new plot (`plots/fittings.png`, per-fitting errors) reads
+    the names from `mesh/fittings.json`;
+  - `REPRODUCE` takes a dotted name (`all.l2`) now, and a quantity the
+    stored level lacks is reported "not compared" instead of raising:
+    `run womersley --level k2-dt2` raised a KeyError, its stored level
+    being a summary without the amplitude.  A test checks every ported
+    driver's `REPRODUCE` names numbers its stored levels have;
+  - `--end-time` is gone: it is `problem.json`'s `max_iterations` (200);
+  - six cases at k = 1 and 2 (straight, tee, transition_lsq,
+    duct_tap_rect_lim, reducer_s005_flux, wye60_shell), run before and
+    after the port on v2406, give the same values key for key; within
+    1e-12 of the stored levels (`REPRODUCE` 1e-6); `recheck` prints the
+    same 34 lines.
 
 ## Questions for design
 

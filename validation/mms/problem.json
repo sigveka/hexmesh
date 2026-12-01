@@ -1,0 +1,107 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "mms",
+  "title": "Manufactured solutions for steady conduction on every fitting's mesh",
+  "units": "SI-consistent: lengths in m (the main radius R = 0.05 m), T nondimensional",
+  "geometry": {
+    "note": "one Assembly per case (mesh.py's CASES): a fitting under test (the focus) between straights; one material in every layer"
+  },
+  "fluid": {},
+  "solid": {
+    "diffusivity": 1,
+    "source": "(a² + b² + c²) T_m, an exprField in a scalarSemiImplicitSource, evaluated by OpenFOAM at the cell centres",
+    "note": "T_m = sin(a x + 0.3) sin(b y + 0.7) sin(c z + 1.1), with a, b, c from the k = 1 mesh's bounding box: 2π / max(extent / 1.5, 2 R) (mesh.json's wave_numbers)"
+  },
+  "boundaries": {
+    ".*": {
+      "type": "temperature",
+      "profile": "from-file",
+      "note": "T = T_m on every patch, an expression of the face centre"
+    }
+  },
+  "variants": {
+    "wall_flux": {
+      "boundaries": {
+        ".*_wall": {
+          "type": "heat-flux"
+        }
+      },
+      "note": "the *_flux cases: the walls take the exact normal gradient n·∇T_m instead (task 0109); OpenFOAM's later pattern wins"
+    }
+  },
+  "initial": {
+    "temperature": 0
+  },
+  "time": {
+    "kind": "steady",
+    "stop": {
+      "residuals": {
+        "temperature": 1e-11
+      },
+      "max_iterations": 200,
+      "note": "laplacianFoam: each step runs 10 non-orthogonal correctors again from the last T"
+    },
+    "averaging": "none: the converged state"
+  },
+  "samples": {
+    "cells": {
+      "kind": "volume",
+      "columns": [
+        "x",
+        "y",
+        "z",
+        "volume",
+        "T",
+        "boundary",
+        "wall"
+      ],
+      "at": "every cell; boundary and wall are 1 where the cell has a face on any patch, on a *_wall patch"
+    },
+    "faces": {
+      "kind": "volume",
+      "columns": [
+        "owner",
+        "neighbour"
+      ],
+      "at": "every interior face's two cells, by index into cells"
+    },
+    "walls": {
+      "kind": "boundary",
+      "group": "*_wall",
+      "columns": [
+        "cell",
+        "nonorth"
+      ],
+      "at": "every *_wall face: its cell, and the angle (degrees) between its normal and the vector from the cell centre to the face centre"
+    }
+  },
+  "quantities": {
+    "all": {
+      "unit": "",
+      "formula": "L2 (volume-weighted) and max of T − T_m over the cells"
+    },
+    "focus": {
+      "unit": "",
+      "formula": "the same over the cells in the fittings under test: a cell's fitting is the nearest gmsh hex centroid's (mesh/hexes.csv)"
+    },
+    "per_fitting": {
+      "unit": "",
+      "formula": "the same per fitting; and by boundary or interior cell, at a block interface or not, at the wall or off it"
+    },
+    "focus_wall_nonorth": {
+      "unit": "°",
+      "formula": "median, 90th percentile and max of the focus fitting's wall faces' angles"
+    }
+  },
+  "references": {
+    "exact": {
+      "formula": "T_m = sin(a x + φ_x) sin(b y + φ_y) sin(c z + φ_z); −∇²T_m = (a² + b² + c²) T_m",
+      "phases": [
+        0.3,
+        0.7,
+        1.1
+      ]
+    }
+  }
+}

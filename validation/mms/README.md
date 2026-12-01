@@ -5,7 +5,12 @@ fitting (decision 0012, V1; task 0074).  The harness has no physics to
 model: it measures how the discretisation error falls on hexmesh's meshes,
 fitting by fitting.
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+Levels are named `<case>_k<k>`.
+
 ```bash
+python3 -m validation run mms --level tee_k2 --runner docker:opencfd/openfoam-default:2406
 python3 validation/mms/run.py                          # 16 cases × k = 1, 2, 4
 python3 validation/mms/run.py --cases tee bend --levels 1 2 --np 4
 python3 -m validation.tools.recheck mms                # the table, from results.json

@@ -591,6 +591,17 @@ def _stage_levels(case: str) -> list[str]:
     return list(drv.module.LEVEL_ARGS) if hasattr(drv, "module") else []
 
 
+def _quantity(values: dict, name: str):
+    """*name* in a level's *values*, or None if they don't have it; a
+    dotted name goes into nested values (``all.l2``)."""
+    got: object = values
+    for key in name.split("."):
+        if not isinstance(got, dict) or key not in got:
+            return None
+        got = got[key]
+    return got
+
+
 def _reproduce(drv, case: str, level: str, values: dict) -> tuple[bool | None, list, list]:
     """The re-run against the stored level: ``(reproduced, table rows,
     gate rows)``; reproduced is None with no stored level to compare."""
@@ -601,9 +612,14 @@ def _reproduce(drv, case: str, level: str, values: dict) -> tuple[bool | None, l
         return None, [], []
     rows, ok = [], True
     for q, tol in getattr(drv, "REPRODUCE", {}).items():
-        diff = values[q] / old[q] - 1
+        was, now = _quantity(old, q), _quantity(values, q)
+        if was is None or now is None:          # a level stored as a summary, say
+            rows.append([q, "–" if was is None else f"{was:.7g}",
+                         "–" if now is None else f"{now:.7g}", "", f"{tol:g}", "not compared"])
+            continue
+        diff = now / was - 1
         ok &= abs(diff) <= tol
-        rows.append([q, f"{old[q]:.7g}", f"{values[q]:.7g}", f"{diff:+.1e}", f"{tol:g}",
+        rows.append([q, f"{was:.7g}", f"{now:.7g}", f"{diff:+.1e}", f"{tol:g}",
                      "yes" if abs(diff) <= tol else "**no**"])
     data = json.loads(json.dumps(store.data))
     data["levels"] = [lv for lv in data["levels"] if lv["name"] != level] + [

@@ -305,7 +305,7 @@ def test_run_stage_mistakes_are_one_line(run, tmp_path, argv, says):
 
 
 def test_stage_options_on_a_case_without_stages_say_so(run, tmp_path):
-    code, _, err = run("run", "mms", "--level", "k1", "--stage", "mesh",
+    code, _, err = run("run", "turbulent_bend", "--level", "k1", "--stage", "mesh",
                        "--dir", tmp_path / "x")
     assert code == 1 and "doesn't run as stages yet" in err
 
@@ -321,3 +321,34 @@ def test_run_a_mesh_stage_alone_keeps_the_level(run, tmp_path):
     code, _, err = run("run", "poiseuille", "--level", "coarse", "--stage", "evaluate",
                        "--dir", d)
     assert code == 1 and "the extract stage writes: run it first" in err
+
+
+def test_a_reproduce_quantity_may_be_nested():
+    assert vcli._quantity({"all": {"l2": 0.5}, "f": 2.0}, "all.l2") == 0.5
+    assert vcli._quantity({"f": 2.0}, "f") == 2.0
+    assert vcli._quantity({"f": 2.0}, "all.l2") is None
+
+
+def test_a_quantity_the_stored_level_lacks_is_not_compared():
+    """Womersley's k2-dt2 is stored as a summary, without the amplitude:
+    the amplitude isn't compared, the profile error is."""
+    drv = vol.driver("womersley")
+    new = {"dpdx_amplitude": 1.0, "profile_max_all": 0.00649}
+    ok, rows, _ = vcli._reproduce(drv, "womersley", "k2-dt2", new)
+    assert ok and [r[-1] for r in rows] == ["not compared", "yes"]
+
+
+@pytest.mark.parametrize("case", ["poiseuille", "heated_rod", "layered_conduction", "rect_duct",
+                                  "square_bend", "heated_pipe", "turbulent_pipe", "womersley",
+                                  "stenosis", "stenosis_pulsatile", "helical_pipe", "mms"])
+def test_every_reproduce_quantity_is_a_stored_number(case):
+    """What ``run --level`` compares (a driver's REPRODUCE) is a number in
+    the stored levels that have it, and most have it (a dotted name goes
+    into nested values)."""
+    drv = vol.driver(case)
+    data = json.loads((ROOT / "validation" / case / "results.json").read_text(encoding="utf-8"))
+    for q in getattr(drv, "REPRODUCE", {}):
+        got = [vcli._quantity(lv, q) for lv in data["levels"]]
+        have = [v for v in got if v is not None]
+        assert len(have) > len(got) / 2, q
+        assert all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in have), q

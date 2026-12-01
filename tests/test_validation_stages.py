@@ -266,7 +266,7 @@ def test_evaluate_from_hand_written_samples_gives_the_stored_verdict(tmp_path):
 
 iface = _load("driver", "validation/tools/driver.py")
 #: the drivers on the interface; 0213 ports the rest one by one
-PORTED = ("poiseuille", "heated_rod", "layered_conduction", "rect_duct", "square_bend", "heated_pipe", "turbulent_pipe", "womersley", "stenosis", "stenosis_pulsatile", "helical_pipe")
+PORTED = ("poiseuille", "heated_rod", "layered_conduction", "rect_duct", "square_bend", "heated_pipe", "turbulent_pipe", "womersley", "stenosis", "stenosis_pulsatile", "helical_pipe", "mms")
 
 
 def _drivers_on_the_interface():
