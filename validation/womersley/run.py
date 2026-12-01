@@ -136,10 +136,10 @@ def meshes():
 
 CONTROL = """application     pimpleFoam;
 startFrom       latestTime;
-startTime       {of.num(t0)};
+startTime       {t0};
 stopAt          endTime;
-endTime         {of.num(end)};
-deltaT          {of.num(dt)};
+endTime         {end};
+deltaT          {dt};
 writeControl    timeStep;
 writeInterval   {write};
 purgeWrite      0;
@@ -243,7 +243,7 @@ def write_case(case: Path, factor: int, dt: float, end: float, inlet_times) -> d
     steps = BASE["steps"] * factor
     files = {
         "system/controlDict": _header("dictionary", "controlDict", "system")
-        + CONTROL.format(t0=T0, end=end, dt=dt, write=steps // SAMPLES),
+        + CONTROL.format(t0=of.num(T0), end=of.num(end), dt=of.num(dt), write=steps // SAMPLES),
         "system/fvSchemes": _header("dictionary", "fvSchemes", "system") + SCHEMES,
         "system/fvSolution": _header("dictionary", "fvSolution", "system") + SOLUTION,
         "system/topoSetDict": _header("dictionary", "topoSetDict", "system")
@@ -381,7 +381,7 @@ def warm_start(src: Path, case: Path, dt: float) -> float:
     tfile = case / last.name / "uniform/time"
     # a restart takes deltaT from uniform/time, not controlDict; deltaT0
     # stays the old step, which backward handles
-    tfile.write_text(re.sub(r"^(deltaT\s+)[^;]+;", rf"\g<1>{of.num(dt)};", tfile.read_text(encoding="utf-8"),
+    tfile.write_text(re.sub(r"^(deltaT\s+)[^;]+;", rf"\g<1>{dt};", tfile.read_text(encoding="utf-8"),
                             count=1, flags=re.M), encoding="utf-8", newline="\n")
     return float(last.name)
 
@@ -407,7 +407,7 @@ def run_level(name: str, factor: int, work: Path, n_proc: int, dt_factor: float 
     times_1 = [T0 + i * dt for i in range(steps + 1)]
     (case / "system").mkdir(exist_ok=True)       # gmshToFoam needs the dictionaries
     (case / "system/controlDict").write_text(_header("dictionary", "controlDict", "system")
-                                             + CONTROL.format(t0=T0, end=T0, dt=dt, write=1), encoding="utf-8", newline="\n")
+                                             + CONTROL.format(t0=of.num(T0), end=of.num(T0), dt=of.num(dt), write=1), encoding="utf-8", newline="\n")
     (case / "system/fvSchemes").write_text(_header("dictionary", "fvSchemes", "system") + SCHEMES, encoding="utf-8", newline="\n")
     (case / "system/fvSolution").write_text(_header("dictionary", "fvSolution", "system") + SOLUTION, encoding="utf-8", newline="\n")
     # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
@@ -439,7 +439,7 @@ def run_periods(name, factor, case, n_proc, dt_factor, steps, dt, start, warm=Fa
         write_inlet(case, centres, [start + i * dt for i in range(p * steps + 1)])
         (case / "system/controlDict").write_text(
             _header("dictionary", "controlDict", "system")
-            + CONTROL.format(t0=start, end=end, dt=dt, write=steps // SAMPLES), encoding="utf-8", newline="\n")
+            + CONTROL.format(t0=of.num(start), end=of.num(end), dt=of.num(dt), write=steps // SAMPLES), encoding="utf-8", newline="\n")
         log = of.run_solver(case, "pimpleFoam", n_proc=n_proc, log=f"log.pimpleFoam.{p}")
         if "FOAM FATAL" in log:
             raise RuntimeError(f"pimpleFoam failed in period {p}")

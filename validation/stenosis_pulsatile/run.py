@@ -109,12 +109,12 @@ CONTROL = """application     pimpleFoam;
 startFrom       latestTime;
 startTime       0;
 stopAt          endTime;
-endTime         {of.num(end)};
-deltaT          {of.num(dt)};
+endTime         {end};
+deltaT          {dt};
 adjustTimeStep  yes;
-maxCo           {of.num(co)};
+maxCo           {co};
 writeControl    adjustableRunTime;
-writeInterval   {of.num(write)};
+writeInterval   {write};
 purgeWrite      0;
 writeFormat     ascii;
 writePrecision  12;
@@ -186,7 +186,8 @@ boundaryField
 def write_control(case: Path, end: float, write: float, dt: float, co: float) -> None:
     (case / "system/controlDict").write_text(
         of.header("dictionary", "controlDict", "system")
-        + CONTROL.format(end=end, dt=dt, co=co, write=write, sets=sets_text()), encoding="utf-8", newline="\n")
+        + CONTROL.format(end=of.num(end), dt=of.num(dt), co=of.num(co), write=of.num(write),
+                         sets=sets_text()), encoding="utf-8", newline="\n")
 
 
 def write_case(case: Path, dt: float) -> None:

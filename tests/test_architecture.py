@@ -1372,3 +1372,35 @@ def test_planted_positional_callable():
                                         "members": {"go": {"signature": sig},
                                                     "_hidden": {"signature": sig}}}}}}
     assert over_positional(inventory) == {"F.go": ["a", "b", "c"]}
+
+
+# --- format templates: no call inside a placeholder ------------------------------
+# Task 0196 put of.num(...) into every number written to OpenFOAM text; in
+# two plain templates that then went through str.format, "{of.num(t0)}" is
+# a field named "of", and the Womersley and pulsatile stenosis drivers
+# failed at once with KeyError: 'of'.  A placeholder in a plain string
+# holds a name; the caller formats the number.
+
+_CALL_IN_FIELD = re.compile(r"(?<!\{)\{[A-Za-z_][\w.]*\(")
+
+
+def _plain_templates(path: Path):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    in_f = {id(v) for n in ast.walk(tree) if isinstance(n, ast.JoinedStr) for v in n.values}
+    in_f |= {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr)}  # docstrings
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in in_f:
+            yield n.lineno, n.value
+
+
+def test_no_call_in_a_plain_template_field():
+    bad = [f"{p.relative_to(ROOT)}:{line}"
+           for tree in ("hexmesh", "validation", "tools")
+           for p in sorted((ROOT / tree).rglob("*.py")) if "__pycache__" not in p.parts
+           for line, text in _plain_templates(p) if _CALL_IN_FIELD.search(text)]
+    assert not bad, f"a call inside a str.format field (task 0196's KeyError): {bad}"
+
+
+def test_the_template_rule_finds_a_planted_call():
+    assert _CALL_IN_FIELD.search("endTime  {of.num(end)};")
+    assert not _CALL_IN_FIELD.search("endTime  {end};  {{ name {n}Set; }}")
