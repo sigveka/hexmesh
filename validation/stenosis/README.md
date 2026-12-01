@@ -4,10 +4,14 @@ Steady laminar flow through a 75 %-area axisymmetric constriction, meshed
 by hexmesh with a profiled `Reducer`, compared with the DNS of Varghese,
 Frankel & Fischer (2007), Part 1 (decision 0012, task 0032).
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+To measure a kept level again, rerun its extract and evaluate stages.
+
 ```bash
+python3 -m validation run stenosis --level k2 --runner docker:opencfd/openfoam-default:2406
 python3 validation/stenosis/run.py --levels k2 --np 4      # one level
 python3 validation/stenosis/run.py --np 4 --json out.json   # k = 2, 3, 4 (about 7 h)
-python3 validation/stenosis/run.py --repost out.json --json new.json  # re-measure
 python3 -m pytest -m openfoam tests/test_validation.py -k stenosis
 ```
 

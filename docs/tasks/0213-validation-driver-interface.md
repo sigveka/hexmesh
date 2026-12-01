@@ -238,6 +238,30 @@ Contributions from older tags are checked by today's fingerprint and
   - the stored levels are rounded from RESULTS.md: today's k1 is within
     1.0e-6 on `dpdx_amplitude` (6 digits) and 1.7e-5 on
     `profile_max_all` (3).  `REPRODUCE` is 1e-5 and 1e-3.
+- **stenosis** (9/14):
+  - split into `mesh.py`, `problem.json`, `openfoam.py` and
+    `quantities.py`; `run.py` went from 701 to 302 lines;
+  - extract writes every cell's axial velocity, the wall faces (unit
+    normal, the wall cell's distance and velocity) and the inlet and
+    outlet fluxes; the slabs, fits and wall shear are in evaluate.  The
+    run stage marches in chunks, judging each on those samples;
+  - the DNS file has no licence, so it stays out of the repository: main
+    downloads it into the work directory's `reference/`, and evaluate
+    compares with it when it is there (an optional read,
+    `../reference/re500_vel.dat`, so it enters the stamp);
+  - `--end-time` is `problem.json`'s `max_time` now, and `--repost`
+    is gone: rerun a kept level's extract and evaluate stages instead;
+  - coarse and k2 (np 2), run before and after the port on v2406, give
+    the same values key for key (`n_proc` is now `cores`); `recheck`
+    prints the same 9 lines.  Against the stored k2, today's is within
+    1.5e-6 (`x_reattachment_probe`), so `REPRODUCE` is 1e-5;
+  - a parallel run leaves `log.pimpleFoam.<t>.decomposePar` and the like
+    beside the chunks' logs: extract takes only the chunks' (found by k2
+    at np 2, not by coarse).
+- **The Womersley port dropped three names** (`_header`, `_vectors`,
+  `time_name`) that the pulsatile stenosis took from it; the pulsatile
+  baseline found it.  Fixed in the Womersley commit, and a new test
+  checks every name a driver takes from another case's module.
 
 ## Questions for design
 

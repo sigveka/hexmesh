@@ -1,0 +1,50 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "stenosis",
+  "title": "Smooth cosine constriction, 75 % area reduction, steady laminar flow at Re = 500, against the DNS",
+  "units": "nondimensional, as the DNS: D = 1, mean inlet velocity 1; pressure is kinematic, p/ρ",
+  "geometry": {"diameter": 1.0, "axis": [1, 0, 0],
+               "constriction": {"length": 2.0, "s0": 0.25,
+                                "radius": "R(x) = R (1 − s0 (1 + cos(2π x / L))) for |x| ≤ L/2, else R"},
+               "inlet_x": -3.0, "outlet_x": 16.0},
+  "fluid": {"kinematic_viscosity": 0.002},
+  "boundaries": {
+    "fluid_inlet": {"type": "velocity", "profile": "parabolic", "value": 1.0,
+                    "note": "2 U (1 − (r/R)²) at the face centres, scaled so the discrete flow rate is U times the meshed area; value is the mean U"},
+    "fluid_outlet": {"type": "pressure", "value": 0},
+    "fluid_wall": {"type": "no-slip"}
+  },
+  "initial": {"velocity": [0, 0, 0], "pressure": 0},
+  "time": {
+    "kind": "transient",
+    "stop": {"chunk": 5.0, "steady_change": 0.001, "max_time": 60.0,
+             "note": "marched from rest in chunks of 5 time units (D/U) until the centreline (its largest change, of its peak) and both reattachment measures change by less than steady_change over a chunk; simpleFoam doesn't converge here (task 0032)"},
+    "averaging": "none: the last state"
+  },
+  "samples": {
+    "cells": {"kind": "volume", "columns": ["x", "y", "z", "Ux"],
+              "at": "every cell's centre, at the last state"},
+    "wall": {"kind": "boundary", "group": "fluid_wall",
+             "columns": ["x", "y", "z", "nx", "ny", "nz", "wall_cell_distance", "Ux", "Uy", "Uz"],
+             "at": "each wall face: its outward unit normal, its cell centre's distance from the face along it, and the cell's velocity"},
+    "inlet": {"kind": "boundary", "group": "fluid_inlet", "columns": ["x", "y", "z", "phi"],
+              "at": "each face's volume flux"},
+    "outlet": {"kind": "boundary", "group": "fluid_outlet", "columns": ["x", "y", "z", "phi"],
+               "at": "each face's volume flux"}
+  },
+  "quantities": {
+    "centreline": {"unit": "U", "formula": "per axial slab of the cells within 0.2 R(x) of the axis (split at gaps above 1e-3 D): c0 of u = c0 + c2 r² fitted"},
+    "probe": {"unit": "U", "formula": "per axial slab of the cells with x > L/2 and r > 0.75 R: u at r = 0.48 D from u = (R − r)(a + b (R − r)) fitted"},
+    "wall_shear": {"unit": "U²", "formula": "per wall face ν (U·t)/d, t the axial direction projected on the face, averaged over the faces at each x"},
+    "x_separation": {"unit": "D", "formula": "the first + → − zero of the wall shear past the throat"},
+    "x_reattachment": {"unit": "D", "formula": "the last − → + zero of the wall shear after separation"},
+    "x_reattachment_probe": {"unit": "D", "formula": "the last − → + zero of the probe velocity along x"},
+    "u_peak": {"unit": "U", "formula": "the largest centreline value"},
+    "mass_err": {"unit": "", "formula": "|Σφ_outlet + Σφ_inlet| / (−Σφ_inlet)"}
+  },
+  "references": {
+    "dns": {"key": "varghese_and_frankel_etal_2007",
+            "file": "the Purdue database's Axi_stdy/Re500/vel.dat, downloaded once into the work directory (no licence: not in the repository); axial velocity normalised by 0.5"}
+  }
+}
