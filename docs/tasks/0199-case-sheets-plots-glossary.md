@@ -1,6 +1,6 @@
 # 0199 — Case sheets, standard plots, a glossary and a scorecard for every validation case
 
-- **Status:** ready
+- **Status:** in progress
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   points 1 and 2
 - **Depends on:** none: it works from the stored `results.json`.  The flow
@@ -103,6 +103,21 @@ exist yet.  This task's generator feeds `show`: one source for the
 sheet's content, the docs page and the terminal.
 
 ## Agent notes
+
+- **Step 1, the glossary** (`validation/GLOSSARY.md`): every term the
+  task lists, plus bulk velocity, samples, stages; two pictures drawn
+  by `validation/tools/plots.py`'s `glossary_pictures()` (Richardson
+  with its GCI band, converging against oscillatory), made-up values,
+  so they carry no results hash.  A full `plots` run redraws them.
+- **Hover text:** Essens drops `<abbr>` and inline `<svg>` but keeps a
+  Markdown link's title (`docs/integrations/essens.md`, 2026-12-02).
+  So a term in a sheet is a link to its glossary entry with the short
+  explanation as its title: hover text on the site and on GitHub.
+- **Step 3's data:** `case.json` gains `question` (one sentence) and
+  `conditions` (one line per place, plain words), in the schema; the
+  14 cases have them.  Checked against `problem.json` and the drivers
+  (the turbulent pipe's Re 19 000 to 10⁵; no case is V4 yet, so the
+  glossary's V4 row says so).
 
 ## Questions for design
 

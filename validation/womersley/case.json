@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "title": "Womersley flow (pulsatile laminar pipe flow)",
   "headline": "profile error at most 0.31 % of u_c at every phase",
+  "question": "Does pulsating laminar flow in a straight pipe meshed by hexmesh follow the exact Womersley solution through the cycle?",
+  "conditions": [
+    {
+      "where": "inlet",
+      "what": "The exact Womersley velocity profile, pulsating in time (Womersley number 7.5; the oscillating part 0.667 times the steady part)."
+    },
+    {
+      "where": "wall",
+      "what": "No slip."
+    },
+    {
+      "where": "outlet",
+      "what": "Pressure 0."
+    },
+    {
+      "where": "fluid",
+      "what": "Run period after period until each period repeats the one before."
+    }
+  ],
   "category": "V1",
   "references": [
     {

@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "title": "Solid rod with uniform heat generation",
   "headline": "centre ΔT extrapolated within 0.01 % (uniform and graded cells)",
+  "question": "Does a solid rod meshed by hexmesh, heated uniformly inside and held cold at its surface, give the exact temperature profile?",
+  "conditions": [
+    {
+      "where": "rod surface",
+      "what": "Held at a fixed temperature (0 K excess)."
+    },
+    {
+      "where": "rod ends",
+      "what": "No heat flows through them: the problem is the same at every cross-section."
+    },
+    {
+      "where": "rod",
+      "what": "Uniform heat generation; the exact centre excess is 1 K."
+    }
+  ],
   "category": "V1",
   "references": [
     {

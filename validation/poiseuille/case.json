@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "title": "Laminar Hagen–Poiseuille pipe",
   "headline": "Δp and u_max extrapolated within 0.03 % (+0.030 %, −0.007 %)",
+  "question": "Does laminar flow in a straight pipe meshed by hexmesh give the exact Hagen–Poiseuille pressure drop and velocity profile?",
+  "conditions": [
+    {
+      "where": "inlet",
+      "what": "A uniform velocity of 5 mm/s across the pipe (D = 20 mm, Re = 100); the flow develops over the first part of the 30 D pipe."
+    },
+    {
+      "where": "wall",
+      "what": "No slip."
+    },
+    {
+      "where": "outlet",
+      "what": "Pressure 0."
+    },
+    {
+      "where": "fluid",
+      "what": "Kinematic viscosity 1.0 × 10⁻⁶ m²/s, steady flow."
+    }
+  ],
   "category": "V1",
   "references": [
     {

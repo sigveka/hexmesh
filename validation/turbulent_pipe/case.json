@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "title": "Fully developed turbulent pipe flow, k-ω SST",
   "headline": "f within 2.5 % of McKeon et al. at three Re; within 3.3 % with wall functions",
+  "question": "Does fully developed turbulent pipe flow on hexmesh's pipe mesh, with the k-ω SST model, match DNS velocity profiles and the measured friction factor?",
+  "conditions": [
+    {
+      "where": "inlet and outlet",
+      "what": "Joined to each other: the pipe repeats, so the flow is fully developed; a uniform driving force holds the bulk velocity."
+    },
+    {
+      "where": "wall",
+      "what": "No slip, resolved down to the wall or modelled by wall functions, by level."
+    },
+    {
+      "where": "fluid",
+      "what": "Re from 19 000 to 10⁵, set by the viscosity."
+    }
+  ],
   "category": "V2",
   "references": [
     {

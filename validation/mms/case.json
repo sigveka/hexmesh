@@ -2,6 +2,17 @@
   "schemaVersion": 1,
   "title": "Manufactured solutions for conduction on every fitting",
   "headline": "L2 error falls on all 16 fittings; 5 converge at the straight's order, the rest reported",
+  "question": "Does the error of a heat-conduction solution fall at the expected rate on the mesh of every hexmesh fitting, when the exact answer is a chosen smooth field?",
+  "conditions": [
+    {
+      "where": "every boundary",
+      "what": "The temperature of the chosen exact field, face by face (a variant puts the exact heat flux on the walls instead)."
+    },
+    {
+      "where": "inside",
+      "what": "A heat source made so that the chosen field is the exact solution."
+    }
+  ],
   "category": "V1",
   "references": [
     {

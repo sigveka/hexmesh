@@ -2,6 +2,33 @@
   "schemaVersion": 1,
   "title": "Heated multi-layer pipe with laminar flow (full CHT)",
   "headline": "Nu extrapolated +0.08 % from 48/11; shell ΔTs within 0.001 %",
+  "question": "Does laminar flow in a pipe inside a steel shell and an insulation layer, heated from outside, give the exact developed wall temperature and heat transfer?",
+  "conditions": [
+    {
+      "where": "inlet",
+      "what": "The developed laminar profile at 5 mm/s mean velocity, water at 300 K."
+    },
+    {
+      "where": "outer surface",
+      "what": "A fixed heat flux of 800 W/m² into the insulation."
+    },
+    {
+      "where": "between fluid and steel, steel and insulation",
+      "what": "Temperature and heat flux continuous; no slip at the fluid's wall."
+    },
+    {
+      "where": "outlet",
+      "what": "Pressure fixed; the temperature leaves with the flow."
+    },
+    {
+      "where": "ends of the solids",
+      "what": "No heat flows through them."
+    },
+    {
+      "where": "materials",
+      "what": "Water-like fluid (ν = 1.0 × 10⁻⁶ m²/s, k = 4 W/(m K) as the case sets it), steel 50, insulation 0.05 W/(m K)."
+    }
+  ],
   "category": "V1",
   "references": [
     {

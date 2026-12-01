@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "title": "Smooth cosine constriction, Re = 500",
   "headline": "reattachment 10.97 D vs the database's 11.03 D (−0.5 %)",
+  "question": "Does steady laminar flow through a smooth 75 % constriction, meshed by hexmesh, reproduce a published high-accuracy simulation of the jet and the recirculation behind it?",
+  "conditions": [
+    {
+      "where": "inlet",
+      "what": "The developed laminar profile, 3 D upstream of the constriction, Re = 500."
+    },
+    {
+      "where": "wall",
+      "what": "No slip; the pipe narrows to half its radius over 2 D (a cosine shape)."
+    },
+    {
+      "where": "outlet",
+      "what": "Pressure 0, 16 D downstream."
+    }
+  ],
   "category": "V2",
   "references": [
     {

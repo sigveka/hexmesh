@@ -182,3 +182,17 @@ hexmesh's site build once a release carries them:
 
 Until then, a contributor building the site locally needs the v0.1.4
 release archive, not a source build.
+
+## Hover text for glossary terms (the local build reporting 0.1.4, 2026-12-02, task 0199)
+
+- **`<abbr title="…">` is dropped, its text kept** (`HtmlNotRead`, a
+  note): no hover text.
+- **An inline `<svg>` is dropped with everything in it** (`HtmlNotRead`,
+  a warning: "active content").  A drawing goes in as a picture file.
+- **A Markdown link's title is kept:** `[GCI](G.md#gci "Grid convergence
+  index: …")` renders as `<a href="G.html#gci" title="Grid convergence
+  index: …">GCI</a>`.  So a term can link to its glossary entry and
+  carry the short explanation as hover text, on the site and on GitHub
+  alike.
+- Evidence: a two-page scratch render (`essens render --scratch --to
+  html`), the session's scratchpad, deleted after.

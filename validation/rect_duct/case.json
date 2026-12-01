@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "title": "Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)",
   "headline": "f·Re extrapolated within 0.011 % at aspect ratios 1, 2 and 4 (H section)",
+  "question": "Does laminar flow in straight rectangular ducts meshed by hexmesh, at aspect ratios 1, 2 and 4, give the exact developed velocity field and pressure drop?",
+  "conditions": [
+    {
+      "where": "inlet",
+      "what": "The exact developed profile for the duct's shape (a series solution), at the mean velocity for Re = 100 on the hydraulic diameter of 20 mm."
+    },
+    {
+      "where": "wall",
+      "what": "No slip."
+    },
+    {
+      "where": "outlet",
+      "what": "Pressure 0."
+    }
+  ],
   "category": "V1",
   "references": [
     {

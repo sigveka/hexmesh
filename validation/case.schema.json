@@ -95,6 +95,21 @@
       }
     },
     "task": {"type": "string", "pattern": "^[0-9]{4}$"},
+    "question": {
+      "description": "What the case asks, in one plain sentence: the top of its sheet (task 0199).",
+      "type": "string", "minLength": 20, "maxLength": 300
+    },
+    "conditions": {
+      "description": "The boundary conditions and the material, one line per place, in plain words (no solver terms): the sheet's table (task 0199).",
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["where", "what"], "additionalProperties": false,
+        "properties": {
+          "where": {"type": "string", "minLength": 1, "maxLength": 60},
+          "what": {"type": "string", "minLength": 5, "maxLength": 400}
+        }
+      }
+    },
     "format": {
       "description": "An export check's file format, as Assembly.write writes it.",
       "type": "object",

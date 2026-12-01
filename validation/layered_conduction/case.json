@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "title": "Conduction through a heated multi-layer cylinder",
   "headline": "temperatures extrapolated within 0.001 %; second order in every region",
+  "question": "Does heat conducted through a rod, a steel shell and an insulation layer, meshed as one hexmesh layer stack, cross the material interfaces as the exact solution says?",
+  "conditions": [
+    {
+      "where": "outer surface",
+      "what": "Either held at 300 K, or cooled by convection to 300 K air (h = 20 W/(m² K)): two variants."
+    },
+    {
+      "where": "between layers",
+      "what": "Temperature and heat flux continuous across each interface."
+    },
+    {
+      "where": "ends",
+      "what": "No heat flows through them."
+    },
+    {
+      "where": "materials",
+      "what": "Rod 20, steel 50, insulation 0.05 W/(m K); 1 MW/m³ generated in the rod."
+    }
+  ],
   "category": "V1",
   "references": [
     {

@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "title": "Laminar flow in a helical pipe (the SIET coil)",
   "headline": "f within 0.6 % of Ito at n_arc 24 (Re 1800 to 3000), converging at order 1.8 to 1.9; GCI at most 1.4 %",
+  "question": "Does laminar flow through a helically coiled tube, meshed by hexmesh along the helix, give the friction factor of the coil's validated correlation?",
+  "conditions": [
+    {
+      "where": "inlet",
+      "what": "The developed laminar profile, at Re 1800, 2400 or 3000 by level, after a straight 5 d lead-in."
+    },
+    {
+      "where": "wall",
+      "what": "No slip; a 12.53 mm tube coiled on a 0.5 m radius, 0.8 m pitch, four turns."
+    },
+    {
+      "where": "outlet",
+      "what": "Pressure 0."
+    }
+  ],
   "category": "V3",
   "references": [
     {

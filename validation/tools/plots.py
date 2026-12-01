@@ -978,6 +978,69 @@ def embed(case: str, graphs) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+# --- the glossary's pictures (task 0199): illustrations, from no case's results ----
+
+GLOSSARY_IMG = ROOT / "validation" / "img"
+
+
+def _save_plain(fig, path: Path) -> Path:
+    """*fig* as a 256-colour PNG with no text chunks (no results drawn)."""
+    from PIL import Image
+    fig.canvas.draw()
+    rgb = Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3])
+    img = rgb.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, format="PNG", optimize=True, dpi=(DPI, DPI))
+    return path
+
+
+def glossary_pictures(out: Path = GLOSSARY_IMG) -> list[Path]:
+    """``glossary-richardson.png`` (three levels, the extrapolated value,
+    the GCI band) and ``glossary-oscillatory.png`` (a converging and an
+    oscillatory series), from made-up second-order values."""
+    made = []
+    exact, c = 1.0, 0.08                       # f(h) = exact + c h², h = 1, 1/2, 1/4
+    h = np.array([1.0, 0.5, 0.25])
+    f = exact + c * h ** 2
+    rich = _rich(f, h)
+    fig = Figure(figsize=(6.0, 3.6), dpi=DPI, facecolor="white")
+    FigureCanvasAgg(fig)
+    ax = fig.subplots()
+    hh = np.linspace(0, 1.05, 100)
+    ax.plot(hh, exact + c * hh ** 2, color="0.6", linewidth=1, linestyle=(0, (4, 3)),
+            label="the trend of order 2 through the levels")
+    ax.plot(h, f, "o", color=SLOTS[0], markersize=7, label="three levels (coarse → fine)")
+    ext, gci = rich["extrapolated"], rich["gci_fine"] * abs(f[-1])
+    ax.plot([0], [ext], "*", color=SLOTS[3], markersize=12,
+            label="Richardson extrapolation (h = 0)")
+    ax.errorbar([h[-1]], [f[-1]], yerr=[[gci], [gci]], color=SLOTS[2], capsize=5,
+                linewidth=2, label="GCI band on the finest level")
+    ax.set_xlim(-0.05, 1.1)
+    _axes(ax, "cell size h / h₁", "the computed quantity")
+    ax.set_title(f"observed order {rich['order']:.2f}: each halving of h quarters the "
+                 "difference", fontsize=8)
+    ax.legend(fontsize=7, frameon=False, loc="upper left")
+    fig.tight_layout()
+    made.append(_save_plain(fig, out / "glossary-richardson.png"))
+
+    fig = Figure(figsize=(6.0, 3.6), dpi=DPI, facecolor="white")
+    FigureCanvasAgg(fig)
+    ax = fig.subplots()
+    levels = np.arange(1, 5)
+    conv_ = exact + 0.08 * 0.25 ** (levels - 1)
+    osc = exact + 0.06 * (-0.5) ** (levels - 1)
+    ax.axhline(exact, color=REFERENCE, linewidth=1, label="the converged answer")
+    ax.plot(levels, conv_, "-o", color=SLOTS[0], label="converging: settles from one side")
+    ax.plot(levels, osc, "-s", color=SLOTS[1], label="oscillatory: crosses back and forth")
+    ax.set_xticks(levels)
+    ax.set_xticklabels(["1 (coarse)", "2", "3", "4 (fine)"])
+    _axes(ax, "level", "the computed quantity")
+    ax.legend(fontsize=7, frameon=False, loc="upper right")
+    fig.tight_layout()
+    made.append(_save_plain(fig, out / "glossary-oscillatory.png"))
+    return made
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("cases", nargs="*", metavar="case", help=f"default: all of {', '.join(CASES)}")
@@ -987,6 +1050,9 @@ def main(argv=None) -> int:
         ap.error(f"unknown case(s) {', '.join(unknown)}; known: {', '.join(CASES)}")
     # stenosis_pulsatile draws the periodic graph womersley embeds
     cases = sorted(args.cases or CASES, key=lambda c: c == "womersley")
+    if not args.cases:                          # every case: the glossary's pictures too
+        for png in glossary_pictures():
+            print(f"{png.relative_to(ROOT).as_posix()}  {png.stat().st_size // 1024} kB")
     for case in cases:
         graphs = draw(case)
         embed(case, graphs)

@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "title": "Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA",
   "headline": "two levels, time-accurate to steady: at 450 k cells within 0.060–0.096 U_b RMS of the LDA at six planes, peaks on the measured side; K 0.262 (Ito 0.263); level 3 left for volunteers",
+  "question": "Does a hexmesh bend mesh with a standard turbulence model reproduce how a 90° bend pushes the fastest flow against the outer wall, as laser measurements show it?",
+  "conditions": [
+    {
+      "where": "inlet",
+      "what": "Fully developed turbulent pipe flow at a bulk velocity of 0.40 m/s, computed first in a short periodic pipe on the same section."
+    },
+    {
+      "where": "wall",
+      "what": "No slip, with wall functions; on the gated levels the first cell keeps the same thickness at every level."
+    },
+    {
+      "where": "outlet",
+      "what": "Pressure 0; backflow, if any, enters at the inside values."
+    },
+    {
+      "where": "fluid",
+      "what": "Water at 30 °C, Re = 50 000."
+    }
+  ],
   "category": "V3",
   "references": [
     {

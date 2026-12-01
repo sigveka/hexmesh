@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "title": "Equal-diameter 90° tee: loss coefficients, k-ω SST",
   "headline": "ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), grid-converged at 0.596 (GCI 0.012): the gap is the model and set-up",
+  "question": "Do the loss coefficients of an equal 90° tee meshed by hexmesh, with the k-ω SST model, match measured values for the flow dividing into the run and the branch?",
+  "conditions": [
+    {
+      "where": "inlet (port a)",
+      "what": "The total flow at a uniform 1 m/s, Re 10⁵, 5 % turbulence intensity."
+    },
+    {
+      "where": "run outlet (b)",
+      "what": "Pressure 0."
+    },
+    {
+      "where": "branch outlet (c)",
+      "what": "A fixed flow rate, the fraction q of the total (0.6 in the run so far)."
+    },
+    {
+      "where": "wall",
+      "what": "No slip, with wall functions; each port a straight pipe 25 D long."
+    }
+  ],
   "category": "V3",
   "references": [
     {

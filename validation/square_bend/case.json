@@ -2,6 +2,21 @@
   "schemaVersion": 1,
   "title": "Laminar flow in a 90° square-duct bend, Re 790",
   "headline": "peak velocity at the measured position at six stations; peak U/V_c converging (GCI ≤ 0.05 %)",
+  "question": "Does developing laminar flow through a strongly curved bend of square section, meshed by hexmesh, reproduce measured velocity profiles?",
+  "conditions": [
+    {
+      "where": "inlet",
+      "what": "A uniform velocity of 19.8 mm/s (Re = 790 on the 40 mm side), upstream of the bend as in the rig."
+    },
+    {
+      "where": "wall",
+      "what": "No slip; the bend's inner and outer radii are 72 and 112 mm."
+    },
+    {
+      "where": "outlet",
+      "what": "Pressure 0, downstream of the bend."
+    }
+  ],
   "category": "V3",
   "references": [
     {
