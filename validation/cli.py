@@ -571,7 +571,7 @@ def _staged(args, offered: dict):
         return None
     if not hasattr(drv, "module"):                    # not on the driver interface (0213)
         if given:
-            raise CliError(f"{args.case} doesn't run as stages yet (Poiseuille does)",
+            raise CliError(f"{args.case} doesn't run as stages yet",
                            "run it without the stage options", f"{PROG} run {args.case}")
         return None
     drv = drv.module

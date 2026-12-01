@@ -403,6 +403,44 @@ Contributions from older tags are checked by today's fingerprint and
     pipe k1 (converged at 2000 iterations, 28 min), Womersley k1,
     stenosis coarse and helical re1800_n8 give the same values; only
     timing keys differ.
+- **Step 6, the report** (lines from `wc -l`; *before* is every `.py`
+  in the case folder at 3f3f5b5, the commit before the first port;
+  *after* is `run.py`, and every `.py` in the folder now):
+
+  | Case | before | `run.py` after | all after |
+  |---|---:|---:|---:|
+  | heated_pipe | 613 | 218 | 866 |
+  | heated_rod | 384 | 225 | 576 |
+  | helical_pipe | 696 | 324 | 964 |
+  | layered_conduction | 455 | 219 | 655 |
+  | mms | 772 | 345 | 1068 |
+  | poiseuille | 632 | 381 | 884 |
+  | rect_duct | 595 | 304 | 814 |
+  | square_bend | 539 | 287 | 833 |
+  | stenosis | 701 | 305 | 978 |
+  | stenosis_pulsatile | 669 | 322 | 964 |
+  | turbulent_bend | 1372 | 473 | 1767 |
+  | turbulent_pipe | 566 | 259 | 822 |
+  | womersley | 644 | 314 | 951 |
+  | **13 cases** | **8638** | **3876** | **12142** |
+
+  Shared modules from this task: `validation/tools/driver.py` 192
+  lines, `march.py` 53 (`stages.py`, 266, is 0198's).
+  - `run.py` halves, but each case's code grows by about 40 % in all.
+    The growth is the stage boundaries: each stage writes its files and
+    the next reads them back (the samples' CSVs, `setup.json`,
+    `run.json`), where the old drivers passed values in memory, and
+    each new module has its docstring and loader.  The duplicated loops
+    and bookkeeping are gone, so a fix such as 0208's is made once.
+  - junction_loss (1618 lines at 3f3f5b5, 1720 now with 0186's
+    changes) isn't ported yet: it waits for 0186.
+- **Step 6, the docs:** `validation/README.md`'s *How a case runs* now
+  covers every case but the tee and the chunked run.  A new section,
+  *Adding a case*, gives the files, the names `run.py` defines and the
+  shared tools, with `heated_rod` as the example.  CONTRIBUTING's *Run
+  a validation case* points to it.  The CHANGELOG has the entry.  The
+  CLI's "doesn't run as stages yet (Poiseuille does)" lost its stale
+  parenthesis.
 
 ## Questions for design
 

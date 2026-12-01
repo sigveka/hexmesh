@@ -28,7 +28,7 @@ maintainers' tools.
 
 **Contents:** [What you need](#what-you-need) ·
 [The cases](#the-cases) · [Running a case](#running-a-case) ·
-[Reading the results](#reading-the-results) ·
+[Adding a case](#adding-a-case) · [Reading the results](#reading-the-results) ·
 [Sending results back](#sending-results-back) · [Tools](#tools)
 
 ## What you need
@@ -121,9 +121,9 @@ Docker it skips.
 
 ## How a case runs
 
-A case converted to stages (Poiseuille so far; decision 0060, task 0198)
-runs each level as six stages, each reading the files the stages before
-it wrote in the level's directory:
+Every case except the tee (`junction_loss`, still to be converted)
+runs each level as six stages (decision 0060, tasks 0198 and 0213), each
+reading the files the stages before it wrote in the level's directory:
 
 | Stage | Does | Writes | Solver-specific |
 |---|---|---|---|
@@ -154,6 +154,59 @@ python3 -m validation run poiseuille --level coarse --from extract --to evaluate
 A whole run compares the re-run with the stored level (reproduced or
 not, exit status 0 or 1) and gives the gates' verdict with it.  It never
 writes `results.json` unless `--store` is given.
+
+A transient or slowly converging case runs its `run` stage in chunks
+(`validation/tools/march.py`): after each chunk it writes its record
+before it deletes old time directories, so a run that stops resumes
+after its last chunk.
+
+## Adding a case
+
+A case is a folder `validation/<case>/`.  Its `run.py` is the *driver*:
+a module with the names `validation/tools/driver.py`'s `Driver` lists.
+The driver supplies only what is the case's own; the levels' runs, the
+stamps, `results.json`, the volunteer hooks and the `python3 -m
+validation` commands come from the interface.  `heated_rod` is the
+smallest example to copy.
+
+| File | Holds |
+|---|---|
+| `problem.json` | the problem in physical terms: properties, the condition on each named group, the initial state, where to sample (each sample set's columns), the references |
+| `mesh.py` | the geometry: each level's assembly, meshed with hexmesh into `mesh/`, and `mesh.json` |
+| `openfoam.py` | the solver stages: `setup`, `run` and `extract` (the samples, in `samples/<set>.csv`) |
+| `quantities.py` | `evaluate` (the level's values from the samples, into `level.json`) and `plot`; no solver code |
+| `run.py` | the driver: the names below, the series runs and tables, `recheck` |
+| `case.json` | title, status, the gates (fixed before any run), the features covered |
+| `README.md`, `RESULTS.md`, `results.json` | the case, its verdicts, every level's numbers |
+
+The names in `run.py`:
+
+| Name | What it is |
+|---|---|
+| `CASE` | the case's name |
+| `LEVEL_ARGS` | level name → its arguments; each includes `level`, its own name |
+| `mesh`, `setup`, `run`, `extract`, `evaluate`, `plot` | the stages, each a function of a level (`lv.dir`, `lv.args`, `lv.n_proc`) |
+| `FILES` | stage → (files it reads, files it writes), in the level's directory; a name ending in `/` is a directory |
+| `OPTIONAL` | stage → files it reads if they are there |
+| `SOURCES` | stage → the code and data its result depends on (`st.code(...)`); a change to one reruns that stage and the ones after it |
+| `MSH` | the mesh file the volunteer tool fingerprints |
+| `recheck(data)` | the gate rows, from a `results.json` |
+| `REPRODUCE` (optional) | quantity → relative tolerance for `run --level` to call a rerun reproduced |
+
+Shared code is loaded by path, since `validation/` isn't a package, and
+passed to the case's stages: the sample files (`stages.write_samples`,
+`read_samples`), clean-up that never stops a run
+(`housekeeping.tidy`, `remove`), the chunked run (`march.march`).  A
+stage writes every file `FILES` says it writes, or the stage fails.
+A level whose values say `converged: false` is refused by the volunteer
+tool's `collect`, unless they also say `finished: true` (stopped at its
+step limit by design, say).  The main entry runs a level with `driver.run_level`, which
+skips levels already in `results.json`.
+
+Then add the case to `PORTED` in `tests/test_validation_stages.py`.
+That test checks the driver against the interface
+(`driver.problems`).  Run the cheapest level with `python3 -m validation
+run <case> --level <level>`, and store it with `--store`.
 
 ## Reading the results
 

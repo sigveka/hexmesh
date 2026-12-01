@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Development: every validation case on one driver interface** (task
+0213, decision 0062).  13 of the 14 cases now run as the six stages
+Poiseuille introduced; the tee (`junction_loss`) follows once its
+current run is stored.  Each case folder splits into `mesh.py`,
+`problem.json`, `openfoam.py` and `quantities.py`, and its `run.py`
+declares the levels, the stages' files and the gates
+(`validation/tools/driver.py`).  `python3 -m validation run <case>
+--level L [--stage S]` works for every converted case.  One shared
+chunked run (`validation/tools/march.py`) resumes a stopped run and
+writes each chunk's record before deleting old times, in every
+transient case.  Results, `recheck` and the mesh fingerprints are
+unchanged, and volunteers' tags run as before.  `validation/README.md`
+now explains how to add a case.
+
 **Volunteers: one tag and one command** (task 0206).  Every level open
 to volunteers now runs from one tag, `volunteer-3`, and
 `validation/VOLUNTEERS.md` teaches only `python3 -m validation`:

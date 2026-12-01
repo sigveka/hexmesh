@@ -237,7 +237,11 @@ order.
 
 [validation/README.md](validation/README.md) is the guide: what to
 install (OpenFOAM in Docker is enough), what each case costs, how to
-run one, read its verdict and send the results back.
+run one, read its verdict and send the results back.  To add a case,
+its [Adding a case](validation/README.md#adding-a-case) section
+describes the driver interface every case implements: a case gives its
+levels, its six stages (mesh, setup, run, extract, evaluate, plot) and
+its gates, and the shared tools do the rest.
 
 Some validation cases need more computing power than we have: a single
 level can take hours on several cores.  If you have access to a cluster,
