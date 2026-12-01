@@ -7,7 +7,13 @@ time-dependent case: it checks the transient solver path and the
 time-varying, spatially varying inlet that the pulsatile stenosis (task
 0068) needs.
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+A level with Δt halved, `<level>-dt2`, starts from its base level's
+directory, so run the base level first and keep it.
+
 ```bash
+python3 -m validation run womersley --level k1 --runner docker:opencfd/openfoam-default:2406
 python3 validation/womersley/run.py --levels k1               # coarsest level (~2 min)
 python3 validation/womersley/run.py --np 4 --dt-halved k2 --json out.json  # all (~6 h)
 python3 -m pytest -m openfoam tests/test_validation.py -k womersley       # coarsest level

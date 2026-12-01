@@ -216,6 +216,28 @@ Contributions from older tags are checked by today's fingerprint and
     wall-function levels are within 3e-8 and lowre_550_k1 within
     8.8e-6.  `REPRODUCE` is 2e-5 on `f` and `uc_over_ub`;
   - `--end-time` was dropped: the cap is `problem.json`'s.
+- **womersley** (8/14):
+  - first a fix (its own commit): task 0196 had put `of.num(...)` inside
+    the fields of two plain `str.format` templates (Womersley's and the
+    pulsatile stenosis's `CONTROL`), so both drivers failed at their
+    first controlDict with `KeyError: 'of'`.  The callers pass `of.num`
+    text now; a new architecture rule rejects a call inside a plain
+    template's field (docstrings aside), and flags the old template;
+  - split into `mesh.py`, `problem.json` (the exact Womersley inlet as a
+    `developed` profile `with` α and A), `openfoam.py` and
+    `quantities.py`; `run.py` went from 642 to 311 lines;
+  - levels k1, k2, k4 and `<level>-dt2`.  A dt2 level's setup starts from
+    its base level's directory, `../<base>/case`, which its stamps
+    don't cover; `main` keeps the base until then, as before;
+  - the run stage marches period by period, sampling each period's
+    planes (the extract's samples, in `probe/`) to judge periodicity,
+    and keeps the last period's writes for extract.  `run.json` records
+    the march and the inlet check;
+  - k1 and k1-dt2, run before and after the port on v2406, give the same
+    values key for key; `recheck` prints the same 10 lines;
+  - the stored levels are rounded from RESULTS.md: today's k1 is within
+    1.0e-6 on `dpdx_amplitude` (6 digits) and 1.7e-5 on
+    `profile_max_all` (3).  `REPRODUCE` is 1e-5 and 1e-3.
 
 ## Questions for design
 

@@ -1,0 +1,46 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "womersley",
+  "title": "Womersley flow: pulsatile laminar flow in a straight pipe, α 7.5, against the exact solution",
+  "units": "SI-consistent, nondimensional: D = 1, u_c = 1; pressure is kinematic, p/ρ",
+  "geometry": {"diameter": 1.0, "length": 10.0, "axis": [1, 0, 0],
+               "note": "the pipe runs from x = 0 to x = length, with interfaces at the planes sampled below"},
+  "fluid": {"kinematic_viscosity": 0.0016666666666666668},
+  "boundaries": {
+    "fluid_inlet": {"type": "velocity", "profile": "developed", "value": 1.0,
+                    "with": {"womersley_number": 7.5, "amplitude": 0.667},
+                    "note": "the exact Womersley profile u_c[(1 − (r/R)²) + A Im{(1 − J₀(i^{3/2} α r/R)/J₀(i^{3/2} α)) e^{iωt}}] at the face centres, at every solver time step (boundaryData), ω = α² ν / R²; value is u_c"},
+    "fluid_outlet": {"type": "pressure", "value": 0},
+    "fluid_wall": {"type": "no-slip"}
+  },
+  "initial": {"velocity": "the exact profile at the start time", "pressure": 0},
+  "time": {
+    "kind": "transient",
+    "stop": {"start_phase": 0.09, "max_periods": 8, "periodic_change": 0.001,
+             "steps_per_period": "240 × the level's factor × its dt_factor",
+             "writes_per_period": 48,
+             "note": "one period at a time from t = 0.09 T until the phase values (centreline u, dp/dx at the six phases) change by less than periodic_change, relative to u_c and the dp/dx amplitude, between periods; a dt-halved level starts from its base level's last state"},
+    "averaging": "none: the last period, at every write"
+  },
+  "samples": {
+    "planeA": {"kind": "plane", "point": [4.0, 0, 0], "normal": [1, 0, 0],
+               "columns": ["t", "x", "y", "z", "area", "p"],
+               "at": "every write of the last period: the faces of the mesh interface at x = 4 D; values the mean of the two cells (the axial spacing is uniform)"},
+    "planeB": {"kind": "plane", "point": [6.0, 0, 0], "normal": [1, 0, 0],
+               "columns": ["t", "x", "y", "z", "area", "p"], "at": "as planeA, at x = 6 D"},
+    "planeM": {"kind": "plane", "point": [5.0, 0, 0], "normal": [1, 0, 0],
+               "columns": ["t", "x", "y", "z", "area", "Ux"], "at": "as planeA, at x = 5 D, for the profile"}
+  },
+  "quantities": {
+    "dpdx": {"unit": "m/s²", "formula": "per write: (Σ(area·p)/Σarea over planeB − the same over planeA) / (x_B − x_A)"},
+    "u_axis": {"unit": "m/s", "formula": "per write: the mean Ux of the 4 planeM faces nearest the axis"},
+    "profile_max": {"unit": "", "formula": "per write: max |Ux − u_exact| / u_c over planeM; profile_rms area-weighted"},
+    "phases": {"formula": "the writes nearest t/T = 0.09 + k/6, k = 0..5, of the last period"},
+    "dpdx_amplitude": {"unit": "m/s²", "formula": "the least-squares fit dpdx ≈ c0 + c1 cos ωt + s1 sin ωt over the last period: √(c1² + s1²); the phase from atan2(−s1, −c1)"},
+    "q_err_max": {"unit": "", "formula": "max over the writes of |Σ(area·Ux) − the same of the exact| / |the exact|, over planeM"}
+  },
+  "references": {
+    "exact": {"formula": "Womersley's solution (the stenosis paper's inlet, varghese_and_frankel_etal_2007b eq. 2.1); dp/dx = −(4νu_c/R² + ω u_c A cos ωt)"}
+  }
+}
