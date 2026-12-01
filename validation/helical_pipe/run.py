@@ -56,7 +56,7 @@ Run as stages (task 0213, on 0198's):
 ========  ======================  =============================================
 stage     code                    writes
 ========  ======================  =============================================
-mesh      ``mesh.py``             ``mesh/mesh.msh`` (and ``mesh/source.msh``), ``mesh.json``
+mesh      ``mesh.py``             ``mesh/mesh.msh`` (and ``mesh/source.{msh,json}``), ``mesh.json``
 setup     ``openfoam.py``         ``case/`` (and ``source/``), ``setup.json``
 run       ``openfoam.py``         ``run.json`` (the chunks; ``source.json``)
 extract   ``openfoam.py``         ``samples/cells.csv``, ``solver.json``
@@ -134,12 +134,13 @@ MSH = mesh_.MSH
 FILES = {
     "mesh": ((), (MSH, "mesh.json")),
     "setup": ((MSH, "mesh.json"), ("case/", "setup.json")),
-    "run": (("case/", "mesh.json"), ("run.json",)),
+    "run": (("case/",), ("run.json",)),
     "extract": (("case/", "setup.json", "run.json"), ("samples/cells.csv", "solver.json")),
     "evaluate": (("samples/cells.csv", "solver.json", "mesh.json"), ("level.json",)),
     "plot": (("level.json",), ("plots/f_history.png",)),
 }
-OPTIONAL: dict[str, tuple[str, ...]] = {}
+#: a mapped start's source mesh and its record (mesh.py)
+OPTIONAL = {"setup": (mesh_.SOURCE_MSH, mesh_.SOURCE_JSON), "run": (mesh_.SOURCE_JSON,)}
 _OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json")
 _QTY = st.code(HERE / "quantities.py", HERE / "problem.json")
 SOURCES = {"mesh": st.code(HERE / "mesh.py", HERE / "quantities.py", HERE / "problem.json",

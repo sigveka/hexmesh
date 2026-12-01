@@ -311,6 +311,9 @@ Contributions from older tags are checked by today's fingerprint and
     `solve_s` (as volunteers' had) and takes `f_vs_stored` from the
     committed `results.json` (as volunteers' did; the old `main` used
     the `--json` store, the same file by default).
+  - a mapped start's source mesh record is `mesh/source.json`, not a
+    key of `mesh.json`, whose schema allows no other keys (found while
+    porting MMS; a test checks it on a small rod).
 
 ## Questions for design
 

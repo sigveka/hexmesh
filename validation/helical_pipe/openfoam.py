@@ -2,7 +2,7 @@
 
 ``setup``: the level's case in ``case/`` (gmshToFoam with the boundary
 roles, checkMesh, simpleFoam's dictionaries with the parabolic inlet as
-an expression); for a mapped start (``mesh.json``'s ``source``) the
+an expression); for a mapped start (``mesh/source.json``) the
 source level's case in ``source/`` too.  ``run``: simpleFoam in chunks
 of ``time.stop.chunk`` iterations until converged or the step limit,
 resumably (only ``0`` and the latest fields are kept, and f is recorded
@@ -29,6 +29,8 @@ from hexmesh.study import openfoam as of                       # noqa: E402
 
 CASE = "case"
 SOURCE = "source"
+#: a mapped start's source mesh record, as mesh.py writes it
+SOURCE_JSON = "mesh/source.json"
 HDR = of.header
 
 CONTROL = """application     simpleFoam;
@@ -167,13 +169,14 @@ def setup(d: Path, problem: dict, re_: float, inlet, remove) -> None:
     holds the level's checkMesh facts."""
     d = Path(d)
     mesh = json.loads((d / "mesh.json").read_text(encoding="utf-8"))
+    source = d / SOURCE_JSON
     for sub in (CASE, SOURCE):
         remove(d / sub)
     remove(d / "source.json")
     meta = _setup_case(d / CASE, (d / mesh["files"]["gmsh2"]).resolve(),
                        mesh["quality"]["min_scaled_jacobian"], problem, re_, inlet)
-    if "source" in mesh:
-        s = mesh["source"]
+    if source.exists():
+        s = json.loads(source.read_text(encoding="utf-8"))
         _setup_case(d / SOURCE, (d / s["files"]["gmsh2"]).resolve(),
                     s["quality"]["min_scaled_jacobian"], problem, re_, inlet)
     (d / "setup.json").write_text(json.dumps(meta["check"], indent=1), encoding="utf-8",
@@ -234,10 +237,10 @@ def run(d: Path, problem: dict, n_proc: int, measure, stored_f, tidy) -> None:
     the level's chunks."""
     d = Path(d)
     case, src = d / CASE, d / SOURCE
-    mesh = json.loads((d / "mesh.json").read_text(encoding="utf-8"))
+    source = d / SOURCE_JSON
     meta = json.loads((case / "setup.json").read_text(encoding="utf-8"))
-    if "source" in mesh and meta["init_from"] is None:
-        n_src = mesh["source"]["n_arc"]
+    if source.exists() and meta["init_from"] is None:
+        n_src = json.loads(source.read_text(encoding="utf-8"))["n_arc"]
         s = solve(src, problem, n_proc, measure, tidy, f"{d.name} source")
         ref = stored_f()
         f = s["f_history"][-1]["f"] if s["f_history"] else measure(src)

@@ -46,6 +46,8 @@ MAP_FROM = {24: 16}
 LAYERS_IN = {8: 3, 12: 4, 16: 6, 24: 9}
 MSH = "mesh/mesh.msh"
 SOURCE_MSH = "mesh/source.msh"
+#: a mapped start's source mesh record (mesh.json's schema has no room for it)
+SOURCE_JSON = "mesh/source.json"
 
 
 def spline_points(per_turn: int = PER_TURN) -> np.ndarray:
@@ -94,7 +96,8 @@ def _write(asm: Assembly, msh: Path) -> dict:
 
 def mesh(d: Path, re_: int, n_arc: int) -> dict:
     """Write level (re_, n_arc) into *d* (``MSH``, with its roles; and
-    ``SOURCE_MSH`` for a mapped start) and ``mesh.json``."""
+    ``SOURCE_MSH`` and its record ``SOURCE_JSON`` for a mapped start) and
+    ``mesh.json``."""
     d = Path(d)
     with Session(f"helix-{re_}-{n_arc}"):
         record = {"format": "hexmesh.validation.mesh", "version": 1,
@@ -103,8 +106,12 @@ def mesh(d: Path, re_: int, n_arc: int) -> dict:
     if n_arc in MAP_FROM:
         with Session(f"helix-{re_}-{MAP_FROM[n_arc]}"):
             src = _write(assembly(MAP_FROM[n_arc]), d / SOURCE_MSH)
-        record["source"] = {"n_arc": MAP_FROM[n_arc], **src, "files": {
-            "gmsh2": SOURCE_MSH, "roles": SOURCE_MSH.replace(".msh", ".roles.json")}}
+        (d / SOURCE_JSON).write_text(json.dumps({
+            "n_arc": MAP_FROM[n_arc], **src, "files": {
+                "gmsh2": SOURCE_MSH, "roles": SOURCE_MSH.replace(".msh", ".roles.json")}},
+            indent=1), encoding="utf-8", newline="\n")
+    else:
+        (d / SOURCE_JSON).unlink(missing_ok=True)
     roles = json.loads((d / record["files"]["roles"]).read_text(encoding="utf-8"))
     record["groups"] = sorted(roles["groups"])
     (d / "mesh.json").write_text(json.dumps(record, indent=1), encoding="utf-8", newline="\n")

@@ -298,3 +298,22 @@ def test_a_module_without_the_names_is_not_a_driver():
     got = iface.problems(bad)
     assert "FILES has no mesh" in got and "LEVEL_ARGS['a'] has no 'level'" in got
     assert iface.problems(types.SimpleNamespace()) [:2] == ["no CASE", "no LEVEL_ARGS"]
+
+
+def test_a_mapped_starts_mesh_json_fits_the_schema(tmp_path, monkeypatch):
+    """The helical pipe's mapped start keeps its source mesh's record in a
+    file of its own, at the path the solver stages read: ``mesh.json``'s
+    schema has no room for it.  A small rod stands in for the helix."""
+    jsonschema = pytest.importorskip("jsonschema")
+    mesh = _load("helical_pipe_mesh", "validation/helical_pipe/mesh.py")
+    foam = _load("helical_pipe_openfoam", "validation/helical_pipe/openfoam.py")
+    rod = _load("heated_rod_mesh", "validation/heated_rod/mesh.py")
+    monkeypatch.setattr(mesh, "assembly", lambda n_arc: rod.assembly("uniform", 1))
+    monkeypatch.setattr(mesh, "MAP_FROM", {8: 4})
+    record = mesh.mesh(tmp_path, 1800, 8)
+    jsonschema.validate(record, _schema("mesh.schema.json"))
+    assert mesh.SOURCE_JSON == foam.SOURCE_JSON
+    source = json.loads((tmp_path / foam.SOURCE_JSON).read_text(encoding="utf-8"))
+    assert source["n_arc"] == 4 and (tmp_path / source["files"]["gmsh2"]).is_file()
+    mesh.mesh(tmp_path, 1800, 12)                  # not mapped: the record goes
+    assert not (tmp_path / foam.SOURCE_JSON).exists()
