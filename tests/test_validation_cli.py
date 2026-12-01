@@ -305,7 +305,7 @@ def test_run_stage_mistakes_are_one_line(run, tmp_path, argv, says):
 
 
 def test_stage_options_on_a_case_without_stages_say_so(run, tmp_path):
-    code, _, err = run("run", "helical_pipe", "--level", "re3000_n24", "--stage", "mesh",
+    code, _, err = run("run", "mms", "--level", "k1", "--stage", "mesh",
                        "--dir", tmp_path / "x")
     assert code == 1 and "doesn't run as stages yet" in err
 

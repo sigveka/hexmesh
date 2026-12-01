@@ -5,7 +5,11 @@ Steady laminar flow through a helically coiled tube, meshed as a
 Ito's laminar correlation, which De Amicis et al. (2014) validated on
 this coil (decision 0012, V3; task 0075).
 
+It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
+`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+
 ```bash
+python3 -m validation run helical_pipe --level re1800_n8 --runner docker:opencfd/openfoam-default:2406
 python3 validation/helical_pipe/run.py --np 4          # 3 Re × n_arc 12, 16, 24 (24 from mapped 16)
 # resumable: run it again with the same --work after an interruption
 python3 -m validation.tools.recheck helical_pipe        # gates, from results.json

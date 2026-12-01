@@ -48,454 +48,147 @@ Q5).  After each chunk the latest fields are kept, older times deleted,
 and f appended to the case's ``f_history.json`` (stored in the level as
 ``f_history``).  An interrupted level (a timeout, a stopped night)
 resumes from its latest time when the driver is run again with the same
-``--work``; it loses at most one chunk.
+``--work``; it loses at most one chunk.  (Its run stage starts again
+and resumes; delete the level's ``stamps/run.json`` if it was recorded.)
+
+Run as stages (task 0213, on 0198's):
+
+========  ======================  =============================================
+stage     code                    writes
+========  ======================  =============================================
+mesh      ``mesh.py``             ``mesh/mesh.msh`` (and ``mesh/source.msh``), ``mesh.json``
+setup     ``openfoam.py``         ``case/`` (and ``source/``), ``setup.json``
+run       ``openfoam.py``         ``run.json`` (the chunks; ``source.json``)
+extract   ``openfoam.py``         ``samples/cells.csv``, ``solver.json``
+evaluate  ``quantities.py``       ``level.json`` (and ``extra.json``)
+plot      ``quantities.py``       ``plots/f_history.png``
+========  ======================  =============================================
+
+Levels ``re<Re>_n<n_arc>``.  The step limit is ``problem.json``'s.
 
 Run:   python3 validation/helical_pipe/run.py --np 4      # n_arc 12, 16, 24
+       python3 -m validation run helical_pipe --level re1800_n8
 Recheck: python3 -m validation.tools.recheck helical_pipe
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import importlib.util
 import json
-import math
 import re
 import sys
-import time
 from pathlib import Path
-
-import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 
-from hexmesh import Assembly, PipeSpec, Session, SplinePipe, Straight  # noqa: E402
-from hexmesh.assembly.fittings import _cubic_spline                     # noqa: E402
-from hexmesh.study import openfoam as of                                # noqa: E402
-
-_spec = importlib.util.spec_from_file_location("convergence",
-                                               ROOT / "validation/tools/convergence.py")
-conv = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(conv)       # richardson() (task 0089)
-_spec = importlib.util.spec_from_file_location("stored", ROOT / "validation/tools/results.py")
-stored = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(stored)                # results.json (task 0093)
-_spec = importlib.util.spec_from_file_location("housekeeping", ROOT / "validation/tools/housekeeping.py")
-house = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(house)                 # clean-up that never stops a run (task 0208)
-
-# --- the SIET coil (De Amicis et al. 2014, Table 2) ---------------------------
-D = 12.53e-3                  # tube inner diameter [m]
-A = D / 2
-R_C = 0.5                     # helix radius [m]
-B = 0.8 / (2 * math.pi)       # pitch per radian [m/rad]
-TURNS = 4
-PER_TURN = 32                 # spline points per turn (Agent notes: 3.4e-4 d)
-L_TURN = math.hypot(2 * math.pi * R_C, 2 * math.pi * B)   # centreline per turn [m]
-L_IN = 5 * D                  # the straight before the coil
-U_B = 1.0                     # bulk velocity [m/s]
-RES = (1800, 2400, 3000)
-GATED_PAIR = 1                # turns 2 → 3 (0-based pair index)
-DEV_LIMIT = 1e-3              # spline deviation gate, in d
-F_LIMIT = 0.05                # f against Ito
-
-# --- the levels: n_arc, with the axial layers scaled alike -------------------
-# The gated series is n_arc 12, 16, 24 (task 0075, design answer Q3): n_arc 8
-# wasn't in the asymptotic range at De 270-340.  Its runs stay in
-# results.json, reported.
-LEVELS = (12, 16, 24)
-#: level → the level whose converged field starts it (design answer to Q4)
-MAP_FROM = {24: 16}
-#: steps per solver chunk: fields are written, f recorded and the case can
-#: resume after every chunk (design answer to Q5)
-CHUNK = 50
-#: the step limit of every solve
-END_TIME = 5000
-LAYERS_PER_TURN = {8: 130, 12: 195, 16: 260, 24: 390}   # about 2, 1.33, 1, 0.67 d per layer
-LAYERS_IN = {8: 3, 12: 4, 16: 6, 24: 9}
+from hexmesh.study.openfoam import V2406, set_runner          # noqa: E402
 
 
-def area_ratio(n_arc: int) -> float:
-    """The meshed section's area over πa²: the wall is the 4·n_arc-gon of
-    the wall nodes on the circle."""
-    n = 4 * n_arc
-    return n * math.sin(2 * math.pi / n) / (2 * math.pi)
-
-DATA = HERE / "data" / "deamicis_2014_fig12.csv"
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def helix(th):
-    th = np.asarray(th, dtype=float)
-    return np.stack([R_C * np.cos(th), R_C * np.sin(th), B * th], -1)
+conv = _load("convergence", ROOT / "validation/tools/convergence.py")    # task 0089
+stored = _load("stored", ROOT / "validation/tools/results.py")          # task 0093
+house = _load("housekeeping", ROOT / "validation/tools/housekeeping.py")  # task 0208
+st = _load("stages", ROOT / "validation/tools/stages.py")
+drv_ = _load("driver", ROOT / "validation/tools/driver.py")             # the interface (0213)
+mesh_ = _load("helical_pipe_mesh", HERE / "mesh.py")
+foam_ = _load("helical_pipe_openfoam", HERE / "openfoam.py")
+qty = _load("helical_pipe_quantities", HERE / "quantities.py")
 
+# the names the tests and the gallery use
+D, A, R_C, B, TURNS, L_TURN, L_IN, U_B = (qty.D, qty.A, qty.R_C, qty.B, qty.TURNS, qty.L_TURN,
+                                          qty.L_IN, qty.U_B)
+RES, GATED_PAIR, DEV_LIMIT, F_LIMIT, END_TIME = (qty.RES, qty.GATED_PAIR, qty.DEV_LIMIT,
+                                                 qty.F_LIMIT, qty.END_TIME)
+LAYERS_PER_TURN, DATA = qty.LAYERS_PER_TURN, qty.DATA
+area_ratio, helix, tangent, project, ito, read_data, friction, derived = (
+    qty.area_ratio, qty.helix, qty.tangent, qty.project, qty.ito, qty.read_data, qty.friction,
+    qty.derived)
+PER_TURN, LEVELS, MAP_FROM, LAYERS_IN = mesh_.PER_TURN, mesh_.LEVELS, mesh_.MAP_FROM, mesh_.LAYERS_IN
+spline_points, spline_deviation, assembly, meshes = (mesh_.spline_points, mesh_.spline_deviation,
+                                                     mesh_.assembly, mesh_.meshes)
+CHUNK = qty.PROBLEM["time"]["stop"]["chunk"]
+_vec = foam_._vec
+CONTROL, SCHEMES, SOLUTION, U0, P0 = (foam_.CONTROL, foam_.SCHEMES, foam_.SOLUTION, foam_.U0,
+                                      foam_.P0)
+PROBLEM = qty.PROBLEM
 
-def _d1(th):
-    th = np.asarray(th, dtype=float)
-    return np.stack([-R_C * np.sin(th), R_C * np.cos(th), B * np.ones_like(th)], -1)
+# --- the driver interface (validation/tools/driver.py, task 0213) ------------------
 
-
-def _d2(th):
-    th = np.asarray(th, dtype=float)
-    return np.stack([-R_C * np.cos(th), -R_C * np.sin(th), np.zeros_like(th)], -1)
-
-
-def tangent(th: float) -> np.ndarray:
-    t = _d1(th)
-    return t / np.linalg.norm(t)
-
-
-def project(p: np.ndarray, th0: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """(θ of the nearest helix point, the distance to it) for points *p*,
-    by Newton on |helix(θ) − p|², from *th0* (else atan2, unwrapped by z)."""
-    if th0 is None:
-        phi = np.arctan2(p[:, 1], p[:, 0])
-        th0 = phi + 2 * np.pi * np.round((p[:, 2] / B - phi) / (2 * np.pi))
-    th = np.array(th0, dtype=float)
-    for _ in range(30):
-        r = helix(th) - p
-        g = np.sum(r * _d1(th), -1)
-        h = np.sum(_d1(th) ** 2, -1) + np.sum(r * _d2(th), -1)
-        th -= g / h
-    return th, np.linalg.norm(helix(th) - p, axis=-1)
-
-
-def spline_points(per_turn: int = PER_TURN) -> np.ndarray:
-    return helix(np.linspace(0, 2 * np.pi * TURNS, TURNS * per_turn + 1))
-
-
-def spline_deviation(per_turn: int = PER_TURN, n: int = 100001) -> dict:
-    """The largest distance, in d, of hexmesh's spline (``_cubic_spline``,
-    clamped as ``SplinePipe`` clamps it) from the exact helix."""
-    T = 2 * np.pi * TURNS
-    curve = _cubic_spline(spline_points(per_turn), tangent(0.0), tangent(T))
-    u = np.linspace(0, 1, n)
-    _, dist = project(curve(u)[0], u * T)
-    inner = (u > 0.1) & (u < 0.9)
-    return {"points_per_turn": per_turn, "max_over_d": float(dist.max() / D),
-            "interior_max_over_d": float(dist[inner].max() / D),
-            "chord_sag_over_d": {str(n_arc): float((L_TURN / LAYERS_PER_TURN[n_arc]) ** 2
-                                                  * (R_C / (R_C ** 2 + B ** 2)) / 8 / D)
-                                 for n_arc in LEVELS}}
-
-
-def assembly(n_arc: int = LEVELS[0]) -> Assembly:
-    spec = PipeSpec(n_arc=n_arc).core("fluid", radius=A, n_radial=n_arc // 2)
-    t0, T = tangent(0.0), 2 * np.pi * TURNS
-    asm = Assembly(spec, position=list(helix(0.0) - L_IN * t0), direction=list(t0),
-                   up=[1.0, 0.0, 0.0])
-    asm.add(Straight(L_IN, n_layers=LAYERS_IN[n_arc]))
-    asm.add(SplinePipe(points=tuple(map(tuple, spline_points())), n_layers=TURNS * LAYERS_PER_TURN[n_arc],
-                       end_tangent=tuple(tangent(T))))
-    return asm
-
-
-def meshes():
-    """(label, caption, build) per mesh shown in README.md."""
-    return [(f"n{n}", f"n_arc {n}, {LAYERS_PER_TURN[n]} layers per turn",
-             lambda n=n: assembly(n)) for n in LEVELS[:2]]
-
-
-def ito(re_: float) -> float:
-    """Ito (1959), as De Amicis et al. (2014) eq. (2): f_c / f_s =
-    21.5 De / (1.56 + log10 De)^5.73, De = Re √(r/R), f_s = 64/Re."""
-    de = re_ * math.sqrt(A / R_C)
-    return 64 / re_ * 21.5 * de / (1.56 + math.log10(de)) ** 5.73
-
-
-def read_data(path: Path = DATA) -> list[dict]:
-    if not path.exists():
-        return []
-    rows = csv.DictReader(line for line in path.open(encoding="utf-8")
-                          if not line.startswith("#"))
-    return [{k: float(v) for k, v in r.items()} for r in rows]
-
-
-# --- OpenFOAM dictionaries ---------------------------------------------------
-
-HDR = of.header
-
-CONTROL = """application     simpleFoam;
-startFrom       latestTime;
-startTime       0;
-stopAt          endTime;
-endTime         {end_time};
-deltaT          1;
-writeControl    timeStep;
-writeInterval   {chunk};
-purgeWrite      0;
-writeFormat     ascii;
-writePrecision  12;
-timeFormat      general;
-runTimeModifiable false;
-"""
-
-SCHEMES = """ddtSchemes      { default steadyState; }
-gradSchemes     { default Gauss linear; }
-divSchemes
-{
-    default         none;
-    div(phi,U)      bounded Gauss linearUpwind grad(U);
-    div((nuEff*dev2(T(grad(U))))) Gauss linear;
+CASE = "helical_pipe"
+LEVEL_ARGS = {f"re{re_}_n{n}": {"level": f"re{re_}_n{n}", "re": re_, "n_arc": n}
+              for re_ in RES for n in LAYERS_PER_TURN}
+#: ``python3 -m validation run helical_pipe --level L`` reproduces the stored
+#: level when these are within these tolerances, relative to the stored
+#: value (stored at full precision on v2406)
+REPRODUCE = {"f": 1e-6}
+MSH = mesh_.MSH
+FILES = {
+    "mesh": ((), (MSH, "mesh.json")),
+    "setup": ((MSH, "mesh.json"), ("case/", "setup.json")),
+    "run": (("case/", "mesh.json"), ("run.json",)),
+    "extract": (("case/", "setup.json", "run.json"), ("samples/cells.csv", "solver.json")),
+    "evaluate": (("samples/cells.csv", "solver.json", "mesh.json"), ("level.json",)),
+    "plot": (("level.json",), ("plots/f_history.png",)),
 }
-laplacianSchemes { default Gauss linear corrected; }
-interpolationSchemes { default linear; }
-snGradSchemes   { default corrected; }
-"""
-
-SOLUTION = """solvers
-{
-    p
-    {
-        solver          GAMG;
-        smoother        GaussSeidel;
-        tolerance       1e-10;
-        relTol          0.05;
-    }
-    U
-    {
-        solver          smoothSolver;
-        smoother        symGaussSeidel;
-        tolerance       1e-12;
-        relTol          0.1;
-    }
-}
-SIMPLE
-{
-    nNonOrthogonalCorrectors 1;
-    consistent      yes;
-    residualControl
-    {
-        p               1e-7;
-        U               1e-8;
-    }
-}
-relaxationFactors
-{
-    equations       { U 0.9; ".*" 0.9; }
-}
-"""
-
-# the Poiseuille profile at the inlet, about its centre c along its normal t
-U0 = """dimensions      [0 1 -1 0 0 0 0];
-internalField   uniform (0 0 0);
-boundaryField
-{{
-    fluid_inlet
-    {{
-        type            uniformFixedValue;
-        uniformValue
-        {{
-            type        expression;
-            expression  "{u2}*max(0, 1 - magSqr((pos() - {c}) - ((pos() - {c}) & {t})*{t})/{a2})*{t}";
-        }}
-    }}
-    fluid_outlet    {{ type zeroGradient; }}
-    fluid_wall      {{ type noSlip; }}
-}}
-"""
-
-P0 = """dimensions      [0 2 -2 0 0 0 0];
-internalField   uniform 0;
-boundaryField
-{
-    fluid_inlet     { type zeroGradient; }
-    fluid_outlet    { type fixedValue; value uniform 0; }
-    fluid_wall      { type zeroGradient; }
-}
-"""
+OPTIONAL: dict[str, tuple[str, ...]] = {}
+_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json")
+_QTY = st.code(HERE / "quantities.py", HERE / "problem.json")
+SOURCES = {"mesh": st.code(HERE / "mesh.py", HERE / "quantities.py", HERE / "problem.json",
+                           ROOT / "hexmesh"),
+           "setup": (*_OF, *_QTY), "run": (*_OF, *_QTY), "extract": _OF, "evaluate": _QTY,
+           "plot": _QTY}
 
 
-def _vec(v) -> str:
-    return "vector({}, {}, {})".format(*map(of.num, v))
+def _self():
+    """This driver as the interface's functions take it."""
+    import types
+    return types.SimpleNamespace(**globals())
 
 
-def write_case(case: Path, re_: float, end_time: int) -> None:
-    for d in ("0", "constant", "system"):
-        (case / d).mkdir(parents=True, exist_ok=True)
+def mesh(lv) -> None:
+    mesh_.mesh(lv.dir, lv.args["re"], lv.args["n_arc"])
+
+
+def setup(lv) -> None:
     t0 = tangent(0.0)
-    files = {
-        "system/controlDict": HDR("dictionary", "controlDict", "system")
-        + CONTROL.format(end_time=end_time, chunk=CHUNK),
-        "system/fvSchemes": HDR("dictionary", "fvSchemes", "system") + SCHEMES,
-        "system/fvSolution": HDR("dictionary", "fvSolution", "system") + SOLUTION,
-        "constant/transportProperties": HDR("dictionary", "transportProperties", "constant")
-        + f"transportModel  Newtonian;\nnu              {of.num(U_B * D / re_)};\n",
-        "constant/turbulenceProperties": HDR("dictionary", "turbulenceProperties", "constant")
-        + "simulationType  laminar;\n",
-        "0/U": HDR("volVectorField", "U", "0") + U0.format(
-            u2=of.num(2 * U_B), c=_vec(helix(0.0) - L_IN * t0), t=_vec(t0), a2=of.num(A * A)),
-        "0/p": HDR("volScalarField", "p", "0") + P0,
-    }
-    for name, text in files.items():
-        (case / name).write_text(text, encoding="utf-8", newline="\n")
+    foam_.setup(lv.dir, PROBLEM, lv.args["re"], (helix(0.0) - L_IN * t0, t0), house.remove)
 
 
-# --- post-processing -----------------------------------------------------------
+def run(lv) -> None:
+    probe = lv.dir / "probe"
 
-def _fields(case: Path):
-    mesh = case / "constant/polyMesh"
-    pts, faces = of.read_points(mesh / "points"), of.read_faces(mesh / "faces")
-    owner, neigh = of.read_labels(mesh / "owner"), of.read_labels(mesh / "neighbour")
-    t = of.latest_time(case)
-    p = of.read_internal(t / "p", 1).ravel()
-    U = of.read_internal(t / "U", 3)
-    fc, sf = of.face_geometry(pts, faces)
-    cc, vol = of.cell_geometry(fc, sf, owner, neigh, len(p))
-    return cc, vol, p, U
+    def measure(case):
+        foam_.samples(case, PROBLEM, st.write_samples, probe)
+        f = qty.samples_friction(probe, st.read_samples)["f_per_pair"][GATED_PAIR]
+        house.tidy(probe)
+        return f
 
-
-def friction(cc, vol, p, U) -> dict:
-    """Turn means of p and of the velocity along the helix tangent
-    (volume-weighted, cells binned by the θ of their nearest helix point),
-    and f_D per pair of consecutive turns.  The tangential mean over a
-    turn is the bulk velocity u_b the mesh carries (Q / A for a uniform
-    section): the faceted section is smaller than πa², and the inlet
-    parabola is set at face centres, so u_b exceeds U_B by about 1 %.
-    f_D = Δp d / (L_turn ½ u_b²), with u_b the mean over the pair's two
-    turns, and Re = u_b d / ν: the flow the mesh carries."""
-    th, _ = project(cc)
-    ut = np.einsum("ij,ij->i", U, _d1(th) / np.linalg.norm(_d1(th), axis=1)[:, None])
-    means, bulk = [], []
-    for k in range(TURNS):
-        m = (th >= 2 * np.pi * k) & (th < 2 * np.pi * (k + 1))
-        means.append(float(np.sum(p[m] * vol[m]) / np.sum(vol[m])))
-        bulk.append(float(np.sum(ut[m] * vol[m]) / np.sum(vol[m])))
-    ub = [0.5 * (bulk[k] + bulk[k + 1]) for k in range(TURNS - 1)]
-    f = [(means[k] - means[k + 1]) * D / (L_TURN * 0.5 * ub[k] ** 2) for k in range(TURNS - 1)]
-    return {"turn_mean_p": means, "u_bulk_per_turn": bulk, "u_bulk_per_pair": ub,
-            "f_per_pair": f}
+    def stored_f():
+        n_src = MAP_FROM[lv.args["n_arc"]]
+        ref = stored.Store(HERE / "results.json", CASE).level(f"re{lv.args['re']}_n{n_src}")
+        return None if ref is None else ref["f"]
+    foam_.run(lv.dir, PROBLEM, lv.n_proc, measure, stored_f, house.tidy)
 
 
-def run_level(re_: float, n_arc: int, work: Path, end_time: int, n_proc: int,
-              init_from: Path | None = None, case: Path | None = None) -> dict:
-    """Solve one level in *case* (default ``work/re<Re>_n<n_arc>``),
-    started from *init_from*'s latest field, mapped, if given.
-
-    The solve runs in chunks of ``CHUNK`` steps.  Only ``0`` and the
-    latest fields are kept (``_purge``), and f after each chunk is appended to
-    ``f_history.json``.  A case set up before (``setup.json``) resumes
-    from its latest time, so an interrupted level loses at most one
-    chunk."""
-    t0 = time.monotonic()
-    case = case or work / f"re{re_}_n{n_arc}"
-    if (case / "setup.json").exists():
-        print(f"[re={re_} n_arc={n_arc}] resuming at step {_latest_step(case)}", flush=True)
-    else:
-        setup_level(case, re_, n_arc, end_time, init_from)
-    return solve_level(case, re_, n_arc, end_time, n_proc, t0)
+def extract(lv) -> None:
+    foam_.extract(lv.dir, PROBLEM, st.write_samples)
 
 
-def setup_level(case: Path, re_: float, n_arc: int, end_time: int,
-                init_from: Path | None = None, keep_msh: bool = False) -> dict:
-    """Mesh level (re_, n_arc) into a new *case*, convert and check it, map
-    *init_from*'s latest field if given, and write ``setup.json``, which
-    marks the case as set up.  *keep_msh* keeps ``case/mesh.msh``."""
-    house.remove(case)
-    case.mkdir(parents=True)
-    asm = assembly(n_arc)
-    with Session(f"helix-{re_}-{n_arc}"):
-        cells = asm.cell_count()
-        print(f"[re={re_} n_arc={n_arc}] predicted cells: {cells}", flush=True)
-        msh = case / "mesh.msh"
-        asm.write_openfoam(str(msh))
-        sj = asm.check_quality("scaled_jacobian").worst
-    write_case(case, re_, end_time)
-    of.convert(case, msh, keep_orientation=sj > 0)
-    if not keep_msh:
-        msh.unlink()
-    check = of.check_mesh(case)
-    if init_from is not None:
-        _map_fields(case, init_from)
-    meta = {"cells": cells, "sj": sj, "counts": stored.counts(asm), "check": check,
-            "init_from": None if init_from is None else f"n_arc {MAP_FROM[n_arc]}, mapped",
-            "wall_s": 0.0}
-    (case / "setup.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
-    return meta
+def evaluate(lv) -> None:
+    qty.evaluate(lv.dir, lv.args, st.read_samples)
 
 
-def _map_fields(case: Path, init_from: Path) -> None:
-    of.foam(f"mapFields {Path(init_from).resolve()} -consistent -sourceTime latestTime",
-            case, "log.mapFields", mounts=[Path(init_from).resolve()])
-
-
-def solve_level(case: Path, re_: float, n_arc: int, end_time: int, n_proc: int,
-                t0: float | None = None, solve: bool = True) -> dict:
-    """Solve the set-up *case* in chunks until converged or *end_time*
-    (with *solve*; without, only read it), and return the level's
-    values.  *t0*: when the level's wall time started."""
-    t0 = time.monotonic() if t0 is None else t0
-    setup = case / "setup.json"
-    meta = json.loads(setup.read_text(encoding="utf-8"))
-    hist_path = case / "f_history.json"
-    hist = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else []
-    converged = bool(hist) and hist[-1]["converged"]
-    while solve and not converged and _latest_step(case) < end_time:
-        stop = min(_latest_step(case) + CHUNK, end_time)
-        _set_end_time(case, stop)
-        try:
-            log = of.run_solver(case, "simpleFoam", n_proc=n_proc)
-        except BaseException:              # stopped: keep its log for solve_s (task 0175)
-            part = case / "log.simpleFoam"
-            if part.exists():
-                with open(case / "log.simpleFoam.stopped", "a", encoding="utf-8",
-                          newline="\n") as out:
-                    out.write(part.read_text(encoding="utf-8", errors="replace"))
-            raise
-        with open(case / "log.simpleFoam.all", "a", encoding="utf-8", newline="\n") as out:
-            out.write(log)
-        converged = "solution converged in" in log
-        _purge(case)
-        fr = friction(*_fields(case))
-        hist.append({"step": _latest_step(case), "f": fr["f_per_pair"][GATED_PAIR],
-                     "converged": converged})
-        hist_path.write_text(json.dumps(hist), encoding="utf-8", newline="\n")
-        meta["wall_s"] += time.monotonic() - t0
-        t0 = time.monotonic()
-        setup.write_text(json.dumps(meta), encoding="utf-8", newline="\n")
-        print(f"[re={re_} n_arc={n_arc}] step {hist[-1]['step']}: f {hist[-1]['f']:.6f}"
-              + (", converged" if converged else ""), flush=True)
-    fr = friction(*_fields(case))
-    meta["wall_s"] += time.monotonic() - t0
-    return {"re": re_, "n_arc": n_arc, "cells": meta["cells"],
-            "layers_per_turn": LAYERS_PER_TURN[n_arc], "area_ratio": area_ratio(n_arc),
-            "min_scaled_jacobian": meta["sj"], **meta["counts"],
-            **{f"check_{k}": v for k, v in meta["check"].items()},
-            "steps": _latest_step(case), "converged": converged,
-            **fr, **derived(re_, fr), "init_from": meta["init_from"],
-            "wall_s": meta["wall_s"], "f_history": hist}
-
-
-def derived(re_: float, fr: dict) -> dict:
-    """f and the numbers derived from it, from :func:`friction`'s turn
-    means: what a volunteer's level is rechecked against."""
-    f = fr["f_per_pair"][GATED_PAIR]
-    re_b = re_ * fr["u_bulk_per_pair"][GATED_PAIR] / U_B         # ν = U_B d / re_
-    return {"re_bulk": re_b, "f": f, "f_ito": ito(re_b), "f_err_ito": f / ito(re_b) - 1,
-            "fc_over_fs": f / (64 / re_b),
-            "turn_agreement": fr["f_per_pair"][-1] / fr["f_per_pair"][GATED_PAIR] - 1}
-
-
-def _latest_step(case: Path) -> int:
-    return int(float(of.latest_time(case).name))
-
-
-def _purge(case: Path) -> None:
-    """Delete every time but 0 and the latest.  ``purgeWrite`` can't: it
-    forgets the times of earlier solver runs (docs/integrations/openfoam.md)."""
-    latest = of.latest_time(case)
-    for d in case.iterdir():
-        if d.is_dir() and d != latest and d.name != "0" and re.fullmatch(r"[\d.e+-]+", d.name):
-            house.tidy(d)
-
-
-def _set_end_time(case: Path, end: int) -> None:
-    path = case / "system/controlDict"
-    text = re.sub(r"^endTime\s+\d+;", f"endTime         {end};",
-                  path.read_text(encoding="utf-8"), count=1, flags=re.M)
-    path.write_text(text, encoding="utf-8", newline="\n")
+def plot(lv) -> None:
+    qty.plot(lv.dir)
 
 
 # --- analysis -----------------------------------------------------------------
@@ -559,23 +252,20 @@ def main(argv=None) -> dict:
     ap.add_argument("--levels", nargs="+", type=int, default=list(LEVELS),
                     help="meshes, by n_arc, the cells around a quarter of the tube (default: %(default)s; 24 starts from 16's mapped result)")
     ap.add_argument("--work", type=Path, default=HERE / "work",
-                    help="folder for each level's OpenFOAM case (default: validation/helical_pipe/work/, not committed); a level's case is deleted once its results are stored, unless --keep-work")
-    ap.add_argument("--end-time", type=int, default=END_TIME,
-                    help="the solver's last iteration (default %(default)s); the solve stops earlier once its residuals converge")
+                    help="folder for each level's directory (default: validation/helical_pipe/work/, not committed); a level's directory is deleted once its results are stored, unless --keep-work")
     ap.add_argument("--np", type=int, default=1, dest="n_proc",
                     help="MPI processes per solve (check other runs first, CLAUDE.md)")
     stored.add_arguments(ap, HERE)
-    stored.add_openfoam_argument(ap, of.V2406)
+    stored.add_openfoam_argument(ap, V2406)
     args = ap.parse_args(argv)
-    of.set_runner(args.openfoam)
+    set_runner(args.openfoam)
     store = stored.Store(args.json, "helical_pipe")
     store.put_extra("reference", "De Amicis et al. (2014), the SIET coil; Ito (1959) as their eq. (2)")
     store.put_extra("spline_deviation", spline_deviation())
     for re_ in args.res:
         for n_arc in args.levels:
-            r = stored.run_level(store, f"re{re_}_n{n_arc}",
-                                 lambda re_=re_, n_arc=n_arc: _mapped_level(store, re_, n_arc, args),
-                                 args.work / f"re{re_}_n{n_arc}", args.keep_work)
+            r = drv_.run_level(_self(), store, f"re{re_}_n{n_arc}", args.work, args.keep_work,
+                               n_proc=args.n_proc)
             print(table([r]), flush=True)
     rich = analyse(store.levels())
     store.put_extra("richardson_f", rich)
@@ -583,37 +273,10 @@ def main(argv=None) -> dict:
     return rich
 
 
-def _mapped_level(store, re_: int, n_arc: int, args) -> dict:
-    """Level (re_, n_arc), started from its ``MAP_FROM`` level's field if
-    it has one.  That source is solved again in ``work/`` and deleted
-    afterwards; its f against the stored level's is kept in extras."""
-    src_n_arc = MAP_FROM.get(n_arc)
-    if src_n_arc is None:
-        return run_level(re_, n_arc, args.work, args.end_time, args.n_proc)
-    target = args.work / f"re{re_}_n{n_arc}"
-    src = args.work / f"re{re_}_n{src_n_arc}_source"
-    if not (target / "setup.json").exists():          # not yet mapped: solve the source
-        s = run_level(re_, src_n_arc, args.work, args.end_time, args.n_proc, case=src)
-        ref = store.level(f"re{re_}_n{src_n_arc}")
-        sources = dict(store.data.get("extra", {}).get("map_sources", {}))
-        sources[f"re{re_}_n{n_arc}"] = {
-            "n_arc": src_n_arc, "steps": s["steps"], "converged": s["converged"], "f": s["f"],
-            "wall_s": s["wall_s"],
-            "f_vs_stored": None if ref is None else s["f"] / ref["f"] - 1}
-        store.put_extra("map_sources", sources)
-        print(f"[re={re_} n_arc={src_n_arc} source] f {s['f']:.5f}, {s['steps']} steps, "
-              f"{s['wall_s'] / 60:.0f} min", flush=True)
-    try:
-        return run_level(re_, n_arc, args.work, args.end_time, args.n_proc, init_from=src)
-    finally:
-        # the source is needed only until the target is mapped (setup.json)
-        if not args.keep_work and (target / "setup.json").exists():
-            house.tidy(src)
-
-
 # --- volunteer runs (validation/volunteer.py; decision 0044) -----------------
-# The tool calls these with a run directory *d*: the level's case in
-# d/case, a mapped level's source in d/source until it is mapped.
+# The tool calls prepare, run and collect as the stages (tools/driver.py),
+# with a run directory *d*: the level's case in d/case, a mapped level's
+# source in d/source until it is mapped.
 
 def _parse(level: str) -> tuple[int, int]:
     """(Re, n_arc) of a level name such as ``re3000_n24``."""
@@ -630,84 +293,14 @@ def check_level(level: str) -> None:
     _parse(level)
 
 
-def prepare(level: str, d: Path, mesh_only: bool = False) -> dict:
-    """Mesh *level*, and unless *mesh_only*, set up its case (and its
-    mapped start's source case).  Returns ``{"msh": path}``, the mesh as
-    written, which the tool hashes and deletes, and ``check``."""
-    re_, n_arc = _parse(level)
-    d.mkdir(parents=True, exist_ok=True)
-    if mesh_only:
-        msh = d / f"{level}.msh"
-        with Session(f"helix-{re_}-{n_arc}"):
-            assembly(n_arc).write_openfoam(str(msh))
-        return {"msh": msh, "check": None}
-    meta = setup_level(d / "case", re_, n_arc, END_TIME, keep_msh=True)
-    if n_arc in MAP_FROM:
-        setup_level(d / "source", re_, MAP_FROM[n_arc], END_TIME)
-    return {"msh": d / "case" / "mesh.msh", "check": meta["check"]}
-
-
-def run(level: str, d: Path, n_proc: int) -> None:
-    """Solve *level* in *d*, resumably: a mapped level's source first,
-    then the mapping (the source is deleted), then the level."""
-    re_, n_arc = _parse(level)
-    case, src = d / "case", d / "source"
-    meta = json.loads((case / "setup.json").read_text(encoding="utf-8"))
-    if n_arc in MAP_FROM and meta["init_from"] is None:
-        s = solve_level(src, re_, MAP_FROM[n_arc], END_TIME, n_proc)
-        ref = stored.Store(HERE / "results.json", "helical_pipe").level(
-            f"re{re_}_n{MAP_FROM[n_arc]}")
-        (d / "source.json").write_text(json.dumps({
-            "n_arc": MAP_FROM[n_arc], "steps": s["steps"], "converged": s["converged"],
-            "f": s["f"], "wall_s": s["wall_s"], "solve_s": _clock(src),
-            "f_vs_stored": None if ref is None else s["f"] / ref["f"] - 1}), encoding="utf-8", newline="\n")
-        _map_fields(case, src)
-        meta["init_from"] = f"n_arc {MAP_FROM[n_arc]}, mapped"
-        (case / "setup.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
-        # cleanup only, as in main(): under OneDrive, Windows may refuse to
-        # remove an emptied directory it has synced ([WinError 5]; task 0173)
-        house.tidy(src)
-    solve_level(case, re_, n_arc, END_TIME, n_proc)
-
-
-def _clock(case: Path) -> float | None:
-    """The solver time of *case*'s chunks: each chunk's last ``ClockTime``
-    (every chunk starts the solver again, so its clock from zero), over
-    ``log.simpleFoam.all`` (the finished chunks) and
-    ``log.simpleFoam.stopped`` (chunks stopped part-way: their last
-    ``ClockTime`` line).  None when neither log has one."""
-    chunks = []
-    for name in ("log.simpleFoam.all", "log.simpleFoam.stopped"):
-        path = case / name
-        if path.exists():
-            text = path.read_text(encoding="utf-8", errors="replace")
-            chunks += re.split(r"(?m)^(?=Exec\s*:)", text)
-    return stored.clock_s(*chunks)
-
-
 def solve_s(level: str, d: Path) -> float | None:
     """The run's solver time (task 0175): the level's chunks, plus a mapped
     start's, which ``source.json`` keeps (its directory is deleted)."""
     _parse(level)
-    own = _clock(d / "case")
-    src = d / "source.json"
+    own = foam_.clock(Path(d) / foam_.CASE)
+    src = Path(d) / "source.json"
     before = json.loads(src.read_text(encoding="utf-8")).get("solve_s") if src.exists() else None
     return None if own is None and before is None else (own or 0.0) + (before or 0.0)
-
-
-def collect(level: str, d: Path) -> dict:
-    """The finished level's values as :func:`run_level` returns them, and
-    the extras to merge (the mapped start's source).  Refuses a level
-    that is still running."""
-    re_, n_arc = _parse(level)
-    values = solve_level(d / "case", re_, n_arc, END_TIME, 1, solve=False)
-    if not values["converged"] and values["steps"] < END_TIME:
-        raise ValueError(f"{level} isn't finished (step {values['steps']}, not converged): "
-                         "run the job again; it resumes")
-    src = d / "source.json"
-    extra = ({"map_sources": {level: json.loads(src.read_text(encoding="utf-8"))}}
-             if src.exists() else {})
-    return {"values": values, "extra": extra}
 
 
 def recompute(values: dict) -> dict:

@@ -1,0 +1,40 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "helical_pipe",
+  "title": "Laminar flow in a helical pipe: the SIET coil, four turns, against Ito's correlation",
+  "units": "SI: m, m/s; pressure is kinematic, p/ρ",
+  "geometry": {"diameter": 0.01253, "helix_radius": 0.5, "pitch": 0.8, "turns": 4,
+               "inlet_length_diameters": 5,
+               "note": "the helix (R_c cos θ, R_c sin θ, pitch θ / 2π) for θ in [0, 2π turns], meshed as a SplinePipe through 32 points per turn, after a straight inlet of 5 d along the helix tangent at θ = 0"},
+  "fluid": {},
+  "boundaries": {
+    "fluid_inlet": {"type": "velocity", "profile": "parabolic", "value": 1.0,
+                    "note": "2 U_b (1 − (r/a)²) about the inlet's centre, along the helix tangent (an expression in OpenFOAM); value is U_b.  The viscosity is ν = U_b d / Re, with Re 1800, 2400 or 3000 by level"},
+    "fluid_outlet": {"type": "pressure", "value": 0},
+    "fluid_wall": {"type": "no-slip"}
+  },
+  "initial": {"velocity": "rest, or for a level with a mapped start the next-coarser level's converged field", "pressure": 0},
+  "time": {
+    "kind": "steady",
+    "stop": {"residuals": {"pressure": 1e-07, "velocity": 1e-08}, "max_iterations": 5000,
+             "chunk": 50,
+             "note": "simpleFoam in chunks of 50 iterations, keeping only the latest fields: an interrupted level resumes from its latest chunk"},
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "cells": {"kind": "volume", "columns": ["x", "y", "z", "volume", "p", "Ux", "Uy", "Uz"],
+              "at": "every cell, at the latest state"}
+  },
+  "quantities": {
+    "turn_mean_p": {"unit": "m²/s²", "formula": "per turn: the volume mean of p over the cells whose nearest helix point lies in that turn"},
+    "u_bulk_per_turn": {"unit": "m/s", "formula": "per turn: the volume mean of U along the helix tangent at each cell's nearest helix point"},
+    "f_per_pair": {"unit": "", "formula": "per pair of consecutive turns: (mean p − next mean p) d / (L_turn ½ u_b²), u_b the pair's mean bulk velocity"},
+    "f": {"unit": "", "formula": "f_per_pair of turns 2 → 3"},
+    "f_ito": {"unit": "", "formula": "Ito (1959), as De Amicis et al. (2014) eq. (2), at Re_bulk = Re u_b / U_b"}
+  },
+  "references": {
+    "ito": {"key": "ito_1959", "formula": "f_c / f_s = 21.5 De / (1.56 + log10 De)^5.73, De = Re √(a/R_c), f_s = 64/Re"},
+    "measured": {"key": "deamicis_2014", "file": "data/deamicis_2014_fig12.csv: the paper's Fig. 12, digitised (reported, not gated)"}
+  }
+}

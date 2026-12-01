@@ -283,6 +283,34 @@ Contributions from older tags are checked by today's fingerprint and
     `recheck` prints the same 6 lines, and the `sets` dictionary text is
     the same character for character.  The stored levels are rounded
     from RESULTS.md, so `REPRODUCE` is empty.
+- **helical_pipe** (11/14):
+  - split into `mesh.py`, `problem.json`, `openfoam.py` and
+    `quantities.py`; `run.py` went from 728 to 321 lines;
+  - the volunteer hooks are the stages now; the run directory keeps the
+    layout volunteers' runs have had (`case/`, `source/` until mapped,
+    `source.json`), and `solve_s`, `check_level` and `recompute` stay;
+  - a mapped start: the mesh stage writes the source level's mesh too
+    (`mesh/source.msh`), setup sets up `source/`, and the run stage
+    solves it, maps its field and deletes it, as the volunteer `run`
+    did.  Its record goes to `extra.json`, which the interface now
+    merges into `results.json`'s extras (`run_level`) and returns from
+    `collect`;
+  - the interface's `collect` refuses a level only when it isn't
+    finished: a level may say `finished` (here: converged, or at the
+    5000-step limit, as `re3000_n8` is); else `converged` decides as
+    before;
+  - `--end-time` is `problem.json`'s `max_iterations`;
+  - re1800_n8 (np 2), run before and after the port on v2406, gives the
+    same values key for key (`f_history` too; new keys `cores` and
+    `finished`); its mesh is byte-identical, so volunteers' mesh
+    fingerprints hold; `recheck` prints the same 9 lines.  Against the
+    stored level, f is within 1.3e-9 (`REPRODUCE` 1e-6);
+  - the mapped start, checked in scratch with `MAP_FROM = {12: 8}` and a
+    100-step limit on both drivers (the real n16 → n24 is hours here):
+    the same values and the same source f.  The source record now has
+    `solve_s` (as volunteers' had) and takes `f_vs_stored` from the
+    committed `results.json` (as volunteers' did; the old `main` used
+    the `--json` store, the same file by default).
 
 ## Questions for design
 

@@ -127,15 +127,35 @@ def values(d: Path) -> dict:
     return json.loads((Path(d) / "level.json").read_text(encoding="utf-8"))
 
 
+def extra(d: Path) -> dict:
+    """What the level adds to ``results.json``'s ``extra``: its
+    ``extra.json``, if its evaluate wrote one, else nothing."""
+    path = Path(d) / "extra.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def merge_extra(store, add: dict) -> None:
+    """*add* into *store*'s extras, a dict merged into the dict there by key
+    (as the volunteer tool merges a contribution's)."""
+    for key, val in add.items():
+        have = store.data["extra"].get(key)
+        store.put_extra(key, {**have, **val} if isinstance(have, dict) and isinstance(val, dict)
+                        else val)
+
+
 def run_level(drv: Driver, store, name: str, work: Path, keep_work: bool = False,
               n_proc: int = 1) -> dict:
     """Level *name* from *store* if stored at full precision, else every
     stage in ``work/name`` and stored (``results.run_level``: wall time,
-    and the directory deleted unless *keep_work*)."""
+    and the directory deleted unless *keep_work*), with its extras
+    (:func:`extra`)."""
     d = Path(work) / name
-    return stored.run_level(store, name, lambda: (run_stages(drv, name, d, n_proc=n_proc),
-                                                  values(d))[1],
-                            d, keep_work, cores=n_proc)
+
+    def go() -> dict:
+        run_stages(drv, name, d, n_proc=n_proc)
+        merge_extra(store, extra(d))
+        return values(d)
+    return stored.run_level(store, name, go, d, keep_work, cores=n_proc)
 
 
 # --- the volunteer hooks (decision 0060: wrappers over the stages) --------------------
@@ -161,9 +181,12 @@ def run(drv: Driver, name: str, d: Path, n_proc: int) -> None:
 
 def collect(drv: Driver, name: str, d: Path) -> dict:
     """The extract and evaluate stages: ``{"values", "extra"}``.  Refuses
-    a level that hasn't converged."""
+    a level that isn't finished: one that hasn't converged, unless its
+    values say it is ``finished`` (stopped at its step limit, say)."""
     run_stages(drv, name, d, only=("extract", "evaluate"))
     got = values(d)
-    if not got.get("converged", True):
-        raise ValueError(f"{name} didn't converge in {got.get('iterations')} iterations")
-    return {"values": {**got, "steps": got.get("iterations", got.get("steps"))}, "extra": {}}
+    if not got.get("finished", got.get("converged", True)):
+        raise ValueError(f"{name} didn't converge in "
+                         f"{got.get('iterations', got.get('steps'))} iterations")
+    return {"values": {**got, "steps": got.get("iterations", got.get("steps"))},
+            "extra": extra(d)}
