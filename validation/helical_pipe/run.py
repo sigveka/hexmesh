@@ -99,6 +99,7 @@ stored = _load("stored", ROOT / "validation/tools/results.py")          # task 0
 house = _load("housekeeping", ROOT / "validation/tools/housekeeping.py")  # task 0208
 st = _load("stages", ROOT / "validation/tools/stages.py")
 drv_ = _load("driver", ROOT / "validation/tools/driver.py")             # the interface (0213)
+march_ = _load("march", ROOT / "validation/tools/march.py")   # the chunked run (0213)
 mesh_ = _load("helical_pipe_mesh", HERE / "mesh.py")
 foam_ = _load("helical_pipe_openfoam", HERE / "openfoam.py")
 qty = _load("helical_pipe_quantities", HERE / "quantities.py")
@@ -141,7 +142,8 @@ FILES = {
 }
 #: a mapped start's source mesh and its record (mesh.py)
 OPTIONAL = {"setup": (mesh_.SOURCE_MSH, mesh_.SOURCE_JSON), "run": (mesh_.SOURCE_JSON,)}
-_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json")
+_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py",
+              ROOT / "validation/tools/march.py", HERE / "problem.json")
 _QTY = st.code(HERE / "quantities.py", HERE / "problem.json")
 SOURCES = {"mesh": st.code(HERE / "mesh.py", HERE / "quantities.py", HERE / "problem.json",
                            ROOT / "hexmesh"),
@@ -177,7 +179,7 @@ def run(lv) -> None:
         n_src = MAP_FROM[lv.args["n_arc"]]
         ref = stored.Store(HERE / "results.json", CASE).level(f"re{lv.args['re']}_n{n_src}")
         return None if ref is None else ref["f"]
-    foam_.run(lv.dir, PROBLEM, lv.n_proc, measure, stored_f, house.tidy)
+    foam_.run(lv.dir, PROBLEM, lv.n_proc, measure, stored_f, house.tidy, march_.march)
 
 
 def extract(lv) -> None:

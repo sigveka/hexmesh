@@ -208,30 +208,40 @@ def samples(d: Path, problem: dict, write_samples, out: Path) -> float:
     return float(t.name)
 
 
-def run(d: Path, problem: dict, n_proc: int, write_samples, measure, change, tidy) -> None:
-    """pimpleFoam in chunks until two successive states agree: *measure(probe,
-    time)* is the state from samples written to *probe*, *change(prev, cur)*
-    the relative changes.  ``run.json``: the march."""
+def run(d: Path, problem: dict, n_proc: int, write_samples, measure, change, tidy,
+        march) -> None:
+    """pimpleFoam in chunks (*march*, the shared loop:
+    ``validation/tools/march.py``) until two successive states agree:
+    *measure(probe, time)* is the state from samples written to *probe*,
+    *change(prev, cur)* the relative changes.  ``run.json``: the march."""
     d = Path(d)
     case = d / CASE
     stop = problem["time"]["stop"]
     chunk, max_time = stop["chunk"], stop["max_time"]
     probe = d / "probe"
-    states, changes, steady = [], [], False
-    end = min(chunk, max_time)
-    while True:
+
+    def one(rows: list) -> dict:
+        end = min(rows[-1]["end"] + chunk, max_time) if rows else min(chunk, max_time)
         set_end_time(case, end)
         of.run_solver(case, "pimpleFoam", n_proc=n_proc, log=f"log.pimpleFoam.{end:g}")
-        states.append(measure(probe, samples(d, problem, write_samples, probe)))
-        if len(states) > 1:
-            changes.append({"time": states[-1]["time"], **change(states[-2], states[-1])})
-            print(f"[{d.name}] t = {end:g}: {json.dumps(changes[-1])}", flush=True)
-            steady = all(v < stop["steady_change"] for k_, v in changes[-1].items()
-                         if k_ != "time")
-        if steady or end >= max_time:
-            break
-        prune(case, keep=2, tidy=tidy)
-        end = min(end + chunk, max_time)
+        state = measure(probe, samples(d, problem, write_samples, probe))
+        row = {"end": end, "state": state, "change": None, "steady": False}
+        if rows:
+            row["change"] = {"time": state["time"], **change(rows[-1]["state"], state)}
+            print(f"[{d.name}] t = {end:g}: {json.dumps(row['change'])}", flush=True)
+            row["steady"] = all(v < stop["steady_change"] for k_, v in row["change"].items()
+                                if k_ != "time")
+        return row
+
+    def after(rows: list, done: bool) -> None:
+        if not done:                     # the last chunk keeps every time it wrote
+            prune(case, keep=2, tidy=tidy)
+
+    rows = march(one, stop=lambda r: bool(r) and r[-1]["steady"],
+                 limit=lambda r: bool(r) and r[-1]["end"] >= max_time, after=after)
+    states = [r["state"] for r in rows]
+    changes = [r["change"] for r in rows[1:]]
+    steady, end = rows[-1]["steady"], rows[-1]["end"]
     tidy(probe)
     (d / "run.json").write_text(json.dumps({
         "steady": steady, "end_time": end,

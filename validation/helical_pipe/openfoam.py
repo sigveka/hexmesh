@@ -188,22 +188,22 @@ def _map_fields(case: Path, init_from: Path) -> None:
             case, "log.mapFields", mounts=[Path(init_from).resolve()])
 
 
-def solve(case: Path, problem: dict, n_proc: int, measure, tidy, say: str) -> dict:
-    """Solve the set-up *case* in chunks until converged or the step limit,
-    resuming from its latest time; *measure(case)* is f after a chunk.
-    Returns ``setup.json``'s record with ``steps``, ``converged`` and
-    ``f_history``."""
+def solve(case: Path, problem: dict, n_proc: int, measure, tidy, march, say: str) -> dict:
+    """Solve the set-up *case* in chunks (*march*, the shared loop:
+    ``validation/tools/march.py``) until converged or the step limit,
+    resuming from its latest time and ``f_history.json``; *measure(case)*
+    is f after a chunk.  Returns ``setup.json``'s record with ``steps``,
+    ``converged`` and ``f_history``."""
     t0 = time.monotonic()
     stop = problem["time"]["stop"]
     end_time = stop["max_iterations"]
     setup = case / "setup.json"
     meta = json.loads(setup.read_text(encoding="utf-8"))
     hist_path = case / "f_history.json"
-    hist = json.loads(hist_path.read_text(encoding="utf-8")) if hist_path.exists() else []
-    converged = bool(hist) and hist[-1]["converged"]
-    if hist:
+    if hist_path.exists() and json.loads(hist_path.read_text(encoding="utf-8")):
         print(f"[{say}] resuming at step {_latest_step(case)}", flush=True)
-    while not converged and _latest_step(case) < end_time:
+
+    def one(hist: list) -> dict:
         _set_end_time(case, min(_latest_step(case) + stop["chunk"], end_time))
         try:
             log = of.run_solver(case, "simpleFoam", n_proc=n_proc)
@@ -216,21 +216,27 @@ def solve(case: Path, problem: dict, n_proc: int, measure, tidy, say: str) -> di
             raise
         with open(case / "log.simpleFoam.all", "a", encoding="utf-8", newline="\n") as out:
             out.write(log)
-        converged = "solution converged in" in log
-        _purge(case, tidy)
-        hist.append({"step": _latest_step(case), "f": measure(case), "converged": converged})
-        hist_path.write_text(json.dumps(hist), encoding="utf-8", newline="\n")
+        return {"step": _latest_step(case), "f": measure(case),
+                "converged": "solution converged in" in log}
+
+    def after(hist: list, done: bool) -> None:
+        nonlocal t0
+        _purge(case, tidy)                 # the chunk's record is written: its old times go
         meta["wall_s"] += time.monotonic() - t0
         t0 = time.monotonic()
         setup.write_text(json.dumps(meta), encoding="utf-8", newline="\n")
         print(f"[{say}] step {hist[-1]['step']}: f {hist[-1]['f']:.6f}"
-              + (", converged" if converged else ""), flush=True)
+              + (", converged" if hist[-1]["converged"] else ""), flush=True)
+
+    hist = march(one, stop=lambda h: bool(h) and h[-1]["converged"],
+                 limit=lambda h: _latest_step(case) >= end_time, record=hist_path, after=after)
+    converged = bool(hist) and hist[-1]["converged"]
     meta["wall_s"] += time.monotonic() - t0
     setup.write_text(json.dumps(meta), encoding="utf-8", newline="\n")
     return {**meta, "steps": _latest_step(case), "converged": converged, "f_history": hist}
 
 
-def run(d: Path, problem: dict, n_proc: int, measure, stored_f, tidy) -> None:
+def run(d: Path, problem: dict, n_proc: int, measure, stored_f, tidy, march) -> None:
     """Solve the level in *d*, resumably: a mapped start's source first,
     then the mapping (the source is deleted), then the level.
     *stored_f()*: the stored source level's f, or None.  ``run.json``:
@@ -241,7 +247,7 @@ def run(d: Path, problem: dict, n_proc: int, measure, stored_f, tidy) -> None:
     meta = json.loads((case / "setup.json").read_text(encoding="utf-8"))
     if source.exists() and meta["init_from"] is None:
         n_src = json.loads(source.read_text(encoding="utf-8"))["n_arc"]
-        s = solve(src, problem, n_proc, measure, tidy, f"{d.name} source")
+        s = solve(src, problem, n_proc, measure, tidy, march, f"{d.name} source")
         ref = stored_f()
         f = s["f_history"][-1]["f"] if s["f_history"] else measure(src)
         (d / "source.json").write_text(json.dumps({
@@ -255,7 +261,7 @@ def run(d: Path, problem: dict, n_proc: int, measure, stored_f, tidy) -> None:
         # cleanup only: under OneDrive, Windows may refuse to remove an
         # emptied directory it has synced ([WinError 5]; task 0173)
         tidy(src)
-    r = solve(case, problem, n_proc, measure, tidy, d.name)
+    r = solve(case, problem, n_proc, measure, tidy, march, d.name)
     (d / "run.json").write_text(json.dumps({k: r[k] for k in (
         "steps", "converged", "init_from", "wall_s", "f_history")}, indent=1),
         encoding="utf-8", newline="\n")

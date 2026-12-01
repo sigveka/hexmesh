@@ -330,11 +330,12 @@ def _chunk_logs(case: Path) -> list[Path]:
     return sorted(case.glob(f"log.{SOLVER}.*[0-9]"), key=lambda p: int(p.name.rsplit(".", 1)[1]))
 
 
-def run(d: Path, problem: dict, n_proc: int, measure, remove) -> None:
-    """The solver in chunks from the set-up state, each chunk's quantities
-    measured by ``measure(probe_dir)`` (the extract stage's samples, then
-    the quantities, into ``d/probe``) until every judged one changes by
-    less than ``converged_change``; ``d/run.json`` records the march."""
+def run(d: Path, problem: dict, n_proc: int, measure, remove, march) -> None:
+    """The solver in chunks from the set-up state (*march*, the shared
+    loop: ``validation/tools/march.py``), each chunk's quantities measured
+    by ``measure(probe_dir)`` (the extract stage's samples, then the
+    quantities, into ``d/probe``) until every judged one changes by less
+    than ``converged_change``; ``d/run.json`` records the march."""
     d = Path(d)
     case = d / CASE
     stop = problem["time"]["stop"]
@@ -346,21 +347,25 @@ def run(d: Path, problem: dict, n_proc: int, measure, remove) -> None:
     for log in _chunk_logs(case):
         log.unlink()
     control = case / "system/controlDict"
-    prev, changes, end = None, [], 0
-    while end < stop["max_iterations"]:
-        end += stop["chunk"]
+
+    def chunk(rows: list) -> dict:
+        end = (rows[-1]["end"] if rows else 0) + stop["chunk"]
         control.write_text(re.sub(r"^endTime\s+\S+;", f"endTime         {end};",
                                   control.read_text(encoding="utf-8"), flags=re.M),
                            encoding="utf-8", newline="\n")
         of.run_solver(case, SOLVER, n_proc=n_proc, log=f"log.{SOLVER}.{end}", regions=regions)
         cur = measure(d / PROBE)
-        if prev is not None:
-            ch = max(abs(cur[q] - prev[q]) / abs(cur[q]) for q in stop["judged_on"])
-            changes.append((end, ch))
-            print(f"[{d.name}] iteration {end}: change {ch:.2e}", flush=True)
-            if ch < stop["converged_change"]:
-                break
-        prev = cur
+        row = {"end": end, "state": cur, "change": None}
+        if rows:
+            prev = rows[-1]["state"]
+            row["change"] = max(abs(cur[q] - prev[q]) / abs(cur[q]) for q in stop["judged_on"])
+            print(f"[{d.name}] iteration {end}: change {row['change']:.2e}", flush=True)
+        return row
+
+    rows = march(chunk, stop=lambda r: bool(r) and r[-1]["change"] is not None
+                 and r[-1]["change"] < stop["converged_change"],
+                 limit=lambda r: bool(r) and r[-1]["end"] >= stop["max_iterations"])
+    changes = [(r["end"], r["change"]) for r in rows if r["change"] is not None]
     remove(d / PROBE)
     (d / "run.json").write_text(json.dumps({
         "n_proc": n_proc, "changes": changes,

@@ -271,8 +271,9 @@ def samples(d: Path, problem: dict, write_samples, out: Path, times: list[float]
 
 
 def run(d: Path, problem: dict, timing: dict, n_proc: int, exact_u, write_samples, judge,
-        change, tidy) -> None:
-    """pimpleFoam one period at a time, stopping at each target phase, until
+        change, tidy, march) -> None:
+    """pimpleFoam one period at a time (*march*, the shared loop:
+    ``validation/tools/march.py``), stopping at each target phase, until
     periodic: *judge(probe)* is the period's rows from its samples in
     *probe*, *change(prev, cur)* their change.  ``run.json``: the march."""
     import time as clock
@@ -284,8 +285,11 @@ def run(d: Path, problem: dict, timing: dict, n_proc: int, exact_u, write_sample
     start = json.loads((d / "setup.json").read_text(encoding="utf-8"))["start"]
     xi = inlet_centres(case)
     probe = d / "probe"
-    periods, wall, steps, prev = [], 0.0, 0, None
-    for p in range(1, max_periods + 1):
+    wall, steps = 0.0, 0
+
+    def one(periods: list) -> dict:
+        nonlocal wall, steps
+        p = len(periods) + 1
         t0 = start + (p - 1) * period
         # from the restart time: the previous period's last sample
         write_inlet(case, xi, min(t0, current_time(case)), t0 + period, period,
@@ -299,17 +303,21 @@ def run(d: Path, problem: dict, timing: dict, n_proc: int, exact_u, write_sample
             times.append(t)
         samples(d, problem, write_samples, probe, times)
         rows = judge(probe)
-        prune(case, keep=t0 + targets[-1] * period, tidy=tidy)
-        rec = {"period": p, "wall_time": clock.time() - w0, "times": times}
-        if prev is not None:
-            rec["change"] = change(prev, rows)
+        rec = {"period": p, "wall_time": clock.time() - w0, "times": times, "rows": rows,
+               "keep": t0 + targets[-1] * period}
+        if periods:
+            rec["change"] = change(periods[-1]["rows"], rows)
             print(f"[{d.name}] period {p}: change {rec['change']:.2e}", flush=True)
         else:
             print(f"[{d.name}] period {p} done", flush=True)
-        periods.append(rec)
-        prev = rows
-        if rec.get("change", 1.0) < stop["periodic_change"]:
-            break
+        return rec
+
+    def after(periods: list, done: bool) -> None:
+        prune(case, keep=periods[-1]["keep"], tidy=tidy)
+
+    periods = march(one, stop=lambda r: bool(r) and r[-1].get("change", 1.0)
+                    < stop["periodic_change"],
+                    limit=lambda r: len(r) >= max_periods, after=after)
     tidy(probe)
     last = periods[-1]
     (d / "run.json").write_text(json.dumps({

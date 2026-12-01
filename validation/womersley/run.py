@@ -75,6 +75,7 @@ stored = _load("stored", ROOT / "validation/tools/results.py")          # result
 house = _load("housekeeping", ROOT / "validation/tools/housekeeping.py")  # clean-up (0208)
 st = _load("stages", ROOT / "validation/tools/stages.py")
 drv_ = _load("driver", ROOT / "validation/tools/driver.py")             # the interface (0213)
+march_ = _load("march", ROOT / "validation/tools/march.py")   # the chunked run (0213)
 mesh_ = _load("womersley_mesh", HERE / "mesh.py")
 foam_ = _load("womersley_openfoam", HERE / "openfoam.py")
 qty = _load("womersley_quantities", HERE / "quantities.py")
@@ -117,7 +118,8 @@ FILES = {
     "plot": (_SAMPLES, ("plots/centreline.png",)),
 }
 OPTIONAL: dict[str, tuple[str, ...]] = {}
-_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json")
+_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py",
+              ROOT / "validation/tools/march.py", HERE / "problem.json")
 _QTY = st.code(HERE / "quantities.py", HERE / "problem.json")
 SOURCES = {"mesh": st.code(HERE / "mesh.py", ROOT / "hexmesh"), "setup": (*_OF, *_QTY),
            "run": (*_OF, *_QTY), "extract": _OF, "evaluate": _QTY, "plot": _QTY}
@@ -149,7 +151,7 @@ def run(lv) -> None:
     def judge(probe, period_start):
         return qty.phase_values(probe, period_start, st.read_samples)
     foam_.run(lv.dir, PROBLEM, timing(lv.args), lv.n_proc, qty.exact_u, st.write_samples,
-              judge, qty.change, house.tidy)
+              judge, qty.change, house.tidy, march_.march)
 
 
 def extract(lv) -> None:

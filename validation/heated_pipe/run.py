@@ -76,6 +76,7 @@ stored = _load("stored", ROOT / "validation/tools/results.py")          # result
 house = _load("housekeeping", ROOT / "validation/tools/housekeeping.py")
 st = _load("stages", ROOT / "validation/tools/stages.py")
 drv_ = _load("driver", ROOT / "validation/tools/driver.py")             # the interface (0213)
+march_ = _load("march", ROOT / "validation/tools/march.py")   # the chunked run (0213)
 mesh_ = _load("heated_pipe_mesh", HERE / "mesh.py")
 foam_ = _load("heated_pipe_openfoam", HERE / "openfoam.py")
 qty = _load("heated_pipe_quantities", HERE / "quantities.py")
@@ -109,7 +110,8 @@ FILES = {
     "plot": (tuple(f"samples/{n}.csv" for n in qty.WALLS.values()), ("plots/walls.png",)),
 }
 OPTIONAL = {"evaluate": ("solver.json",)}
-_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json")
+_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py",
+              ROOT / "validation/tools/march.py", HERE / "problem.json")
 _QTY = st.code(HERE / "quantities.py", HERE / "problem.json")
 SOURCES = {"mesh": st.code(HERE / "mesh.py", ROOT / "hexmesh"), "setup": _OF,
            "run": (*_OF, *_QTY), "extract": _OF, "evaluate": _QTY, "plot": _QTY}
@@ -133,7 +135,7 @@ def run(lv) -> None:
     def measure(probe):
         foam_.samples(lv.dir, PROBLEM, st.write_samples, probe)
         return qty.results(probe, st.read_samples)
-    foam_.run(lv.dir, PROBLEM, lv.n_proc, measure, house.remove)
+    foam_.run(lv.dir, PROBLEM, lv.n_proc, measure, house.remove, march_.march)
 
 
 def extract(lv) -> None:

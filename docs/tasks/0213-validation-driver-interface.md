@@ -375,6 +375,34 @@ Contributions from older tags are checked by today's fingerprint and
     stopped both there (one core each, about 3 min per step): the k2
     chunk's end, its extract and evaluate, and the averaged fields
     weren't compared.
+- **The chunked run, once** (step 2; the user chose: a stand-in solver's
+  tests, and the cheapest level of each driver that runs in minutes):
+  - `validation/tools/march.py`: `march(chunk, stop=, limit=, record=,
+    after=)`.  It reads the record back (resume), runs a chunk, appends
+    its row, writes the record, then calls `after(rows, done)` to tidy:
+    the record is always written before anything is tidied (task 0208).
+    `stop` and `limit` are asked before the first chunk too, so a
+    finished march resumes into nothing;
+  - the six drivers' loops are on it: heated pipe, Womersley, stenosis,
+    pulsatile stenosis, helical pipe (its `f_history.json` is the
+    record), turbulent bend (`chunks.json`).  Each keeps its chunk and
+    its stop rule; the helper is injected by `run.py` (the bend's
+    `openfoam.py` loads it, as it loads its other tools) and enters the
+    run stage's sources;
+  - one order changed: the helical pipe purged old times before writing
+    its record; now after.  The values don't depend on it (f is read
+    from the latest time, which the purge keeps);
+  - the pulsatile stenosis and the bend, old loop against new on a
+    stand-in solver (scratch): the same `run.json` and the same
+    sequence of solver, sample, inlet and prune calls for the pulsatile
+    stenosis (periodic, at the period limit, one period); for the bend
+    the same record, `chunks.json` and tidied times when converging, at
+    the flow-through limit, by the Q4 window, and when stopped after
+    two chunks and resumed;
+  - real runs, old driver (bd5c534) against new, key for key: heated
+    pipe k1 (converged at 2000 iterations, 28 min), Womersley k1,
+    stenosis coarse and helical re1800_n8 give the same values; only
+    timing keys differ.
 
 ## Questions for design
 

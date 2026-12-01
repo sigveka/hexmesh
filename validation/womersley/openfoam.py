@@ -299,8 +299,9 @@ def samples(d: Path, problem: dict, write_samples, out: Path, times: list[Path])
 
 
 def run(d: Path, problem: dict, timing: dict, n_proc: int, exact_u, write_samples,
-        judge, change, tidy) -> None:
-    """pimpleFoam one period at a time until periodic: *judge(probe,
+        judge, change, tidy, march) -> None:
+    """pimpleFoam one period at a time (*march*, the shared loop:
+    ``validation/tools/march.py``) until periodic: *judge(probe,
     period_start)* is the period's phase values from its samples in
     *probe*, *change(prev, cur)* their change between periods.
     ``run.json``: the march."""
@@ -314,8 +315,11 @@ def run(d: Path, problem: dict, timing: dict, n_proc: int, exact_u, write_sample
     r_in = np.hypot(centres[:, 1], centres[:, 2])
     write = steps // stop["writes_per_period"]
     probe = d / "probe"
-    phases, changes, inlet_check = [], [], 0.0
-    for p in range(1, stop["max_periods"] + 1):
+    inlet_check = 0.0
+
+    def one(rows: list) -> dict:
+        nonlocal inlet_check
+        p = len(rows) + 1
         end = start + p * period
         write_inlet(case, centres, [start + i * dt for i in range(p * steps + 1)], exact_u)
         (case / "system/controlDict").write_text(
@@ -330,18 +334,24 @@ def run(d: Path, problem: dict, timing: dict, n_proc: int, exact_u, write_sample
             inlet_check = max(inlet_check, float(np.abs(
                 patch_vectors(t / "U", INLET)[:, 0] - exact_u(r_in, float(t.name))).max()))
         samples(d, problem, write_samples, probe, written)
-        phases.append(judge(probe, start + (p - 1) * period))
-        # keep this period for extract (and its last time for the restart)
-        for t in _period_dirs(case, start, period, p - 1, dt):
-            tidy(t)
-        if p >= 2:
-            dc = change(phases[-2], phases[-1])
-            changes.append([p, dc])
-            print(f"[{d.name}] period {p}: change {dc:.2e}", flush=True)
-            if dc < stop["periodic_change"]:
-                break
+        row = {"p": p, "phases": judge(probe, start + (p - 1) * period), "change": None}
+        if rows:
+            row["change"] = change(rows[-1]["phases"], row["phases"])
+            print(f"[{d.name}] period {p}: change {row['change']:.2e}", flush=True)
         else:
             print(f"[{d.name}] period {p} done", flush=True)
+        return row
+
+    def after(rows: list, done: bool) -> None:
+        # keep this period for extract (and its last time for the restart)
+        for t in _period_dirs(case, start, period, rows[-1]["p"] - 1, dt):
+            tidy(t)
+
+    rows = march(one, stop=lambda r: bool(r) and r[-1]["change"] is not None
+                 and r[-1]["change"] < stop["periodic_change"],
+                 limit=lambda r: len(r) >= stop["max_periods"], after=after)
+    p = rows[-1]["p"]
+    changes = [[r["p"], r["change"]] for r in rows[1:]]
     tidy(probe)
     (d / "run.json").write_text(json.dumps({
         "periods": p, "changes": changes, "inlet_applied_err": inlet_check,

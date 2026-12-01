@@ -89,6 +89,7 @@ stored = _load("stored", ROOT / "validation/tools/results.py")          # task 0
 house = _load("housekeeping", ROOT / "validation/tools/housekeeping.py")  # task 0208
 st = _load("stages", ROOT / "validation/tools/stages.py")
 drv_ = _load("driver", ROOT / "validation/tools/driver.py")             # the interface (0213)
+march_ = _load("march", ROOT / "validation/tools/march.py")   # the chunked run (0213)
 mesh_ = _load("stenosis_mesh", HERE / "mesh.py")
 foam_ = _load("stenosis_openfoam", HERE / "openfoam.py")
 qty = _load("stenosis_quantities", HERE / "quantities.py")
@@ -128,7 +129,8 @@ FILES = {
     "plot": (("level.json",), ("plots/centreline.png",)),
 }
 OPTIONAL = {"evaluate": (qty.REFERENCE,)}
-_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json",
+_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py",
+              ROOT / "validation/tools/march.py", HERE / "problem.json",
               ROOT / "validation/poiseuille/openfoam.py")
 _QTY = st.code(HERE / "quantities.py", HERE / "problem.json")
 SOURCES = {"mesh": st.code(HERE / "mesh.py", ROOT / "hexmesh"), "setup": _OF,
@@ -152,7 +154,8 @@ def setup(lv) -> None:
 def run(lv) -> None:
     def measure(probe, time):
         return qty.state(probe, time, st.read_samples)
-    foam_.run(lv.dir, PROBLEM, lv.n_proc, st.write_samples, measure, qty.change, house.tidy)
+    foam_.run(lv.dir, PROBLEM, lv.n_proc, st.write_samples, measure, qty.change, house.tidy,
+              march_.march)
 
 
 def extract(lv) -> None:

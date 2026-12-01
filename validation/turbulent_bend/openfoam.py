@@ -47,6 +47,7 @@ def _load(name: str, rel: str):
 
 stored = _load("stored", "validation/tools/results.py")            # clock_s, _finite (0093)
 house = _load("housekeeping", "validation/tools/housekeeping.py")  # clean-up that never stops a run (0208)
+march_ = _load("march", "validation/tools/march.py")               # the chunked run (0213)
 tp = _load("turbulent_pipe_openfoam", "validation/turbulent_pipe/openfoam.py")  # task 0049's set-up
 tpm = _load("turbulent_pipe_mesh", "validation/turbulent_pipe/mesh.py")         # mckeon, N_LAYERS
 qty = _load("turbulent_bend_quantities", "validation/turbulent_bend/quantities.py")
@@ -708,8 +709,9 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
     (``final``) and the time mean beside them (``time_mean``); without, the
     extract and evaluate stages take them.  *make_setup(d)* sets up the
     level's cases when ``d/setup.json`` is missing (the ``--transient``
-    studies; the stages' setup made them otherwise).  Returns the record,
-    also written to ``result.json``."""
+    studies; the stages' setup made them otherwise).  The chunks run in
+    the shared loop (``validation/tools/march.py``), ``chunks.json`` its
+    record.  Returns the record, also written to ``result.json``."""
     if (d / "result.json").exists():
         return json.loads((d / "result.json").read_text(encoding="utf-8"))
     d.mkdir(parents=True, exist_ok=True)
@@ -744,9 +746,9 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
     (case / "system" / "controlDict").write_text(
         H("dictionary", "controlDict", "system")
         + _pimple_control(chunk_steps, avg_start, _lda_points()[0], lts), encoding="utf-8", newline="\n")
-    chunks_path = d / "chunks.json"
-    chunks = json.loads(chunks_path.read_text(encoding="utf-8")) if chunks_path.exists() else []
-    while True:
+    now: dict = {}                       # the last judgement, and the last chunk's end
+
+    def settled(chunks: list) -> bool:
         h = histories(case, f) if (case / "postProcessing").exists() else None
         state = settledness(h, avg_start) if h is not None else {"max_change": None}
         conv = steadiness(h, window) if h is not None else {"converged": False}
@@ -755,9 +757,14 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
         else:                                            # Q4: the running means settle
             done = (state.get("window_s", 0) >= min_window_ft * FLOW_THROUGH
                     and state["max_change"] is not None and state["max_change"] < SETTLE)
-        end = float(of.latest_time(case).name)
-        if done or end >= limit - 1e-9 or sum(c["wall_s"] for c in chunks) >= max_hours * 3600:
-            break
+        now.update(state=state, done=done, end=float(of.latest_time(case).name))
+        return done
+
+    def spent(chunks: list) -> bool:
+        return (now["end"] >= limit - 1e-9
+                or sum(c["wall_s"] for c in chunks) >= max_hours * 3600)
+
+    def one(chunks: list) -> dict:
         c0 = time.monotonic()
         begin = of.latest_time(case).name
         log = of.run_solver(case, "pimpleFoam", n_proc=n_proc,     # named by its start: unique
@@ -771,16 +778,22 @@ def transient_run(d: Path, k: int, fam: str, n_proc: int, *, chunk_steps: int = 
                              f"{'/'.join(empty_series(case))} rows; see "
                              f"{case.name}/log.pimpleFoam.{begin}")
         conv = steadiness(h, window)
-        chunks.append({"end_s": float(last.name), "steps": steps,
-                       "wall_s": time.monotonic() - c0, "co_max": max(cos) if cos else None,
-                       "k_band": conv["k_band"], "w_band": conv["w_band"]})
-        chunks_path.write_text(json.dumps(chunks), encoding="utf-8", newline="\n")
+        now.update(last=last, k_now=h["k_bend"][-1])
+        return {"end_s": float(last.name), "steps": steps,
+                "wall_s": time.monotonic() - c0, "co_max": max(cos) if cos else None,
+                "k_band": conv["k_band"], "w_band": conv["w_band"]}
+
+    def after(chunks: list, done: bool) -> None:
+        last, c = now["last"], chunks[-1]
         for t in case.iterdir():         # each chunk's state, about 120 MB at k = 2; after the record
             if t != last and t.name != "0" and re.fullmatch(r"[\d.e+-]+", t.name):
                 house.tidy(t)
         print(f"[{d.name}] t {float(last.name):.4g} ({float(last.name) / FLOW_THROUGH:.2f} FT): "
-              f"{steps} steps, {chunks[-1]['wall_s'] / 60:.1f} min, K now {h['k_bend'][-1]:.4f}; "
-              f"last window: K band {conv['k_band']}, w band {conv['w_band']}", flush=True)
+              f"{c['steps']} steps, {c['wall_s'] / 60:.1f} min, K now {now['k_now']:.4f}; "
+              f"last window: K band {c['k_band']}, w band {c['w_band']}", flush=True)
+
+    chunks = march_.march(one, stop=settled, limit=spent, record=d / "chunks.json", after=after)
+    state, done, end = now["state"], now["done"], now["end"]
     h = histories(case, f)
     if h is None:
         raise SystemExit(f"[{d.name}] no {'/'.join(empty_series(case))} rows to judge the "

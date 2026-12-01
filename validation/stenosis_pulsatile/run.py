@@ -87,6 +87,7 @@ stored = _load("stored", ROOT / "validation/tools/results.py")          # task 0
 house = _load("housekeeping", ROOT / "validation/tools/housekeeping.py")  # task 0208
 st = _load("stages", ROOT / "validation/tools/stages.py")
 drv_ = _load("driver", ROOT / "validation/tools/driver.py")             # the interface (0213)
+march_ = _load("march", ROOT / "validation/tools/march.py")   # the chunked run (0213)
 mesh_ = _load("stenosis_pulsatile_mesh", HERE / "mesh.py")
 foam_ = _load("stenosis_pulsatile_openfoam", HERE / "openfoam.py")
 qty = _load("stenosis_pulsatile_quantities", HERE / "quantities.py")
@@ -124,7 +125,8 @@ FILES = {
     "plot": (_SAMPLES, ("plots/centreline.png",)),
 }
 OPTIONAL = {"evaluate": qty.REFERENCES}
-_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py", HERE / "problem.json",
+_OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py",
+              ROOT / "validation/tools/march.py", HERE / "problem.json",
               ROOT / "validation/womersley/openfoam.py", ROOT / "validation/stenosis/quantities.py",
               ROOT / "validation/stenosis/problem.json")
 _QTY = st.code(HERE / "quantities.py", HERE / "problem.json",
@@ -161,7 +163,7 @@ def run(lv) -> None:
     def judge(probe):
         return qty.rows(probe, st.read_samples)
     foam_.run(lv.dir, PROBLEM, timing(lv.args), lv.n_proc, qty.wom.exact_u, st.write_samples,
-              judge, qty.change, house.tidy)
+              judge, qty.change, house.tidy, march_.march)
 
 
 def extract(lv) -> None:

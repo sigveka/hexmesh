@@ -166,6 +166,7 @@ FILES = {
 OPTIONAL = {"evaluate": ("source.json",)}
 _QTY = st.code(HERE / "quantities.py", HERE / "problem.json", HERE / "reference" / "lda_fig3.json")
 _OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py",
+              ROOT / "validation/tools/march.py",
               ROOT / "validation/turbulent_pipe/openfoam.py", *_QTY)
 SOURCES = {"mesh": st.code(HERE / "mesh.py", HERE / "problem.json",
                            ROOT / "validation/turbulent_pipe/mesh.py", ROOT / "hexmesh"),
