@@ -138,8 +138,15 @@ sheet's content, the docs page and the terminal.
   square_bend have no numeric gate).  SVG, text as text (8–52 kB),
   the results' hash in its description (`svg_stale`, tested as the
   PNGs are).  The sheet shows it above `figure.png`.  Still to do: the
-  convergence plot with the extrapolated value and its GCI band
-  (`figure.png` stands for it meanwhile).
+  convergence plot, done in the shared `plots.convergence` instead of a
+  new picture: a converging quantity series (`values` or a stored
+  `rich`) gets its finest level ± its GCI as an error bar, each stored
+  GCI drawn once; with `exact` it also gets its extrapolated value's
+  |error| as a star at half the finest h (Poiseuille's Δp 0.049 %, u_max
+  0.009 %).  Error-norm series (mms, heated_rod) get no bar: a norm's
+  GCI is about the size of the norm and says nothing.  Six figures
+  changed (poiseuille, turbulent_pipe, square_bend, helical_pipe,
+  stenosis_pulsatile, mms/img/slope.png's hash only).
 - **Step 2, the time history** (`validation/turbulent_bend/history.svg`,
   `plots.history_chart`): K against time in flow-throughs for the gated
   time-accurate levels (k = 1, 2), the averaging window shaded, chunk

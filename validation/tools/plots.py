@@ -207,8 +207,16 @@ def convergence(ax, series: list[dict], *, ylabel: str, band: tuple | None = Non
     A series: ``label``, ``h`` (from ``_h``), ``err`` (signed or absolute, as a
     fraction), optional ``values`` (for Richardson, default ``err``) or
     ``rich`` (a stored result), and ``key`` / ``index`` for its style.
-    *band*: (tolerance as a fraction, label)."""
+    *band*: (tolerance as a fraction, label).
+
+    A converging series with a GCI gets an error bar on its finest point:
+    that level's |error| ± its GCI (task 0199), when it is a quantity's
+    (``values`` or ``rich``), not an error norm's.  With ``values`` and
+    ``exact`` (the values' exact answer) it also gets its extrapolated
+    value's |error|, a star at half the finest h ("h → 0")."""
     finest, ys, hs = None, [], set()
+    gci_label = extra_label = True
+    drawn: list = []                                 # each stored GCI once, bars side by side
     for i, s in enumerate(series):
         x = np.asarray(s["h"], float)
         y = 100 * np.abs(np.asarray(s["err"], float))
@@ -220,6 +228,29 @@ def convergence(ax, series: list[dict], *, ylabel: str, band: tuple | None = Non
                   linewidth=1.5, markerfacecolor=s.get("face", st["color"]),
                   markeredgecolor=st["color"], markeredgewidth=1.2, zorder=3 + s.get("z", 0),
                   label=f"{s['label']} ({_status(rich, len(x))})")
+        # a quantity's series only: an error norm's GCI (its exact value 0) is about the
+        # size of the error itself, and says nothing
+        if rich and rich.get("status") == "converging" and rich.get("gci_fine") is not None \
+                and (s.get("values") is not None or "rich" in s) \
+                and not any(rich is r for r in drawn):
+            drawn.append(rich)
+            vals = s.get("values")
+            scale = abs(vals[-1] / s["exact"]) if vals is not None and "exact" in s else 1.0
+            half = 100 * rich["gci_fine"] * scale
+            lo_ = max(y[-1] - half, y[-1] / 50)
+            ax.errorbar([x[-1] * 0.96 ** (len(drawn) - 1)], [y[-1]], yerr=[[y[-1] - lo_], [half]], color=st["color"],
+                        capsize=3, linewidth=1, zorder=2,
+                        label="finest level ± its GCI" if gci_label else None)
+            gci_label = False
+            ys += [y[-1] + half]
+            if vals is not None and "exact" in s and rich.get("extrapolated") is not None:
+                ye = 100 * abs(rich["extrapolated"] / s["exact"] - 1)
+                if ye > 0:
+                    ax.loglog([x[-1] / 2], [ye], marker="*", markersize=9, color=st["color"],
+                              linestyle="none", zorder=4,
+                              label="extrapolated (h → 0)" if extra_label else None)
+                    extra_label = False
+                    ys += [ye]
         if finest is None or x[-1] < finest[0] or (x[-1] == finest[0] and y[-1] > finest[1]):
             finest = (x[-1], y[-1])
     if slopes and finest is not None:
@@ -302,9 +333,9 @@ def poiseuille(data, out):
     fig, ax = _figure()
     convergence(ax[0, 0], [
         {"label": "Δp", "h": _h(lv), "err": _col(lv, "dp_err_q_signed"),
-         "values": _col(lv, "dp_n")},
+         "values": _col(lv, "dp_n"), "exact": 1.0},
         {"label": "u_max", "h": _h(lv), "err": _col(lv, "u_max_err_q_signed"),
-         "values": _col(lv, "u_max_n")}],
+         "values": _col(lv, "u_max_n"), "exact": 1.0}],
         ylabel="|error| against Poiseuille at the realised flow (%)",
         band=(0.01, "gate: fine level < 1 %"))
     gate = "Against Poiseuille on radius R at the flow each level carried.  Gates: " \
