@@ -188,12 +188,12 @@
    ],
    "gates": [
     {
-     "limit": "within 0.1 % of exact",
-     "quantity": "extrapolated $\\Delta p$ and $u_\\mathrm{max}$"
+     "limit": "within 0.1 %",
+     "quantity": "extrapolated $\\Delta p$ and $u_\\mathrm{max}$, against Poiseuille at the realised flow (decision 0063)"
     },
     {
      "limit": "< 1 %",
-     "quantity": "fine-level |error|"
+     "quantity": "fine-level |error|, at the realised flow"
     },
     {
      "limit": "decreases monotonically",
