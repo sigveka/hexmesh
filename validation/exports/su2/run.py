@@ -245,6 +245,9 @@ def mesh_record(k: int, out: Path) -> None:
     record = mesh_.mesh(out, k)
     for f in record["files"].values():
         (Path(out) / f).unlink(missing_ok=True)
+        parent = (Path(out) / f).parent
+        if parent != Path(out) and parent.is_dir() and not any(parent.iterdir()):
+            parent.rmdir()
 
 
 def compare_samples(d: Path, out: Path, problem: dict, write_samples) -> None:

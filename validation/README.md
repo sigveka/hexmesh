@@ -193,6 +193,45 @@ A transient or slowly converging case runs its `run` stage in chunks
 before it deletes old time directories, so a run that stops resumes
 after its last chunk.
 
+## Run a case in your own solver
+
+Two cases can be run in another solver and judged as ours are:
+`poiseuille` and `turbulent_bend` (the others follow).  Build the
+level's bundle locally; there is no download:
+
+```bash
+python3 -m validation bundle poiseuille --level coarse     # into bundles/ (git-ignored)
+```
+
+The bundle holds the mesh in five formats (gmsh MSH 2.2 and 4.1, UNV,
+SU2, CGNS where gmsh has it), the problem in physical terms
+(`problem.json`), the reference, example samples and a README with each
+boundary condition in four codes' terms.  It can be large (the bend's is
+305 MB): delete it when you are done.
+
+Run the problem, write the [samples](GLOSSARY.md#samples "The numbers a
+solver hands to the evaluation") the README names, one directory per
+level, then compare:
+
+```bash
+python3 -m validation compare poiseuille --level coarse run1/ --level medium run2/ --level fine run3/
+```
+
+Each level's values are shown beside ours.  The
+[gates](GLOSSARY.md#gate "A pass/fail limit on a result, written down
+before any run.") are judged on your levels alone, once you give every
+level they need; with fewer, the verdict is "incomplete" and says which
+are missing.  A `mesh.json` beside your samples (the bundle's, or your
+own mesh's) gives the refinement ratios.
+
+The gates compare your values with the reference at the flow your run
+carried, measured from your samples (decision 0063).  The same inlet
+condition carries different flows in different codes: in a
+vertex-based code the inlet's rim nodes belong to the no-slip wall.  So
+each run is judged on the problem it solved, and the realised flow and
+its Reynolds number are reported beside it; where the reference depends
+on Re (the bend), the realised Re must be within 1 % of the stated one.
+
 ## Adding a case
 
 A case is a folder `validation/<case>/`.  Its `run.py` is the *driver*:

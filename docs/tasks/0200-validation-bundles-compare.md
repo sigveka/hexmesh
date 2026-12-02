@@ -189,6 +189,12 @@ and get the same verdict.
 - **Step 9:** the bundle README's "What the gates judge", from
   `problem.json`'s `flow`: the realised flow, why (a vertex-based code's
   inlet rim nodes), and whether Re is gated.
+- **Step 5:** the validation README's "Run a case in your own
+  solver": the `bundle` command (built locally; delete it after, the
+  bend's is 305 MB), `compare` over a series, and what the gates judge.
+  The sheet (0199) names the command for the two cases that have a
+  bundle.  `su2/run.py`'s `mesh_record` also removes the empty folder
+  its mesh file leaves.
 
 ## Questions for design
 
