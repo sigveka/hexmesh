@@ -1073,8 +1073,7 @@ def history_chart(case: str, out: Path | None = None) -> Path | None:
     fig = Figure(figsize=(7.0, 3.4), dpi=100, facecolor="white")
     FigureCanvasAgg(fig)
     ax = fig.subplots()
-    tops = []
-    for i, (name, r) in enumerate(runs.items()):
+    for i, r in enumerate(runs.values()):
         ft = r["flow_through_s"]
         t = np.asarray(r["k_bend_series"]["t"]) / ft
         k = np.asarray(r["k_bend_series"]["k"])
@@ -1089,7 +1088,6 @@ def history_chart(case: str, out: Path | None = None) -> Path | None:
         for c in r["chunks"]:
             ax.plot([c["end_s"] / ft] * 2, [0, 0.02], color=st["color"], linewidth=1,
                     transform=ax.get_xaxis_transform())
-        tops.append(float(np.percentile(k, 99)))
     later = np.concatenate([np.asarray(r["k_bend_series"]["k"])[
         np.asarray(r["k_bend_series"]["t"]) > r["flow_through_s"] * 0.5] for r in runs.values()])
     lo, hi = float(later.min()), float(later.max())
