@@ -238,60 +238,34 @@ reads it); everything else is **development**.  Numbers are shared.
 
 ### Order
 
-**Current order (2026-11-03, design).**  It replaces the order notes of
-2026-10-25 to 2026-11-02; the tasks those named are done.  Work the
-first `ready` item whose prerequisites are done.  The tracks marked
-*alongside* may be picked up whenever the main track waits on the user
-or a long run.
+**Current order (2026-12-02, design).**  It replaces the order of
+2026-11-03, whose tasks are all done.  Work the first `ready` item in
+track 1 whose prerequisites are done.  Pick from track 3 when track 1
+waits on a long run or on the user.
 
-0. **Public readiness** (the repository is public; the user, 2026-11-07):
-   **0105 → 0106 → 0107 → 0078** (CI green on Windows; every user-facing
-   error coded, with hints; the light commands without gmsh; the README
-   front page).  Before other work.
-   Then, before the launch post (0110, 0108 and 0112 done):
-   **0113** (Python 3.11 floor; CI green) → **0114** (a PCF sample;
-   `--insulation`) → **0115** (release 0.5.0, last).  After the launch
-   (the user, 2026-11-08): **0103** (angled tees in networks) → **0104**
-   (junction non-orthogonality) → **0116** (the wye redesign measured;
-   decision 0043) → **0111** (equipment and study hints) → **0109** (MMS
-   wall slope); all done, with 0061 and 0062.  Next (2026-11-09):
-   **0118** (the oriented junction cube, Bošnjak et al.) and **0117**
-   (route B3, feasible) measured.  The user (2026-11-10): gmsh meshes
-   (decision 0046), so the cube goes behind `Tee`: **0122** → **0123**
-   (the report of what hexmesh changed) → **0124** (B3 opt-in for `Wye`,
-   held) and **0121** (the aorta, on today's `Wye`).
-   Volunteer runs (decision 0044): **0119** (the tool; the helical
-   pipe's card) → **0120** (Vattenfall stage (a)).
-1. **The H section** (decision 0036; 0082, 0083, 0084 and 0090 done):
-   - **0085 → 0086 → 0087**, strictly in sequence.  0085 (in progress)
-     builds the capped switch (decision 0036 amendment, 2026-11-04).
-     The default flips only in 0087 (version 0.4.0, a breaking change
-     for `nrad` on rectangular cores).
-   - **0072** (square-duct bend), ready: it runs on the H section.
-2. **Alongside, no blockers:**
-   - user agents (decision 0040): **0095 → 0097 → 0098** (schema,
-     describe and preview, advise and the CLI).  Then **0066** and the
-     network document (decision 0032 stage 2, accepted) and **0102**
-     (the manifest), then the plugin.
-     0094 and 0096 done;
-   - validation graphs: **0099** after 0098 (it edits the same
-     `results.json` files);
-   - rectangle cost (decision 0041): **0101** (shells around
-     rectangles; 0100 done).  C (unequal arcs on a circle) is held;
-   - general branches (decision 0031): **0060 → 0061 / 0062 → 0063**;
-     after 0060, **0103** (angled tees in networks) and **0104**
-     (junction non-orthogonality).
-     0060 carries a design note from 0081: the duct-tap front end leaves
-     `Tee`;
-   - network interchange: **0066**.  Its design note: the readers move
-     to `interchange.importers`;
-   - validation: **0049 → 0044 → 0050**; **0074 → 0075**; **0079**;
-   - second order: **0076**, with **0077**'s toolchain step in
-     parallel, then 0077's checks;
-   - **0078** (README generated sections), small, any time.
-3. **Low priority:** **0088** (`n_outer = 8`), not alongside another
-   task that edits `sections/oh.py`.  No fitting needs it yet.  Do it
-   before the next junction template that wants corners at 0°/90°.
+1. **Finish what's in progress:**
+   - **0199** (case sheets): step 4, the flow pictures; step 6, the
+     newcomer check;
+   - **0200** (bundles, `compare`): the SU2 series test (step 8), then
+     code_saturne if its image fits the disk (check `df -h .`, about
+     20 GB).  The tee's parts wait for track 2;
+   - then **0191** (the gallery in step with the cases) and **0197**
+     (stenosis volunteer cards).  Both use 0199's tools.
+2. **The tee chain** (the longest path to 1.0, mostly waiting on runs):
+   **0186** (level 2, capped at 100 h) → **0187** (diagnosis ladder) →
+   the tee in **0213** (14/14) and **0200** → **0168** (its volunteer
+   card).  **0188** (hints) finishes after 0187.
+3. **New validation cases before 1.0**, one at a time, the long runs
+   under CLAUDE.md's shared-machine and disk rules:
+   **0180** (KTH ducts) → **0079** (Taylor bubble) → **0120** →
+   **0202** (Vattenfall, stages (a) and (b)).  **0189** (Nek export
+   check, with its stop rule) can go in between.
+4. **Small, any time:** **0170** (validation setups in the docs),
+   **0179** (a card for every case), **0172** step 1.
+5. **Waiting on others:**
+   - **0161** waits for the user to confirm that `main` is protected;
+   - **0137** and the rest of **0172** wait for an Essens release.
+6. **After 1.0:** **0201** (the other cases on stages), **0133**.
 
 Runs that write more than ~1 GB follow CLAUDE.md's disk rule.  Long
 OpenFOAM runs follow its shared-machine rule (`pgrep -af pytest` first).
