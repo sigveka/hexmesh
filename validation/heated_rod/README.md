@@ -10,6 +10,8 @@
 | Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: $T(r) = T_w + \dfrac{S_u\,(R^2 - r^2)}{4\,D_T}$ |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 2 checked from the stored results: 2 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
+<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+
 **Conditions**
 
 | where | what |

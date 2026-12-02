@@ -10,6 +10,8 @@
 | Reference | [V2](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [El Khoury et al. (2013)](https://doi.org/10.1007/s10494-013-9482-8) (data: el_khoury_and_schlatter_etal_2013_data); [McKeon, Zagarola & Smits (2005)](https://doi.org/10.1017/S0022112005005501) (secondary) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 8 checked from the stored results: 8 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
+<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+
 **Conditions**
 
 | where | what |

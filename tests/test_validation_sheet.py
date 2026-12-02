@@ -124,3 +124,16 @@ def test_the_bend_has_a_current_history_chart():
     svg = ROOT / "validation/turbulent_bend" / plots.HISTORY_SVG
     assert plots.svg_stale(svg, "turbulent_bend") is None and svg.stat().st_size < 150_000
     assert plots.history_chart("stenosis") is None              # no history stored
+
+
+_kspec = importlib.util.spec_from_file_location("sketch", ROOT / "validation/tools/sketch.py")
+sketch = importlib.util.module_from_spec(_kspec)
+_kspec.loader.exec_module(sketch)
+
+
+@pytest.mark.parametrize("case", sketch.cases())
+def test_the_geometry_sketch_is_current_and_small(case):
+    """Drawn from the case's ``mesh.py`` (``python3 -m validation.tools.sketch
+    <case>``); a changed mesh.py shows as stale."""
+    assert sketch.stale(case) is None
+    assert (sheet.where.path(case, ROOT) / sketch.SKETCH).stat().st_size < 60_000

@@ -109,6 +109,7 @@ def content(case: str) -> dict:
         "chart": "gates.svg" if (here / "gates.svg").exists() else None,
         "history": "history.svg" if (here / "history.svg").exists() else None,
         "mesh": _mesh_picture(here),
+        "sketch": "img/sketch.svg" if (here / "img/sketch.svg").exists() else None,
         "results": "RESULTS.md" if (here / "RESULTS.md").exists() else None,
         # a bundle and compare need a driver that gives the reference (task 0200)
         "bundle": (here / "problem.json").exists() and (here / "run.py").exists()
@@ -178,6 +179,8 @@ def markdown(c: dict, gl: dict | None = None) -> str:
                       f"results: {c['passed']} pass, {c['missed']} "
                       + t("miss" if c["missed"] == 1 else "misses", "Miss")])
     lines += ["| | |", "|---|---|"] + [f"| {a} | {_cell(b)} |" for a, b in facts] + [""]
+    if c["sketch"]:
+        lines += [f'<img src="{c["sketch"]}" width="100%" alt="The geometry, dimensioned">', ""]
     if c["conditions"]:
         lines += ["**Conditions**", "", "| where | what |", "|---|---|"]
         lines += [f"| {_cell(x['where'])} | {_cell(x['what'])} |" for x in c["conditions"]]

@@ -10,6 +10,8 @@
 | Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: $u = 2\bar{U}\left(1 - r^2/R^2\right)$, $\Delta p = 32\,\mu \bar{U} L / D^2$ |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 7 checked from the stored results: 7 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
+<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+
 **Conditions**
 
 | where | what |

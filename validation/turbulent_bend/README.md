@@ -10,6 +10,8 @@
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Straka, Koglin & Eichler (2020)](https://doi.org/10.1515/teme-2019-0120) (LDA, PTB Berlin; the profiles as [Ekat et al. (2023)](https://doi.org/10.51560/ofj.v3.36) Fig. 3 gives them); [Ekat et al. (2023)](https://doi.org/10.51560/ofj.v3.36) (secondary) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 16 checked from the stored results: 16 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
+<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+
 **Conditions**
 
 | where | what |

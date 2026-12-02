@@ -10,6 +10,8 @@
 | Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: Fourier series for fully developed flow in a rectangle; $f\,\mathrm{Re}$ checked against Shah & London (1978) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 36 checked from the stored results: 36 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
+<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+
 **Conditions**
 
 | where | what |

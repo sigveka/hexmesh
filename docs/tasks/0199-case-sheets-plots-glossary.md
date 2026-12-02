@@ -153,6 +153,17 @@ sheet's content, the docs page and the terminal.
   ends ticked, the time mean dashed, the stop rule and time in the
   legend; the start-up transient clipped.  The tee's follow once 0186
   stores its histories.
+- **Step 3, the dimensioned sketch** (`validation/<case>/img/sketch.svg`,
+  `validation/tools/sketch.py`): drawn from the case's `assembly()`,
+  each fitting's `path()` stations projected on the network's plane
+  (the inlet across the page, or from above when the network is taller
+  than wide), every layer's outline as its two walls, dimensioned with
+  each straight's length, a bend's R and angle, a reducer's length and
+  narrowest diameter, the section left of the inlet (a rectangle by its
+  sides, its lengths in D_h = 4A/P).  11 cases, 5–12 kB; the hash of
+  `mesh.py` in the description, tested for staleness.  Not drawn: mms
+  (every fitting) and the helical pipe (a coil doesn't project on a
+  plane; its README shows it).  The sheet shows it after the facts.
 - **A bug found on the way** (task 0200's `compare`, fixed in 6722742):
   recheck rows say "fail", and `compare` looked for "miss", so a
   failing series read pass.

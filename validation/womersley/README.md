@@ -10,6 +10,8 @@
 | Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: Womersley profile and pressure gradient, the inlet of Varghese, Frankel & Fischer (2007) eq. 2.1 ($\alpha = 7.5$, $A = 0.667$, $\mathrm{Re} = 600$); inlet waveform and phases $t/T = 0.09 + k/6$ (secondary) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 8 checked from the stored results: 8 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
+<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+
 **Conditions**
 
 | where | what |
