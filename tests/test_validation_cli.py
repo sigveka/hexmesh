@@ -456,3 +456,24 @@ def test_sheet_of_an_export_check_says_it_has_none(run):
 def test_show_reads_the_sheet(run):
     code, out, _ = run("show", "stenosis")
     assert code == 0 and "**The question.**" in out and "| 10.970 D, -0.49%" in out
+
+
+def test_compare_a_series_that_misses_a_gate_fails(run, tmp_path):
+    """The fine level's Δp 2 % high: its |error| misses < 1 %, and the
+    verdict is fail, with exit code 1."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tvs", ROOT / "tests/test_validation_stages.py")
+    tvs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tvs)
+    data = json.loads((ROOT / "validation/poiseuille/results.json").read_text(encoding="utf-8"))
+    argv = ["compare", "poiseuille", "--dir", tmp_path / "c", "--json"]
+    for lv in data["levels"]:
+        lv = {**lv, "dp": lv["dp"] * (1.02 if lv["name"] == "fine" else 1)}
+        tvs._hand_written(tmp_path / "in" / lv["name"], lv)
+        argv += ["--level", lv["name"], tmp_path / "in" / lv["name"]]
+    code, out, _ = run(*argv)
+    got = json.loads(out)["result"]
+    assert code == 1 and got["verdict"] == "fail"
+    failed = {g[0] for g in got["gates"] if g[2] == "fail"}
+    assert {"dp, fine |error|", "dp, extrapolated"} <= failed
+    assert not any(n.startswith("u_max") for n in failed)

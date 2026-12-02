@@ -970,7 +970,7 @@ def cmd_compare(args) -> tuple[bool, dict, out.Doc]:
         rows = drv.recheck(data)
         gates = [[r["quantity"], str(r["value"] or r["status"]), r["verdict"] or "reported"]
                  for r in rows]
-        verdict = "fail" if any(g[2] == "miss" for g in gates) else "pass"
+        verdict = "fail" if any(g[2] == "fail" for g in gates) else "pass"
     doc.h("The gates, on your levels", 3)
     doc.table(["quantity", "value", "verdict"], gates)
     doc.p({"pass": "**Verdict: pass.**", "fail": "**Verdict: fail.**",
