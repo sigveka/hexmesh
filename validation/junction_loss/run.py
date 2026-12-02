@@ -1340,7 +1340,9 @@ def write_slice(case: Path, out: Path) -> Path:
     at the last time, as VTK at *out*: 0199's flow picture (decision 0060)."""
     (case / "system/slice").write_text(H("dictionary", "slice", "system") + SLICE,
                                        encoding="utf-8", newline="\n")
-    of.foam("postProcess -latestTime -dict system/slice", case, "log.slice")
+    # -fields: postProcess loads no field by itself, and the slice would be geometry only
+    of.foam("postProcess -latestTime -fields '(U p pMean)' -dict system/slice", case,
+            "log.slice")
     got = sorted((case / "postProcessing/slice").glob("*/midplane.vtp"))
     if not got:
         raise SystemExit(f"{case}: no slice written; see log.slice")

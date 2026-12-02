@@ -762,6 +762,19 @@ All v1912, gmsh 4.12.1, 2026-10-25.
     image when the found runner's version isn't the card's.  An
     explicit `--runner` or `HEXMESH_OPENFOAM` is never replaced.
 
+### `postProcess -dict` loads no field unless told (v2406, 2026-12-03, task 0199)
+
+`postProcess -time 0 -dict system/slice`, with a `surfaces` function
+object sampling `(U p)` on a `cuttingPlane`, logs `Cannot find
+registered field matching 2(U p)` as a warning, exits 0 and writes a
+slice with points and polygons only.  With `-fields '(U p)'` the slice
+carries both as cell data.  Evidence: the cavity tutorial in
+`opencfd/openfoam-default:2406`, the `.vtp`'s DataArrays without and
+with the option.  The tee's `write_slice` had no `-fields` until this
+date; a slice it wrote before has no flow in it.  The writer's VTK is
+XML PolyData, inline base64 with UInt64 headers, uncompressed
+(`validation/tools/slices.py` reads it and keeps a zlib copy).
+
 ## Gaps in hexmesh's OpenFOAM support
 
 - **`hexmesh/io/writers/openfoam.py` (`write_openfoam_case`)** — noted

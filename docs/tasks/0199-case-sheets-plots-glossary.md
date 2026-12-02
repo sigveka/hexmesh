@@ -164,6 +164,28 @@ sheet's content, the docs page and the terminal.
   `mesh.py` in the description, tested for staleness.  Not drawn: mms
   (every fitting) and the helical pipe (a coil doesn't project on a
   plane; its README shows it).  The sheet shows it after the facts.
+- **Step 4, refined: matplotlib, not a 3-D renderer.**  Every picture
+  is a plane slice, a 2-D plot: `validation/tools/slices.py` reads the
+  VTK PolyData OpenFOAM's `cuttingPlane` writes, keeps a zlib float32
+  copy in `slices/<level>.vtp` when at most 2 MB (else deletes it), and
+  draws |U|/U_b per cell polygon into `img/flow_<level>.png`.  No
+  container or hexmesh dependency is needed; pyvista/ParaView stay
+  unused.  Tests: `tests/test_validation_slices.py` (OpenFOAM's
+  uncompressed UInt64 form, the round trip, the 2 MB rule).
+- **Step 4, found: the tee's slice had no flow in it.**  `postProcess
+  -dict` loads no field without `-fields`; `write_slice` now passes
+  `-fields '(U p pMean)'` (docs/integrations/openfoam.md).  The 0.2 MB
+  level-1 slice of 2026-11-29 was geometry only.
+- **Step 4, the pictures: state on 2026-12-03.**
+  | case | slice from | state |
+  |---|---|---|
+  | junction_loss (the tee) | the k2 time-accurate run (div_a q 0.6, `--keep-work`), running | waits for that run; re-cut with fields from its kept last time |
+  | turbulent_bend | `fixed_k1` steady (2 min) | waits: needs a slice writer and a free machine |
+  | stenosis | k2 (13 min) | waits: as above |
+  | square_bend | matched k1 or k2 (small) | waits: as above |
+  | helical_pipe | n8 at one Re (100k cells) | waits: as above |
+  No CFD is started while the tee run holds 4 of 8 cores on a clock
+  budget.
 - **A bug found on the way** (task 0200's `compare`, fixed in 6722742):
   recheck rows say "fail", and `compare` looked for "miss", so a
   failing series read pass.
