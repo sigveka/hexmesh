@@ -1,5 +1,39 @@
 # Smooth cosine constriction, Re = 500
 
+<!-- sheet:start -->
+
+> **The question.** Does steady laminar flow through a smooth 75 % constriction, meshed by hexmesh, reproduce a published high-accuracy simulation of the jet and the recirculation behind it?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; reattachment 10.97 D vs the database's 11.03 D (−0.5 %) |
+| Reference | [V2](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): DNS, Part 1: centreline velocity and reattachment (Purdue CFD Lab database) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 3 checked from the stored results: 3 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | The developed laminar profile, 3 D upstream of the constriction, Re = 500. |
+| wall | No slip; the pipe narrows to half its radius over 2 D (a cosine shape). |
+| outlet | Pressure 0, 16 D downstream. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| reattachment, u(0.48 D) = 0 (k4) | within 5% of the database's | 10.970 D, -0.49% | pass |
+| reattachment, τ_w = 0 (k4) | within 5% of the database's | 11.402 D, +3.42% | pass |
+| centreline, x/D = −2 … 15 | within 2% of the DNS peak | 0.93% at 3 D (3 of 18 stations extrapolated) | pass |
+
+<img src="figure.png" width="100%" alt="Smooth cosine constriction, Re = 500: the results graph">
+
+<img src="img/k2.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Steady laminar flow through a 75 %-area axisymmetric constriction, meshed
 by hexmesh with a profiled `Reducer`, compared with the DNS of Varghese,
 Frankel & Fischer (2007), Part 1 (decision 0012, task 0032).

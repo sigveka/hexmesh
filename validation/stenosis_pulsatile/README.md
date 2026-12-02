@@ -1,5 +1,39 @@
 # Pulsatile flow through the cosine constriction (Varghese et al., Part 2)
 
+<!-- sheet:start -->
+
+> **The question.** Does pulsating laminar flow through the same smooth 75 % constriction reproduce a published simulation of the flow at twelve moments in the cycle?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; throat peak at peak flow −1.3 % from the DNS; the five flow features of its §3.1 as in the DNS |
+| Reference | [V2](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): DNS, Part 2: axial velocity profiles at six phases, x/D -2 ... 15 (Purdue CFD Lab database, Axi_puls) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 2 checked from the stored results: 2 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | The exact Womersley profile, pulsating (Womersley number 7.5; the oscillating part 0.667 times the steady part). |
+| wall | No slip; the cosine constriction of the steady case. |
+| outlet | Pressure 0. |
+| fluid | Run period after period until each period repeats the one before. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| throat peak, k3 | within 5% of the DNS and above 3.65 u_c | 4.566, -1.3% | pass |
+| flow features of §3.1 | present, as in the DNS | 5 of 5 present | pass |
+
+<img src="figure.png" width="100%" alt="Pulsatile flow through the cosine constriction (Varghese et al., Part 2): the results graph">
+
+<img src="img/coarse.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Pulsatile laminar flow through a 75 % smooth cosine stenosis, against
 the DNS of Varghese, Frankel & Fischer (2007), Part 2
 ([`varghese_and_frankel_etal_2007b`]; Purdue CFD Lab database)

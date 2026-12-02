@@ -1,5 +1,43 @@
 # Laminar flow in a helical pipe (the SIET coil)
 
+<!-- sheet:start -->
+
+> **The question.** Does laminar flow through a helically coiled tube, meshed by hexmesh along the helix, give the friction factor of the coil's validated correlation?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; f within 0.6 % of Ito at n_arc 24 (Re 1800 to 3000), converging at order 1.8 to 1.9; GCI at most 1.4 % |
+| Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [De Amicis et al. (2014)](https://doi.org/10.1016/j.pnucene.2014.05.019) (the SIET coil; Ito (1959) as their eq. 2; Fig. 12 digitised in data/) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 7 checked from the stored results: 7 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | The developed laminar profile, at Re 1800, 2400 or 3000 by level, after a straight 5 d lead-in. |
+| wall | No slip; a 12.53 mm tube coiled on a 0.5 m radius, 0.8 m pitch, four turns. |
+| outlet | Pressure 0. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| spline vs helix, 32 points per turn | within 0.1% of d | 3.41e-04 d | pass |
+| Re 1800: f (n_arc 12, 16, 24) | converging | GCI 0.55% | pass |
+| Re 1800: f (n_arc 24) | within 5% of Ito | -0.27% | pass |
+| Re 2400: f (n_arc 12, 16, 24) | converging | GCI 0.95% | pass |
+| Re 2400: f (n_arc 24) | within 5% of Ito | +0.26% | pass |
+| Re 3000: f (n_arc 12, 16, 24) | converging | GCI 1.44% | pass |
+| Re 3000: f (n_arc 24) | within 5% of Ito | +0.53% | pass |
+
+<img src="figure.png" width="100%" alt="Laminar flow in a helical pipe (the SIET coil): the results graph">
+
+<img src="img/n12.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Steady laminar flow through a helically coiled tube, meshed as a
 `SplinePipe` through points on the exact helix.  It is checked against
 Ito's laminar correlation, which De Amicis et al. (2014) validated on

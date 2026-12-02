@@ -1,5 +1,40 @@
 # Equal-diameter 90° tee: loss coefficients (k-ω SST)
 
+<!-- sheet:start -->
+
+> **The question.** Do the loss coefficients of an equal 90° tee meshed by hexmesh, with the k-ω SST model, match measured values for the flow dividing into the run and the branch?
+
+| | |
+|---|---|
+| Verdict | **missed**: missed a gate; ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), grid-converged at 0.596 (GCI 0.012): the gap is the model and set-up |
+| Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Štigler, Klas & Šperka (2014)](https://doi.org/10.1051/epjconf/20146702110) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 5 checked from the stored results: 4 pass, 1 [miss](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet (port a) | The total flow at a uniform 1 m/s, Re 10⁵, 5 % turbulence intensity. |
+| run outlet (b) | Pressure 0. |
+| branch outlet (c) | A fixed flow rate, the fraction q of the total (0.6 in the run so far). |
+| wall | No slip, with wall functions; each port a straight pipe 25 D long. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| Div a xi_PG q 0.6 (k = 3) | within 0.030 of 0.500 | 0.605 | **miss** |
+| Div a xi_MGb q 0.6 (k = 3) | within 0.025 of 0.437 | 0.459 | pass |
+| fixed wall k = 1: precursor f against McKeon | within 5% | +1.91% | pass |
+| Div a q 0.6 xi_PG (k = 1, 2, 3) | converging | — | pass |
+| Div a q 0.6 xi_MGb (k = 1, 2, 3) | converging | — | pass |
+
+<img src="figure.png" width="100%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST: the results graph">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 The geometry coefficients of an equal 90° tee against the measurements of
 Štigler, Klas & Šperka (2014) (decision 0042 criterion 4, decision 0012,
 V3; task 0162).

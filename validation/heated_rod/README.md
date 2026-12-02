@@ -1,5 +1,38 @@
 # Heated rod validation
 
+<!-- sheet:start -->
+
+> **The question.** Does a solid rod meshed by hexmesh, heated uniformly inside and held cold at its surface, give the exact temperature profile?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; centre ΔT extrapolated within 0.01 % (uniform and graded cells) |
+| Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: $T(r) = T_w + \dfrac{S_u\,(R^2 - r^2)}{4\,D_T}$ |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 2 checked from the stored results: 2 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| rod surface | Held at a fixed temperature (0 K excess). |
+| rod ends | No heat flows through them: the problem is the same at every cross-section. |
+| rod | Uniform heat generation; the exact centre excess is 1 K. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| ΔT₀ (uniform, k = 4, 8, 16) | extrapolated ΔT₀ within 0.1 % of exact | -0.007% | pass |
+| ΔT₀ (graded, k = 4, 8, 16) | extrapolated ΔT₀ within 0.1 % of exact | -0.010% | pass |
+
+<img src="figure.png" width="100%" alt="Solid rod with uniform heat generation: the results graph">
+
+<img src="img/uniform-1.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Steady conduction in a solid rod with uniform heat generation, against the
 exact solution (decision 0012, task 0033).  Same Poisson equation as
 Poiseuille flow, but with no pressure–velocity coupling or convection, so

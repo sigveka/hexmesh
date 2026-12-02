@@ -1,5 +1,44 @@
 # Laminar Hagen–Poiseuille validation
 
+<!-- sheet:start -->
+
+> **The question.** Does laminar flow in a straight pipe meshed by hexmesh give the exact Hagen–Poiseuille pressure drop and velocity profile?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; Δp and u_max extrapolated within 0.05 % of Poiseuille at the realised flow (+0.049 %, −0.009 %) |
+| Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: $u = 2\bar{U}\left(1 - r^2/R^2\right)$, $\Delta p = 32\,\mu \bar{U} L / D^2$ |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 7 checked from the stored results: 7 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | A uniform velocity of 5 mm/s across the pipe (D = 20 mm, Re = 100); the flow develops over the first part of the 30 D pipe. |
+| wall | No slip. |
+| outlet | Pressure 0. |
+| fluid | Kinematic viscosity 1.0 × 10⁻⁶ m²/s, steady flow. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| dp, extrapolated | within 0.1 % of exact at the realised flow | +0.049% | pass |
+| dp, fine \|error\| | < 1 % | 0.176% | pass |
+| dp, error over levels | decreases monotonically | 1.607%, 0.494%, 0.176% | pass |
+| u_max, extrapolated | within 0.1 % of exact at the realised flow | -0.009% | pass |
+| u_max, fine \|error\| | < 1 % | 0.001% | pass |
+| u_max, error over levels | decreases monotonically | 0.206%, 0.031%, 0.001% | pass |
+| u_max, observed order | ≥ 1.5 | 2.43 | pass |
+
+<img src="figure.png" width="100%" alt="Laminar Hagen–Poiseuille pipe: the results graph">
+
+<img src="img/coarse.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle poiseuille`.
+
+<!-- sheet:end -->
+
 Steady laminar flow in a straight pipe meshed by hexmesh, compared with the
 exact solution at three refinement levels (decision 0012, task 0020).
 

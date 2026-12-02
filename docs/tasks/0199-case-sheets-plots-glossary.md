@@ -118,6 +118,23 @@ sheet's content, the docs page and the terminal.
   14 cases have them.  Checked against `problem.json` and the drivers
   (the turbulent pipe's Re 19 000 to 10⁵; no case is V4 yet, so the
   glossary's V4 row says so).
+- **Step 3, the sheet** (`validation/tools/sheet.py`, `python3 -m
+  validation sheet <case> [--write]`): between `<!-- sheet:start -->`
+  and `<!-- sheet:end -->` under each README's title.  `content(case)`
+  is the one source: `case.json`, the driver's `recheck` (each gate's
+  value and verdict), `figure.png`, the gallery's mesh picture
+  (`img/<label>.png` beside its `_section`).  BibTeX keys in a
+  reference read as "Štigler, Klas & Šperka (2014)" linked to the DOI.
+  `show` takes the question, the conditions and the gate values from it.
+  A bundle line only for a case with `problem.json` and a driver
+  `reference` (Poiseuille, the bend).  Not yet: the dimensioned
+  geometry sketch, and step 2's standard plots (the sheet shows each
+  case's existing `figure.png` meanwhile).
+- **Step 5, the scorecard** (in `validation/README.md`, between
+  markers): every case and export check, its verdict, gates met, and its
+  tightest gate as a bar of the share of the band used (`used()` reads
+  "within X %", "within A of B", "≤ X", "≥ X", "≈ C (± T)"; other gates
+  have no bar).  The tee's ξ_PG reads 3.5× its band.
 
 ## Questions for design
 

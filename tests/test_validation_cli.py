@@ -437,3 +437,22 @@ def test_bundle_samples_compare_as_ours(run, tmp_path):
     code, out, _ = run("compare", "poiseuille", tmp_path / "poiseuille-coarse",
                        "--level", "coarse", "--dir", tmp_path / "c")
     assert code == 0 and "**The same values as ours.**" in out
+
+
+# --- sheet: a case's sheet (task 0199) -----------------------------------------------
+
+def test_sheet_gives_the_question_conditions_and_gates(run):
+    code, out, err = run("sheet", "stenosis")
+    assert code == 0, err
+    assert "**The question.** Does steady laminar flow" in out
+    assert "| inlet " in out and "reattachment, u(0.48 D) = 0 (k4)" in out
+
+
+def test_sheet_of_an_export_check_says_it_has_none(run):
+    code, _, err = run("sheet", "su2_poiseuille")
+    assert code == 1 and "has no sheet (an export check)" in err
+
+
+def test_show_reads_the_sheet(run):
+    code, out, _ = run("show", "stenosis")
+    assert code == 0 and "**The question.**" in out and "| 10.970 D, -0.49%" in out

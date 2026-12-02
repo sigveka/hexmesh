@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+**Validation: a sheet for every case, a glossary and a scorecard**
+(task 0199).  Each case's README opens with its sheet: the question it
+asks, the conditions in plain words, the reference, the gates with the
+stored results against them, and the verdict, generated from
+`case.json` and the stored results (`python3 -m validation sheet
+<case>`; `show` reads the same).  Terms link to the new
+`validation/GLOSSARY.md` (gate, miss, V1–V4, level, observed order,
+Richardson extrapolation, GCI, y⁺, flow-through and more), with their
+explanation as hover text.  `validation/README.md` gains a scorecard:
+every case's verdict and how close its tightest gate is to its limit.
+
+**Validation: gates judged at the flow a run realised; `compare` over a
+series** (task 0200, decision 0063).  A gated quantity is compared with
+the reference at the flow the run actually carried, measured from its
+samples, for every solver, ours included: a solver whose inlet carries
+less than the stated velocity (a vertex-based code's rim nodes are the
+wall's) is judged on the problem it solved.  Poiseuille's gates all
+still pass (extrapolated Δp +0.049 %, observed order 1.81); the bend's
+realised Re is gated within 1 % (−0.16 % at its gated level).
+`python3 -m validation compare <case> --level L DIR …` takes a series
+of your levels and judges the gates on your levels alone, or says
+"incomplete" with what's missing.
+
 **Development: every validation case on one driver interface** (task
 0213, decision 0062).  13 of the 14 cases now run as the six stages
 Poiseuille introduced; the tee (`junction_loss`) follows once its

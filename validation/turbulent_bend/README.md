@@ -1,5 +1,51 @@
 # Turbulent flow in a 90° bend (PTB LDA, Re 5 × 10⁴)
 
+<!-- sheet:start -->
+
+> **The question.** Does a hexmesh bend mesh with a standard turbulence model reproduce how a 90° bend pushes the fastest flow against the outer wall, as laser measurements show it?
+
+| | |
+|---|---|
+| Verdict | **in progress**: in progress; two levels, time-accurate to steady: at 450 k cells within 0.060–0.096 U_b RMS of the LDA at six planes, peaks on the measured side; K 0.262 (Ito 0.263); level 3 left for volunteers |
+| Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Straka, Koglin & Eichler (2020)](https://doi.org/10.1515/teme-2019-0120) (LDA, PTB Berlin; the profiles as [Ekat et al. (2023)](https://doi.org/10.51560/ofj.v3.36) Fig. 3 gives them); [Ekat et al. (2023)](https://doi.org/10.51560/ofj.v3.36) (secondary) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 16 checked from the stored results: 16 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | Fully developed turbulent pipe flow at a bulk velocity of 0.40 m/s, computed first in a short periodic pipe on the same section. |
+| wall | No slip, with wall functions; on the gated levels the first cell keeps the same thickness at every level. |
+| outlet | Pressure 0; backflow, if any, enters at the inside values. |
+| fluid | Water at 30 °C, Re = 50 000. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| realised Re (time-accurate, k = 1) | within 1% of 50000 (decision 0063) | 49679 (-0.64%) | pass |
+| precursor f against McKeon (time-accurate, k = 1) | \|e\| <= 0.05 (task 0049) | +0.0055 | pass |
+| realised Re (time-accurate, k = 2) | within 1% of 50000 (decision 0063) | 49920 (-0.16%) | pass |
+| precursor f against McKeon (time-accurate, k = 2) | \|e\| <= 0.05 (task 0049) | +0.0077 | pass |
+| 2.43 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0727 | pass |
+| 2.43 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.748 | pass |
+| 5.56 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0738 | pass |
+| 5.56 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.828 | pass |
+| 10.7 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0598 | pass |
+| 10.7 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.309 | pass |
+| 15.69 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0705 | pass |
+| 15.69 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.439 | pass |
+| 20.82 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0906 | pass |
+| 20.82 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.439 | pass |
+| 30.82 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0958 | pass |
+| 30.82 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.439 | pass |
+
+<img src="figure.png" width="100%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the results graph">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle turbulent_bend`.
+
+<!-- sheet:end -->
+
 The first turbulent case with a fitting (decision 0012, task 0050): k-ω
 SST with Spalding wall functions through a 90° bend of curvature radius
 1.425 D, against the LDA measurements of Straka et al. (2020) at PTB

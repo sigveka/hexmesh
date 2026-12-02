@@ -1,5 +1,45 @@
 # Womersley flow (pulsatile laminar pipe flow)
 
+<!-- sheet:start -->
+
+> **The question.** Does pulsating laminar flow in a straight pipe meshed by hexmesh follow the exact Womersley solution through the cycle?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; profile error at most 0.31 % of u_c at every phase |
+| Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: Womersley profile and pressure gradient, the inlet of Varghese, Frankel & Fischer (2007) eq. 2.1 ($\alpha = 7.5$, $A = 0.667$, $\mathrm{Re} = 600$); inlet waveform and phases $t/T = 0.09 + k/6$ (secondary) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 8 checked from the stored results: 8 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | The exact Womersley velocity profile, pulsating in time (Womersley number 7.5; the oscillating part 0.667 times the steady part). |
+| wall | No slip. |
+| outlet | Pressure 0. |
+| fluid | Run period after period until each period repeats the one before. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| max profile error, every phase (finest) | ≤ 1 % of u_c | 0.31% | pass |
+| centreline error at peak (u_c), extrapolated | within 0.3 % | -3.0e-05 | pass |
+| pressure-gradient amplitude, extrapolated | within 0.3 % | -0.005% | pass |
+| pressure-gradient amplitude (finest) | within 1 % | +0.020% | pass |
+| pressure-gradient phase (finest) | within 2° | 0.022° | pass |
+| time step (k2): centreline | time error < space error | 2.8e-05 vs 1.42e-03 | pass |
+| time step (k2): amplitude | time error < space error | 5.60e-05 vs 8.08e-04 | pass |
+| periodicity | change < 0.1 % between periods | ≤ 6.7e-04; periods 3, 3, 2, 2 | pass |
+
+<img src="figure.png" width="100%" alt="Womersley flow (pulsatile laminar pipe flow): the results graph">
+
+<img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Fully developed pulsatile flow in a straight pipe meshed by hexmesh,
 against the exact solution (Womersley 1955), at three refinement levels
 and one halved time step (decision 0012, task 0067).  The first

@@ -1,5 +1,44 @@
 # Laminar 90° square-duct bend (Taylor, Whitelaw & Yianneskis, Re 790)
 
+<!-- sheet:start -->
+
+> **The question.** Does developing laminar flow through a strongly curved bend of square section, meshed by hexmesh, reproduce measured velocity profiles?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; peak velocity at the measured position at six stations; peak U/V_c converging (GCI ≤ 0.05 %) |
+| Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): Taylor, Whitelaw & Yianneskis (1981) (NASA CR-3367, Table I) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 8 checked from the stored results: 8 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | A uniform velocity of 19.8 mm/s (Re = 790 on the 40 mm side), upstream of the bend as in the rig. |
+| wall | No slip; the bend's inner and outer radii are 72 and 112 mm. |
+| outlet | Pressure 0, downstream of the bend. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| matched inlet: peak U/V_c on the symmetry plane, theta=60 (k = 1, 2, 3) | converging, as measured | GCI 0.05% | pass |
+| matched inlet: peak U/V_c on the symmetry plane, theta=77.5 (k = 1, 2, 3) | converging, as measured | GCI 0.01% | pass |
+| matched inlet, theta=30: peak position on the symmetry plane (k = 3) | at the measured gapwise point | g = 0.5 (measured 0.5) | pass |
+| matched inlet, theta=60: peak position on the symmetry plane (k = 3) | at the measured gapwise point | g = 0.3 (measured 0.3) | pass |
+| matched inlet, theta=77.5: peak position on the symmetry plane (k = 3) | at the measured gapwise point | g = 0.1 (measured 0.1) | pass |
+| matched inlet, xh=+0.25: peak position on the symmetry plane (k = 3) | at the measured gapwise point | g = 0.1 (measured 0.1) | pass |
+| matched inlet, xh=+0.40: peak position on the symmetry plane (k = 3) | at the measured gapwise point | g = 0.1 (measured 0.1) | pass |
+| matched inlet, xh=-0.25: peak position on the symmetry plane (k = 3) | at the measured gapwise point | g = 0.5 (measured 0.5) | pass |
+
+<img src="figure.png" width="100%" alt="Laminar flow in a 90° square-duct bend, Re 790: the results graph">
+
+<img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Developing laminar flow through a strongly curved bend of square section,
 against LDV measurements (decision 0012, V3; task 0072).
 

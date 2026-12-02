@@ -1,5 +1,67 @@
 # Manufactured solutions: conduction on every fitting
 
+<!-- sheet:start -->
+
+> **The question.** Does the error of a heat-conduction solution fall at the expected rate on the mesh of every hexmesh fitting, when the exact answer is a chosen smooth field?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; L2 error falls on all 16 fittings; 5 converge at the straight's order, the rest reported |
+| Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): manufactured: $T_m = \sin(a x + 0.3)\,\sin(b y + 0.7)\,\sin(c z + 1.1)$, source $S = (a^2 + b^2 + c^2)\,T_m$ |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 32 checked from the stored results: 32 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| every boundary | The temperature of the chosen exact field, face by face (a variant puts the exact heat flux on the walls instead). |
+| inside | A heat source made so that the chosen field is the exact solution. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| straight: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0134, 0.00351, 0.00116 | pass |
+| bend: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0139, 0.00368, 0.00103 | pass |
+| miter: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.00971, 0.00259, 0.000948 | pass |
+| spline: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0246, 0.00717, 0.00193 | pass |
+| reducer: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0133, 0.00442, 0.00181 | pass |
+| transition: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0284, 0.0113, 0.00524 | pass |
+| tee: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0135, 0.00482, 0.00201 | pass |
+| tee_shells: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0148, 0.00519, 0.00216 | pass |
+| stack_change: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0166, 0.00421, 0.0012 | pass |
+| wye60: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0126, 0.00588, 0.00393 | pass |
+| wye90: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0117, 0.00536, 0.00344 | pass |
+| wye60_shell: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0119, 0.00545, 0.00389 | pass |
+| wye90_shell: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0114, 0.00523, 0.00354 | pass |
+| duct_tap_rect: L2 error of T (k = 1, 2) | falls with refinement | 0.0351, 0.0153 | pass |
+| duct_tap_round: L2 error of T (k = 1, 2) | falls with refinement | 0.0353, 0.0152 | pass |
+| duct: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0391, 0.00966, 0.00244 | pass |
+| transition_loc: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0284, 0.0113, 0.00524 | pass |
+| transition_lsq: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0287, 0.0101, 0.00384 | pass |
+| transition_skew: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0284, 0.0113, 0.00524 | pass |
+| tee_loc: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0135, 0.00482, 0.00201 | pass |
+| tee_lsq: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0135, 0.00444, 0.00155 | pass |
+| tee_skew: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0135, 0.00482, 0.00201 | pass |
+| tee_shells_loc: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0148, 0.00519, 0.00216 | pass |
+| tee_shells_lsq: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.015, 0.00461, 0.00147 | pass |
+| tee_shells_skew: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0148, 0.00519, 0.00216 | pass |
+| miter_loc: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.00971, 0.00259, 0.000948 | pass |
+| miter_lsq: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0105, 0.0029, 0.000849 | pass |
+| miter_skew: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.00971, 0.00259, 0.000948 | pass |
+| reducer_loc: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0133, 0.00442, 0.00181 | pass |
+| reducer_lsq: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0136, 0.00443, 0.00165 | pass |
+| reducer_skew: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.0133, 0.00442, 0.00181 | pass |
+| straight_lsq: L2 error of T (k = 1, 2, 4) | falls with refinement | 0.014, 0.00378, 0.00106 | pass |
+
+<img src="figure.png" width="100%" alt="Manufactured solutions for conduction on every fitting: the results graph">
+
+<img src="img/straight.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Steady conduction with a manufactured exact field, on the mesh of each
 fitting (decision 0012, V1; task 0074).  The harness has no physics to
 model: it measures how the discretisation error falls on hexmesh's meshes,

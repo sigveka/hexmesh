@@ -1,5 +1,49 @@
 # Layered conduction validation
 
+<!-- sheet:start -->
+
+> **The question.** Does heat conducted through a rod, a steel shell and an insulation layer, meshed as one hexmesh layer stack, cross the material interfaces as the exact solution says?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; temperatures extrapolated within 0.001 %; second order in every region |
+| Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: piecewise radial conduction through rod, steel and insulation |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 12 checked from the stored results: 12 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| outer surface | Either held at 300 K, or cooled by convection to 300 K air (h = 20 W/(m² K)): two variants. |
+| between layers | Temperature and heat flux continuous across each interface. |
+| ends | No heat flows through them. |
+| materials | Rod 20, steel 50, insulation 0.05 W/(m K); 1 MW/m³ generated in the rod. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| Mesh OK, every region (fixed) | every level | — | pass |
+| energy balance (fixed) | ≤ 1e-08 | ≤ 5.1e-12 | pass |
+| t0 (fixed), extrapolated | within 0.1 % of the rise | -0.00067% | pass |
+| t1 (fixed), extrapolated | within 0.1 % of the rise | -0.00057% | pass |
+| t2 (fixed), extrapolated | within 0.1 % of the rise | -0.00050% | pass |
+| L2 order per region (fixed) | ≈ 2 (± 0.2) | rod 2.01, 2.00; steel 2.01, 2.00; insulation 1.99, 1.99 | pass |
+| Mesh OK, every region (convection) | every level | — | pass |
+| energy balance (convection) | ≤ 1e-08 | ≤ 1.2e-09 | pass |
+| t0 (convection), extrapolated | within 0.1 % of the rise | -0.00049% | pass |
+| t1 (convection), extrapolated | within 0.1 % of the rise | -0.00045% | pass |
+| t2 (convection), extrapolated | within 0.1 % of the rise | -0.00040% | pass |
+| L2 order per region (convection) | ≈ 2 (± 0.2) | rod 2.00, 2.00; steel 2.01, 2.00; insulation 1.99, 2.00 | pass |
+
+<img src="figure.png" width="100%" alt="Conduction through a heated multi-layer cylinder: the results graph">
+
+<img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Steady conduction through a heated rod in a steel shell and an insulation
 shell, three solid regions coupled at their interfaces, against the exact
 solution (decision 0012, task 0034).  It checks hexmesh's multi-material

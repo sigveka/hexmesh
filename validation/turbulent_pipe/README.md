@@ -1,5 +1,44 @@
 # Turbulent pipe flow (k-ω SST)
 
+<!-- sheet:start -->
+
+> **The question.** Does fully developed turbulent pipe flow on hexmesh's pipe mesh, with the k-ω SST model, match DNS velocity profiles and the measured friction factor?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; f within 2.5 % of McKeon et al. at three Re; within 3.3 % with wall functions |
+| Reference | [V2](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [El Khoury et al. (2013)](https://doi.org/10.1007/s10494-013-9482-8) (data: el_khoury_and_schlatter_etal_2013_data); [McKeon, Zagarola & Smits (2005)](https://doi.org/10.1017/S0022112005005501) (secondary) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 8 checked from the stored results: 8 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet and outlet | Joined to each other: the pipe repeats, so the flow is fully developed; a uniform driving force holds the bulk velocity. |
+| wall | No slip, resolved down to the wall or modelled by wall functions, by level. |
+| fluid | Re from 19 000 to 10⁵, set by the viscosity. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| lowre_550 f (k = 1, 2, 4) | converging | — | pass |
+| lowre_550 uc_over_ub (k = 1, 2, 4) | converging | — | pass |
+| lowre_1000 f (k = 2) | within 3% of McKeon | -0.55% | pass |
+| lowre_1e5 f (k = 2) | within 3% of McKeon | -1.60% | pass |
+| lowre_550 f (k = 4) | within 3% of McKeon | +2.41% | pass |
+| wfs_1000 f (k = 1) | within 5% of McKeon | -2.04% | pass |
+| wfs_1e5 f (k = 1) | within 5% of McKeon | -3.27% | pass |
+| wfs_550 f (k = 1) | within 5% of McKeon | -0.37% | pass |
+
+<img src="figure.png" width="100%" alt="Fully developed turbulent pipe flow, k-ω SST: the results graph">
+
+<img src="img/lowre_550.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Fully developed turbulent flow in a smooth pipe, against DNS profiles
 and the Superpipe friction factor (decision 0012, V2; task 0049).
 

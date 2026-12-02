@@ -1,5 +1,44 @@
 # Heated multi-layer pipe with laminar flow (full CHT)
 
+<!-- sheet:start -->
+
+> **The question.** Does laminar flow in a pipe inside a steel shell and an insulation layer, heated from outside, give the exact developed wall temperature and heat transfer?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; Nu extrapolated +0.08 % from 48/11; shell ΔTs within 0.001 % |
+| Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: fully developed $\mathrm{Nu} = 48/11$ (uniform flux), radial conduction through the shells |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 5 checked from the stored results: 5 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | The developed laminar profile at 5 mm/s mean velocity, water at 300 K. |
+| outer surface | A fixed heat flux of 800 W/m² into the insulation. |
+| between fluid and steel, steel and insulation | Temperature and heat flux continuous; no slip at the fluid's wall. |
+| outlet | Pressure fixed; the temperature leaves with the flow. |
+| ends of the solids | No heat flows through them. |
+| materials | Water-like fluid (ν = 1.0 × 10⁻⁶ m²/s, k = 4 W/(m K) as the case sets it), steel 50, insulation 0.05 W/(m K). |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| Mesh OK per region | every level | yes, yes, yes | pass |
+| energy balance | within 0.1 % at every level | ≤ 8.2e-07 | pass |
+| nu, extrapolated | within 1.0% of exact | +0.0806% | pass |
+| dt_steel, extrapolated | within 0.5% of exact | +0.0014% | pass |
+| dt_insulation, extrapolated | within 0.5% of exact | -0.0022% | pass |
+
+<img src="figure.png" width="100%" alt="Heated multi-layer pipe with laminar flow (full CHT): the results graph">
+
+<img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Poiseuille flow in a fluid core inside a steel shell and an insulation
 shell, uniform heat flux into the outer surface, against the exact
 developed solution (decision 0012, task 0035).  The full conjugate

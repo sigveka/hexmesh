@@ -480,8 +480,20 @@ def cmd_show(args) -> tuple[bool, dict, out.Doc]:
         facts.append(f"result: {c['headline']}")
     if c["category"]:
         facts.append(f"category: {c['category']}")
+    sh = _sheet_module()
+    sheet = sh.content(args.case) if args.case in sh.cases() else None   # one source (0199)
+    if sheet and sheet["question"]:
+        doc.p(f"**The question.** {sheet['question']}")
     doc.bullets(facts)
-    if c["gates"]:
+    if sheet and sheet["conditions"]:
+        doc.h("Conditions", 3).table(["where", "what"],
+                                     [[x["where"], x["what"]] for x in sheet["conditions"]])
+    if sheet and sheet["gates"]:
+        doc.h("Gates (fixed before any run), and the stored results", 3)
+        doc.table(["quantity", "limit", "value", "verdict"],
+                  [[g["quantity"], g["limit"], g["value"] or "—", g["verdict"] or "—"]
+                   for g in sheet["gates"]])
+    elif c["gates"]:
         doc.h("Gates (fixed before any run)", 3)
         doc.table(["quantity", "limit"], [[g["quantity"], g["limit"]] for g in c["gates"]])
     if c["checks"]:
@@ -971,6 +983,48 @@ def cmd_compare(args) -> tuple[bool, dict, out.Doc]:
                                "verdict": verdict}, doc
 
 
+def _sheet_module():
+    return vol._load("sheet", vol.VALIDATION / "tools" / "sheet.py")
+
+
+def cmd_sheet(args) -> tuple[bool, dict, out.Doc]:
+    """``sheet <case> [--write]``: the case's sheet (its question,
+    conditions, reference, gates and verdict); ``--write`` puts it into the
+    case's README, and with no case writes every sheet and the scorecard."""
+    sh = _sheet_module()
+    if args.case is None:
+        if not args.write:
+            raise CliError("which case?", "give one, or --write for every case's sheet",
+                           f"{PROG} sheet poiseuille")
+        paths = [sh.write(c) for c in sh.cases()] + [sh.write_scorecard()]
+        doc = out.Doc().h("Sheets written", 2).bullets(
+            f"`{p.relative_to(ROOT).as_posix()}`" for p in paths)
+        return True, {"written": [str(p) for p in paths]}, doc
+    _case(args.case)
+    if args.case not in sh.cases():
+        raise CliError(f"{args.case} has no sheet (an export check)",
+                       "its README and RESULTS.md say what it checks",
+                       f"{PROG} show {args.case}")
+    c = sh.content(args.case)
+    if args.write:
+        path = sh.write(args.case)
+        return True, c, out.Doc().p(f"Written into `{path.relative_to(ROOT).as_posix()}`.")
+    doc = out.Doc().h(f"{args.case}: {c['title']}", 2)
+    doc.p(f"**The question.** {c['question']}")
+    doc.p(f"Verdict: **{c['status']}**" + (f"; {c['headline']}" if c["headline"] else ""))
+    if c["conditions"]:
+        doc.h("Conditions", 3).table(["where", "what"],
+                                     [[x["where"], x["what"]] for x in c["conditions"]])
+    if c["gates"]:
+        doc.h("Gates, and the stored results against them", 3).table(
+            ["quantity", "limit", "value", "verdict"],
+            [[g["quantity"], g["limit"], g["value"] or "—", g["verdict"] or "—"]
+             for g in c["gates"]])
+    doc.p("The words: `validation/GLOSSARY.md`.")
+    doc.next([(f"{PROG} show {args.case}", "its levels and how to run one")])
+    return True, c, doc
+
+
 def cmd_bundle(args) -> tuple[bool, dict, out.Doc]:
     """``bundle <case> [--level L]``: the level's mesh in each format,
     ``problem.json``, the reference, example samples and a README, for
@@ -1023,7 +1077,8 @@ def cmd_dev(args) -> int:
 
 
 COMMANDS = {"doctor": cmd_doctor, "list": cmd_list, "show": cmd_show, "run": cmd_run,
-            "check": cmd_check, "compare": cmd_compare, "bundle": cmd_bundle}
+            "check": cmd_check, "compare": cmd_compare, "bundle": cmd_bundle,
+            "sheet": cmd_sheet}
 
 
 def _common(prefix: str = "") -> argparse.ArgumentParser:
@@ -1111,6 +1166,13 @@ def parser() -> argparse.ArgumentParser:
                         "the case's)")
     p.add_argument("--dir", help="where the evaluation goes (default: runs/<case>-compare/, "
                                  "a directory per level)")
+    p = add("sheet", "A case's sheet: what it asks, its conditions, its reference, its gates "
+                     "and whether the stored results meet them.",
+            "sheet stenosis")
+    p.add_argument("case", nargs="?", help="the case, as `list` names it")
+    p.add_argument("--write", action="store_true",
+                   help="write it into the case's README (with no case: every sheet, and the "
+                        "scorecard in validation/README.md)")
     p = add("bundle", "A case's level for another solver: its mesh in each format, the "
                       "problem, the reference, example samples and a README.",
             "bundle poiseuille --level coarse")

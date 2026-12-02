@@ -1,0 +1,353 @@
+"""A validation case's sheet (task 0199): one page that says what the case
+asks, under what conditions, against what, which gates it had to meet,
+and whether it met them.
+
+    python3 -m validation.tools.sheet [case …]       # every case by default
+
+The sheet is written into the top of the case's ``README.md`` between
+``<!-- sheet:start -->`` and ``<!-- sheet:end -->``; the hand-written
+method stays below.  Its content is data, not prose in this module:
+
+- ``case.json``: the question, the conditions, the category, the
+  references, the gates, the status and the headline;
+- the driver's ``recheck`` over ``results.json``: each gate's value and
+  verdict;
+- the case's figures (``figure.png``, the mesh pictures in ``img/``).
+
+:func:`content` is that data as one dict, for the README, the docs site
+and ``python3 -m validation show``; :func:`markdown` renders it.  Terms
+link to ``validation/GLOSSARY.md`` with the entry's first sentence as the
+link's title: hover text on GitHub and the docs site (Essens keeps a
+link's title, ``docs/integrations/essens.md``).
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GLOSSARY = ROOT / "validation" / "GLOSSARY.md"
+START, END = "<!-- sheet:start -->", "<!-- sheet:end -->"
+
+
+def _load(name: str, rel: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+where = _load("cases", "validation/tools/cases.py")
+
+
+# --- the glossary ------------------------------------------------------------------
+
+def slug(heading: str) -> str:
+    """GitHub's anchor for *heading* (lower case, punctuation dropped,
+    spaces to hyphens)."""
+    s = re.sub(r"[^\w\- ]", "", heading.strip().lower())
+    return s.replace(" ", "-")
+
+
+def glossary() -> dict[str, tuple[str, str]]:
+    """``{heading: (anchor, first sentence)}`` from ``GLOSSARY.md``."""
+    out = {}
+    for block in GLOSSARY.read_text(encoding="utf-8").split("\n## ")[1:]:
+        heading, _, body = block.partition("\n")
+        para = " ".join(body.strip().split("\n\n")[0].split())
+        first = re.split(r"(?<=[.:])\s", para, maxsplit=1)[0].rstrip(":")
+        first = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", first)   # links to plain words
+        out[heading.strip()] = (slug(heading), first.replace("`", "").replace("*", ""))
+    return out
+
+
+def term(word: str, entry: str, gl: dict, base: str = "../GLOSSARY.md") -> str:
+    """*word* linked to glossary *entry*, its first sentence as hover text."""
+    anchor, first = gl[entry]
+    return f'[{word}]({base}#{anchor} "{first.replace(chr(34), chr(39))}")'
+
+
+# --- the content ---------------------------------------------------------------------
+
+def _rows(case: str) -> list[dict] | None:
+    rc = _load("recheck", "validation/tools/recheck.py")
+    try:
+        return rc.recheck(case)
+    except FileNotFoundError:
+        return None
+
+
+def _mesh_picture(here: Path) -> str | None:
+    """The first mesh picture the gallery drew: ``img/<label>.png`` beside
+    its ``img/<label>_section.png``."""
+    got = sorted(p.name for p in (here / "img").glob("*.png")
+                 if (here / "img" / f"{p.stem}_section.png").exists())
+    return f"img/{got[0]}" if got else None
+
+
+def content(case: str) -> dict:
+    """Everything the sheet shows, as data."""
+    here = where.path(case, ROOT)
+    meta = json.loads((here / "case.json").read_text(encoding="utf-8"))
+    rows = _rows(case)
+    gates = [] if rows is None else [
+        {"quantity": r["quantity"], "limit": r["gate"], "value": r["value"],
+         "verdict": r["verdict"]} for r in rows if r["gate"]]
+    passed = sum(g["verdict"] == "pass" for g in gates)
+    return {
+        "case": case, "title": meta["title"], "question": meta.get("question"),
+        "conditions": meta.get("conditions", []), "category": meta.get("category"),
+        "status": meta["status"], "headline": meta.get("headline"),
+        "references": meta.get("references", []),
+        "gates_stated": meta.get("gates", []),
+        "gates": gates, "passed": passed, "missed": len(gates) - passed,
+        "figure": "figure.png" if (here / "figure.png").exists() else None,
+        "mesh": _mesh_picture(here),
+        "results": "RESULTS.md" if (here / "RESULTS.md").exists() else None,
+        # a bundle and compare need a driver that gives the reference (task 0200)
+        "bundle": (here / "problem.json").exists() and (here / "run.py").exists()
+        and "\ndef reference(" in (here / "run.py").read_text(encoding="utf-8"),
+    }
+
+
+# --- the Markdown ------------------------------------------------------------------
+
+def _cell(text) -> str:
+    return "—" if text in (None, "") else str(text).replace("|", "\\|").replace("\n", " ")
+
+
+_ACCENT = {"v": "\u030c", "'": "\u0301", '"': "\u0308", "`": "\u0300", "^": "\u0302",
+           "~": "\u0303", "c": "\u0327"}
+
+
+def _detex(text: str) -> str:
+    """BibTeX's accents as Unicode, braces dropped (``{\\v{S}}tigler`` → Štigler)."""
+    import unicodedata
+    text = re.sub(r"\\([v'\"`^~c])\{?(\w)\}?", lambda m: m.group(2) + _ACCENT[m.group(1)], text)
+    return unicodedata.normalize("NFC", text.replace("{", "").replace("}", ""))
+
+
+def bibliography() -> dict[str, dict]:
+    """``docs/references.bib``'s entries: ``{key: {author, year, doi, …}}``."""
+    out = {}
+    text = (ROOT / "docs" / "references.bib").read_text(encoding="utf-8")
+    for m in re.finditer(r"@\w+\{([^,\s]+),(.*?)\n\}", text, re.S):
+        out[m.group(1)] = {k.lower(): v for k, v in re.findall(
+            r"^\s*(\w+)\s*=\s*\{(.*)\},?\s*$", m.group(2), re.M)}
+    return out
+
+
+def cite(key: str, bib: dict) -> str:
+    """*key* as "Štigler, Klas & Šperka (2014)", linked to its DOI if any."""
+    e = bib[key]
+    names = [_detex(a.split(",")[0].strip()) for a in e.get("author", key).split(" and ")]
+    who = names[0] if len(names) == 1 else (
+        f"{', '.join(names[:-1])} & {names[-1]}" if len(names) <= 3 else f"{names[0]} et al.")
+    text = f"{who} ({e.get('year', '?')})"
+    return f"[{text}](https://doi.org/{e['doi']})" if e.get("doi") else text
+
+
+def _reference(r: dict, bib: dict) -> str:
+    src = re.sub(r"\s*\(digitised: [^)]*\)", "", r["source"])
+    src = re.sub(r"`?\b([a-z]+(?:_[a-z]+)*_\d{4}[a-z]?)\b`?",
+                 lambda m: cite(m.group(1), bib) if m.group(1) in bib else m.group(0), src)
+    return src if r.get("role", "primary") == "primary" else f"{src} ({r['role']})"
+
+
+def markdown(c: dict, gl: dict | None = None) -> str:
+    gl = glossary() if gl is None else gl
+    bib = bibliography()
+    t = lambda w, e: term(w, e, gl)  # noqa: E731
+    cat = c["category"]
+    status = {"accepted": "passed its gates", "missed": "missed a gate"}.get(
+        c["status"], c["status"])
+    lines = [START, "", f"> **The question.** {c['question'] or '(not stated yet)'}", ""]
+    facts = [["Verdict", f"**{c['status']}**: {status}"
+              + (f"; {c['headline']}" if c["headline"] else "")]]
+    if cat:
+        facts.append(["Reference", t(cat, "V1–V4") + ": "
+                      + "; ".join(_reference(r, bib) for r in c["references"])])
+    if c["gates"]:
+        facts.append([t("Gates", "Gate"), f"{len(c['gates'])} checked from the stored "
+                      f"results: {c['passed']} pass, {c['missed']} "
+                      + t("miss" if c["missed"] == 1 else "misses", "Miss")])
+    lines += ["| | |", "|---|---|"] + [f"| {a} | {_cell(b)} |" for a, b in facts] + [""]
+    if c["conditions"]:
+        lines += ["**Conditions**", "", "| where | what |", "|---|---|"]
+        lines += [f"| {_cell(x['where'])} | {_cell(x['what'])} |" for x in c["conditions"]]
+        lines += [""]
+    if c["gates"]:
+        lines += [f"**{t('Gates', 'Gate')}**, fixed before the first run, and the stored "
+                  "results against them:", "",
+                  "| quantity | limit | value | verdict |", "|---|---|---|---|"]
+        lines += [f"| {_cell(g['quantity'])} | {_cell(g['limit'])} | {_cell(g['value'])} "
+                  f"| {'pass' if g['verdict'] == 'pass' else '**miss**'} |"
+                  for g in c["gates"]] + [""]
+    elif c["gates_stated"]:
+        lines += [f"**{t('Gates', 'Gate')}**, fixed before the first run:", "",
+                  "| quantity | limit |", "|---|---|"]
+        lines += [f"| {_cell(g['quantity'])} | {_cell(g['limit'])} |"
+                  for g in c["gates_stated"]] + [""]
+    if c["figure"]:
+        lines += [f'<img src="{c["figure"]}" width="100%" alt="{c["title"]}: the results '
+                  'graph">', ""]
+    if c["mesh"]:
+        lines += [f'<img src="{c["mesh"]}" width="60%" alt="The mesh, its named groups '
+                  'coloured">', ""]
+    more = [f"[the words]({'../GLOSSARY.md'})"]
+    if c["results"]:
+        more.append(f"[every number]({c['results']})")
+    if c["bundle"]:
+        more.append(f"run it in your own solver: `python3 -m validation bundle {c['case']}`")
+    lines += ["More: " + " · ".join(more) + ".", "", END]
+    return "\n".join(lines)
+
+
+# --- the scorecard (validation/README.md) -----------------------------------------
+
+SCORE_START, SCORE_END = "<!-- scorecard:start -->", "<!-- scorecard:end -->"
+_NUM = r"[-+−]?\d+(?:\.\d+)?(?:e[-+]?\d+)?"
+
+
+def _nums(text: str) -> list[float]:
+    return [float(x.replace("−", "-")) for x in re.findall(_NUM, text or "", re.I)]
+
+
+def used(gate: str, value: str) -> float | None:
+    """How much of a gate's band a value uses: 0 on the reference, 1 at
+    the limit, above 1 outside it; None for a gate that isn't a number
+    (a pass/fail check, "converging", "every level").
+
+    - "within X % …": the value's percentage over X;
+    - "within A of B": |value − B| / A;
+    - "≤ X", "<= X", "< X", "|e| <= X": |value| / X (a percentage if the
+      gate's X is one);
+    - "≥ X", ">= X": X / value (the smallest value);
+    - "≈ C (± T)", "near C (± T)": the largest |value − C| / T."""
+    g, v = (gate or "").replace("−", "-"), (value or "").replace("−", "-")
+    m = re.match(rf"(?:≈|near)\s*({_NUM})\s*\(±\s*({_NUM})\)", g)
+    if m:
+        c, t = float(m.group(1)), float(m.group(2))
+        vals = _nums(v)
+        return max(abs(x - c) for x in vals) / t if vals else None
+    m = re.match(rf"within\s+({_NUM})\s*%", g)
+    if m:
+        pct = re.findall(rf"({_NUM})\s*%", v)
+        return abs(float(pct[-1])) / float(m.group(1)) if pct else None
+    m = re.match(rf"within\s+({_NUM})\s+of\s+({_NUM})", g)
+    if m:
+        vals = _nums(v)
+        return abs(vals[0] - float(m.group(2))) / float(m.group(1)) if vals else None
+    m = re.match(rf"(?:\|e\|\s*)?(?:≤|<=|<)\s*({_NUM})\s*(%?)", g)
+    if m:
+        pct = m.group(2) == "%"
+        vals = [float(x) for x in re.findall(rf"({_NUM})\s*%", v)] if pct else _nums(v)
+        return max(abs(x) for x in vals) / float(m.group(1)) if vals else None
+    m = re.match(rf"(?:≥|>=)\s*({_NUM})", g)
+    if m:
+        vals = _nums(v)
+        return float(m.group(1)) / min(vals) if vals and min(vals) > 0 else None
+    return None
+
+
+def bar(u: float | None, width: int = 10) -> str:
+    """*u* as a text bar: filled up to the share of the band used; a miss
+    fills it and says by how much."""
+    if u is None:
+        return "—"
+    n = min(width, round(u * width))
+    return "▰" * n + "▱" * (width - n) + (f" {u:.0%}" if u <= 1 else f" {u:.1f}× the band")
+
+
+def scorecard() -> str:
+    """Every case and export check: verdict, gates met, the tightest gate
+    as a bar (decision 0057 keeps the export checks apart)."""
+    rc = _load("recheck", "validation/tools/recheck.py")
+    gl = glossary()
+    t = lambda w, e: term(w, e, gl, base="GLOSSARY.md")  # noqa: E731
+    head = ["| Case | Reference | Verdict | Gates met | Tightest gate (share of its band "
+            "used) |", "|---|---|---|---|---|"]
+    tables = {"validation": list(head), "export": [h.replace("| Reference ", "| Format ")
+                                                   for h in head]}
+    for case in rc.CASES:
+        here = where.path(case, ROOT)
+        meta = json.loads((here / "case.json").read_text(encoding="utf-8"))
+        rows = [r for r in (_rows(case) or []) if r["gate"]]
+        scored = [(used(r["gate"], r["value"]), r) for r in rows]
+        scored = [(u, r) for u, r in scored if u is not None]
+        tight = max(scored, key=lambda x: x[0]) if scored else None
+        rel = where.rel(case, ROOT).removeprefix("validation/")
+        kind = "export" if "exports" in rel else "validation"
+        fmt = meta.get("format") or {}
+        ref = (f"`{fmt.get('extension', '?')}`, {', '.join(fmt.get('elements', []))}"
+               if kind == "export"
+               else t(meta["category"], "V1–V4") if meta.get("category") else "—")
+        met = sum(r["verdict"] == "pass" for r in rows)
+        tables[kind].append(
+            f"| [{case}]({rel}/README.md) | {ref} | {meta['status']} | {met} of {len(rows)} "
+            f"| {bar(tight[0]) + ': ' + _cell(tight[1]['quantity']) if tight else '—'} |")
+    return "\n".join([
+        SCORE_START, "",
+        f"Each case's verdict, how many of its {t('gates', 'Gate')} the stored results "
+        "meet, and the gate closest to its limit: the bar is the share of the band the "
+        "result uses (a reference value is an empty bar; a full bar is at the limit).  "
+        "Gates that aren't a number (converging, present, every level) have no bar.  "
+        "Generated by `python3 -m validation.tools.sheet`.", "",
+        *tables["validation"], "", f"{t('Export checks', 'Export check')}:", "",
+        *tables["export"], "", SCORE_END])
+
+
+def write_scorecard() -> Path:
+    readme = ROOT / "validation" / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    card = scorecard()
+    if SCORE_START in text:
+        a, b = text.index(SCORE_START), text.index(SCORE_END) + len(SCORE_END)
+        text = text[:a] + card + text[b:]
+    else:
+        a = text.index("\n## The cases")
+        text = text[:a] + "\n## Scorecard\n\n" + card + "\n" + text[a:]
+    readme.write_text(text, encoding="utf-8", newline="\n")
+    return readme
+
+
+def write(case: str, gl: dict | None = None) -> Path:
+    """The sheet, written into the case's README after its title."""
+    readme = where.path(case, ROOT) / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    sheet = markdown(content(case), gl)
+    if START in text:
+        a, b = text.index(START), text.index(END) + len(END)
+        text = text[:a] + sheet + text[b:]
+    else:
+        head, _, rest = text.partition("\n")
+        text = f"{head}\n\n{sheet}\n{rest}"
+    readme.write_text(text, encoding="utf-8", newline="\n")
+    return readme
+
+
+def cases() -> list[str]:
+    """The validation cases, which have sheets (not the export checks)."""
+    rc = _load("recheck", "validation/tools/recheck.py")
+    return [c for c in rc.CASES if "exports" not in where.rel(c, ROOT)]
+
+
+def main(argv=None) -> int:
+    cases_ = cases()
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("cases", nargs="*", metavar="case", help=f"default: {', '.join(cases_)}")
+    args = ap.parse_args(argv)
+    gl = glossary()
+    for case in args.cases or cases_:
+        print(write(case, gl).relative_to(ROOT).as_posix())
+    if not args.cases:
+        print(write_scorecard().relative_to(ROOT).as_posix())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

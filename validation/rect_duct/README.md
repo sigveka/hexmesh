@@ -1,5 +1,72 @@
 # Laminar flow in rectangular ducts
 
+<!-- sheet:start -->
+
+> **The question.** Does laminar flow in straight rectangular ducts meshed by hexmesh, at aspect ratios 1, 2 and 4, give the exact developed velocity field and pressure drop?
+
+| | |
+|---|---|
+| Verdict | **accepted**: passed its gates; f·Re extrapolated within 0.011 % at aspect ratios 1, 2 and 4 (H section) |
+| Reference | [V1](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): exact: Fourier series for fully developed flow in a rectangle; $f\,\mathrm{Re}$ checked against Shah & London (1978) |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 36 checked from the stored results: 36 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Conditions**
+
+| where | what |
+|---|---|
+| inlet | The exact developed profile for the duct's shape (a series solution), at the mean velocity for Re = 100 on the hydraulic diameter of 20 mm. |
+| wall | No slip. |
+| outlet | Pressure 0. |
+
+**[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:
+
+| quantity | limit | value | verdict |
+|---|---|---|---|
+| f·Re, extrapolated (control, a/b 1) | within 0.1 % of exact | +0.011% | pass |
+| u_c, net of the fit's bias, extrapolated (control, a/b 1) | within 0.1 % of exact | +0.012% | pass |
+| fRe, finest \|error\| (control, a/b 1) | < 1 % | -0.258% | pass |
+| fRe, observed order (control, a/b 1) | near 2 (± 0.2) | 1.93 | pass |
+| u_c, finest \|error\| (control, a/b 1) | < 1 % | -0.110% | pass |
+| u_c, observed order (control, a/b 1) | near 2 (± 0.2) | 1.91 | pass |
+| f·Re, extrapolated (H, a/b 1) | within 0.1 % of exact | +0.011% | pass |
+| u_c, net of the fit's bias, extrapolated (H, a/b 1) | within 0.1 % of exact | +0.012% | pass |
+| fRe, finest \|error\| (H, a/b 1) | < 1 % | -0.258% | pass |
+| fRe, observed order (H, a/b 1) | near 2 (± 0.2) | 1.93 | pass |
+| u_c, finest \|error\| (H, a/b 1) | < 1 % | -0.110% | pass |
+| u_c, observed order (H, a/b 1) | near 2 (± 0.2) | 1.91 | pass |
+| f·Re, extrapolated (control, a/b 2) | within 0.1 % of exact | +0.008% | pass |
+| u_c, net of the fit's bias, extrapolated (control, a/b 2) | within 0.1 % of exact | +0.005% | pass |
+| fRe, finest \|error\| (control, a/b 2) | < 1 % | -0.202% | pass |
+| fRe, observed order (control, a/b 2) | near 2 (± 0.2) | 1.94 | pass |
+| u_c, finest \|error\| (control, a/b 2) | < 1 % | -0.040% | pass |
+| u_c, observed order (control, a/b 2) | near 2 (± 0.2) | 1.90 | pass |
+| f·Re, extrapolated (H, a/b 2) | within 0.1 % of exact | +0.008% | pass |
+| u_c, net of the fit's bias, extrapolated (H, a/b 2) | within 0.1 % of exact | +0.005% | pass |
+| fRe, finest \|error\| (H, a/b 2) | < 1 % | -0.202% | pass |
+| fRe, observed order (H, a/b 2) | near 2 (± 0.2) | 1.94 | pass |
+| u_c, finest \|error\| (H, a/b 2) | < 1 % | -0.040% | pass |
+| u_c, observed order (H, a/b 2) | near 2 (± 0.2) | 1.90 | pass |
+| f·Re, extrapolated (control, a/b 4) | within 0.1 % of exact | +0.006% | pass |
+| u_c, net of the fit's bias, extrapolated (control, a/b 4) | within 0.1 % of exact | +0.003% | pass |
+| fRe, finest \|error\| (control, a/b 4) | < 1 % | -0.171% | pass |
+| fRe, observed order (control, a/b 4) | near 2 (± 0.2) | 1.95 | pass |
+| u_c, finest \|error\| (control, a/b 4) | < 1 % | -0.022% | pass |
+| u_c, observed order (control, a/b 4) | near 2 (± 0.2) | 1.91 | pass |
+| f·Re, extrapolated (H, a/b 4) | within 0.1 % of exact | +0.006% | pass |
+| u_c, net of the fit's bias, extrapolated (H, a/b 4) | within 0.1 % of exact | +0.003% | pass |
+| fRe, finest \|error\| (H, a/b 4) | < 1 % | -0.171% | pass |
+| fRe, observed order (H, a/b 4) | near 2 (± 0.2) | 1.95 | pass |
+| u_c, finest \|error\| (H, a/b 4) | < 1 % | -0.022% | pass |
+| u_c, observed order (H, a/b 4) | near 2 (± 0.2) | 1.91 | pass |
+
+<img src="figure.png" width="100%" alt="Laminar flow in rectangular ducts (aspect ratios 1, 2, 4): the results graph">
+
+<img src="img/h_ar1_k1.png" width="60%" alt="The mesh, its named groups coloured">
+
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+<!-- sheet:end -->
+
 Fully developed laminar flow in straight rectangular ducts meshed by
 hexmesh's rectangular O-H section, compared with the exact series
 solution at three refinement levels, for aspect ratios 1, 2 and 4
