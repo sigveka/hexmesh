@@ -185,7 +185,27 @@ and get the same verdict.
   its meshes; our values aren't compared with a different mesh's.
   `validation/exports/su2/run.py --samples` now writes each level's
   `mesh.json`.  Tested on hand-written samples of our three levels
-  (pass) and on one level (incomplete).  SU2's three levels: running.
+  (pass) and on one level (incomplete).
+- **SU2's series through `compare`** (SU2 v8.6.0, task 0183's meshes
+  k = 1, 2, 3: n_arc 6, 12, 18, so ratios 2 then 1.5 from `mesh.json`;
+  rerun 2026-12-02 with `--samples`, 1 thread, k = 3 took about 70 min):
+  **pass, every gate.**
+
+  | k | Q − Q_stated | Re | Δp at the realised flow | u_max at the realised flow |
+  |---|---|---|---|---|
+  | 1 | −15.30 % | 84.70 | +1.691 % | +0.147 % |
+  | 2 | −7.93 % | 92.07 | +0.420 % | +0.036 % |
+  | 3 | −5.44 % | 94.56 | +0.187 % | +0.016 % |
+
+  Δp: converging, order 2.01, extrapolated +0.002 %, GCI 0.23 %.
+  u_max: converging, order 2.05, extrapolated +0.0003 %, GCI 0.02 %.
+  At the stated velocity the same runs read −14 % (k = 1); at the flow
+  they carried, SU2 is as close to Poiseuille as our runs are, and
+  converges at second order.  One level alone gives "incomplete" (exit
+  0).  The per-level rows beside ours say when a mesh differs from our
+  level's (k = 3 against our k = 4).
+- **Not done:** Poiseuille from code_saturne (its image isn't on this
+  machine, as before), and the tee (after 0186 and 0187).
 - **Step 9:** the bundle README's "What the gates judge", from
   `problem.json`'s `flow`: the realised flow, why (a vertex-based code's
   inlet rim nodes), and whether Re is gated.
