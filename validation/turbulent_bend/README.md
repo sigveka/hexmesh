@@ -40,6 +40,8 @@
 | 30.82 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0958 | pass |
 | 30.82 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.439 | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the results graph">
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle turbulent_bend`.

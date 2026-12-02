@@ -982,6 +982,78 @@ def embed(case: str, graphs) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+# --- each case's gates against their bands (task 0199, the sheet's chart) ----------
+
+GATES_SVG = "gates.svg"
+SVG_SHA = re.compile(r"<dc:description>hexmesh source-sha256 ([0-9a-f]{64})</dc:description>")
+
+
+def gate_chart(case: str, out: Path | None = None) -> Path | None:
+    """``validation/<case>/gates.svg``: every gate whose limit is a number,
+    as the share of its band the stored result uses (0 on the reference,
+    1 at the limit; ``sheet.used``), the band shaded, a miss in red past
+    it, and the verdict in the title.  None when no gate is a number.
+    The SVG's description holds the results' hash, as the PNGs' chunk
+    does (:func:`svg_stale`)."""
+    import matplotlib
+    sheet = _load("sheet", "validation/tools/sheet.py")
+    c = sheet.content(case)
+    rows = [(g, sheet.used(g["limit"], g["value"])) for g in c["gates"]]
+    rows = [(g, u) for g, u in rows if u is not None]
+    path = out or where.path(case, ROOT) / GATES_SVG
+    if not rows:
+        path.unlink(missing_ok=True)
+        return None
+    matplotlib.rcParams["svg.hashsalt"] = "hexmesh"          # stable element ids
+    matplotlib.rcParams["svg.fonttype"] = "none"             # text as text: a tenth the size
+    n = len(rows)
+    fig = Figure(figsize=(7.0, 0.9 + 0.32 * n), dpi=100, facecolor="white")
+    FigureCanvasAgg(fig)
+    ax = fig.subplots()
+    top = max(1.25, min(4.0, max(u for _, u in rows) * 1.1))
+    y = np.arange(n)[::-1]
+    ax.axvspan(0, 1, color=GATE, alpha=0.18, linewidth=0, zorder=0)
+    ax.axvline(1, color=GATE, linewidth=1, zorder=1)
+    for yi, (g, u) in zip(y, rows):
+        miss = g["verdict"] != "pass"
+        colour = SLOTS[3] if miss else SLOTS[0]
+        ax.plot([0, min(u, top)], [yi, yi], color=colour, linewidth=1.2, zorder=2)
+        ax.plot([min(u, top)], [yi], marker="o", color=colour, markersize=5, zorder=3)
+        label = _plain(str(g["value"]))[:40] + (f"  ({u:.1f}× the band)" if u > top else "")
+        ax.annotate(label, (min(u, top), yi), xytext=(-4 if u > top * 0.6 else 6, 5),
+                    textcoords="offset points", ha="right" if u > top * 0.6 else "left",
+                    fontsize=6.5, color=colour)
+    ax.set_yticks(y)
+    ax.set_yticklabels([_wrap(_plain(g["quantity"]), 60) for g, _ in rows], fontsize=7)
+    ax.set_xlim(0, top)
+    ax.set_ylim(-0.6, n - 0.4)
+    _axes(ax, "share of the gate's band used (0: on the reference; 1: at the limit)", "")
+    ax.grid(False)
+    ax.tick_params(axis="y", length=0)
+    met = sum(g["verdict"] == "pass" for g in c["gates"])
+    ax.set_title(f"{c['status']}: {met} of {len(c['gates'])} gates met "
+                 f"({n} with a numeric limit shown)", fontsize=8, loc="left")
+    fig.tight_layout()
+    if path.suffix == ".png":                                # a preview
+        fig.savefig(path, dpi=130)
+        return path
+    fig.savefig(path, format="svg", metadata={
+        "Date": None, "Creator": None,
+        "Description": f"hexmesh source-sha256 {source_sha(case)}"})
+    return path
+
+
+def svg_stale(svg: Path, case: str) -> str | None:
+    """Why *svg* no longer matches *case*'s results, or None."""
+    m = SVG_SHA.search(svg.read_text(encoding="utf-8"))
+    if m is None:
+        return f"{svg.relative_to(ROOT)} has no source hash"
+    if m.group(1) != source_sha(case):
+        return (f"{svg.relative_to(ROOT)} is stale: the results.json of {case} changed; "
+                f"regenerate with python3 -m validation.tools.plots {case}")
+    return None
+
+
 # --- the glossary's pictures (task 0199): illustrations, from no case's results ----
 
 GLOSSARY_IMG = ROOT / "validation" / "img"
@@ -1058,6 +1130,10 @@ def main(argv=None) -> int:
         for png in glossary_pictures():
             print(f"{png.relative_to(ROOT).as_posix()}  {png.stat().st_size // 1024} kB")
     for case in cases:
+        if "exports" not in where.rel(case, ROOT):
+            svg = gate_chart(case)
+            if svg is not None:
+                print(f"{svg.relative_to(ROOT).as_posix()}  {svg.stat().st_size // 1024} kB")
         graphs = draw(case)
         embed(case, graphs)
         for rel, _ in graphs:

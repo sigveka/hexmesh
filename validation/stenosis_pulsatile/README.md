@@ -26,6 +26,8 @@
 | throat peak, k3 | within 5% of the DNS and above 3.65 u_c | 4.566, -1.3% | pass |
 | flow features of §3.1 | present, as in the DNS | 5 of 5 present | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Pulsatile flow through the cosine constriction (Varghese et al., Part 2): the results graph">
 
 <img src="img/coarse.png" width="60%" alt="The mesh, its named groups coloured">

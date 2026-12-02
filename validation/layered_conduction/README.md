@@ -36,6 +36,8 @@
 | t2 (convection), extrapolated | within 0.1 % of the rise | -0.00040% | pass |
 | L2 order per region (convection) | ≈ 2 (± 0.2) | rod 2.00, 2.00; steel 2.01, 2.00; insulation 1.99, 2.00 | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Conduction through a heated multi-layer cylinder: the results graph">
 
 <img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">

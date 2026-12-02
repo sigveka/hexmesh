@@ -31,6 +31,8 @@
 | dt_steel, extrapolated | within 0.5% of exact | +0.0014% | pass |
 | dt_insulation, extrapolated | within 0.5% of exact | -0.0022% | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Heated multi-layer pipe with laminar flow (full CHT): the results graph">
 
 <img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">

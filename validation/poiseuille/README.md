@@ -31,6 +31,8 @@
 | u_max, error over levels | decreases monotonically | 0.206%, 0.031%, 0.001% | pass |
 | u_max, observed order | ≥ 1.5 | 2.43 | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Laminar Hagen–Poiseuille pipe: the results graph">
 
 <img src="img/coarse.png" width="60%" alt="The mesh, its named groups coloured">

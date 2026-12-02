@@ -29,6 +29,8 @@
 | Div a q 0.6 xi_PG (k = 1, 2, 3) | converging | — | pass |
 | Div a q 0.6 xi_MGb (k = 1, 2, 3) | converging | — | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST: the results graph">
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).

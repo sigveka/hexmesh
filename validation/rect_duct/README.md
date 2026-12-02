@@ -59,6 +59,8 @@
 | u_c, finest \|error\| (H, a/b 4) | < 1 % | -0.022% | pass |
 | u_c, observed order (H, a/b 4) | near 2 (± 0.2) | 1.91 | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Laminar flow in rectangular ducts (aspect ratios 1, 2, 4): the results graph">
 
 <img src="img/h_ar1_k1.png" width="60%" alt="The mesh, its named groups coloured">

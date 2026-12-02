@@ -130,6 +130,17 @@ sheet's content, the docs page and the terminal.
   `reference` (Poiseuille, the bend).  Not yet: the dimensioned
   geometry sketch, and step 2's standard plots (the sheet shows each
   case's existing `figure.png` meanwhile).
+- **Step 2, first plot: each gate against its band**
+  (`validation/<case>/gates.svg`, `plots.gate_chart`): every gate whose
+  limit is a number, as the share of its band the stored result uses,
+  the band shaded, the value beside each point, a miss in red past the
+  band, the verdict in the title; 11 cases (heated_rod, mms and
+  square_bend have no numeric gate).  SVG, text as text (8–52 kB),
+  the results' hash in its description (`svg_stale`, tested as the
+  PNGs are).  The sheet shows it above `figure.png`.  Still to do: the
+  convergence plot with the extrapolated value and its GCI band, and the
+  time histories (the bend, the tee); `figure.png` stands for the first
+  meanwhile.
 - **Step 5, the scorecard** (in `validation/README.md`, between
   markers): every case and export check, its verdict, gates met, and its
   tightest gate as a bar of the share of the band used (`used()` reads

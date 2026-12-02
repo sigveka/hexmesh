@@ -31,6 +31,8 @@
 | wfs_1e5 f (k = 1) | within 5% of McKeon | -3.27% | pass |
 | wfs_550 f (k = 1) | within 5% of McKeon | -0.37% | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Fully developed turbulent pipe flow, k-ω SST: the results graph">
 
 <img src="img/lowre_550.png" width="60%" alt="The mesh, its named groups coloured">

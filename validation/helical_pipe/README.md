@@ -30,6 +30,8 @@
 | Re 3000: f (n_arc 12, 16, 24) | converging | GCI 1.44% | pass |
 | Re 3000: f (n_arc 24) | within 5% of Ito | +0.53% | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Laminar flow in a helical pipe (the SIET coil): the results graph">
 
 <img src="img/n12.png" width="60%" alt="The mesh, its named groups coloured">

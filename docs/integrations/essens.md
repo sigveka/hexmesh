@@ -196,3 +196,13 @@ release archive, not a source build.
   alike.
 - Evidence: a two-page scratch render (`essens render --scratch --to
   html`), the session's scratchpad, deleted after.
+
+## An SVG file in `<img>` is kept (the local build reporting 0.1.4, 2026-12-02, task 0199)
+
+An inline `<svg>` is dropped (above), but `<img src="gates.svg">` is
+copied into the render's assets like a PNG: `essens render --to html
+--output page.html validation/stenosis/README.md` wrote
+`<img src="assets/bf1c57d6361bc7cc.svg" …>` with the file beside it.  So
+a chart meant for the site is an SVG file, never inline.  matplotlib's
+SVG with `svg.fonttype = "none"` (text as text) is about a tenth of the
+size with paths (rect_duct's 36-gate chart: 52 kB against 146 kB).

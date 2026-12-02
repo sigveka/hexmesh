@@ -100,3 +100,21 @@ def test_the_scorecard_lists_every_case_and_its_current_state():
         assert f"[{case}](" in card, case
     text = (ROOT / "validation/README.md").read_text(encoding="utf-8")
     assert card in text, "stale scorecard: python3 -m validation.tools.sheet"
+
+
+_pspec = importlib.util.spec_from_file_location("plots", ROOT / "validation/tools/plots.py")
+plots = importlib.util.module_from_spec(_pspec)
+_pspec.loader.exec_module(plots)
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_the_gates_chart_is_there_current_and_small(case):
+    """Every case with a numeric gate has ``gates.svg``, drawn from its
+    current results (``python3 -m validation.tools.plots <case>``)."""
+    svg = sheet.where.path(case, ROOT) / plots.GATES_SVG
+    numeric = any(sheet.used(g["limit"], g["value"]) is not None
+                  for g in sheet.content(case)["gates"])
+    assert svg.exists() == numeric, case
+    if numeric:
+        assert plots.svg_stale(svg, case) is None
+        assert svg.stat().st_size < 100_000

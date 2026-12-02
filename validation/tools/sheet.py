@@ -106,6 +106,7 @@ def content(case: str) -> dict:
         "gates_stated": meta.get("gates", []),
         "gates": gates, "passed": passed, "missed": len(gates) - passed,
         "figure": "figure.png" if (here / "figure.png").exists() else None,
+        "chart": "gates.svg" if (here / "gates.svg").exists() else None,
         "mesh": _mesh_picture(here),
         "results": "RESULTS.md" if (here / "RESULTS.md").exists() else None,
         # a bundle and compare need a driver that gives the reference (task 0200)
@@ -192,6 +193,9 @@ def markdown(c: dict, gl: dict | None = None) -> str:
                   "| quantity | limit |", "|---|---|"]
         lines += [f"| {_cell(g['quantity'])} | {_cell(g['limit'])} |"
                   for g in c["gates_stated"]] + [""]
+    if c["chart"]:
+        lines += [f'<img src="{c["chart"]}" width="100%" alt="Each gate: the share of its '
+                  'band the stored result uses">', ""]
     if c["figure"]:
         lines += [f'<img src="{c["figure"]}" width="100%" alt="{c["title"]}: the results '
                   'graph">', ""]

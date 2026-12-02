@@ -32,6 +32,8 @@
 | time step (k2): amplitude | time error < space error | 5.60e-05 vs 8.08e-04 | pass |
 | periodicity | change < 0.1 % between periods | ≤ 6.7e-04; periods 3, 3, 2, 2 | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Womersley flow (pulsatile laminar pipe flow): the results graph">
 
 <img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">

@@ -26,6 +26,8 @@
 | reattachment, τ_w = 0 (k4) | within 5% of the database's | 11.402 D, +3.42% | pass |
 | centreline, x/D = −2 … 15 | within 2% of the DNS peak | 0.93% at 3 D (3 of 18 stations extrapolated) | pass |
 
+<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+
 <img src="figure.png" width="100%" alt="Smooth cosine constriction, Re = 500: the results graph">
 
 <img src="img/k2.png" width="60%" alt="The mesh, its named groups coloured">
