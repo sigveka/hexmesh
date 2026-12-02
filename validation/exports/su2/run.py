@@ -236,6 +236,17 @@ def _quads(xyz: np.ndarray, quads: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return q.mean(axis=1), area
 
 
+def mesh_record(k: int, out: Path) -> None:
+    """``mesh.json`` for level *k*'s samples in *out*: Poiseuille's mesh
+    stage's record of the same ``assembly(k)``, so ``compare`` takes the
+    refinement ratios from the meshes (decision 0063).  The mesh file it
+    writes on the way is deleted."""
+    mesh_ = _load("poiseuille_mesh", "validation/poiseuille/mesh.py")
+    record = mesh_.mesh(out, k)
+    for f in record["files"].values():
+        (Path(out) / f).unlink(missing_ok=True)
+
+
 def compare_samples(d: Path, out: Path, problem: dict, write_samples) -> None:
     """Poiseuille's samples (``problem.json``'s sets) from the SU2 run in
     *d* into *out*: each face's value the mean of its four nodes' (SU2 is
@@ -389,7 +400,8 @@ def main(argv=None) -> dict:
                     help="OpenMP threads per solve (check other runs first, CLAUDE.md)")
     ap.add_argument("--samples", type=Path,
                     help="also write each level's samples for `python3 -m validation compare "
-                         "poiseuille` into SAMPLES/k<k>/ (k = 1 is Poiseuille's coarse level)")
+                         "poiseuille` into SAMPLES/k<k>/, with each mesh's mesh.json (k = 1 is "
+                         "Poiseuille's coarse level)")
     stored.add_arguments(ap, HERE)
     args = ap.parse_args(argv)
     store = stored.Store(args.json, "su2_poiseuille")
@@ -410,6 +422,7 @@ def main(argv=None) -> dict:
             problem = json.loads((ROOT / "validation/poiseuille/problem.json").read_text(
                 encoding="utf-8"))
             compare_samples(args.work / name, args.samples / name, problem, st.write_samples)
+            mesh_record(k, args.samples / name)
         print(f"[k={k}] {r['hexahedra']} hexahedra of {r['cells']}, markers "
               f"{sorted(r['markers'])}, U_b/U_in {r['u_b'] / U_IN:.4f}, "
               f"Δp {r['dp_err']:+.4f}, u_max {r['u_max_err']:+.4f}", flush=True)

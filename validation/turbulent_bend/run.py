@@ -158,7 +158,8 @@ FILES = {
     "mesh": ((), (MSH, mesh_.MESHES, "mesh.json")),
     "setup": ((mesh_.MESHES, MSH), ("setup.json",)),
     "run": (("setup.json",), ("run.json",)),
-    "extract": (("setup.json", "run.json"), (*_SAMPLES, "samples/precursor.csv", "solver.json")),
+    "extract": (("setup.json", "run.json"), (*_SAMPLES, "samples/precursor.csv",
+                                              "samples/inlet.csv", "solver.json")),
     "evaluate": ((*_SAMPLES[:2], "samples/precursor.csv", mesh_.MESHES), ("level.json",)),
     "plot": (("level.json",), ("plots/planes.png",)),
 }
@@ -166,7 +167,8 @@ FILES = {
 #: facts (checkMesh, the run's record), the time-accurate levels' record
 #: (they need it) and a mapped start's source record (task 0200: a steady
 #: level evaluates from samples and the mesh stage's record alone)
-OPTIONAL = {"evaluate": (*_SAMPLES[2:], "solver.json", "run.json", "source.json")}
+OPTIONAL = {"evaluate": (*_SAMPLES[2:], "samples/inlet.csv", "solver.json", "run.json",
+                         "source.json")}
 _QTY = st.code(HERE / "quantities.py", HERE / "problem.json", HERE / "reference" / "lda_fig3.json",
                ROOT / "validation/turbulent_pipe/mesh.py")
 _OF = st.code(HERE / "openfoam.py", ROOT / "hexmesh/study/openfoam.py",
@@ -214,11 +216,15 @@ def plot(lv) -> None:
 COMPARE_LEVEL = "transient_fixed_k2"
 #: the bundle README's word on the levels
 COMPARE_NOTE = ("The gates are on the time-accurate levels (`transient_fixed_k1`, "
-                "`transient_fixed_k2`): the precursor's f and K at each, the planes' RMS and "
-                "peak side at the finer, k = 2 (450 000 cells; 5.3 h on 4 cores here).  Give "
-                "the final fields' samples; the averaged ones (`*_mean.csv`) are reported, not "
-                "gated.  `transient_fixed_k1` (59 200 cells) is a cheaper check of f and K "
-                "alone: the plane gates then stay ours.")
+                "`transient_fixed_k2`): the precursor's f at each, the planes' RMS and peak "
+                "side at the finer, k = 2 (450 000 cells; 5.3 h on 4 cores here).  Give the "
+                "final fields' samples; the averaged ones (`*_mean.csv`) are reported, not "
+                "gated.  `transient_fixed_k1` (59 200 cells) alone is a cheaper check: its "
+                "values beside ours, and the verdict incomplete.")
+#: the levels the gates are judged on (``compare`` judges them on the user's alone)
+GATE_LEVELS = ("transient_fixed_k1", "transient_fixed_k2")
+#: each level's values ``compare`` shows beside ours
+LEVEL_ERRORS = ("k_bend", "precursor.f_err_mckeon")
 
 
 def stored_level(data: dict, name: str) -> dict | None:
@@ -299,12 +305,24 @@ def accurate(data: dict) -> list[dict]:
     return [by_k[k] for k in sorted(by_k)]
 
 
+def _re_row(r: dict, tag: str) -> dict:
+    """The realised Re of level *r*, gated within RE_LIMIT (decision 0063):
+    from its record, or for a level stored before, our runs' inlet."""
+    fl = r.get("flow") or qty.realised(r["k"])
+    return stored.row(f"realised Re ({tag}k = {r['k']})",
+                      gate=f"within {qty.RE_LIMIT:.0%} of {qty.RE:g} (decision 0063)",
+                      ok=abs(fl["re_err_signed"]) <= qty.RE_LIMIT,
+                      value=f"{fl['re']:.0f} ({fl['re_err_signed']:+.2%})",
+                      note=f"from {fl['from']}")
+
+
 def _recheck_accurate(levels: list[dict]) -> list[dict]:
     """Q6's report: the gates at the finest time-accurate level, f and K
     at each, no GCI from two levels."""
     ref = json.loads(REFERENCE.read_text(encoding="utf-8"))
     out, tag = [], "time-accurate, "
     for r in levels:
+        out.append(_re_row(r, tag))
         p = r["precursor"]
         out.append(stored.row(f"precursor f against McKeon ({tag}k = {r['k']})",
                               gate=f"|e| <= {F_GATE:g} (task 0049)",
@@ -357,6 +375,7 @@ def recheck(data: dict) -> list[dict]:
     if not rows:
         return out
     for r in rows:
+        out.append(_re_row(r, tag))
         p = r["precursor"]
         out.append(stored.row(f"precursor f against McKeon ({tag}k = {r['k']})",
                               gate=f"|e| <= {F_GATE:g} (task 0049)",

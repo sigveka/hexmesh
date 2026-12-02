@@ -51,6 +51,28 @@ CENTRE = BEND_START + [0.0, R_K, 0.0]
 AXIS_X = UPSTREAM + R_K               # after the bend the axis runs along +y at x = AXIS_X
 BEND_END_Y = R_K
 K_LENGTH = K_BEFORE * D + R_K * math.pi / 2 + K_AFTER * D    # the taps' distance along the axis
+#: the section's arcs at k = 1 (mesh.py's N_ARC; both families multiply it by k)
+N_ARC = 8
+RE_LIMIT = PROBLEM["flow"]["reynolds_limit"]
+
+
+def realised(k: int, q: float | None = None) -> dict:
+    """The flow level *k* realised and its Re on radius R (decision 0063).
+    *q* from the inlet's samples when given; else our runs': the inlet maps
+    the precursor's cells face by face, and the precursor holds the volume
+    mean U_b, so the inlet carries U_b times the meshed section, the
+    inscribed polygon of 4 n_arc sides."""
+    if q is None:
+        n = 4 * N_ARC * k
+        q, how = U_B * 0.5 * n * R**2 * math.sin(2 * math.pi / n), \
+            "the precursor's U_b times the meshed section"
+    else:
+        how = "the inlet's samples"
+    re = q / (math.pi * R**2) * D / NU
+    return {"q": q, "q_err_signed": q / (U_B * math.pi * R**2) - 1, "re": re,
+            "re_err_signed": re / RE - 1, "from": how}
+
+
 #: inlet to outlet at the bulk velocity [s]
 FLOW_THROUGH = (UPSTREAM + R_K * math.pi / 2 + DOWNSTREAM + TAIL) / U_B
 
@@ -197,6 +219,9 @@ def evaluate(d: Path, args: dict, read_samples, finite) -> dict:
     d = Path(d)
     f = float(read_samples(d / "samples/precursor.csv",
                            PROBLEM["samples"]["precursor"]["columns"])["f"][0])
+    inlet = d / "samples/inlet.csv"
+    q = (float(np.sum(read_samples(inlet, PROBLEM["samples"]["inlet"]["columns"])["flux"]))
+         if inlet.exists() else None)
     if args["accurate"]:
         r = (json.loads((d / "run.json").read_text(encoding="utf-8"))
              if (d / "run.json").exists()                # our run's record; another solver's
@@ -204,7 +229,7 @@ def evaluate(d: Path, args: dict, read_samples, finite) -> dict:
         final = results(*_read(d, "", read_samples), f)
         mean = _read(d, "_mean", read_samples)
         r = finite({**r, "final": final, "time_mean": None if mean is None else results(*mean, f)})
-        values = {**r, "k_bend": r["final"]["k_bend"],
+        values = {**r, "flow": realised(r["k"], q), "k_bend": r["final"]["k_bend"],
                   **({"steps": r["transient_steps"], "converged": r["settled"]}
                      if "settled" in r else {}),
                   **{f"rms_{z}": pl["rms"] for z, pl in r["final"]["planes"].items()},
@@ -224,6 +249,7 @@ def evaluate(d: Path, args: dict, read_samples, finite) -> dict:
                   **b["counts"], "min_sj": b["min_sj"], "min_sicn": b["min_sicn"],
                   **{f"check_{key}": v for key, v in solver["check"].items()},
                   "re": RE, "u_b": U_B, "nu": NU, "start": START, **solver["run"],
+                  "flow": realised(b["k"], q),
                   **results(*_read(d, "", read_samples), f),
                   "finished": True}
     (d / "level.json").write_text(json.dumps(values), encoding="utf-8", newline="\n")

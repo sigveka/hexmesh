@@ -236,30 +236,35 @@ def table(rows: list[dict]) -> str:
             f"| {r['level']} | {r['cells']} | {r['min_scaled_jacobian']:.3f} "
             f"| {r['max_non_orthogonality']:.1f} | {r['max_skewness']:.3f} "
             f"| {r['iterations']} | {r['mass_err']:.1e} |")
-    lines += ["", "Signed errors; *circle* = exact solution, *mesh* = Poiseuille for the "
-              "equivalent circle of the meshed section (area A, measured Q).", "",
-              "| Level | A − πR² | Δp (m²/s²) | e(Δp), circle | e(Δp), mesh "
-              "| u_max (m/s) | e(u_max), circle | e(u_max), mesh |",
-              "|---|---|---|---|---|---|---|---|"]
+    lines += ["", "Signed errors; *realised* (gated, decision 0063) = Poiseuille on radius R "
+              "at the flow the run carried; *intended* = the exact solution at the stated "
+              "velocity; *mesh* = Poiseuille for the equivalent circle of the meshed section "
+              "(area A, measured Q).", "",
+              "| Level | Q − Q_stated | Re | A − πR² | Δp (m²/s²) | e(Δp), realised "
+              "| e(Δp), intended | e(Δp), mesh | u_max (m/s) | e(u_max), realised "
+              "| e(u_max), intended | e(u_max), mesh |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         lines.append(
-            f"| {r['level']} | {r['area_err_signed']:+.3%} | {r['dp']:.6e} "
+            f"| {r['level']} | {r['q_err_signed']:+.3%} | {r['re']:.2f} "
+            f"| {r['area_err_signed']:+.3%} | {r['dp']:.6e} | {r['dp_err_q_signed']:+.3%} "
             f"| {r['dp_err_signed']:+.3%} | {r['dp_err_mesh']:+.3%} | {r['u_max']:.6e} "
-            f"| {r['u_max_err_signed']:+.3%} | {r['u_max_err_mesh']:+.3%} |")
+            f"| {r['u_max_err_q_signed']:+.3%} | {r['u_max_err_signed']:+.3%} "
+            f"| {r['u_max_err_mesh']:+.3%} |")
     return "\n".join(lines)
 
 
 def richardson_table(rich: dict) -> str:
-    exact = {"dp": DP_EXACT, "u_max": U_MAX_EXACT}
-    lines = ["| Quantity | status | observed order | extrapolated | extrapolated − exact "
-             "| GCI fine |", "|---|---|---|---|---|---|"]
+    """*rich*: Richardson of the normalised ``dp_n`` and ``u_max_n`` (the
+    value over the reference at the realised flow; exact 1)."""
+    lines = ["| Quantity | status | observed order | extrapolated − exact (realised flow) "
+             "| GCI fine |", "|---|---|---|---|---|"]
     for k, r in rich.items():
         if r["status"] != "converging":
-            lines.append(f"| {k} | {r['status']} | — | — | — | — |")
+            lines.append(f"| {k} | {r['status']} | — | — | — |")
             continue
-        lines.append(f"| {k} | {r['status']} | {r['order']:.2f} | {r['extrapolated']:.6e} "
-                     f"| {(r['extrapolated'] - exact[k]) / exact[k]:+.3%} "
-                     f"| {r['gci_fine']:.3%} |")
+        lines.append(f"| {k} | {r['status']} | {r['order']:.2f} "
+                     f"| {r['extrapolated'] - 1:+.3%} | {r['gci_fine']:.3%} |")
     return "\n".join(lines)
 
 
@@ -296,10 +301,10 @@ def main(argv=None) -> list[dict]:
     print(table(rows))
     rich = {}
     if len(rows) > 1:
-        print(f"\nerror ratio order, dp:    {orders(rows, 'dp_err')}")
-        print(f"error ratio order, u_max: {orders(rows, 'u_max_err')}")
+        print(f"\nerror ratio order, dp:    {orders(rows, 'dp_err_q')}")
+        print(f"error ratio order, u_max: {orders(rows, 'u_max_err_q')}")
     if len(rows) == 3:
-        rich = {k: conv.richardson(*(r[k] for r in rows)) for k in ("dp", "u_max")}
+        rich = {k: conv.richardson(*(r[f"{k}_n"] for r in rows)) for k in ("dp", "u_max")}
         print("\n" + richardson_table(rich))
     trend = [] if args.no_trend else store.data["extra"].get("trend")
     if trend is None:
@@ -312,22 +317,27 @@ def main(argv=None) -> list[dict]:
 
 def recheck(data: dict) -> list[dict]:
     """Every Richardson row and gate from ``results.json`` (task 0093;
-    decision 0015): extrapolated Δp and u_max within 0.1 %, fine |error|
-    < 1 %, monotonic decrease, u_max order ≥ 1.5."""
+    decision 0015), against Poiseuille at the flow each level realised,
+    radius R (decision 0063): extrapolated Δp and u_max within 0.1 %, fine
+    |error| < 1 %, monotonic decrease, u_max order ≥ 1.5.  Richardson
+    takes the normalised values (``dp_n``: Δp over its reference), whose
+    exact value is 1 at every level."""
     lv = [stored.series(data, name=n)[0] for n in LEVELS]
-    exact = {"dp": DP_EXACT, "u_max": U_MAX_EXACT}
+    # the ratios from the levels' own meshes: 2 for ours, others for another
+    # solver's series (SU2's k = 1, 2, 3; decision 0063)
+    r32, r21 = lv[1]["n_arc"] / lv[0]["n_arc"], lv[2]["n_arc"] / lv[1]["n_arc"]
     out = []
     for key in ("dp", "u_max"):
-        rich = conv.richardson(*(r[key] for r in lv))
-        ok, why = conv.gate_extrapolated(rich, exact[key], 1e-3)
-        err = "" if rich["extrapolated"] is None else \
-            f"{(rich['extrapolated'] - exact[key]) / exact[key]:+.3%}"
+        rich = conv.richardson(*(r[f"{key}_n"] for r in lv), r21=r21, r32=r32)
+        ok, why = conv.gate_extrapolated(rich, 1.0, 1e-3)
+        err = "" if rich["extrapolated"] is None else f"{rich['extrapolated'] - 1:+.3%}"
         out.append(stored.row(f"{key}, extrapolated", rich=rich,
-                              gate="within 0.1 % of exact", ok=ok, value=err, note=why))
-        fine = lv[-1][f"{key}_err"]
+                              gate="within 0.1 % of exact at the realised flow", ok=ok,
+                              value=err, note=why))
+        fine = lv[-1][f"{key}_err_q"]
         out.append(stored.row(f"{key}, fine |error|", gate="< 1 %", ok=fine < 0.01,
                               value=f"{fine:.3%}"))
-        errs = [r[f"{key}_err"] for r in lv]
+        errs = [r[f"{key}_err_q"] for r in lv]
         out.append(stored.row(f"{key}, error over levels", gate="decreases monotonically",
                               ok=all(a > b for a, b in zip(errs, errs[1:])),
                               value=", ".join(f"{e:.3%}" for e in errs)))
@@ -350,6 +360,11 @@ def recheck(data: dict) -> list[dict]:
 #: stored level when these are within these relative tolerances (the stored
 #: levels hold 7 digits; the try-out's 1e-5 across platforms, task 0176)
 REPRODUCE = {"dp": 1e-5, "u_max": 1e-5}
+#: the levels the gates are judged on (``compare`` judges them on the user's alone)
+GATE_LEVELS = ("coarse", "medium", "fine")
+#: each level's errors ``compare`` shows beside ours: at the realised flow (gated),
+#: and the realised flow against the intended (decision 0063)
+LEVEL_ERRORS = ("dp_err_q_signed", "u_max_err_q_signed", "q_err_signed", "re")
 END_TIME = PROBLEM["time"]["stop"]["max_iterations"]
 
 
@@ -374,7 +389,11 @@ def recompute(values: dict) -> dict:
     rates (``check`` compares them)."""
     dp_e = (values["dp"] - DP_EXACT) / DP_EXACT
     u_e = (values["u_max"] - U_MAX_EXACT) / U_MAX_EXACT
-    return {"dp_err": abs(dp_e), "dp_err_signed": dp_e,
+    u_q = values["q_out"] / (math.pi * (D / 2) ** 2)
+    dp_q, u_max_q = DP_EXACT * u_q / U_MEAN, 2 * u_q
+    return {"dp_err_q": abs(values["dp"] - dp_q) / dp_q,
+            "u_max_err_q": abs(values["u_max"] - u_max_q) / u_max_q,
+            "dp_err": abs(dp_e), "dp_err_signed": dp_e,
             "u_max_err": abs(u_e), "u_max_err_signed": u_e,
             "dp_err_mesh": (values["dp"] - values["dp_ref_mesh"]) / values["dp_ref_mesh"],
             "mass_err": abs(values["q_out"] - values["q_in"]) / values["q_in"],

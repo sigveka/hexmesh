@@ -11,6 +11,7 @@
     "note": "the pipe runs from x = 0 to x = length; mesh.py builds it, with interfaces at the planes sampled below"
   },
   "fluid": {"kinematic_viscosity": 1e-06},
+  "flow": {"rate": 1.5707963267948966e-06, "bulk_velocity": 0.005, "reynolds": 100, "note": "Q = Ū πR², Re = Ū D / ν (on the specified radius).  Our runs impose it as a uniform velocity Ū on the meshed inlet, which carries Ū times the meshed area; a vertex-based code's rim nodes belong to the wall and carry less.  The gates use the reference at the realised flow (decision 0063); Poiseuille's normalised quantities don't depend on Re, so Re is reported, not gated"},
   "boundaries": {
     "fluid_inlet": {"type": "velocity", "profile": "uniform", "value": [0.005, 0, 0]},
     "fluid_outlet": {"type": "pressure", "value": 0},
@@ -50,10 +51,16 @@
     "area": {"unit": "m²", "formula": "Σ area over inlet"},
     "mass_err": {"unit": "", "formula": "|q_out − q_in| / q_in"},
     "profile_err": {"unit": "", "formula": "max |Ux − 2Ū(1 − r²/R²)| / 2Ū over planeM"},
+    "q_err_signed": {"unit": "", "formula": "(q_out − Q) / Q, Q the stated flow rate: the realised flow against the intended (reported)"},
+    "re": {"unit": "", "formula": "U_q D / ν, U_q = q_out / πR²: the realised Re (reported)"},
+    "dp_err_q_signed": {"unit": "", "formula": "(dp − dp_ref_q) / dp_ref_q: gated (decision 0063)"},
+    "u_max_err_q_signed": {"unit": "", "formula": "(u_max − u_max_ref_q) / u_max_ref_q: gated (decision 0063)"},
     "q_plane_err": {"unit": "", "formula": "|Σ(area·Ux) over planeM − Ū πR²| / Ū πR²"}
   },
   "references": {
-    "dp_exact": {"unit": "m²/s²", "formula": "32 ν Ū (x_B − x_A) / D², Ū the inlet velocity"},
+    "dp_ref_q": {"unit": "m²/s²", "formula": "32 ν U_q (x_B − x_A) / D², U_q = q_out / πR² the realised bulk velocity on the specified radius: the gated reference (decision 0063)"},
+    "u_max_ref_q": {"unit": "m/s", "formula": "2 U_q"},
+    "dp_exact": {"unit": "m²/s²", "formula": "32 ν Ū (x_B − x_A) / D², Ū the intended bulk velocity: reported, not gated"},
     "u_max_exact": {"unit": "m/s", "formula": "2 Ū"},
     "dp_ref_mesh": {"unit": "m²/s²", "formula": "8π ν (x_B − x_A) q_out / area²: Poiseuille for the circle of the meshed inlet's area, carrying q_out (decision 0015)"},
     "u_max_ref_mesh": {"unit": "m/s", "formula": "2 q_out / area"}

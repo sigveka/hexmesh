@@ -357,13 +357,44 @@ def test_every_reproduce_quantity_is_a_stored_number(case):
 
 # --- compare: another solver's samples (task 0200) ----------------------------------
 
-def test_compare_our_own_samples_gives_the_stored_level_and_verdict(run, tmp_path):
+def test_compare_our_own_samples_gives_the_stored_level(run, tmp_path):
+    """One level of three: its values beside ours, and the series gates not
+    judged (decision 0063)."""
     code, out, err = run("compare", "poiseuille", ROOT / "validation/poiseuille/example_samples/coarse",
                          "--level", "coarse", "--dir", tmp_path / "c")
     assert code == 0, err
     assert "**The same values as ours.**" in out
-    assert "| u_max, observed order    | 1.91" in out and "miss" not in out
+    assert "| dp_err_q_signed    | 0.01607" in out
+    assert "not judged (needs medium, fine)" in out and "**Verdict: incomplete.**" in out
+    assert "miss" not in out
     assert (tmp_path / "c/plots/profile.png").is_file()
+
+
+def test_compare_a_whole_series_judges_the_gates_on_it_alone(run, tmp_path):
+    """Three levels of hand-written samples, from the stored levels: the
+    stored verdict, from the user's levels only."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tvs", ROOT / "tests/test_validation_stages.py")
+    tvs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tvs)
+    data = json.loads((ROOT / "validation/poiseuille/results.json").read_text(encoding="utf-8"))
+    argv = ["compare", "poiseuille", "--dir", tmp_path / "c", "--json"]
+    for lv in data["levels"]:
+        tvs._hand_written(tmp_path / "in" / lv["name"], lv)
+        argv += ["--level", lv["name"], tmp_path / "in" / lv["name"]]
+    code, out, err = run(*argv)
+    assert code == 0, err
+    got = json.loads(out)["result"]
+    assert got["verdict"] == "pass" and got["missing"] == []
+    want = [(r["quantity"], r["verdict"] or "reported")
+            for r in vcli._stage_driver("poiseuille").recheck(data)]
+    assert [(g[0], g[2]) for g in got["gates"]] == want
+    assert {v for _, v in want} == {"pass"}
+
+
+def test_compare_takes_the_samples_once(run, tmp_path):
+    code, _, err = run("compare", "poiseuille", tmp_path, "--level", "coarse", tmp_path)
+    assert code == 1 and "not both" in err
 
 
 def test_compare_names_a_missing_samples_file(run, tmp_path):

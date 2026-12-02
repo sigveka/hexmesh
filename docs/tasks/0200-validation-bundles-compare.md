@@ -1,6 +1,6 @@
 # 0200 — Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee
 
-- **Status:** ready (questions 1 and 2 answered by decision 0063; the tee after 0186 and 0187)
+- **Status:** in progress (steps 6–9, decision 0063; the tee after 0186 and 0187)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   point 4; [0063](../decisions/0063-gates-at-realised-conditions-compare-series.md)
 - **Depends on:** 0198 (the stages and formats).  0186/0187 for the tee,
@@ -135,6 +135,56 @@ and get the same verdict.
     extrapolated Δp mixes two solvers and reads "oscillatory, fail".
   Both raise the questions below.  code_saturne is not tried yet: its
   image isn't on this machine (20 GB of disk free).
+
+### Steps 6–9 (decision 0063), 2026-12-02
+
+- **Step 6, Poiseuille at the realised flow.**  `problem.json` gains a
+  `flow` entry (Q, U_b, Re; schema too: `rate`, `bulk_velocity`,
+  `reynolds`, optional `reynolds_limit` for a gated Re) and the
+  references `dp_ref_q`, `u_max_ref_q`.  `quantities.flow` gives
+  `dp_ref_q`, `dp_n` (Δp over it), `dp_err_q[_signed]`, the same for
+  u_max, `q_err_signed` and `re`, from the outlet flow.  `recheck` and
+  the tests gate on them; Richardson takes `dp_n` and `u_max_n` (exact 1)
+  at the ratios of the levels' `n_arc`.
+  - The stored levels' samples weren't kept, so each level ran again
+    (coarse from `example_samples/`, medium and fine rerun in scratch,
+    OpenFOAM v1912, native): Δp and u_max reproduce the stored values
+    within 6e-8.  Their measured flows are now stored (`q_in`, `q_out`
+    and the realised-flow values, with `flow_from`).
+  - Against the decision's table: Δp +1.607 / +0.494 / +0.176 % (table
+    +1.606 / +0.493 / +0.175), extrapolated +0.049 % (+0.048), order
+    1.81 (1.81); u_max +0.206 / +0.031 / −0.001 %, order 2.43 (about
+    2.4).  The 0.001 % differences are the stored values' 4-digit
+    rounding, which the decision's derivation went through.  Every gate
+    passes.
+  - Flow error −1.138 / −0.285 / −0.071 %, Re 98.86 / 99.71 / 99.93:
+    exactly the inscribed polygon's area error, 4 n_arc sides.
+- **Step 7, the bend.**  `problem.json`: `flow` with `reynolds_limit`
+  0.01, and an optional `inlet` sample set (each face's flux), which
+  `extract` now writes.  `quantities.realised(k, q)`: from the inlet's
+  samples when there; for the stored levels, our inlet's flow, which is
+  the precursor's U_b (a volume mean, so its flow per meshed area) times
+  the meshed section, since the inlet maps the precursor's cells face by
+  face.  That formula reproduces Poiseuille's measured flow to 5 digits
+  (−1.1384 %).  `recheck` gates the realised Re on every gated level:
+  time-accurate k = 1 Re 49 679 (−0.64 %), k = 2 Re 49 920 (−0.16 %):
+  **pass**.  The tee waits on 0186 and 0187.
+- **Step 8, `compare` over a series.**  `--level L DIR`, repeatable (or
+  the samples after the case for one level).  A driver names
+  `GATE_LEVELS` (Poiseuille: coarse, medium, fine; the bend: the two
+  time-accurate levels) and `LEVEL_ERRORS`, the values shown beside
+  ours per level.  With every gate level, `recheck` runs on the user's
+  levels alone: ours, and our records kept under the same names, are
+  dropped.  Otherwise each gate reads "not judged (needs …)" and the
+  verdict is "incomplete".  A `mesh.json` in the user's directory is
+  used instead of our mesh stage, so another series' ratios come from
+  its meshes; our values aren't compared with a different mesh's.
+  `validation/exports/su2/run.py --samples` now writes each level's
+  `mesh.json`.  Tested on hand-written samples of our three levels
+  (pass) and on one level (incomplete).  SU2's three levels: running.
+- **Step 9:** the bundle README's "What the gates judge", from
+  `problem.json`'s `flow`: the realised flow, why (a vertex-based code's
+  inlet rim nodes), and whether Re is gated.
 
 ## Questions for design
 

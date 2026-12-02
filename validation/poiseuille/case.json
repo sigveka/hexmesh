@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Laminar Hagen–Poiseuille pipe",
-  "headline": "Δp and u_max extrapolated within 0.03 % (+0.030 %, −0.007 %)",
+  "headline": "Δp and u_max extrapolated within 0.05 % of Poiseuille at the realised flow (+0.049 %, −0.009 %)",
   "question": "Does laminar flow in a straight pipe meshed by hexmesh give the exact Hagen–Poiseuille pressure drop and velocity profile?",
   "conditions": [
     {
@@ -49,11 +49,11 @@
   "task": "0020",
   "gates": [
     {
-      "quantity": "extrapolated $\\Delta p$ and $u_\\mathrm{max}$",
-      "limit": "within 0.1 % of exact"
+      "quantity": "extrapolated $\\Delta p$ and $u_\\mathrm{max}$, against Poiseuille at the realised flow (decision 0063)",
+      "limit": "within 0.1 %"
     },
     {
-      "quantity": "fine-level |error|",
+      "quantity": "fine-level |error|, at the realised flow",
       "limit": "< 1 %"
     },
     {

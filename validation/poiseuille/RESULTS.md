@@ -1,6 +1,6 @@
 # Results: laminar Hagen–Poiseuille
 
-**Status: accepted** (task 0020, gates of decision 0015).  The first run
+**Status: accepted** (task 0020, gates of decisions 0015 and 0063).  The first run
 was blocked by sagging walls in `Straight` (history below); task 0025
 fixed them.
 
@@ -14,6 +14,47 @@ _Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit be
 Δp and u_max errors fall with refinement; u_max at second order, Δp below it.
 
 <!-- graphs:end -->
+
+## At the realised flow (decision 0063, task 0200)
+
+Since 2026-12-02 the gates compare each level with Poiseuille on radius R
+at the flow that level carried (measured on the outlet), not at the
+stated velocity: a solver is judged on the problem it solved, whatever
+its inlet carries.  Our inlet imposes Ū on the meshed section, which is
+short of πR² by the polygon's area, so our flow is short by as much
+(Q − Q_stated below).  The values are the stored levels'; the flows come
+from a rerun of each level on 2026-12-02 that reproduced the stored Δp
+and u_max within 6e-8.
+
+| Level | Cells | min SJ | max non-orth. (°) | max skewness | Iterations | mass balance |
+|---|---|---|---|---|---|---|
+| coarse | 5184 | 0.793 | 23.5 | 0.422 | 125 | 1.2e-11 |
+| medium | 41472 | 0.752 | 33.2 | 0.484 | 333 | 1.1e-10 |
+| fine | 331776 | 0.730 | 38.9 | 0.515 | 1092 | 6.9e-11 |
+
+Signed errors; *realised* (gated, decision 0063) = Poiseuille on radius R at the flow the run carried; *intended* = the exact solution at the stated velocity; *mesh* = Poiseuille for the equivalent circle of the meshed section (area A, measured Q).
+
+| Level | Q − Q_stated | Re | A − πR² | Δp (m²/s²) | e(Δp), realised | e(Δp), intended | e(Δp), mesh | u_max (m/s) | e(u_max), realised | e(u_max), intended | e(u_max), mesh |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| coarse | -1.138% | 98.86 | -1.138% | 8.036058e-05 | +1.607% | +0.451% | -0.693% | 9.906548e-03 | +0.206% | -0.935% | -0.935% |
+| medium | -0.285% | 99.71 | -0.285% | 8.016547e-05 | +0.494% | +0.207% | -0.079% | 9.974559e-03 | +0.031% | -0.254% | -0.254% |
+| fine | -0.071% | 99.93 | -0.071% | 8.008353e-05 | +0.176% | +0.104% | +0.033% | 9.992713e-03 | -0.001% | -0.073% | -0.073% |
+
+Richardson extrapolation of Δp/Δp_q and u_max/u_max,q (exact 1), ratio 2:
+
+| Quantity | status | observed order | extrapolated − exact (realised flow) | GCI fine |
+|---|---|---|---|---|
+| dp | converging | 1.81 | +0.049% | 0.158% |
+| u_max | converging | 2.43 | -0.009% | 0.009% |
+
+Gates: extrapolated Δp and u_max within 0.1 % at the realised flow
+(+0.049 %, −0.009 %): **pass**.  Fine |error| < 1 % (0.176 %, 0.001 %):
+**pass**.  Monotonic decrease: **pass**.  u_max order 2.43 ≥ 1.5:
+**pass**.  Δp's order, reported only, is 1.81 here against 1.25 at the
+stated velocity: there, the polygon's flow shortfall and the
+discretisation error were of opposite sign.  The decision computed the
+same table from the stored values (+1.606, +0.493, +0.175 %, extrapolated
++0.048 %); the 0.001 % differences are the stored values' rounding.
 
 ## With exact walls (after task 0025)
 

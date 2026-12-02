@@ -219,11 +219,10 @@ def test_the_mesh_stage_writes_a_mesh_json_its_schema_accepts(tmp_path):
 def _hand_written(d: Path, lv: dict) -> None:
     """Samples written by hand from stored level *lv*: the planes' mean
     pressures, a mid-plane profile u = u_max − c r², and inlet and outlet
-    flows that give its stored mesh errors.  No solver."""
+    flows of its measured flow (decision 0063).  No solver."""
     R = PROBLEM["geometry"]["diameter"] / 2
     area = math.pi * R**2 * (1 + lv["area_err_signed"])
-    dp_ref = lv["dp"] / (1 + lv["dp_err_mesh"])
-    q = dp_ref * area**2 / (8 * math.pi * qty.NU * (qty.X_B - qty.X_A))
+    q = lv["q_out"]
     st.write_samples(d / "samples/planeA.csv", PROBLEM["samples"]["planeA"]["columns"],
                      [(qty.X_A, 0, 0, 1.0, lv["dp"])])
     st.write_samples(d / "samples/planeB.csv", PROBLEM["samples"]["planeB"]["columns"],
@@ -253,8 +252,11 @@ def test_evaluate_from_hand_written_samples_gives_the_stored_verdict(tmp_path):
         st.run(iface.stages(run), iface.level(run, lv["name"], d), only=("evaluate",),
                say=lambda s: None)
         got = json.loads((d / "level.json").read_text(encoding="utf-8"))
-        for key in ("dp", "u_max", "dp_err", "u_max_err", "dp_err_mesh", "area_err_signed"):
+        for key in ("dp", "u_max", "dp_err", "u_max_err", "area_err_signed",
+                    "dp_err_q_signed", "u_max_err_q_signed", "q_err_signed", "re"):
             assert got[key] == pytest.approx(lv[key], rel=1e-9, abs=1e-15), (lv["name"], key)
+        # the mesh reference: its stored error has the area's 4 digits (rounded levels)
+        assert got["dp_err_mesh"] == pytest.approx(lv["dp_err_mesh"], abs=2e-5)
         assert "converged" not in got                 # no solver.json: no solver facts
         levels.append({**lv, **got})
     want = [(r["quantity"], r["verdict"]) for r in run.recheck(data)]

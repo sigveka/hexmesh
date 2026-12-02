@@ -84,16 +84,26 @@ are unchanged.  `python3 -m validation run poiseuille --level coarse
      c₀.  No face centre lies on the axis; the nearest are 0.12 R off it at
      the coarse level, a 1.5 % offset in the exact profile.
 
-5. **Errors, signed** (decision 0015), against two references:
-   - **circle:** the exact solution below;
-   - **mesh:** Poiseuille for the equivalent circle of the meshed section,
+5. **Errors, signed**, against three references:
+   - **realised** (gated, decision 0063): Poiseuille on radius R at the
+     flow the run carried, Δp_q = 32 ν U_q L / D² and u_max,q = 2 U_q,
+     with U_q = Q / πR² and Q the measured outlet flow.  The problem
+     states the flow (`problem.json`'s `flow`); how a code imposes it
+     (here a uniform velocity on the meshed inlet, which carries Ū times
+     the meshed area) is divided out, so every solver is judged on the
+     problem it solved.  The flow's error against the stated one and Re
+     are reported, not gated: Δp/Δp_q and u_max/u_max,q don't depend on
+     Re;
+   - **intended:** the exact solution at the stated Ū, below (reported);
+   - **mesh** (a diagnostic, decision 0015):** Poiseuille for the equivalent circle of the meshed section,
      Δp_ref = 8 π ν L Q / A² and u_max,ref = 2 Q / A.  A is the inlet
      patch's face area (the section is an inscribed polygon, about
      1.1 / 0.29 / 0.07 % short of πR²), and Q is the measured outlet
      flow.
 6. **Richardson extrapolation** of the three levels
-   (`celik_and_ghia_etal_2008`, ratio 2): observed order, extrapolated
-   value and fine-level GCI for Δp and u_max.
+   (`celik_and_ghia_etal_2008`, ratio 2) of Δp/Δp_q and u_max/u_max,q
+   (exact 1 at every level): observed order, extrapolated value and
+   fine-level GCI.
 7. **Non-orthogonality sweep** (skip with `--no-trend`): `checkMesh` only,
    on a 2 D pipe with the same cross-section at `n_arc` 6–96
    (`n_radial` = `n_arc` / 2).
@@ -101,11 +111,12 @@ are unchanged.  `python3 -m validation run poiseuille --level coarse
 Exact values: Δp = 32 ν Ū L / D² = 8.0e-5 m²/s² over L = 10 D, and
 u_max = 2 Ū = 1.0e-2 m/s.
 
-**Acceptance** (`tests/test_validation.py`):
-- extrapolated Δp and u_max within 0.1 % of exact;
+**Acceptance** (`tests/test_validation.py`), against the realised-flow
+reference:
+- extrapolated Δp and u_max within 0.1 %;
 - fine-level |error| below 1 % for both, decreasing at every level;
 - u_max observed order ≥ 1.5.
-- Δp's order is reported only, because the polygon's area error
-  competes with it.
+- Δp's order is reported only (decision 0015; at the realised flow it
+  is 1.81).
 
 Results: [RESULTS.md](RESULTS.md).

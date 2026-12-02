@@ -602,14 +602,18 @@ def _quantity(values: dict, name: str):
     return got
 
 
-def _reproduce(drv, case: str, level: str, values: dict) -> tuple[bool | None, list, list]:
+def _reproduce(drv, case: str, level: str, values: dict,
+               gates: bool = True) -> tuple[bool | None, list, list]:
     """The re-run against the stored level: ``(reproduced, table rows,
-    gate rows)``; reproduced is None with no stored level to compare."""
+    gate rows)``; reproduced is None with no stored level to compare.
+    The gate rows are empty unless *gates*."""
     stored = vol.results_module()
     store = stored.Store(vol.VALIDATION / case / "results.json", case)
     old = (drv.stored_level(store.data, level) if hasattr(drv, "stored_level")
            else store.level(level))
     data = json.loads(json.dumps(store.data))
+    if old is None and not gates:
+        return None, [], []
     if old is None:                                    # the gates, with this level added
         data["levels"] = [*data["levels"], {**values, "name": level}]
         return None, [], [[r["quantity"], str(r["value"] or r["status"]),
@@ -625,6 +629,8 @@ def _reproduce(drv, case: str, level: str, values: dict) -> tuple[bool | None, l
         ok &= abs(diff) <= tol
         rows.append([q, f"{was:.7g}", f"{now:.7g}", f"{diff:+.1e}", f"{tol:g}",
                      "yes" if abs(diff) <= tol else "**no**"])
+    if not gates:
+        return ok, rows, []
     data["levels"] = [lv for lv in data["levels"] if lv["name"] != level] + [
         {**old, **values, "name": level}]
     gates = [[r["quantity"], str(r["value"] or r["status"]), r["verdict"] or "reported"]
@@ -814,65 +820,155 @@ def _sample_files(drv, src: Path) -> dict[str, Path]:
     return got
 
 
-def cmd_compare(args) -> tuple[bool, dict, out.Doc]:
-    """``compare <case> <samples> [--level L]``: another solver's samples,
-    evaluated as ours are, against the stored level and the gates."""
-    _case(args.case)
-    drv = _stage_driver(args.case)
-    level = args.level or getattr(drv, "COMPARE_LEVEL", next(iter(drv.LEVEL_ARGS)))
-    if level not in drv.LEVEL_ARGS:
-        raise CliError(_unknown(f"level of {args.case}", level, list(drv.LEVEL_ARGS)),
-                       f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
-    src = Path(args.samples)
-    if not src.exists():
-        raise CliError(f"no {src}", "give the directory with your samples files",
-                       f"{PROG} compare {args.case} <directory> --level {level}")
+def _compare_pairs(args, drv) -> list[tuple[str, Path]]:
+    """``(level, samples)`` for each of the user's levels: ``--level L DIR``,
+    repeated, or the positional samples with one ``--level L`` (or the
+    case's default level)."""
+    given = args.level or []
+    default = getattr(drv, "COMPARE_LEVEL", next(iter(drv.LEVEL_ARGS)))
+    example = f"{PROG} compare {args.case} --level {default} <directory>"
+    if any(len(g) > 2 for g in given):
+        raise CliError("--level takes a level and, optionally, its samples directory",
+                       "repeat --level for each level", example)
+    if args.samples is not None:
+        if len(given) > 1 or any(len(g) == 2 for g in given):
+            raise CliError("give the samples either after the case (one level) or after "
+                           "each --level, not both", "for several levels, --level L DIR "
+                           "for each", example)
+        pairs = [(given[0][0] if given else default, Path(args.samples))]
+    else:
+        if not given or any(len(g) == 1 for g in given):
+            raise CliError("no samples directory", "give it after the case, or after each "
+                           "--level", example)
+        pairs = [(g[0], Path(g[1])) for g in given]
+    names = [lv for lv, _ in pairs]
+    for lv, src in pairs:
+        if lv not in drv.LEVEL_ARGS:
+            raise CliError(_unknown(f"level of {args.case}", lv, list(drv.LEVEL_ARGS)),
+                           f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
+        if not src.exists():
+            raise CliError(f"no {src}", "give the directory with your samples files",
+                           f"{PROG} compare {args.case} --level {lv} <directory>")
+    if len(set(names)) != len(names):
+        raise CliError("a level given twice", "one samples directory per level", example)
+    return pairs
+
+
+def _evaluate_samples(drv, case: str, level: str, src: Path, d: Path) -> dict:
+    """*src*'s samples evaluated as level *level*, in *d*: the values."""
     files = _sample_files(drv, src)
+    reads = set(drv.FILES["evaluate"][0])
+    if src.is_dir() and (src / "mesh.json").is_file() and "mesh.json" in reads:
+        files["mesh.json"] = src / "mesh.json"          # the user's own mesh's record
     iface = vol.driver_interface()
     st = iface.st
-    d = (Path(args.dir) if args.dir else Path("runs") / f"{args.case}-{level}-compare").resolve()
-    reads = set(drv.FILES["evaluate"][0])
     before = tuple(n for n in iface.STAGES[:iface.STAGES.index("evaluate")]
                    if set(drv.FILES[n][1]) & (reads - set(files)))
     if set(before) & set(iface.SOLVER_STAGES):
-        raise CliError(f"{args.case}'s evaluate reads more than the samples and the mesh "
+        raise CliError(f"{case}'s evaluate reads more than the samples and the mesh "
                        f"(the {', '.join(n for n in before if n in iface.SOLVER_STAGES)} "
                        "stage's files)", "this case can't be compared from samples yet",
-                       f"{PROG} show {args.case}")
+                       f"{PROG} show {case}")
     lv = iface.level(drv, level, d)
     for rel, path in files.items():
         (d / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, d / rel)
-    stages = iface.stages(drv)
     only = (*before, "evaluate", "plot")
-    out.progress(f"{args.case} {level}: {', '.join(only)} on the samples in {src}")
+    out.progress(f"{case} {level}: {', '.join(only)} on the samples in {src}")
     try:
         with contextlib.redirect_stdout(_Progress()):
-            st.run(stages, lv, only=only, say=out.progress)
+            st.run(iface.stages(drv), lv, only=only, say=out.progress)
     except st.StageError as e:
         raise CliError(str(e), "check the samples against the bundle's README",
-                       f"{PROG} show {args.case}") from None
-    values = json.loads((d / "level.json").read_text(encoding="utf-8"))
-    reproduced, rows, gates = _reproduce(drv, args.case, level, values)
-    doc = out.Doc().h(f"{args.case} {level}: your samples", 2)
-    if reproduced is None:
-        doc.p(f"No stored level {level} to compare with.")
+                       f"{PROG} show {case}") from None
+    return json.loads((d / "level.json").read_text(encoding="utf-8"))
+
+
+def _gate_levels(drv, data: dict) -> tuple[str, ...]:
+    """The levels a case's gates are judged on: the driver's
+    ``GATE_LEVELS``, else every stored level it can run."""
+    return tuple(getattr(drv, "GATE_LEVELS", None)
+                 or [lv["name"] for lv in data["levels"] if lv["name"] in drv.LEVEL_ARGS])
+
+
+def _fmt(v) -> str:
+    return "–" if v is None else (f"{v:.7g}" if isinstance(v, float) else str(v))
+
+
+def cmd_compare(args) -> tuple[bool, dict, out.Doc]:
+    """``compare <case> --level L DIR …`` (or ``<case> DIR --level L``):
+    another solver's samples, evaluated as ours are.  Each level's values
+    beside our same level's; the gates judged on the user's levels alone,
+    and only when they include every level the gates need (decision
+    0063); otherwise "incomplete"."""
+    _case(args.case)
+    drv = _stage_driver(args.case)
+    pairs = _compare_pairs(args, drv)
+    root = (Path(args.dir) if args.dir else Path("runs") / f"{args.case}-compare").resolve()
+    one = len(pairs) == 1 and args.dir
+    stored = vol.results_module()
+    store = stored.Store(vol.VALIDATION / args.case / "results.json", args.case)
+    doc = out.Doc().h(f"{args.case}: your samples, {', '.join(lv for lv, _ in pairs)}", 2)
+    levels, payload = [], []
+    for level, src in pairs:
+        d = root if one else root / level
+        values = _evaluate_samples(drv, args.case, level, src, d)
+        old = (drv.stored_level(store.data, level) if hasattr(drv, "stored_level")
+               else store.level(level))
+        other = old is not None and "cells" in old and values.get("cells") not in (
+            None, old["cells"])
+        reproduced, rows, _ = (None, [], []) if other else \
+            _reproduce(drv, args.case, level, values, gates=False)
+        errs = [[k, _fmt(None if old is None else _quantity(old, k)), _fmt(_quantity(values, k))]
+                for k in getattr(drv, "LEVEL_ERRORS", ())]
+        doc.h(f"Level {level}", 3)
+        if other:
+            doc.p(f"Your mesh (its `mesh.json`) has {values['cells']} cells, ours "
+                  f"{old['cells']}: our values are of a different mesh.")
+        if errs:
+            doc.table(["quantity", "ours", "yours"], errs)
+        if other:
+            pass
+        elif reproduced is None:
+            doc.p(f"No stored level {level} to compare with.")
+        elif rows:
+            doc.table(["quantity", "ours", "yours", "difference", "tolerance", "within"], rows)
+            doc.p("**The same values as ours.**" if reproduced else
+                  "Not the same values as ours (outside our reproduction tolerances); the "
+                  "gates below judge your levels on their own.")
+        doc.p(f"Values in `{d / 'level.json'}`"
+              + (f", plots in `{d / 'plots'}`." if (d / "plots").is_dir() else "."))
+        levels.append({**values, "name": level})
+        payload.append({"level": level, "dir": str(d), "reproduced": reproduced,
+                        "errors": errs,
+                        "values": {k: v for k, v in values.items() if k != "profile"}})
+    need = _gate_levels(drv, store.data)
+    missing = [n for n in need if n not in {lv for lv, _ in pairs}]
+    ours = drv.recheck(store.data)
+    if missing:
+        verdict = "incomplete"
+        gates = [[r["quantity"], f"not judged (needs {', '.join(missing)})",
+                  "not judged"] for r in ours if r["verdict"]]
     else:
-        doc.h("Against our stored level", 3)
-        doc.table(["quantity", "ours", "yours", "difference", "tolerance", "within"], rows)
-        doc.p("**The same values as ours.**" if reproduced else
-              "**Not the same values as ours** (outside the reproduction tolerances).")
-    doc.h("The gates, with your level", 3)
+        # the user's levels alone: none of ours, nor our records kept under their names
+        data = json.loads(json.dumps(store.data))
+        data["levels"] = levels
+        data["extra"] = {k: v for k, v in data.get("extra", {}).items()
+                         if k not in drv.LEVEL_ARGS}
+        rows = drv.recheck(data)
+        gates = [[r["quantity"], str(r["value"] or r["status"]), r["verdict"] or "reported"]
+                 for r in rows]
+        verdict = "fail" if any(g[2] == "miss" for g in gates) else "pass"
+    doc.h("The gates, on your levels", 3)
     doc.table(["quantity", "value", "verdict"], gates)
-    plots = sorted(p.relative_to(d).as_posix() for p in (d / "plots").glob("*")) \
-        if (d / "plots").is_dir() else []
-    doc.p(f"Your level's values are in `{d / 'level.json'}`"
-          + (f", its plots in `{d / 'plots'}`." if plots else "."))
+    doc.p({"pass": "**Verdict: pass.**", "fail": "**Verdict: fail.**",
+           "incomplete": f"**Verdict: incomplete.**  The gates are judged on a series of "
+                         f"your own levels: {', '.join(need)}.  Give "
+                         f"{', '.join(missing)} too (`--level L DIR` for each)."}[verdict])
     doc.next([(f"{PROG} show {args.case}", "the case's sheet")])
-    ok = reproduced is not False and all(g[2] != "miss" for g in gates)
-    return ok, {"case": args.case, "level": level, "dir": str(d), "reproduced": reproduced,
-                "gates": gates, "values": {k: v for k, v in values.items() if k != "profile"},
-                "plots": plots}, doc
+    return verdict != "fail", {"case": args.case, "levels": payload, "gates": gates,
+                               "gate_levels": list(need), "missing": missing,
+                               "verdict": verdict}, doc
 
 
 def cmd_bundle(args) -> tuple[bool, dict, out.Doc]:
@@ -1001,15 +1097,20 @@ def parser() -> argparse.ArgumentParser:
     p = add("check", "Check a contribution file, as the maintainers will.",
             "check poiseuille-try_np2.contrib.json")
     p.add_argument("file", help="the .contrib.json that run wrote")
-    p = add("compare", "Another solver's samples, evaluated as ours: the values against our "
-                       "stored level and the gates' verdict.",
-            "compare poiseuille my_run/ --level coarse")
+    p = add("compare", "Another solver's samples, evaluated as ours: each level's values "
+                       "beside ours, and the gates judged on your levels alone once you give "
+                       "every level they need.",
+            "compare poiseuille --level coarse run1/ --level medium run2/ --level fine run3/")
     p.add_argument("case", help="the case, as `list` names it")
-    p.add_argument("samples", help="the directory with your samples files (or its samples/), "
-                                   "or the file, for a case with one")
-    p.add_argument("--level", help="the level your mesh is (default: the case's)")
-    p.add_argument("--dir", help="where the evaluation goes (default: "
-                                 "runs/<case>-<level>-compare)")
+    p.add_argument("samples", nargs="?",
+                   help="for one level: the directory with your samples files (or its "
+                        "samples/), or the file, for a case with one")
+    p.add_argument("--level", nargs="+", action="append", metavar=("LEVEL", "DIR"),
+                   help="a level your mesh is, and its samples directory; repeat for each "
+                        "level (with the samples after the case: the level alone; default: "
+                        "the case's)")
+    p.add_argument("--dir", help="where the evaluation goes (default: runs/<case>-compare/, "
+                                 "a directory per level)")
     p = add("bundle", "A case's level for another solver: its mesh in each format, the "
                       "problem, the reference, example samples and a README.",
             "bundle poiseuille --level coarse")

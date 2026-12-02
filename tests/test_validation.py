@@ -81,14 +81,15 @@ def test_mass_balance(levels):
 
 # Acceptance gates, decision 0015 (task 0020, revised).
 
-@pytest.mark.parametrize("key", ["dp_err", "u_max_err"])
+@pytest.mark.parametrize("key", ["dp_err_q", "u_max_err_q"])
 def test_errors_decrease(levels, key):
-    """|error| against the exact circle decreases monotonically."""
+    """|error| against Poiseuille at the realised flow, radius R, decreases
+    monotonically (decision 0063)."""
     errs = [r[key] for r in levels]
     assert errs == sorted(errs, reverse=True) and len(set(errs)) == 3, errs
 
 
-@pytest.mark.parametrize("key", ["dp_err", "u_max_err"])
+@pytest.mark.parametrize("key", ["dp_err_q", "u_max_err_q"])
 def test_fine_level_within_one_percent(levels, key):
     assert levels[-1][key] < 0.01
 
@@ -97,15 +98,15 @@ def test_fine_level_within_one_percent(levels, key):
 def test_extrapolated_within_a_tenth_percent(data, key):
     """Richardson-extrapolated value within 0.1 % of exact, on a converging
     series only (task 0089)."""
-    rich = conv.richardson(*(r[key] for r in data["levels"]))
-    ok, why = conv.gate_extrapolated(rich, data["extra"]["exact"][key], 1e-3)
+    rich = conv.richardson(*(r[f"{key}_n"] for r in data["levels"]))
+    ok, why = conv.gate_extrapolated(rich, 1.0, 1e-3)
     assert ok, why
 
 
 def test_u_max_observed_order(data):
     """Gated for u_max only; Δp's order competes with the polygon's
     geometric error and is reported, not gated (RESEARCH §7.4)."""
-    rich = conv.richardson(*(r["u_max"] for r in data["levels"]))
+    rich = conv.richardson(*(r["u_max_n"] for r in data["levels"]))
     assert rich["status"] == "converging" and rich["order"] >= 1.5, rich
 
 

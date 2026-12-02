@@ -22,6 +22,7 @@
     "wall": "wall functions on the first cell: zero gradient for k, omega's wall value blended between the viscous sublayer and the log law, nu_t from Spalding's law (task 0049)",
     "inlet": "k and omega from the precursor, face by face, as the velocity"
   },
+  "flow": {"rate": 0.003144341547161685, "bulk_velocity": 0.40035, "reynolds": 50000, "reynolds_limit": 0.01, "note": "Q = U_b πR², Re = U_b D / ν on the specified radius.  Our inlet maps the precursor's cells face by face, so it carries U_b times the meshed section (−0.64 % at k = 1, −0.16 % at k = 2).  K and the profiles depend on Re, so the realised Re is gated within 1 % on the gated levels (decision 0063)"},
   "boundaries": {
     "fluid_inlet": {
       "type": "velocity",
@@ -95,6 +96,7 @@
       ],
       "at": "K's slabs, one axial cell thick, 1 D before the bend (slab 0) and 30 D after it (slab 1)"
     },
+    "inlet": {"kind": "boundary", "group": "fluid_inlet", "columns": ["x", "y", "z", "area", "flux"], "at": "the group's faces; flux is the volume flow through each face along +x (m³/s).  Optional: without it the realised flow is our runs' (the precursor's U_b times the meshed section)"},
     "precursor": {
       "kind": "value",
       "columns": [

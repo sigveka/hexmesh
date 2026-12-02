@@ -301,11 +301,15 @@ def poiseuille(data, out):
     lv = sorted(data["levels"], key=lambda l: l["cells"])
     fig, ax = _figure()
     convergence(ax[0, 0], [
-        {"label": "Δp", "h": _h(lv), "err": _col(lv, "dp_err_signed")},
-        {"label": "u_max", "h": _h(lv), "err": _col(lv, "u_max_err_signed")}],
-        ylabel="|error| against the exact solution (%)", band=(0.01, "gate: fine level < 1 %"))
-    gate = "Gates: extrapolated Δp and u_max within 0.1 % of exact; fine-level |error| < 1 %; " \
-           "error falls monotonically; u_max order ≥ 1.5."
+        {"label": "Δp", "h": _h(lv), "err": _col(lv, "dp_err_q_signed"),
+         "values": _col(lv, "dp_n")},
+        {"label": "u_max", "h": _h(lv), "err": _col(lv, "u_max_err_q_signed"),
+         "values": _col(lv, "u_max_n")}],
+        ylabel="|error| against Poiseuille at the realised flow (%)",
+        band=(0.01, "gate: fine level < 1 %"))
+    gate = "Against Poiseuille on radius R at the flow each level carried.  Gates: " \
+           "extrapolated Δp and u_max within 0.1 %; fine-level |error| < 1 %; error falls " \
+           "monotonically; u_max order ≥ 1.5."
     return [_finish(fig, "poiseuille", gate, out / "figure.png"),
             "Δp and u_max errors fall with refinement; u_max at second order, Δp below it."]
 

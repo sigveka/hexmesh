@@ -865,6 +865,13 @@ def extract(d: Path, args: dict, problem: dict, write_samples) -> None:
                                    newline="\n")
     case = d / "level" / "transient" if args["accurate"] else d / "bend"
     s = problem["samples"]
+    g = geometry(case)
+    ids = of.read_patch_faces(g["boundary"], "fluid_inlet")
+    phi = of.read_patch_values(of.latest_time(case) / "phi", "fluid_inlet")
+    sf = g["sf"][ids]
+    write_samples(d / "samples/inlet.csv", s["inlet"]["columns"],
+                  [(*c, a, f) for c, a, f in zip(g["fc"][ids], np.linalg.norm(sf, axis=1),
+                                                 phi * np.sign(sf[:, 0]))])
     mean = args["accurate"] and (of.latest_time(case) / "UMean").exists()
     for tail, fields in (("", ("U", "p")), ("_mean", ("UMean", "pMean"))):
         planes, slabs = sample(case, args["k"], *fields) if tail == "" or mean else ({}, ())

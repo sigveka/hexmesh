@@ -129,6 +129,26 @@ def _table(rows: list[list[str]]) -> str:
     return "\n".join([row(head), "|" + "---|" * len(head)] + [row(r) for r in body])
 
 
+def _flow(flow: dict) -> list[str]:
+    """The README's paragraph on the intended flow and what the gates use
+    (decision 0063)."""
+    re_ = (f"Your run's Re must be within {flow['reynolds_limit']:.0%} of the stated one on "
+           "the gated levels: the reference depends on it." if flow.get("reynolds_limit")
+           else "Re is reported, not gated: the gated quantities don't depend on it.")
+    return ["## What the gates judge", "",
+            f"The intended flow is {flow['rate']:.6g} m³/s: bulk velocity "
+            f"{flow['bulk_velocity']:g} m/s, Re {flow['reynolds']:g}.  The boundary "
+            "conditions below are how our runs impose it.", "",
+            "The gates compare your values with the reference at the flow your run "
+            "realised, measured from your samples, on the case's specified geometry.  "
+            "The same words on an inlet carry different flows in different codes: in a "
+            "vertex-based code the inlet's rim nodes belong to the no-slip wall, so a "
+            "uniform inlet velocity carries less than in a cell-centred one.  Judging at "
+            "the realised flow tests whether your run solved the problem it carried; the "
+            "realised flow and its error against the intended one are reported for every "
+            f"level.  {re_}", ""]
+
+
 def readme(case: str, level: str, meta: dict, problem: dict, meshes: list, mesh: dict,
            drv, has_reference: bool, has_example: bool) -> str:
     """The bundle's README.md."""
@@ -157,6 +177,7 @@ def readme(case: str, level: str, meta: dict, problem: dict, meshes: list, mesh:
              f"{problem['variants'][problem['variant']].get('note', '')}.  The conditions, "
              "initial state and time below are the variant's.", ""]
             if problem.get("variant") else []),
+          *(_flow(problem["flow"]) if problem.get("flow") else []),
           "## The mesh", "",
           f"{mesh.get('cells', '?')} hexahedra.  Its groups, by name in every file (gmsh "
           "physical groups; OpenFOAM patches and cell zones, code_saturne groups, SU2 "

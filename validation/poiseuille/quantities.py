@@ -6,10 +6,17 @@
 never reads a solver's files: a user of another solver who writes the
 samples gets the same values, and the same verdict from :func:`recheck`.
 
-Signed errors against two references (decision 0015): the exact circle,
-and Poiseuille for the circle of the meshed inlet's area, carrying the
-measured flow.  The gates are in ``case.json``; :func:`recheck` applies
-them to all three levels.
+Signed errors against three references:
+
+- ``*_q`` (gated, decision 0063): Poiseuille on the specified radius R at
+  the flow the run realised (``q_out``), so a solver is judged on the
+  problem it solved, not on how its inlet carries the stated velocity;
+- the exact solution at the intended velocity (reported);
+- Poiseuille for the circle of the meshed inlet's area, carrying the
+  measured flow (decision 0015; a diagnostic).
+
+The gates are in ``case.json``; ``run.recheck`` applies them to all three
+levels.
 """
 from __future__ import annotations
 
@@ -23,7 +30,8 @@ PROBLEM = json.loads((HERE / "problem.json").read_text(encoding="utf-8"))
 D = PROBLEM["geometry"]["diameter"]
 R = D / 2
 NU = PROBLEM["fluid"]["kinematic_viscosity"]
-U_MEAN = PROBLEM["boundaries"]["fluid_inlet"]["value"][0]
+U_MEAN = PROBLEM["flow"]["bulk_velocity"]
+Q_INTENDED = PROBLEM["flow"]["rate"]
 X_A = PROBLEM["samples"]["planeA"]["point"][0]
 X_B = PROBLEM["samples"]["planeB"]["point"][0]
 DP_EXACT = 32 * NU * U_MEAN * (X_B - X_A) / D**2   # kinematic, p/ρ
@@ -62,13 +70,21 @@ def flow(d: Path, read_samples) -> dict:
     near = np.argsort(r)[:4]
     q_in = float(s["inlet"]["flux"].sum())
     q_out = float(s["outlet"]["flux"].sum())
-    q_exact = U_MEAN * math.pi * R**2
+    q_exact = Q_INTENDED
+    u_q = q_out / (math.pi * R**2)              # the realised bulk velocity, radius R
+    dp_q, u_max_q = DP_EXACT * u_q / U_MEAN, 2 * u_q
+    dp_eq, u_eq = (dp - dp_q) / dp_q, (u_max - u_max_q) / u_max_q
     area = float(s["inlet"]["area"].sum())
     dp_mesh = 8 * math.pi * NU * (X_B - X_A) * q_out / area**2
     u_max_mesh = 2 * q_out / area
     dp_e, u_e = (dp - DP_EXACT) / DP_EXACT, (u_max - U_MAX_EXACT) / U_MAX_EXACT
     return {
-        "dp": dp, "dp_err": abs(dp_e), "dp_err_signed": dp_e,
+        "dp": dp, "dp_ref_q": dp_q, "dp_n": dp / dp_q,
+        "dp_err_q": abs(dp_eq), "dp_err_q_signed": dp_eq,
+        "u_max_ref_q": u_max_q, "u_max_n": u_max / u_max_q,
+        "u_max_err_q": abs(u_eq), "u_max_err_q_signed": u_eq,
+        "q_err_signed": (q_out - q_exact) / q_exact, "re": u_q * D / NU,
+        "dp_err": abs(dp_e), "dp_err_signed": dp_e,
         "u_max": u_max, "u_max_err": abs(u_e), "u_max_err_signed": u_e,
         "area": area, "area_err_signed": (area - math.pi * R**2) / (math.pi * R**2),
         "dp_ref_mesh": dp_mesh, "dp_err_mesh": (dp - dp_mesh) / dp_mesh,

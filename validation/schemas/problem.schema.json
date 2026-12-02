@@ -24,6 +24,17 @@
       }
     },
     "solid": {"type": "object"},
+    "flow": {
+      "description": "the intended flow, as physical quantities (decision 0063): what the boundary conditions are meant to carry.  The gates use the reference at the flow a run realised, measured from its samples; this is what that flow is reported against",
+      "type": "object", "additionalProperties": false, "required": ["rate", "bulk_velocity", "reynolds"],
+      "properties": {
+        "rate": {"type": "number", "exclusiveMinimum": 0, "description": "volumetric flow rate, m³/s"},
+        "bulk_velocity": {"type": "number", "exclusiveMinimum": 0, "description": "rate over the specified section's area, m/s"},
+        "reynolds": {"type": "number", "exclusiveMinimum": 0, "description": "on the bulk velocity and the stated length"},
+        "reynolds_limit": {"type": "number", "exclusiveMinimum": 0, "description": "present: the realised Re is gated within this relative limit on the gated levels (Re-sensitive cases); absent: reported, not gated"},
+        "note": {"type": "string", "maxLength": 600}
+      }
+    },
     "turbulence": {
       "description": "the turbulence model in solver-neutral words; absent: laminar",
       "type": "object",
