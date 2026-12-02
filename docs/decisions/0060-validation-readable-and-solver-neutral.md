@@ -124,6 +124,16 @@ should it be a multi-stage sequence for instance: mesh, preprocess
      means in common codes, as a table).
    `python3 -m validation compare <case> samples.csv` gives the verdict
    against the same gates.  Downloadable per case from the docs site.
+   - **Note (2026-12-02, the user):** hosting is deferred.  For now
+     bundles are built locally with `python3 -m validation bundle` and
+     aren't published anywhere: not the docs site, not a release, not
+     git.  The reason is size: the bend's gated level is 305 MB (43 MB
+     zipped), almost all of it the same mesh in five formats.  The design
+     session's recommendation, for when this is taken up: the release
+     workflow attaches each case's gated levels as release files, one
+     common file plus one file per mesh format, and the case sheet links
+     them at the release's URL.  That needs measuring first: each
+     format's size, and the release job's time to mesh the bend's k2.
 
 **Before 1.0** (the user's quality aim for 1.0, decision 0042 note when
 the open items of 0059 are settled):

@@ -22,7 +22,10 @@ and get the same verdict.
      fields exist, or by rerunning the cheapest level;
    - the volunteer cards and tags keep working.
 2. **The bundle** per case (`python3 -m validation bundle <case> [--level
-   L]`, also on the docs site):
+   L]`).  Built locally only, into the git-ignored `bundles/`: not
+   committed, not on the docs site, not on a release (the user,
+   2026-12-02; a note on decision 0060).  Delete a bundle when you're done
+   with it, since the bend's is 305 MB:
    - the mesh in each checked format (`.msh` 2.2/4.1, `.unv`, `.su2`,
      CGNS where the gmsh build has it), with the group names;
    - `problem.json`;
@@ -42,7 +45,8 @@ and get the same verdict.
    The bend and the tee in a second solver are 0187's step 3 (the tee in
    code_saturne), which should use this bundle if it lands first.
 5. Docs: the validation README's "Run a case in your own solver"
-   section; the sheet (0199) links each case's bundle.  CHANGELOG.
+   section, giving the `bundle` command (there is no download).  The sheet
+   (0199) names the command, not a link.  CHANGELOG.
 
 **Accept.**
 - Three bundles.
