@@ -138,9 +138,17 @@ sheet's content, the docs page and the terminal.
   square_bend have no numeric gate).  SVG, text as text (8–52 kB),
   the results' hash in its description (`svg_stale`, tested as the
   PNGs are).  The sheet shows it above `figure.png`.  Still to do: the
-  convergence plot with the extrapolated value and its GCI band, and the
-  time histories (the bend, the tee); `figure.png` stands for the first
-  meanwhile.
+  convergence plot with the extrapolated value and its GCI band
+  (`figure.png` stands for it meanwhile).
+- **Step 2, the time history** (`validation/turbulent_bend/history.svg`,
+  `plots.history_chart`): K against time in flow-throughs for the gated
+  time-accurate levels (k = 1, 2), the averaging window shaded, chunk
+  ends ticked, the time mean dashed, the stop rule and time in the
+  legend; the start-up transient clipped.  The tee's follow once 0186
+  stores its histories.
+- **A bug found on the way** (task 0200's `compare`, fixed in 6722742):
+  recheck rows say "fail", and `compare` looked for "miss", so a
+  failing series read pass.
 - **Step 5, the scorecard** (in `validation/README.md`, between
   markers): every case and export check, its verdict, gates met, and its
   tightest gate as a bar of the share of the band used (`used()` reads

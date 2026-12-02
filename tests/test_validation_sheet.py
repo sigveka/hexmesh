@@ -118,3 +118,9 @@ def test_the_gates_chart_is_there_current_and_small(case):
     if numeric:
         assert plots.svg_stale(svg, case) is None
         assert svg.stat().st_size < 100_000
+
+
+def test_the_bend_has_a_current_history_chart():
+    svg = ROOT / "validation/turbulent_bend" / plots.HISTORY_SVG
+    assert plots.svg_stale(svg, "turbulent_bend") is None and svg.stat().st_size < 150_000
+    assert plots.history_chart("stenosis") is None              # no history stored

@@ -1043,6 +1043,70 @@ def gate_chart(case: str, out: Path | None = None) -> Path | None:
     return path
 
 
+HISTORY_SVG = "history.svg"
+
+
+def _save_svg(fig, path: Path, case: str) -> Path:
+    import matplotlib
+    matplotlib.rcParams["svg.hashsalt"] = "hexmesh"          # stable element ids
+    matplotlib.rcParams["svg.fonttype"] = "none"             # text as text: a tenth the size
+    fig.savefig(path, format="svg", metadata={
+        "Date": None, "Creator": None,
+        "Description": f"hexmesh source-sha256 {source_sha(case)}"})
+    return path
+
+
+def history_chart(case: str, out: Path | None = None) -> Path | None:
+    """``validation/<case>/history.svg``: a time-accurate level's gated
+    integral (the bend's K) against time in flow-throughs, each stored
+    time-accurate level, the averaging window shaded, the chunk ends
+    ticked, the time mean dashed and the stop named.  None for a case
+    that stores no history (today only the bend does; the tee's follow
+    once 0186 stores them)."""
+    data = json.loads((where.path(case, ROOT) / "results.json").read_text(encoding="utf-8"))
+    runs = {n: r for n, r in sorted(data.get("extra", {}).items())
+            if isinstance(r, dict) and "k_bend_series" in r
+            and re.fullmatch(r"transient_fixed_k\d", n)}          # the gated levels, not studies
+    path = out or where.path(case, ROOT) / HISTORY_SVG
+    if not runs:
+        return None
+    fig = Figure(figsize=(7.0, 3.4), dpi=100, facecolor="white")
+    FigureCanvasAgg(fig)
+    ax = fig.subplots()
+    tops = []
+    for i, (name, r) in enumerate(runs.items()):
+        ft = r["flow_through_s"]
+        t = np.asarray(r["k_bend_series"]["t"]) / ft
+        k = np.asarray(r["k_bend_series"]["k"])
+        st = style(None, i)
+        ax.plot(t, k, color=st["color"], linewidth=1.1,
+                label=f"k = {r['k']}: stop {r['stop']} at {r['end_s'] / ft:.1f} flow-throughs")
+        a0, a1 = r["avg_start_s"] / ft, r["end_s"] / ft
+        ax.axvspan(a0, a1, color=st["color"], alpha=0.07, linewidth=0)
+        mean = r["time_mean"]["k_bend"]
+        ax.plot([a0, a1], [mean, mean], color=st["color"], linestyle=(0, (4, 2)), linewidth=1,
+                label=f"k = {r['k']}: time mean K = {mean:.4f}")
+        for c in r["chunks"]:
+            ax.plot([c["end_s"] / ft] * 2, [0, 0.02], color=st["color"], linewidth=1,
+                    transform=ax.get_xaxis_transform())
+        tops.append(float(np.percentile(k, 99)))
+    later = np.concatenate([np.asarray(r["k_bend_series"]["k"])[
+        np.asarray(r["k_bend_series"]["t"]) > r["flow_through_s"] * 0.5] for r in runs.values()])
+    lo, hi = float(later.min()), float(later.max())
+    pad = max(0.15 * (hi - lo), 0.01)
+    ax.set_ylim(lo - pad, hi + pad)                 # the start-up transient runs off the top
+    _axes(ax, "time / flow-through (shaded: the averaging window; ticks: chunk ends)",
+          "loss coefficient K")
+    ax.set_title("The bend's K through the time-accurate runs (start-up clipped)", fontsize=8,
+                 loc="left")
+    ax.legend(fontsize=6.5, frameon=False, loc="upper right")
+    fig.tight_layout()
+    if path.suffix == ".png":
+        fig.savefig(path, dpi=130)
+        return path
+    return _save_svg(fig, path, case)
+
+
 def svg_stale(svg: Path, case: str) -> str | None:
     """Why *svg* no longer matches *case*'s results, or None."""
     m = SVG_SHA.search(svg.read_text(encoding="utf-8"))
@@ -1131,9 +1195,9 @@ def main(argv=None) -> int:
             print(f"{png.relative_to(ROOT).as_posix()}  {png.stat().st_size // 1024} kB")
     for case in cases:
         if "exports" not in where.rel(case, ROOT):
-            svg = gate_chart(case)
-            if svg is not None:
-                print(f"{svg.relative_to(ROOT).as_posix()}  {svg.stat().st_size // 1024} kB")
+            for svg in (gate_chart(case), history_chart(case)):
+                if svg is not None:
+                    print(f"{svg.relative_to(ROOT).as_posix()}  {svg.stat().st_size // 1024} kB")
         graphs = draw(case)
         embed(case, graphs)
         for rel, _ in graphs:

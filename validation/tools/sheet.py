@@ -107,6 +107,7 @@ def content(case: str) -> dict:
         "gates": gates, "passed": passed, "missed": len(gates) - passed,
         "figure": "figure.png" if (here / "figure.png").exists() else None,
         "chart": "gates.svg" if (here / "gates.svg").exists() else None,
+        "history": "history.svg" if (here / "history.svg").exists() else None,
         "mesh": _mesh_picture(here),
         "results": "RESULTS.md" if (here / "RESULTS.md").exists() else None,
         # a bundle and compare need a driver that gives the reference (task 0200)
@@ -196,6 +197,9 @@ def markdown(c: dict, gl: dict | None = None) -> str:
     if c["chart"]:
         lines += [f'<img src="{c["chart"]}" width="100%" alt="Each gate: the share of its '
                   'band the stored result uses">', ""]
+    if c["history"]:
+        lines += [f'<img src="{c["history"]}" width="100%" alt="The gated integral through '
+                  'the time-accurate runs, the averaging window shaded">', ""]
     if c["figure"]:
         lines += [f'<img src="{c["figure"]}" width="100%" alt="{c["title"]}: the results '
                   'graph">', ""]

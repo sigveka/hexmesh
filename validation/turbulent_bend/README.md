@@ -42,6 +42,8 @@
 
 <img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
 
+<img src="history.svg" width="100%" alt="The gated integral through the time-accurate runs, the averaging window shaded">
+
 <img src="figure.png" width="100%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the results graph">
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle turbulent_bend`.
