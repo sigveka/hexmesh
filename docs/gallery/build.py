@@ -1021,8 +1021,10 @@ def update_readme(case: str, block: str) -> None:
         text = text[:a] + block + text[b:]
     else:
         m = re.search(r"^## Case\b.*?(?=^## )", text, re.M | re.S)
-        at = m.end() if m else len(text)
-        text = text[:at] + block + "\n\n" + text[at:]
+        if m:
+            text = text[:m.end()] + block + "\n\n" + text[m.end():]
+        else:                                    # at the end, a paragraph apart
+            text = text.rstrip("\n") + "\n\n" + block + "\n"
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
@@ -1710,17 +1712,29 @@ def landing_md(metrics: dict, meta: dict, cases: list[tuple[str, dict]],
     return "\n".join(lines + footer(meta))
 
 
-def write_markdown(metrics: dict, meta: dict) -> None:
-    """The landing page and the three pages (decision 0050, task 0142)."""
+def markdown_pages(metrics: dict, meta: dict) -> dict[Path, str]:
+    """The landing page and the three pages, path → text, without writing
+    them (decision 0050, task 0142); the stale test compares them with the
+    files (task 0191)."""
     anchors = api_anchors()
     cases = [(c, case_meta(c)) for c in case_dirs()]
     checks = [(c, case_meta(c)) for c in export_dirs()]
     planned = planned_cases({m["task"] for _, m in cases})
-    pages = {GALLERY: landing_md(metrics, meta, cases, checks),
-             FEATURES: features_md(metrics, meta, anchors, cases, planned, checks),
-             APPLICATIONS: applications_md(metrics, meta, anchors),
-             VALIDATION: validation_page_md(meta)}
-    for path, text in pages.items():
+    return {GALLERY: landing_md(metrics, meta, cases, checks),
+            FEATURES: features_md(metrics, meta, anchors, cases, planned, checks),
+            APPLICATIONS: applications_md(metrics, meta, anchors),
+            VALIDATION: validation_page_md(meta)}
+
+
+def saved_metrics() -> tuple[dict, dict]:
+    """``metrics.json``'s examples and meta, as ``--markdown-only`` reads them."""
+    saved = json.loads(METRICS.read_text(encoding="utf-8")) if METRICS.exists() else {}
+    return saved.get("examples", {}), saved.get("meta", {})
+
+
+def write_markdown(metrics: dict, meta: dict) -> None:
+    """Write :func:`markdown_pages`."""
+    for path, text in markdown_pages(metrics, meta).items():
         path.write_text(text, encoding="utf-8", newline="\n")
 
 
@@ -1783,7 +1797,7 @@ def main() -> None:
         vmetrics.update(run_validation(cases, args.jobs))
         for case in cases:
             update_readme(case, mesh_md(case, vmetrics.get(case, {})))
-            print(f"wrote validation/{case}/README.md")
+            print(f"wrote {where.rel(case, ROOT)}/README.md")
         saved["validation"] = vmetrics
         METRICS.write_text(json.dumps(saved, indent=1), encoding="utf-8", newline="\n")
         write_markdown(metrics, meta)

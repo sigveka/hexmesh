@@ -185,7 +185,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0188](0188-hints-from-validation.md) | Hints from validation: a GUIDE section, docstrings at the traps, `lessons` for agents | in progress (first pass done; before 1.0) | 0058 |
 | [0189](0189-export-check-nek.md) | Export check: Hex27 in Nek5000 or NekRS (the ladder's higher-order step), with a stop rule | ready (before 1.0) | 0058, 0057, 0034 |
 | [0190](0190-bend-level-3-volunteer-card.md) | The bend's level 3 as a volunteer card (resumable transient, mapFields from level 2); `ddtCorr` off to test the algorithm spread | done | 0044, 0055, 0058 |
-| [0191](0191-gallery-in-step-with-cases.md) | The gallery in step with the cases: regenerate, fix the printed path, a stale test | ready | — |
+| [0191](0191-gallery-in-step-with-cases.md) | The gallery in step with the cases: regenerate, fix the printed path, a stale test | done | — |
 | [0192](0192-animated-hero-for-1-0.md) | An animated hero for 1.0: a hot front through the insulated network (CHT), two versions (B: field; C: mesh fading into field) for the user to pick | done | — |
 | [0193](0193-hero-polish-dark-mode-ghosting.md) | The animated hero, polished: no ghosting, a matching still, a dark-theme version, `--social` | done | — |
 | [0194](0194-syntax-guard-311.md) | A syntax guard at the Python floor (3.11): catch 3.12-only syntax (PEP 701) before a push | done | 0039 |

@@ -16,14 +16,14 @@ The building blocks of a hexmesh network, by family: what each looks like, how g
 
 A pipe that changes direction: a smooth circular arc, a standard butt-weld elbow, a mitred bend of straight pieces, or a pipe along a spline through given points.  Every bend carries the whole cross-section, layers included.
 
-**Fittings:** [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone), [`Elbow`](../../API.md#elbowangle900-schedulelong--n_layers8-roll00-axial_grading10-towardnone), [`MiterBend`](../../API.md#miterbendradius-angle--n_cuts1-n_layers2-roll00-towardnone), [`SplinePipe`](../../API.md#splinepipe-points-n_layersnone-end_tangentnone-axial_grading10).
+**Fittings:** [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none), [`Elbow`](../../API.md#elbowangle-float--900-schedule-str--long--n_layers-int--none--8-roll-float--00-axial_grading-float--10-toward-vec3like--none--none), [`MiterBend`](../../API.md#miterbendradius-float-angle-float--n_cuts-int--1-n_layers-int--none--2-roll-float--00-toward-vec3like--none--none), [`SplinePipe`](../../API.md#splinepipe-points-sequencevec3like-n_layers-int--none--none-end_tangent-vec3like--none--none-axial_grading-float--10).
 
 **Validated by** (tags `bend`, `elbow`, `miter`, `spline`):
 
 - ● [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; last run 2026-11-18, hexmesh c7a64b9+local; `spline`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-09, hexmesh b3fbf76; `bend`, `miter`, `spline`)
+- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `bend`, `miter`, `spline`)
 - ● [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; last run 2026-11-06, hexmesh 42357ca+local; `bend`)
-- ○ [task 0050](../tasks/0050-validation-turbulent-bend.md) (V3, planned; `bend`)
+- ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `bend`)
 
 **Export checks:**
 
@@ -56,7 +56,7 @@ python3 -m hexmesh.examples.fittings.smooth_bend
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### miter_bend
 
@@ -80,7 +80,7 @@ python3 -m hexmesh.examples.fittings.miter_bend
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`MiterBend`](../../API.md#miterbendradius-angle--n_cuts1-n_layers2-roll00-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`MiterBend`](../../API.md#miterbendradius-float-angle-float--n_cuts-int--1-n_layers-int--none--2-roll-float--00-toward-vec3like--none--none)
 
 ### spline_pipe
 
@@ -103,18 +103,18 @@ python3 -m hexmesh.examples.fittings.spline_pipe
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`SplinePipe`](../../API.md#splinepipe-points-n_layersnone-end_tangentnone-axial_grading10)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`SplinePipe`](../../API.md#splinepipe-points-sequencevec3like-n_layers-int--none--none-end_tangent-vec3like--none--none-axial_grading-float--10)
 
 ## Reducers and profiles
 
 A pipe that changes size: a concentric cone, or a profile along the axis, such as a smooth constriction (a stenosis) or a venturi.  The cell counts stay the same; only the sizes change.
 
-**Fittings:** [`Reducer`](../../API.md#reduceroutlet--length-n_layersnone-axial_grading10-profilenone-chord_tol1e-3).
+**Fittings:** [`Reducer`](../../API.md#reduceroutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10-profile-profile--none--none-chord_tol-float--1e-3).
 
 **Validated by** (tags `reducer`, `profiled-reducer`):
 
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-09, hexmesh b3fbf76; `profiled-reducer`)
-- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-10-29, hexmesh a92840c; `profiled-reducer`)
+- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `profiled-reducer`)
+- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-11-27, hexmesh c5790d9; `profiled-reducer`)
 - ● [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; last run 2026-10-31, hexmesh 2ca8836; `profiled-reducer`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
@@ -143,7 +143,7 @@ python3 -m hexmesh.examples.fittings.reducer_network
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Reducer`](../../API.md#reduceroutlet--length-n_layersnone-axial_grading10-profilenone-chord_tol1e-3), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Reducer`](../../API.md#reduceroutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10-profile-profile--none--none-chord_tol-float--1e-3), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### stenosis
 
@@ -185,22 +185,24 @@ python3 -m hexmesh.examples.fittings.stenosis
 - **Open ends:** `fluid_inlet`, `fluid_outlet`
 - **Walls:** `fluid_wall_downstream`, `fluid_wall_stenosis`, `fluid_wall_upstream`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Reducer`](../../API.md#reduceroutlet--length-n_layersnone-axial_grading10-profilenone-chord_tol1e-3)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Reducer`](../../API.md#reduceroutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10-profile-profile--none--none-chord_tol-float--1e-3)
 
 ## Junctions
 
 Where a network branches: a tee puts a side branch on a pipe, a wye splits one pipe into two.  Junctions hold the lowest-quality cells of a network, so their limits are checked before meshing.
 
-**Fittings:** [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone), [`Wye`](../../API.md#wye-angle-run_length-branch_length-n_runnone-n_branchnone-n_splitnone-roll00-towardnone).
+**Fittings:** [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none), [`Wye`](../../API.md#wye-angle-float-run_length-float-branch_length-float-n_run-int--none--none-n_branch-int--none--none-n_split-int--none--none-roll-float--00-toward-vec3like--none--none).
 
 **Validated by** (tags `tee`, `duct-tap`, `wye`, `projection`):
 
-- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-18, hexmesh 972d9cb; `tee`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-09, hexmesh b3fbf76; `tee`, `duct-tap`, `wye`, `projection`)
+- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-28, hexmesh f4f6796; `tee`)
+- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `tee`, `duct-tap`, `wye`, `projection`)
 
 **Export checks:**
 
+- ● [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `tee`)
 - ● [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `tee`, `projection`)
+- ● [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `tee`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -233,7 +235,7 @@ python3 -m hexmesh.examples.fittings.tee
 - **Open ends:** `fluid_branch_end`, `fluid_inlet`, `fluid_main_end`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### equal_tee
 
@@ -262,7 +264,7 @@ python3 -m hexmesh.examples.fittings.equal_tee
 - **Open ends:** `fluid_branch_end`, `fluid_inlet`, `fluid_main_end`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none)
 
 ### wye
 
@@ -288,7 +290,7 @@ python3 -m hexmesh.examples.fittings.wye
 - **Open ends:** `fluid_inlet`, `fluid_left_end`, `fluid_right_end`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Wye`](../../API.md#wye-angle-run_length-branch_length-n_runnone-n_branchnone-n_splitnone-roll00-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Wye`](../../API.md#wye-angle-float-run_length-float-branch_length-float-n_run-int--none--none-n_branch-int--none--none-n_split-int--none--none-roll-float--00-toward-vec3like--none--none)
 
 ### junction_walls
 
@@ -322,36 +324,38 @@ python3 -m hexmesh.examples.fittings.junction_walls
 - **Open ends:** `fluid_branch_end`, `fluid_inlet`, `fluid_left_end`, `fluid_right_end`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone), [`Wye`](../../API.md#wye-angle-run_length-branch_length-n_runnone-n_branchnone-n_splitnone-roll00-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none), [`Wye`](../../API.md#wye-angle-float-run_length-float-branch_length-float-n_run-int--none--none-n_branch-int--none--none-n_split-int--none--none-roll-float--00-toward-vec3like--none--none)
 
 ## Sections and transitions
 
 The shape of the pipe: round, or a rectangular duct, and the fittings that change one into the other.
 
-**Fittings:** [`PipeSpec`](../../API.md#pipespec-n_arcnone-n_widthnone-n_heightnone-arc_bump10-rot00-n_outer4), [`Transition`](../../API.md#transitionoutlet--length-n_layersnone-axial_grading10), [`Switch`](../../API.md#switch-length-n_layersnone-outletnone).
+**Fittings:** [`PipeSpec`](../../API.md#pipespec-n_arc-int--none--none-n_width-int--none--none-n_height-int--none--none-arc_bump-float--10-rot-float--00-n_outer-int--4), [`Transition`](../../API.md#transitionoutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10), [`Switch`](../../API.md#switch-length-float-n_layers-int--none--none-outlet-pipespec--none--none).
 
 **Validated by** (tags `section:circle`, `section:rect`, `transition`, `switch`):
 
 - ● [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; last run 2026-10-31, hexmesh d1baada+local; `section:circle`)
 - ● [Solid rod with uniform heat generation](../../validation/heated_rod/README.md) (V1, accepted; last run 2026-11-02, hexmesh e54faae; `section:circle`)
 - ● [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; last run 2026-11-18, hexmesh c7a64b9+local; `section:circle`)
-- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-18, hexmesh 972d9cb; `section:circle`)
+- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-28, hexmesh f4f6796; `section:circle`)
 - ● [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; last run 2026-10-28, hexmesh 91c897a; `section:circle`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-09, hexmesh b3fbf76; `section:circle`, `section:rect`, `transition`)
+- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `section:circle`, `section:rect`, `transition`)
 - ● [Laminar Hagen–Poiseuille pipe](../../validation/poiseuille/README.md) (V1, accepted; last run 2026-10-26, hexmesh 4ba565b; `section:circle`)
 - ● [Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)](../../validation/rect_duct/README.md) (V1, accepted; last run 2026-11-04, hexmesh 61d760c; `section:rect`)
 - ● [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; last run 2026-11-06, hexmesh 42357ca+local; `section:rect`)
-- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-10-29, hexmesh a92840c; `section:circle`)
+- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-11-27, hexmesh c5790d9; `section:circle`)
 - ● [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; last run 2026-10-31, hexmesh 2ca8836; `section:circle`)
+- ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `section:circle`)
 - ● [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; last run 2026-11-06, hexmesh 42357ca+local; `section:circle`)
 - ● [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; last run 2026-10-30, hexmesh 75e9f27; `section:circle`)
-- ○ [task 0050](../tasks/0050-validation-turbulent-bend.md) (V3, planned; `section:circle`)
 - ○ [task 0079](../tasks/0079-validation-taylor-bubble.md) (V3, planned; `section:circle`)
 - ○ [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `section:rect`)
 
 **Export checks:**
 
+- ● [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `section:circle`)
 - ● [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `section:circle`)
+- ● [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `section:circle`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -389,7 +393,7 @@ python3 -m hexmesh.examples.sections.rect_duct
 - **Open ends:** `air_inlet`, `air_outlet`
 - **Walls:** `air_wall`
 - **Colours:** air blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### duct_transition
 
@@ -416,19 +420,19 @@ python3 -m hexmesh.examples.sections.duct_transition
 - **Open ends:** `air_inlet`, `air_outlet`
 - **Walls:** `air_wall`
 - **Colours:** air blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Transition`](../../API.md#transitionoutlet--length-n_layersnone-axial_grading10), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Transition`](../../API.md#transitionoutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ## Layers
 
 What surrounds the flow: a pipe wall, insulation, lagging, each its own region for conjugate heat transfer.  Every fitting carries the whole stack, and a layer can end or start along a straight run.
 
-**Fittings:** [`PipeSpec`](../../API.md#pipespec-n_arcnone-n_widthnone-n_heightnone-arc_bump10-rot00-n_outer4), [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00).
+**Fittings:** [`PipeSpec`](../../API.md#pipespec-n_arc-int--none--none-n_width-int--none--none-n_height-int--none--none-arc_bump-float--10-rot-float--00-n_outer-int--4), [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00).
 
 **Validated by** (tags `layers`, `stack-changes`):
 
 - ● [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; last run 2026-10-31, hexmesh d1baada+local; `layers`)
 - ● [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; last run 2026-10-28, hexmesh 91c897a; `layers`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-09, hexmesh b3fbf76; `layers`, `stack-changes`)
+- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `layers`, `stack-changes`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -462,7 +466,7 @@ python3 -m hexmesh.examples.sections.insulated_pipe
 - **Walls:** `insulation_wall`
 - **Interfaces:** `interface_fluid_steel`, `interface_steel_insulation`
 - **Colours:** fluid blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Elbow`](../../API.md#elbowangle900-schedulelong--n_layers8-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Elbow`](../../API.md#elbowangle-float--900-schedule-str--long--n_layers-int--none--8-roll-float--00-axial_grading-float--10-toward-vec3like--none--none)
 
 ### insulated_route
 
@@ -489,7 +493,7 @@ python3 -m hexmesh.examples.sections.insulated_route
 - **Walls:** `insulation_wall`
 - **Interfaces:** `interface_fluid_steel`, `interface_steel_insulation`
 - **Colours:** fluid blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Reducer`](../../API.md#reduceroutlet--length-n_layersnone-axial_grading10-profilenone-chord_tol1e-3), [`MiterBend`](../../API.md#miterbendradius-angle--n_cuts1-n_layers2-roll00-towardnone), [`SplinePipe`](../../API.md#splinepipe-points-n_layersnone-end_tangentnone-axial_grading10), [`Elbow`](../../API.md#elbowangle900-schedulelong--n_layers8-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Reducer`](../../API.md#reduceroutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10-profile-profile--none--none-chord_tol-float--1e-3), [`MiterBend`](../../API.md#miterbendradius-float-angle-float--n_cuts-int--1-n_layers-int--none--2-roll-float--00-toward-vec3like--none--none), [`SplinePipe`](../../API.md#splinepipe-points-sequencevec3like-n_layers-int--none--none-end_tangent-vec3like--none--none-axial_grading-float--10), [`Elbow`](../../API.md#elbowangle-float--900-schedule-str--long--n_layers-int--none--8-roll-float--00-axial_grading-float--10-toward-vec3like--none--none)
 
 ### layer_outlines
 
@@ -522,7 +526,7 @@ python3 -m hexmesh.examples.sections.layer_outlines
 - **Walls:** `sheath_wall`
 - **Interfaces:** `interface_copper_filler`, `interface_filler_sheath`
 - **Colours:** copper blue, filler orange, sheath green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### lagged_duct
 
@@ -552,7 +556,7 @@ python3 -m hexmesh.examples.sections.lagged_duct
 - **Walls:** `lagging_wall`
 - **Interfaces:** `interface_air_steel`, `interface_steel_lagging`
 - **Colours:** air blue, steel orange, lagging green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone), [`Reducer`](../../API.md#reduceroutlet--length-n_layersnone-axial_grading10-profilenone-chord_tol1e-3)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none), [`Reducer`](../../API.md#reduceroutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10-profile-profile--none--none-chord_tol-float--1e-3)
 
 ### insulated_transition
 
@@ -582,7 +586,7 @@ python3 -m hexmesh.examples.sections.insulated_transition
 - **Walls:** `insulation_end`, `insulation_wall`, `steel_wall`
 - **Interfaces:** `interface_air_steel`, `interface_steel_insulation`
 - **Colours:** air blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Transition`](../../API.md#transitionoutlet--length-n_layersnone-axial_grading10), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Transition`](../../API.md#transitionoutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### insulated_tee
 
@@ -616,7 +620,7 @@ python3 -m hexmesh.examples.sections.insulated_tee
 - **Walls:** `insulation_wall`
 - **Interfaces:** `interface_fluid_steel`, `interface_steel_insulation`
 - **Colours:** fluid blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### insulated_network
 
@@ -649,13 +653,13 @@ python3 -m hexmesh.examples.sections.insulated_network
 - **Walls:** `insulation_end`, `insulation_wall`, `steel_wall`
 - **Interfaces:** `interface_fluid_steel`, `interface_steel_insulation`
 - **Colours:** fluid blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone), [`Wye`](../../API.md#wye-angle-run_length-branch_length-n_runnone-n_branchnone-n_splitnone-roll00-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none), [`Wye`](../../API.md#wye-angle-float-run_length-float-branch_length-float-n_run-int--none--none-n_branch-int--none--none-n_split-int--none--none-roll-float--00-toward-vec3like--none--none)
 
 ## Grading and resolution
 
 Where the cells go: thin cells at the wall for boundary layers, axial cells clustered where the flow changes, and straight runs added at the open ends for a CFD case.
 
-**Fittings:** [`PipeSpec`](../../API.md#pipespec-n_arcnone-n_widthnone-n_heightnone-arc_bump10-rot00-n_outer4), [`Assembly`](../../API.md#assemblyspec--positionnone-directionnone-upnone-inlet_nameinlet-axial_cellnone).
+**Fittings:** [`PipeSpec`](../../API.md#pipespec-n_arc-int--none--none-n_width-int--none--none-n_height-int--none--none-arc_bump-float--10-rot-float--00-n_outer-int--4), [`Assembly`](../../API.md#assemblyspec-pipespec--position-vec3like--none--none-direction-vec3like--none--none-up-vec3like--none--none-inlet_name-str--inlet-axial_cell-float--none--none).
 
 **Validated by:** no validation tag covers this family yet.
 
@@ -690,36 +694,38 @@ python3 -m hexmesh.examples.sections.graded_bend
 - **Open ends:** `fluid_inlet`, `fluid_outlet`
 - **Walls:** `fluid_wall_Straight3`, `fluid_wall_Straight4`, `fluid_wall_bend`, `fluid_wall_downstream`, `fluid_wall_upstream`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ## Building networks
 
 Fittings join in any order and any orientation: a network is a sequence of `add` calls, branching from any open end, and `close` joins two ends into a loop.
 
-**Fittings:** [`Assembly`](../../API.md#assemblyspec--positionnone-directionnone-upnone-inlet_nameinlet-axial_cellnone), [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Closure`](../../API.md#closure-n_layersnone-tension10-axial_grading10).
+**Fittings:** [`Assembly`](../../API.md#assemblyspec-pipespec--position-vec3like--none--none-direction-vec3like--none--none-up-vec3like--none--none-inlet_name-str--inlet-axial_cell-float--none--none), [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Closure`](../../API.md#closure-n_layers-int--none--none-tension-float--10-axial_grading-float--10).
 
 **Validated by** (tags `straight`, `closure`):
 
 - ● [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; last run 2026-10-31, hexmesh d1baada+local; `straight`)
 - ● [Solid rod with uniform heat generation](../../validation/heated_rod/README.md) (V1, accepted; last run 2026-11-02, hexmesh e54faae; `straight`)
 - ● [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; last run 2026-11-18, hexmesh c7a64b9+local; `straight`)
-- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-18, hexmesh 972d9cb; `straight`)
+- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-28, hexmesh f4f6796; `straight`)
 - ● [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; last run 2026-10-28, hexmesh 91c897a; `straight`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-09, hexmesh b3fbf76; `straight`)
+- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `straight`)
 - ● [Laminar Hagen–Poiseuille pipe](../../validation/poiseuille/README.md) (V1, accepted; last run 2026-10-26, hexmesh 4ba565b; `straight`)
 - ● [Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)](../../validation/rect_duct/README.md) (V1, accepted; last run 2026-11-04, hexmesh 61d760c; `straight`)
 - ● [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; last run 2026-11-06, hexmesh 42357ca+local; `straight`)
-- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-10-29, hexmesh a92840c; `straight`)
+- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-11-27, hexmesh c5790d9; `straight`)
 - ● [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; last run 2026-10-31, hexmesh 2ca8836; `straight`)
+- ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `straight`)
 - ● [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; last run 2026-11-06, hexmesh 42357ca+local; `straight`)
 - ● [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; last run 2026-10-30, hexmesh 75e9f27; `straight`)
-- ○ [task 0050](../tasks/0050-validation-turbulent-bend.md) (V3, planned; `straight`)
 - ○ [task 0079](../tasks/0079-validation-taylor-bubble.md) (V3, planned; `straight`)
 - ○ [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `straight`)
 
 **Export checks:**
 
+- ● [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `straight`)
 - ● [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `straight`)
+- ● [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `straight`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -752,7 +758,7 @@ python3 -m hexmesh.examples.fittings.loop
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone), [`Closure`](../../API.md#closure-n_layersnone-tension10-axial_grading10)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none), [`Closure`](../../API.md#closure-n_layers-int--none--none-tension-float--10-axial_grading-float--10)
 
 ### pipe_network
 
@@ -777,7 +783,7 @@ python3 -m hexmesh.examples.networks.pipe_network
 - **Open ends:** `water_header_end`, `water_inlet`, `water_tap0`, `water_tap1`
 - **Walls:** `water_wall`
 - **Colours:** water blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone), [`Elbow`](../../API.md#elbowangle900-schedulelong--n_layers8-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none), [`Elbow`](../../API.md#elbowangle-float--900-schedule-str--long--n_layers-int--none--8-roll-float--00-axial_grading-float--10-toward-vec3like--none--none)
 
 ### pipe_rack
 
@@ -806,7 +812,7 @@ python3 -m hexmesh.examples.networks.pipe_rack
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Elbow`](../../API.md#elbowangle900-schedulelong--n_layers8-roll00-axial_grading10-towardnone), [`MiterBend`](../../API.md#miterbendradius-angle--n_cuts1-n_layers2-roll00-towardnone), [`SplinePipe`](../../API.md#splinepipe-points-n_layersnone-end_tangentnone-axial_grading10), [`Reducer`](../../API.md#reduceroutlet--length-n_layersnone-axial_grading10-profilenone-chord_tol1e-3), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Elbow`](../../API.md#elbowangle-float--900-schedule-str--long--n_layers-int--none--8-roll-float--00-axial_grading-float--10-toward-vec3like--none--none), [`MiterBend`](../../API.md#miterbendradius-float-angle-float--n_cuts-int--1-n_layers-int--none--2-roll-float--00-toward-vec3like--none--none), [`SplinePipe`](../../API.md#splinepipe-points-sequencevec3like-n_layers-int--none--none-end_tangent-vec3like--none--none-axial_grading-float--10), [`Reducer`](../../API.md#reduceroutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10-profile-profile--none--none-chord_tol-float--1e-3), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### distribution_tree
 
@@ -831,7 +837,7 @@ python3 -m hexmesh.examples.networks.distribution_tree
 - **Open ends:** `water_branch_a`, `water_branch_a_tap`, `water_branch_b`, `water_header_end`, `water_inlet`
 - **Walls:** `water_wall`
 - **Colours:** water blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone), [`MiterBend`](../../API.md#miterbendradius-angle--n_cuts1-n_layers2-roll00-towardnone), [`Elbow`](../../API.md#elbowangle900-schedulelong--n_layers8-roll00-axial_grading10-towardnone), [`Reducer`](../../API.md#reduceroutlet--length-n_layersnone-axial_grading10-profilenone-chord_tol1e-3)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none), [`MiterBend`](../../API.md#miterbendradius-float-angle-float--n_cuts-int--1-n_layers-int--none--2-roll-float--00-toward-vec3like--none--none), [`Elbow`](../../API.md#elbowangle-float--900-schedule-str--long--n_layers-int--none--8-roll-float--00-axial_grading-float--10-toward-vec3like--none--none), [`Reducer`](../../API.md#reduceroutlet-pipespec--length-float-n_layers-int--none--none-axial_grading-float--10-profile-profile--none--none-chord_tol-float--1e-3)
 
 ### bifurcation_tree
 
@@ -865,7 +871,7 @@ python3 -m hexmesh.examples.networks.bifurcation_tree
 - **Open ends:** `fluid_a`, `fluid_b`, `fluid_c`, `fluid_d`, `fluid_inlet`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Wye`](../../API.md#wye-angle-run_length-branch_length-n_runnone-n_branchnone-n_splitnone-roll00-towardnone), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Wye`](../../API.md#wye-angle-float-run_length-float-branch_length-float-n_run-int--none--none-n_branch-int--none--none-n_split-int--none--none-roll-float--00-toward-vec3like--none--none), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none)
 
 ### skewed_network
 
@@ -889,7 +895,7 @@ python3 -m hexmesh.examples.networks.skewed_network
 - **Open ends:** `water_D201_N1`, `water_branch`, `water_outlet`
 - **Walls:** `water_wall`
 - **Colours:** water blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straightlength--n_layersnone-axial_grading10-stack_changes-twist00), [`Bend`](../../API.md#bendradius-angle--n_layersnone-roll00-axial_grading10-towardnone), [`Tee`](../../API.md#tee-run_lengthnone-branch_length-branch_radius-n_run3-n_branch3-n_turn2-roll00-towardnone-angle900-offset00-branchnone-facenone-marginnone-domenone-sheetnone-n_wallnone-branch_first_cellnone-branch_radial_gradingnone-branch_shellsnone), [`MiterBend`](../../API.md#miterbendradius-angle--n_cuts1-n_layers2-roll00-towardnone), [`Elbow`](../../API.md#elbowangle900-schedulelong--n_layers8-roll00-axial_grading10-towardnone)
+- **Parameters:** [`Straight`](../../API.md#straightlength-float--n_layers-int--none--none-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---twist-float--00), [`Bend`](../../API.md#bendradius-float-angle-float--n_layers-int--none--none-roll-float--00-axial_grading-float--10-stack_changes-sequencetupleint-pipespec---toward-vec3like--none--none), [`Tee`](../../API.md#tee-run_length-float--none--none-branch_length-float--none--none-branch_radius-float--none--none-n_run-int--3-n_branch-int--3-n_turn-int--2-roll-float--00-toward-vec3like--none--none-angle-float--900-offset-float--00-branch-circleshape--rectshape--none--none-face-str--none--none-margin-float--none--none-dome-float--none--none-sheet-float--none--none-n_wall-int--none--none-n_radial-int--none--none-radial_grading-float--none--none-branch_first_cell-float--none--none-branch_radial_grading-float--none--none-branch_shells-none--none), [`MiterBend`](../../API.md#miterbendradius-float-angle-float--n_cuts-int--1-n_layers-int--none--2-roll-float--00-toward-vec3like--none--none), [`Elbow`](../../API.md#elbowangle-float--900-schedule-str--long--n_layers-int--none--8-roll-float--00-axial_grading-float--10-toward-vec3like--none--none)
 
 ---
 

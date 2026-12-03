@@ -3433,6 +3433,104 @@
     "predicted": 864,
     "meshed": 864
    }
+  },
+  "su2_poiseuille": {
+   "pipe": {
+    "fittings": 3,
+    "fitting_types": {
+     "Straight": 3
+    },
+    "volumes": 15,
+    "materials": [
+     "fluid"
+    ],
+    "min_sicn": 0.19226580774390223,
+    "mean_sicn": 0.25544767728517914,
+    "min_sj": 0.7933533402912328,
+    "min_sj_fitting": "#0 Straight",
+    "max_aspect": 9.375000000000059,
+    "groups": {
+     "open_end": [
+      "fluid_inlet",
+      "fluid_outlet"
+     ],
+     "wall": [
+      "fluid_wall"
+     ],
+     "interface": [],
+     "volume": [
+      "fluid"
+     ]
+    },
+    "predicted": 5184,
+    "meshed": 5184
+   }
+  },
+  "code_saturne_poiseuille": {
+   "pipe": {
+    "fittings": 3,
+    "fitting_types": {
+     "Straight": 3
+    },
+    "volumes": 15,
+    "materials": [
+     "fluid"
+    ],
+    "min_sicn": 0.19226580774390223,
+    "mean_sicn": 0.25544767728517914,
+    "min_sj": 0.7933533402912328,
+    "min_sj_fitting": "#0 Straight",
+    "max_aspect": 9.375000000000059,
+    "groups": {
+     "open_end": [
+      "fluid_inlet",
+      "fluid_outlet"
+     ],
+     "wall": [
+      "fluid_wall"
+     ],
+     "interface": [],
+     "volume": [
+      "fluid"
+     ]
+    },
+    "predicted": 5184,
+    "meshed": 5184
+   }
+  },
+  "junction_loss": {
+   "tee": {
+    "fittings": 4,
+    "fitting_types": {
+     "Straight": 3,
+     "Tee": 1
+    },
+    "volumes": 49,
+    "materials": [
+     "fluid"
+    ],
+    "min_sicn": 0.028354448401554832,
+    "mean_sicn": 0.1822517647782636,
+    "min_sj": 0.3981705223636442,
+    "min_sj_fitting": "#1 Tee",
+    "max_aspect": 103.56287220368203,
+    "groups": {
+     "open_end": [
+      "fluid_b",
+      "fluid_c",
+      "fluid_inlet"
+     ],
+     "wall": [
+      "fluid_wall"
+     ],
+     "interface": [],
+     "volume": [
+      "fluid"
+     ]
+    },
+    "predicted": 526336,
+    "meshed": 526336
+   }
   }
  }
 }

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Docs: the gallery in step with the cases** (task 0191).  The gallery
+and README.md now list all 14 cases and 3 export checks (they showed
+13 and 1, with the turbulent bend still planned).  Their API links
+follow API.md's typed signatures again, and the tee, SU2 and
+code_saturne READMEs show their meshes.  A test fails when the pages'
+cases, statuses or counts disagree with `case.json`.  `build.py
+--validation` prints an export check's README path where it writes it,
+and places a new Mesh section a paragraph apart.
+
 **The test suite in folders, and the conformance kit meshes each case
 twice, not five times.**  `tests/` is grouped by subject (`core/`,
 `fittings/`, `assembly/`, `io_formats/`, `interchange/`, `agent/`,
