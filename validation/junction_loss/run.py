@@ -1601,6 +1601,39 @@ def _parse_point(text: str) -> tuple[str, float]:
     return config, float(q)
 
 
+def level_argv(name: str) -> list[str] | None:
+    """The options that run stored level *name* with this driver (``--points``,
+    ``--levels`` and its variant's options), checked by rebuilding the name
+    with :func:`point_name`; None for a level this driver can't name back
+    (a study variant).  ``validation run`` prints it while the tee isn't on
+    the stage interface (task 0213)."""
+    data = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
+    lv = next((x for x in data["levels"] if x["name"] == name), None)
+    if lv is None or lv.get("method") not in (None, "time_mean"):
+        return None
+    accurate = lv.get("method") == "time_mean"
+    transient = name.endswith("_transient") or "_transient_" in name
+    family = lv.get("family", REFINED)
+    wall = lv.get("wall")
+    if point_name(lv["config"], lv["q"], lv["k"], lv.get("re", RE), lv.get("model", "sst"),
+                  transient, wall, family, accurate) != name:
+        return None
+    argv = ["--points", f"{lv['config']}:{lv['q']:g}", "--levels", str(lv["k"])]
+    if lv.get("re", RE) != RE:
+        argv += ["--re", f"{lv['re']:g}"]
+    if lv.get("model", "sst") != "sst":
+        argv += ["--model", lv["model"]]
+    if family != REFINED:
+        argv += ["--family", family]
+    if transient:
+        argv.append("--transient")
+    if accurate:
+        argv.append("--time-accurate")
+    if wall not in (None, "nutk" if transient else "spalding"):
+        argv += ["--wall", wall]
+    return argv
+
+
 def main(argv=None) -> dict:
     ap = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
     ap.add_argument("--points", nargs="+", type=_parse_point, default=None,

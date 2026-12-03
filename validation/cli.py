@@ -739,6 +739,14 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
                            f"as stages with --level ({', '.join(staged_levels)})",
                            "name a level; the solver levels may need --runner",
                            f"{PROG} run {args.case} --level {staged_levels[0]}")
+        own = _driver_command(c, args)
+        if own is not None:
+            level, cmd = own
+            raise CliError(f"{args.case} doesn't run through `run` yet: its levels run with "
+                           "the case's own driver",
+                           f"run {level} with it: it writes into {_runs_dir(args)}, leaves "
+                           "the stored results alone, and makes no contribution file yet",
+                           cmd)
         raise CliError(f"{args.case} has no level that runs from here yet",
                        "its levels are run by the maintainers' driver; pick a case with a "
                        "level to run", f"{PROG} list")
@@ -802,6 +810,46 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
     doc.next(steps)
     return ok, {"case": args.case, "level": level, "ok": ok, "report": lines,
                 "contribution": contrib.name, "dir": str(d) if args.keep else None}, doc
+
+
+def _runs_dir(args) -> Path:
+    return Path(args.dir) if args.dir else Path("runs") / args.case
+
+
+def _driver_command(c: dict, args) -> tuple[str, str] | None:
+    """``(level, command)`` running *args.level* (else the quickest level it
+    can name) with the case's own driver, for a case not yet on the stage
+    interface (the tee, until task 0213): its ``level_argv``.  None when the
+    driver can't name the level back."""
+    try:
+        drv = vol.driver(args.case)
+    except FileNotFoundError:
+        return None
+    if not hasattr(drv, "level_argv"):
+        return None
+    if args.level:
+        names = [args.level]
+    else:                                                  # the quickest it can run
+        names = [r["name"] for r in sorted(c["levels"], key=lambda r: r.get("hours") or 1e9)]
+    for name in names:
+        argv = drv.level_argv(name)
+        if argv is not None:
+            break
+    else:
+        return None
+    script = Path(drv.__file__).resolve()
+    try:
+        script = script.relative_to(Path.cwd().resolve())
+    except ValueError:
+        pass
+    runs = _runs_dir(args)
+    python = PROG.split(" -m ")[0]
+    extra = ["--np", str(args.np)] if args.np else []
+    quote = lambda a: f'"{a}"' if " " in a else a     # noqa: E731
+    cmd = " ".join([python, quote(script.as_posix()), *argv, *extra,
+                    "--work", quote((runs / "work").as_posix()),
+                    "--json", quote((runs / "results.json").as_posix())])
+    return name, cmd
 
 
 def _stage_driver(case: str):

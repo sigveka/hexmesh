@@ -259,9 +259,28 @@ def test_ctrl_c_says_rerun_the_same_command(run, stages, monkeypatch):
     assert code == 130 and f"Rerun the same command to continue: {P} run poiseuille" in err
 
 
-def test_run_on_a_case_without_runnable_levels(run):
-    code, _, err = run("run", "junction_loss")         # the last to be staged (0213)
-    assert code == 1 and "has no level that runs from here yet" in err
+def test_run_on_the_tee_gives_its_drivers_command(run):
+    """The tee isn't on the stage interface yet (0213): ``run`` names the
+    command that runs the level with its own driver, into the run folder."""
+    code, _, err = run("run", "junction_loss", "--level", "div_a_q0.6_k1", "--np", "4")
+    assert code == 1 and "doesn't run through `run` yet" in err
+    assert ("validation/junction_loss/run.py --points div_a:0.6 --levels 1 --np 4 "
+            "--work runs/junction_loss/work --json runs/junction_loss/results.json") in err
+    assert "makes no contribution file yet" in err
+    code, _, err = run("run", "junction_loss")           # the quickest level it can name
+    assert code == 1 and "--points div_a:0.6 --levels 1" in err
+
+
+def test_the_tee_names_its_levels_back_as_driver_options():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("jl_run", ROOT / "validation/junction_loss/run.py")
+    jl = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(jl)
+    assert jl.level_argv("transient_fixed_div_a_q0.6_k1") == [
+        "--points", "div_a:0.6", "--levels", "1", "--family", "fixed_wall", "--time-accurate"]
+    assert jl.level_argv("div_a_q0.6_k2_rke_nutk")[-4:] == ["--model", "rke", "--wall", "nutk"]
+    assert jl.level_argv("q5stop_fixed_div_a_q0.6_k1") is None       # a study variant
+    assert jl.level_argv("nope") is None
 
 
 def test_run_a_staged_case_without_a_level_names_one(run):
