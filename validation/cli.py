@@ -748,10 +748,15 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
                        f"`{PROG} show {args.case}` lists them", f"{PROG} show {args.case}")
     req = offered[level]["requirements"]
     d = (Path(args.dir) if args.dir else Path("runs") / f"{args.case}-{level}").resolve()
-    n_proc = args.np or req["cores"]["value"]
+    from hexmesh.study.openfoam import physical_cores
+    card_cores = req["cores"]["value"]
+    n_proc = args.np or card_cores
     if not args.np:
-        from hexmesh.study.openfoam import physical_cores
         n_proc = max(1, min(n_proc, physical_cores()))
+    elif args.np > physical_cores():
+        out.progress(f"warning: {args.np} MPI processes on {physical_cores()} physical cores: "
+                     "more processes than cores slows the run; --np "
+                     f"{physical_cores()} or fewer")
     d.parent.mkdir(parents=True, exist_ok=True)
     house = vol.housekeeping()
     synced = house.synced_folder(d)
@@ -759,8 +764,11 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
         out.progress(f"warning: {house.synced_warning(synced)}")
     ns = argparse.Namespace
     contrib = Path.cwd() / f"{args.case}-{level}.contrib.json"
-    out.progress(f"{args.case} {level}: about {_req_hours(req['wall_time'])} on "
-                 f"{req['cores']['value']} cores (the card's); in {d}")
+    # the card's time is for the card's cores; say which the run uses when they differ
+    est = _req_hours(req["wall_time"]).lstrip("~")
+    out.progress(f"{args.case} {level}: {n_proc} MPI processes; the card estimates {est} "
+                 f"on {card_cores} cores; in {d}" if n_proc != card_cores else
+                 f"{args.case} {level}: {n_proc} MPI processes, the card estimates {est}; in {d}")
     with contextlib.redirect_stdout(_Progress()):          # the stages' own lines: progress
         if not (d / vol.STATE).exists():
             _stage(1, 4, "prepare: mesh, OpenFOAM case, job script")

@@ -229,6 +229,20 @@ def test_run_takes_the_cheapest_level_and_ends_with_the_verdict(run, stages):
     assert "next: python3 -m validation.volunteer" not in err + out     # the old hints
 
 
+def test_run_says_the_processes_it_uses_beside_the_cards_estimate(run, stages, monkeypatch):
+    """--np is what the run uses; the card's time is for the card's cores, and
+    more processes than physical cores is warned about."""
+    import hexmesh.study.openfoam as hof
+    monkeypatch.setattr(hof, "physical_cores", lambda: 8)
+    code, _, err = run("run", "poiseuille", "--np", "20")
+    assert code == 0 and stages[0] == ("prepare", "try_np2", 20)
+    assert "poiseuille try_np2: 20 MPI processes; the card estimates" in err
+    assert "on 2 cores;" in err and "about ~" not in err
+    assert "warning: 20 MPI processes on 8 physical cores" in err
+    code, _, err = run("run", "poiseuille", "--np", "2")
+    assert "2 MPI processes, the card estimates" in err and "physical cores" not in err
+
+
 def test_run_resumes_a_prepared_level(run, stages, tmp_path):
     d = tmp_path / "runs" / "poiseuille-try_np2"
     d.mkdir(parents=True)
