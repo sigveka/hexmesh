@@ -75,6 +75,8 @@ from ..errors import InternalError, required
 from .junction_quality import TAP_BLOCKS, TAP_HINT, nonorth_tiers, predicted_angle
 from ..core.shape import CircleShape, RectShape, as_rect
 from ..core.spec import PipeSpec
+from ..core.cross_section import LayeredCrossSection
+from .sweep import FillResult
 from ..sections import h, oh
 from . import limits
 from .blocks import ArcAbout, BlockLayout, LayoutError, bind_face, face_patches, face_vertices
@@ -232,7 +234,7 @@ class DuctTap:
         return frame, out.core(spec.layer_names[0], shape=shape, n_radial=spec._core_n_radial, layout="oh",
                                radial_grading=spec._core_radial_grading)
 
-    def ports(self, inlet: Frame, spec: PipeSpec):
+    def ports(self, inlet: Frame, spec: PipeSpec) -> list[tuple[Frame, PipeSpec]]:
         o, ex, *_ = self._basis(inlet, spec)
         main = Frame(o + self.run_length * ex, ex, inlet.up)
         return [(main, spec), self.branch(inlet, spec)]
@@ -774,7 +776,7 @@ class TapTemplate:
 
     # -- the fitting contract (delegated by Tee) ------------------------
 
-    def ports(self, inlet: Frame, spec: PipeSpec):
+    def ports(self, inlet: Frame, spec: PipeSpec) -> list[tuple[Frame, PipeSpec]]:
         if spec.layout == "h":
             return self._h_ports(inlet, spec)
         return self.tap(inlet, spec).ports(inlet, spec)
@@ -873,7 +875,8 @@ class TapTemplate:
                 f"non-orthogonality to 82°, task 0069); the wide face is better")
         return found
 
-    def fill(self, faces, frames, spec):
+    def fill(self, faces: list[LayeredCrossSection], frames: list[Frame],
+             spec: PipeSpec) -> FillResult:
         """Bind the three port faces (declared in the ports' own frames).
         On an H main: the O-H faces at the legs' inner ends, then each
         part's fill on its faces."""

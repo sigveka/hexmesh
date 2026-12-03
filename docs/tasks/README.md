@@ -208,7 +208,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0211](0211-mypy-public-modules.md) | mypy in CI on the modules behind the public API, widened by a list; `py.typed` | done | 0062 |
 | [0212](0212-long-geometry-functions.md) | The six longest geometry functions split into named steps with docstrings; fingerprints unchanged | done | 0062 |
 | [0213](0213-validation-driver-interface.md) | One validation driver interface on 0198's stages: shared parts once, all 14 drivers ported; recheck unchanged | in progress | 0062, 0060 |
-| [0214](0214-typed-public-api.md) | The public API typed precisely (`hexmesh.types`, a test), API.md's headings generated from the signatures, users told | in progress (design session, at the user's request; before 1.0) | 0064 |
+| [0214](0214-typed-public-api.md) | The public API typed precisely (`hexmesh.types`, a test), API.md's headings generated from the signatures, users told | done (2026-12-03; the last quarter of the suite left to CI) | 0064 |
 
 ### Validation
 
@@ -261,8 +261,7 @@ waits on a long run or on the user.
    **0180** (KTH ducts) → **0079** (Taylor bubble) → **0120** →
    **0202** (Vattenfall, stages (a) and (b)).  **0189** (Nek export
    check, with its stop rule) can go in between.
-4. **Small, any time:** **0214** (typed public API; the design session
-   does it, 2026-12-02), **0170** (validation setups in the docs),
+4. **Small, any time:** **0170** (validation setups in the docs),
    **0179** (a card for every case), **0172** step 1.
 5. **Waiting on others:**
    - **0161** waits for the user to confirm that `main` is protected;

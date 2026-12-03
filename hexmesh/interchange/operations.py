@@ -40,7 +40,7 @@ from datetime import datetime, timezone
 import numpy as np
 
 from ..assembly import AssemblyError
-from ..errors import HexmeshWarning
+from ..errors import HexmeshWarning, required
 from ..version import __version__
 from .graph import _comps, _model_tolerance
 from .model import (
@@ -337,9 +337,9 @@ def _prefixed(m: NetworkModel, prefix: str) -> NetworkModel:
     m.ports = {prefix + q: p for q, p in m.ports.items()}
     for q, p in m.ports.items():
         p.id = q
-    m.parts = {prefix + i: p for i, p in m.parts.items()}
-    for i, p in m.parts.items():
-        p.id, p.ports = i, [prefix + q for q in p.ports]
+    m.parts = {prefix + i: part for i, part in m.parts.items()}
+    for i, part in m.parts.items():
+        part.id, part.ports = i, [prefix + q for q in part.ports]
     for c in m.connections + m.cuts:
         c.a, c.b = prefix + c.a, prefix + c.b
     for n in m.networks.values():
@@ -378,9 +378,11 @@ def merge(a: NetworkModel, b: NetworkModel, prefix, infer, tol) -> NetworkModel:
         for p, q in _meets(out, t):
             if (p in a.ports) != (q in a.ports) and p not in inner_a | inner_b \
                     and q not in inner_a | inner_b:
+                # _meets gives only ports with a position
+                xp = required(out.ports[p].position, f"port {p}'s position")
+                xq = required(out.ports[q].position, f"port {q}'s position")
                 out.connections.append(Connection(
-                    p, q, origin="inferred",
-                    distance=float(np.linalg.norm(out.ports[p].position - out.ports[q].position))))
+                    p, q, origin="inferred", distance=float(np.linalg.norm(xp - xq))))
     base = a.__dict__.get("_undo_base") or (_state(a), len(a.log))
     out.__dict__["_undo_base"] = base
     out.log = copy.deepcopy(a.log)

@@ -83,10 +83,12 @@ from __future__ import annotations
 
 import math
 import re
+import os
 import warnings
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterator
+from typing import TYPE_CHECKING, Iterator
 
 import numpy as np
 
@@ -97,6 +99,13 @@ from .. import model as _m
 from ..graph import TOL_FLOOR, TOL_RELATIVE as TOL_RELATIVE
 from ..insulation import INSULATION as INSULATION
 from ..operations import import_entry
+from ...types import JSONObject
+
+if TYPE_CHECKING:
+    from ...assembly import Assembly
+    from ...core.spec import PipeSpec
+    from ...types import Vec3Like
+    from ..model import NetworkModel, Section
 from ...units import inch as INCH, mm
 
 #: ``UNITS-CO-ORDS`` → metres per unit
@@ -237,24 +246,25 @@ class NetworkSpec:
     """
 
     components: list[ComponentSpec] = field(default_factory=list)
-    skipped:    list[tuple[str, dict]] = field(default_factory=list)
+    skipped:    list[tuple[str, JSONObject]] = field(default_factory=list)
     source:     str = ""
-    header:     dict = field(default_factory=dict)
-    pipelines:  dict = field(default_factory=dict)
-    connections: list = field(default_factory=list)
-    insulation_thickness: dict = field(default_factory=dict)
+    header:     dict[str, str] = field(default_factory=dict)
+    pipelines:  dict[str, JSONObject] = field(default_factory=dict)
+    connections: list[tuple[str, JSONObject]] = field(default_factory=list)
+    insulation_thickness: dict[str, float] = field(default_factory=dict)
     coord_scale: float = 1e-3
-    report:     dict = field(default_factory=dict)
+    report:     JSONObject = field(default_factory=dict)
     #: how ``read_pcf`` was called (``{"source": [...], "options": {...}}``),
     #: for the model's import log entry (task 0066)
-    read_args:  dict = field(default_factory=dict)
+    read_args:  JSONObject = field(default_factory=dict)
     #: ``read_pcf``'s *snap_tolerance*, for the model (task 0138)
     snap_tolerance: float = TOL_FLOOR
 
-    def to_assembly(self, spec, *, axial_cell: float | None = None,
+    def to_assembly(self, spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *,
+                    axial_cell: float | None = None,
                     kinks: str = "error", tol: float | None = None,
-                    inlet=None, insulation: bool = False,
-                    insulation_n_radial: int = 2):
+                    inlet: str | Vec3Like | None = None, insulation: bool = False,
+                    insulation_n_radial: int = 2) -> Assembly:
         """Build an ``hexmesh.assembly.Assembly`` from the components.
 
         The components form a graph, joined where their end points meet
@@ -355,10 +365,11 @@ class NetworkSpec:
         finally:
             self.report = model.report
 
-    def to_assemblies(self, spec, *, axial_cell: float | None = None,
+    def to_assemblies(self, spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *,
+                      axial_cell: float | None = None,
                       kinks: str = "error", tol: float | None = None,
                       insulation: bool = False,
-                      insulation_n_radial: int = 2) -> dict:
+                      insulation_n_radial: int = 2) -> dict[str, Assembly]:
         """One ``Assembly`` per connected piece, for a file holding several
         pipelines that don't connect: ``hexmesh.interchange.build_pieces``
         on ``to_model()``.
@@ -381,7 +392,7 @@ class NetworkSpec:
         finally:
             self.report = model.report
 
-    def to_model(self) -> "_m.NetworkModel":
+    def to_model(self) -> NetworkModel:
         """The file as a ``hexmesh.interchange.NetworkModel`` (decision 0032):
         what ``to_assembly`` builds.  A fresh model on each call, from the
         components as they are now."""
@@ -494,7 +505,8 @@ def _scale_pipeline_points(spec: NetworkSpec, scale: float) -> None:
 
 
 def read_pcf(
-    path:          str | Path | list,
+    path:          (str | os.PathLike[str] | list[str | os.PathLike[str]]
+                    | tuple[str | os.PathLike[str], ...]),
     *, unit_scale:    float | None = None,
     ignore_types:  set[str] | None = None,
     joint_max:     float = JOINT_MAX,

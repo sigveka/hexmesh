@@ -42,6 +42,7 @@ import numpy as np
 from hexmesh import Assembly, HexmeshError, HexmeshWarning
 from hexmesh.assembly import AssemblyTypeError
 from hexmesh.interchange import NetworkModel
+from hexmesh.types import JSONObject
 
 #: units of the output: metres, for an assembly as for a model (task 0128:
 #: hexmesh converts nothing, and its tolerances assume metres).
@@ -49,7 +50,7 @@ UNITS_ASSEMBLY = {"length": "m", "angle": "deg"}
 UNITS_MODEL = {"length": "m", "angle": "deg"}
 
 
-def describe(x) -> dict:
+def describe(x: Assembly | JSONObject | NetworkModel) -> JSONObject:
     """A JSON-safe summary of *x*: an ``Assembly``, an ``Assembly.to_dict()``
     description, or a ``NetworkModel``.  Needs no GMSH session.  Not
     ``hexmesh.interchange.describe``, which names one part in a message."""

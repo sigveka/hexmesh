@@ -142,8 +142,19 @@ Before a pull request:
   `errors.required(value, "what")`, or `as_rect`, `as_circle` and
   `as_outline` from `core.shape`.  They raise `InternalError` if the
   invariant breaks.  An `Any` or a `# type: ignore[code]` carries its
-  reason on the same line.  hexmesh ships `py.typed`, so users' type
-  checkers read these annotations.
+  reason on the same line.
+- **Public annotations are a promise to users** (decision 0064):
+  hexmesh ships `py.typed`, so users' type checkers read them.  Every
+  parameter and return in the frozen surface (`docs/api-1.0.json`) is
+  annotated precisely: no bare `tuple`, `dict`, `list`, `Sequence` or
+  `Any`.  Use `hexmesh.types` (`Vec3Like` for a point you accept,
+  `Vec3` for one you return, `JSONObject` for JSON data).  Accept what
+  the runtime accepts, so no call that runs becomes a type error.
+  `tests/test_public_types.py` checks this, and lists each exception
+  with its reason.
+- **API.md's signature headings come from the code:** after changing a
+  public signature, run `python3 tools/api_headings.py`.
+  `tests/test_api_headings.py` fails while a heading differs.
 
 **An optional pre-commit hook** runs `tests/test_architecture.py`
 (about 10 s here; the three tests that start a fresh Python, marked

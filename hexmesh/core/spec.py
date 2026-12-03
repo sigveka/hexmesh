@@ -51,9 +51,10 @@ from .shape import (LAYOUTS, CircleShape, RectShape, Shape, as_circle, as_outlin
                     longest_radial, core_wall_span,
                     ring_corners, shape_from_dict)
 from .region import MaterialGraph
+from ..types import JSONObject
 
 if TYPE_CHECKING:
-    pass
+    import numpy as np
 
 
 def _n_arc_hint(n_arc: int, divisor: int) -> str:
@@ -758,7 +759,7 @@ class PipeSpec:
             out.append(sh.outline(out[-1]))
         return out
 
-    def corners(self) -> list[list]:
+    def corners(self) -> list[list[np.ndarray]]:
         """Corner points ``(u, v)`` of every layer's outer boundary, before
         ``rot``: the core's O-H corners, then each ring's (its corner lines
         run from the previous layer's corners; ``ring_corners``).  The four
@@ -781,7 +782,7 @@ class PipeSpec:
         return self._layout
 
     @property
-    def wall_grading(self) -> tuple | None:
+    def wall_grading(self) -> tuple[str, tuple[float, float]] | None:
         """An H core's wall grading: ``("bump", (c_w, c_h))``, or ``None``
         (uniform); ``None`` on an O-H core, whose grading is ``radial_grading``."""
         if self._layout != "h" or self._core_wall_bump is None:
@@ -919,7 +920,7 @@ class PipeSpec:
     # Serialisation (docs/tasks/0006)
     # ------------------------------------------------------------------
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JSONObject:
         """Plain JSON-serialisable description of this spec.
 
         Lengths are stored in the user's unit, unconverted.  ``radial_grading`` is
@@ -955,7 +956,7 @@ class PipeSpec:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "PipeSpec":
+    def from_dict(cls, d: JSONObject) -> "PipeSpec":
         """Rebuild a spec from :meth:`to_dict` output."""
         kind = d.get("kind", SECTION_KIND)      # saved before decision 0053: concentric
         if kind != SECTION_KIND:

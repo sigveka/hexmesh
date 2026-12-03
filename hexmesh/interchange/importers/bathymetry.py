@@ -42,6 +42,7 @@ from typing import Sequence
 import numpy as np
 
 from ...errors import ReaderError
+from ...types import Vec3Like
 from ..model import TOL_FLOOR, NetworkModel, Polyline, Provenance
 from ..operations import import_entry
 
@@ -52,7 +53,7 @@ from ..operations import import_entry
 
 def read_bathymetry(
     surface_path:   str | Path,
-    route:          str | Path | np.ndarray | Sequence,
+    route:          str | Path | np.ndarray | Sequence[Vec3Like],
     *, burial_depth:   float = 0.0,
     surface_format: str = "xyz",
     route_format:   str | None = None,
@@ -250,7 +251,7 @@ def _grid(x: np.ndarray, y: np.ndarray, z: np.ndarray):
 # ---------------------------------------------------------------------------
 
 def _load_route(
-    route:  str | Path | np.ndarray | Sequence,
+    route:  str | Path | np.ndarray | Sequence[Vec3Like],
     fmt:    str | None,
 ) -> np.ndarray:
     """Return route as ndarray of shape (N, 2)."""

@@ -30,10 +30,12 @@ from __future__ import annotations
 import json
 import sys
 import warnings
+from collections.abc import Callable
 from pathlib import Path
 
 from hexmesh import (Assembly, Bend, Elbow, HexmeshError, MiterBend, PipeSpec, Reducer,
                      SplinePipe, Straight, Switch, Tee, Transition, Wye)
+from hexmesh.assembly import Fitting
 from hexmesh.assembly.intent import FITTING_TYPES
 from hexmesh.core.shape import RectShape
 
@@ -91,7 +93,8 @@ def _switched(key: str) -> PipeSpec | None:
 
 
 # Each fitting, as built for a probe: f(spec key, spec builder) -> fitting.
-PROBES = {
+#: fitting type -> (spec key, spec maker) -> a small fitting of that type
+PROBES: dict[str, Callable[[str, Callable[[float], PipeSpec]], Fitting]] = {
     "Straight": lambda k, mk: Straight(0.2, n_layers=2),
     "Bend": lambda k, mk: Bend(0.3, 90.0, n_layers=4),
     "MiterBend": lambda k, mk: MiterBend(0.3, 90.0),

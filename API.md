@@ -5,6 +5,12 @@ unless a module is named. Lengths are in metres and angles in degrees, unless
 stated otherwise.  For other length units, multiply by a constant from
 `hexmesh.units` (below).
 
+**Types.**  hexmesh ships type information (`py.typed`), and each heading
+below is the signature as the code declares it: every parameter's type and
+default, generated from the code (`tools/api_headings.py`; decision 0064).
+Run `mypy` or Pyright on a script to catch a wrong argument before a long
+meshing run.  The shared aliases are in `hexmesh.types` (below).
+
 ---
 
 ## Length units (`hexmesh.units`)
@@ -39,9 +45,34 @@ asm.write_openfoam("micromixer.msh", scale=1e-3)   # built at 1000:1, written in
 
 ---
 
+## Types (`hexmesh.types`)
+
+Aliases for the shapes that recur in the signatures (decision 0064).
+Import them to annotate your own code.  Not re-exported from `hexmesh`.
+
+| Alias | Means |
+|---|---|
+| `Vec3` | `tuple[float, float, float]`: a point or direction as hexmesh returns it |
+| `Vec3Like` | a sequence of three numbers or a NumPy array: a point or direction as hexmesh accepts it (the length is checked at runtime) |
+| `JSONObject` | `dict[str, Any]`: a `to_dict()` description, a report, a study row |
+| `JSONValue` | one JSON value: an error's `value` or `limit` |
+
+`hexmesh.Fitting` is the union of the fitting classes (`Sweep` subclasses,
+`Switch`, `Tee`, `Wye`): what `Assembly.add` and `Assembly.close` take.
+`isinstance(x, Fitting)` works.  `Assembly.add` is overloaded, so a type
+checker knows that `add(tee)` returns a `TeeOutlets` and `add(bend)` an
+`Interface`:
+
+```python
+run, branch = asm.add(Tee(branch_length=0.2, branch_radius=0.02))   # TeeOutlets
+end = asm.add(branch, Bend(0.1, 90.0))                              # Interface
+```
+
+---
+
 ## Session
 
-### `Session(name="hexmesh", verbose=False)`
+### `Session(name: str = "hexmesh", verbose: bool = False)`
 
 Context manager around the GMSH lifetime. On enter it calls
 `gmsh.initialize()` and adds a model named *name*; on exit it calls
@@ -62,7 +93,7 @@ end removes its own model and closes the `Mesh`es made inside it.
 
 ## Meshing without a Session: `Assembly.to_mesh()` and `Mesh`
 
-### `Assembly.to_mesh(*, dim=3, order=1, incomplete=False) -> Mesh`
+### `Assembly.to_mesh(*, dim: int = 3, order: int = 1, incomplete: bool = False) -> Mesh`
 
 Meshes a copy of the assembly, as it was before any build, in a gmsh
 model of its own, and returns the result as a value.  The assembly
@@ -116,7 +147,7 @@ The arrays are read-only.  After `close()` every member but
 
 ## Assembly
 
-### `Assembly(spec, *, position=None, direction=None, up=None, inlet_name="inlet", axial_cell=None)`
+### `Assembly(spec: PipeSpec, *, position: Vec3Like | None = None, direction: Vec3Like | None = None, up: Vec3Like | None = None, inlet_name: str = "inlet", axial_cell: float | None = None)`
 
 An interface-first pipe network ([DESIGN.md](DESIGN.md) §5).
 
@@ -242,7 +273,7 @@ A node of the graph: `frame` (a `Frame`), `spec` (a `PipeSpec`), `name`,
 equipment connection): nothing is prepended to it and `extend_open_ends`
 skips it.  Saved files list the marked interfaces under `"equipment"`.
 
-### `Frame(position, normal, up)`
+### `Frame(position: np.ndarray, normal: np.ndarray, up: np.ndarray)`
 
 The absolute pose of an interface. `normal` points downstream, `up` fixes the
 roll, and `right = normal × up`. `Frame.from_vectors(position, normal, up)`
@@ -255,7 +286,7 @@ normalises the vectors and makes `up` orthogonal to `normal`.
 Pure Python: a drum gives nozzle poses and builds no geometry
 (decision 0002).
 
-### `Drum(name, *, diameter, length, position=(0,0,0), axis=(1,0,0), up=(0,0,1), head="ellipsoidal_2_1", crown_radius=None, knuckle_radius=None, nozzles=())`
+### `Drum(name: str, *, diameter: float, length: float, position: Vec3Like = (0,0,0), axis: Vec3Like = (1,0,0), up: Vec3Like = (0,0,1), head: str = "ellipsoidal_2_1", crown_radius: float | None = None, knuckle_radius: float | None = None, nozzles: Sequence[Nozzle] = ())`
 
 - **Dimensions:**
   - `diameter` is the inside diameter;
@@ -282,7 +313,7 @@ Pure Python: a drum gives nozzle poses and builds no geometry
 - `head_height(rho)`: the head profile.  `to_dict()` / `Drum.from_dict(d)`
   serialise the drum.
 
-### `Nozzle(name, *, spec, location)`
+### `Nozzle(name: str, *, spec: PipeSpec, location: OnShell | OnHead)`
 
 `location` is one of:
 - `OnShell(axial, angle, projection)`: a radial nozzle on the shell.
@@ -291,7 +322,7 @@ Pure Python: a drum gives nozzle poses and builds no geometry
   `"second"` head, parallel to the axis.  `projection` is measured from
   the tangent plane to the face.
 
-### `Assembly.from_nozzle(drum, nozzle, *, axial_cell=None)`
+### `Assembly.from_nozzle(drum: Drum, nozzle: str, *, axial_cell: float | None = None) -> Assembly`
 
 Starts a network at the nozzle face.  The drum is validated first, and
 the inlet is named `"{drum.name}_{nozzle}"` (patch `fluid_D101_N1`).
@@ -303,7 +334,7 @@ the inlet of a fitting (task 0010, question for design).
 
 ## Cross-section specification
 
-### `PipeSpec(*, n_arc=None, n_width=None, n_height=None, arc_bump=1.0, rot=0.0, n_outer=4)`
+### `PipeSpec(*, n_arc: int | None = None, n_width: int | None = None, n_height: int | None = None, arc_bump: float = 1.0, rot: float = 0.0, n_outer: int = 4)`
 
 A builder for a concentric layer stack.
 
@@ -635,7 +666,7 @@ fitting, the field and the class, for example:
 > count, which no fitting makes: a network has one n_arc and one n_radial per
 > layer; Reducer changes radial grading (radial_grading) only
 
-### `Straight(length, *, n_layers=None, axial_grading=1.0, stack_changes=(), twist=0.0)`
+### `Straight(length: float, *, n_layers: int | None = None, axial_grading: float = 1.0, stack_changes: Sequence[tuple[int, PipeSpec]] = (), twist: float = 0.0)`
 
 A straight run with `n_layers` axial cells.
 
@@ -673,7 +704,7 @@ layouts), grading and `stack_changes`. `twist=0` meshes exactly as before.
   the fewest layers that roll at most `STRAIGHT_TWIST_WARN` each (task
   0129).  A straight with too few layers names the `n_layers` it needs.
 
-### `Bend(radius, angle, *, n_layers=None, roll=0.0, axial_grading=1.0, toward=None)`
+### `Bend(radius: float, angle: float, *, n_layers: int | None = None, roll: float = 0.0, axial_grading: float = 1.0, stack_changes: Sequence[tuple[int, PipeSpec]] = (), toward: Vec3Like | None = None)`
 
 A circular-arc bend with centreline `radius` and `angle` in (0°, 360°). It
 places one station per axial layer, joined by exact arcs. `roll` rotates the
@@ -688,12 +719,15 @@ least 1° from the inlet axis (`limits.TOWARD_MIN_ANGLE`), and needs a
 positive `angle`; giving both `roll` and `toward` is an error. The same
 holds for `Elbow` and `MiterBend`.
 
-### `Elbow(angle=90.0, schedule="long", *, n_layers=8, roll=0.0, axial_grading=1.0, toward=None)`
+`stack_changes` ends or starts outer layers inside the bend, as in a
+`Straight` (**Layer termination**, above).
+
+### `Elbow(angle: float = 90.0, schedule: str = "long", *, n_layers: int | None = 8, roll: float = 0.0, axial_grading: float = 1.0, toward: Vec3Like | None = None)`
 
 A `Bend` whose radius follows the pipe: 1.5 D for `"long"` and 1 D for
 `"short"` (ASME B16.9), where D is the outer diameter of the inlet spec.
 
-### `MiterBend(radius, angle, *, n_cuts=1, n_layers=2, roll=0.0, toward=None)`
+### `MiterBend(radius: float, angle: float, *, n_cuts: int = 1, n_layers: int | None = 2, roll: float = 0.0, toward: Vec3Like | None = None)`
 
 A segmented bend: straight pieces joined at `n_cuts` planar cuts.
 
@@ -707,7 +741,7 @@ A segmented bend: straight pieces joined at `n_cuts` planar cuts.
 - **Measured quality.** min SICN equals the straight-pipe value up to a 60°
   cut, and is about 0.18 at a single 90° cut.
 
-### `Reducer(outlet, *, length, n_layers=None, axial_grading=1.0, profile=None, chord_tol=1e-3)`
+### `Reducer(outlet: PipeSpec, *, length: float, n_layers: int | None = None, axial_grading: float = 1.0, profile: Profile | None = None, chord_tol: float = 1e-3)`
 
 A concentric cone from the inlet spec to `outlet`; a larger outlet makes it an
 expander. **It may change sizes and radial grading** (radii, half-widths,
@@ -764,7 +798,7 @@ tolerance.  Each layer adds a full cross-section of cells, so a fine
 profile is cheap compared with refining `n_arc` (doubling `n_arc` and `n_radial`
 quadruples the cells per layer).
 
-### `Transition(outlet, *, length, n_layers=None, axial_grading=1.0)`
+### `Transition(outlet: PipeSpec, *, length: float, n_layers: int | None = None, axial_grading: float = 1.0)`
 
 A straight transition that changes outline shapes: a circle to a
 rectangle (either way), or a rectangle to one of another size or aspect
@@ -800,7 +834,7 @@ rectangle (either way), or a rectangle to one of another size or aspect
   `ValueError` names the `n_layers` needed. The same rectangle at both
   ends is a `Switch`; H at both ends is a `Reducer`.
 
-### `Switch(*, length, n_layers=None, outlet=None)`
+### `Switch(*, length: float, n_layers: int | None = None, outlet: PipeSpec | None = None)`
 
 Changes a rectangular duct between the O-H and H sections (decision
 0036, task 0085): switch class 1, a pillow (DESIGN A4), in either
@@ -844,7 +878,7 @@ direction. The rectangle, counts, `arc_bump`, `rot` and name stay.
 - **Cells.** `n_width·n_height·(n_layers + n_radial) + 2·(n_width + n_height)·n_radial·n_layers`,
   and per shell `2·(n_width + n_height)·n_radial_shell·n_layers`.
 
-### `SplinePipe(*, points, n_layers=None, end_tangent=None, axial_grading=1.0)`
+### `SplinePipe(*, points: Sequence[Vec3Like], n_layers: int | None = None, end_tangent: Vec3Like | None = None, axial_grading: float = 1.0)`
 
 A pipe along a cubic spline through `points`, parametrised by chord length.
 
@@ -865,7 +899,7 @@ A pipe along a cubic spline through `points`, parametrised by chord length.
   (`where = {"field": "end_tangent"}`) when the same points with a free
   end bend wider than the radius there (task 0129).
 
-### `Tee(*, run_length=None, branch_length, branch_radius, n_run=3, n_branch=3, n_turn=2, roll=0.0, toward=None, angle=90.0, offset=0.0, branch=None, face=None, margin=None, dome=None, sheet=None, n_wall=None, branch_first_cell=None, branch_radial_grading=None, branch_shells=None)`
+### `Tee(*, run_length: float | None = None, branch_length: float | None = None, branch_radius: float | None = None, n_run: int = 3, n_branch: int = 3, n_turn: int = 2, roll: float = 0.0, toward: Vec3Like | None = None, angle: float = 90.0, offset: float = 0.0, branch: CircleShape | RectShape | None = None, face: str | None = None, margin: float | None = None, dome: float | None = None, sheet: float | None = None, n_wall: int | None = None, n_radial: int | None = None, radial_grading: float | None = None, branch_first_cell: float | None = None, branch_radial_grading: float | None = None, branch_shells: None = None)`
 
 A centred side-branch tee, perpendicular or a lateral (`angle`), built as
 a block layout.
@@ -1105,7 +1139,7 @@ a block layout.
   - **Limits.** Single-layer ducts, `rot = 0`, `n_outer = 4`;
     `branch_length` beyond the face.
 
-### `Wye(*, angle, run_length, branch_length, n_run=None, n_branch=None, n_split=None, roll=0.0, toward=None)`
+### `Wye(*, angle: float, run_length: float, branch_length: float, n_run: int | None = None, n_branch: int | None = None, n_split: int | None = None, roll: float = 0.0, toward: Vec3Like | None = None)`
 
 A symmetric Y-junction, built as a block layout around a hub (prototype,
 decision 0017).
@@ -1166,7 +1200,7 @@ decision 0017).
   back corners. The numbers are in task 0030; projection leaves them
   within 0.04 (task 0051).
 
-### `Closure(*, n_layers=None, tension=1.0, axial_grading=1.0)`
+### `Closure(*, n_layers: int | None = None, tension: float = 1.0, axial_grading: float = 1.0)`
 
 For `close()` only. It runs a cubic Hermite centreline between two existing
 interfaces, leaving and arriving along their normals. The roll mismatch is
@@ -1180,7 +1214,7 @@ than the outer radius, or turns more than 30° per layer.
 
 ## Quality
 
-### `Assembly.check_quality(quality_name="minSICN", *, threshold=None, by="material")`
+### `Assembly.check_quality(quality_name: str = "minSICN", *, threshold: float | None = None, by: str = "material") -> QualityReport`
 
 **Metric.** `quality_name` is either a GMSH element quality (`"minSICN"`,
 `"minSIGE"`, `"gamma"`, …) or a hex metric from `hexmesh.quality_hex.METRICS`:
@@ -1340,7 +1374,7 @@ The importers live in `hexmesh.interchange.importers` (task 0066), and
 `hexmesh.interchange` exports `read_pcf` and `read_bathymetry`.
 `hexmesh.io.readers`, deprecated in 0.7, is removed (task 0150).
 
-### `pcf.read_pcf(path, *, unit_scale=None, ignore_types=None, joint_max=1.6e-3, snap_tolerance=0.11 * inch) -> NetworkSpec`
+### `pcf.read_pcf(path: str | os.PathLike[str] | list[str | os.PathLike[str]] | tuple[str | os.PathLike[str], ...], *, unit_scale: float | None = None, ignore_types: set[str] | None = None, joint_max: float = 1.6e-3, snap_tolerance: float = 0.11 * inch) -> NetworkSpec`
 
 Parses an Isogen PCF file, following the *PCF Reference Guide*
 (`docs/integrations/pcf.md`).  `path` may be a list of files, read into
@@ -1395,7 +1429,7 @@ one network: components in list order, each file with its own units.
 - Other unsupported types are listed in `NetworkSpec.skipped`, with one
   warning each.
 
-### `NetworkSpec.to_model() -> interchange.NetworkModel`
+### `NetworkSpec.to_model() -> NetworkModel`
 
 The file as a network model (see [Network interchange](#network-interchange-hexmeshinterchange)):
 one part per component (part id = component index; `Straight`,
@@ -1407,7 +1441,7 @@ keypoint insulation on the ports, and `END-CONNECTION-PIPELINE` points as
 declared connections.  Messages name parts as `component <n> (<TYPE>
 <label>[, SKEY …] at <point>)`.  A fresh model per call.
 
-### `NetworkSpec.to_assembly(spec, *, axial_cell=None, kinks="error", tol=None, inlet=None, insulation=False, insulation_n_radial=2) -> Assembly`
+### `NetworkSpec.to_assembly(spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *, axial_cell: float | None = None, kinks: str = "error", tol: float | None = None, inlet: str | Vec3Like | None = None, insulation: bool = False, insulation_n_radial: int = 2) -> Assembly`
 
 `interchange.build(self.to_model(), spec, …)`; kept so no caller breaks.
 
@@ -1495,7 +1529,7 @@ weld gap.  `NetworkSpec.report` records the tolerance and where it came
 from (`tol_source`), the joints absorbed or dropped, and the largest
 lateral offset absorbed.
 
-### `NetworkSpec.to_assemblies(spec, *, axial_cell=None, kinks="error", tol=None, insulation=False, insulation_n_radial=2) -> dict[str, Assembly]`
+### `NetworkSpec.to_assemblies(spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *, axial_cell: float | None = None, kinks: str = "error", tol: float | None = None, insulation: bool = False, insulation_n_radial: int = 2) -> dict[str, Assembly]`
 
 One `Assembly` per connected piece, for a file holding pipelines that
 don't connect.  The result is `{name: Assembly}` in file order, named
@@ -1506,7 +1540,7 @@ to the piece it sits at.  `report["pieces"]` holds each piece's report.
 Unsupported components anywhere in the file (crosses, angled inline
 components) raise before any piece is built.
 
-### `bathymetry.read_bathymetry(surface_path, route, *, burial_depth=0.0, surface_format="xyz", route_format=None, unit_scale=1.0, max_segment_length=None) -> interchange.NetworkModel`
+### `bathymetry.read_bathymetry(surface_path: str | Path, route: str | Path | np.ndarray | Sequence[Vec3Like], *, burial_depth: float = 0.0, surface_format: str = "xyz", route_format: str | None = None, unit_scale: float = 1.0, max_segment_length: float | None = None) -> NetworkModel`
 
 Projects a 2-D route onto a seabed surface (XYZ, GeoTIFF or NetCDF): a
 model holding one `Polyline` (`PIPE`; segments `PIPE_1`, `PIPE_2`, …)
@@ -1614,7 +1648,7 @@ m.join("p14", "p15")                 # ix.build(m, pipe) is the original line ag
   same point bypass (a zero-length weld) is `model_cut_bypassed` at
   build; `cut_at` separates them all.
 
-### `build(model, spec, *, selection=None, axial_cell=None, kinks="error", tol=None, inlet=None, insulation=False, insulation_n_radial=2) -> Assembly`
+### `build(model: NetworkModel, spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *, selection: Iterable[str] | None = None, axial_cell: float | None = None, kinks: str = "error", tol: float | None = None, inlet: str | Vec3Like | None = None, insulation: bool = False, insulation_n_radial: int = 2) -> Assembly`
 
 What `NetworkSpec.to_assembly` documents above, for any model: the parts
 are joined into a graph where their ports meet within `tol`, which must be
@@ -1635,7 +1669,7 @@ and ports' status and the network's thickness.
   were chosen).  The `Assembly` itself doesn't record them, so a
   selected build's `to_dict()` is unchanged by how it was chosen.
 
-### `build_pieces(model, spec, *, …) -> dict[str, Assembly]`
+### `build_pieces(model: NetworkModel, spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *, axial_cell: float | None = None, kinks: str = "error", tol: float | None = None, insulation: bool = False, insulation_n_radial: int = 2) -> dict[str, Assembly]`
 
 `build` per connected piece, named after its first network (`piece<k>`
 without one), as `NetworkSpec.to_assemblies` above.

@@ -5,6 +5,8 @@ Mesh quality report: element statistics per material or per fitting.
 from __future__ import annotations
 from dataclasses import dataclass, field
 
+from ..types import JSONObject
+
 
 @dataclass
 class RegionQuality:
@@ -93,7 +95,7 @@ class QualityReport:
     quality_name: str   = "minSICN"
     threshold:    float = 0.0
     higher_is_better: bool = True
-    corrections:  dict = field(default_factory=dict)
+    corrections:  dict[str, JSONObject] = field(default_factory=dict)
 
     @property
     def total_elements(self) -> int:

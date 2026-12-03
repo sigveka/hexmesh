@@ -367,7 +367,9 @@ pip install hexmesh           # once it is on PyPI (not yet)
 **You get** the `hexmesh` package: the assembly API, the writers
 (`.msh` for gmsh and OpenFOAM), the importers (PCF, bathymetry),
 `hexmesh.study` for parameter studies, and the 35 gallery examples as
-`hexmesh.examples`, and the `hexmesh` command.  Run it with no
+`hexmesh.examples`, and the `hexmesh` command.  The package is typed
+(`py.typed`): `mypy` or Pyright checks your script's calls before a long
+meshing run ([API.md](API.md#types-hexmeshtypes)).  Run `hexmesh` with no
 arguments for where to start:
 
 ```bash

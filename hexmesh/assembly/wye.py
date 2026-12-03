@@ -60,6 +60,9 @@ import numpy as np
 from .errors import AssemblyError
 from ..core.params import param
 from ..core.spec import PipeSpec
+from ..core.cross_section import LayeredCrossSection
+from ..types import Vec3Like
+from .sweep import FillResult
 from ..sections import oh
 from . import limits
 from .blocks import (
@@ -261,11 +264,12 @@ class Wye:
         "rotation of the daughters' plane about the inlet axis; a multiple of the section's "
         "period",
         default=0.0)
-    toward:   tuple | None = param(
+    toward:   Vec3Like | None = param(
         "direction", "absolute direction, instead of roll: resolved to the nearest allowed roll",
         input=True, limit="JUNCTION_TOWARD_TOL")
 
-    def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell=None, outlet=None) -> "Wye":
+    def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell: float | None = None,
+                outlet: Frame | None = None) -> "Wye":
         # toward names the right daughter's side: the rolled frame's right,
         # 90° from its up.
         """The wye with what the spec decides filled in (DESIGN §6): ``toward``
@@ -335,7 +339,7 @@ class Wye:
 
     # -- ports --------------------------------------------------------
 
-    def ports(self, inlet: Frame, spec: PipeSpec):
+    def ports(self, inlet: Frame, spec: PipeSpec) -> list[tuple[Frame, PipeSpec]]:
         """The outlets ``[(frame, spec)]``: left then right daughter, each with
         the inlet's spec."""
         o, _, u, dl, dr = self._axes(inlet)
@@ -530,7 +534,8 @@ class Wye:
         """Exact hex count of the block layout (pure; DESIGN P4)."""
         return self.layout(frames, spec).cell_count()
 
-    def fill(self, faces, frames, spec):
+    def fill(self, faces: list[LayeredCrossSection], frames: list[Frame],
+             spec: PipeSpec) -> FillResult:
         """The wye's blocks between its ports' *faces*: the layout, with the
         inlet's face bound across the roll's corner shift."""
         lay = self.layout(frames, spec)

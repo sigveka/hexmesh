@@ -23,6 +23,20 @@ gives the version; `hexmesh doctor` checks the installation, and
 `hexmesh study` runs studies (`python3 -m hexmesh.study` in a checkout
 that isn't installed).
 
+**Type checking.**  hexmesh ships type information (`py.typed`), so your
+editor shows each parameter's type, and `mypy` or Pyright checks a script
+before you run it.  A wrong argument (a string where a number goes, a
+point with the wrong shape, `add()`'s result unpacked wrongly) is then
+found in a second, not after minutes of meshing:
+
+```bash
+pip install mypy
+mypy my_network.py
+```
+
+The aliases for annotating your own code (`Vec3Like`, `JSONObject`, …)
+are in `hexmesh.types`; see [API.md](../../API.md#types-hexmeshtypes).
+
 ---
 
 **Next:** [Your first network](first-network.md) · [Back to the guide](../GUIDE.md)

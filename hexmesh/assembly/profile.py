@@ -48,12 +48,14 @@ constructor with named parameters, and a form in :class:`RadiusProfile`.
 from __future__ import annotations
 import inspect
 import math
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Callable
 from dataclasses import dataclass
 
 import numpy as np
 
 from .errors import AssemblyError
+from ..types import JSONObject
 from .limits import COSINE_S0_MAX, COSINE_S0_MIN, VENTURI_DIVERGENT_MAX, VENTURI_DIVERGENT_MIN
 
 # Largest gap between a slab's straight wall chord and the profile, as a
@@ -161,7 +163,7 @@ class Profile:
         divergent: float
         points: tuple
 
-    def __init__(self, kind: str, **fields):
+    def __init__(self, kind: str, **fields: object) -> None:
         if kind not in KINDS:
             raise AssemblyError(f"unknown profile kind {kind!r}; known: {', '.join(KINDS)}",
                                 code="profile_unknown", where={"field": "kind"}, value=kind,
@@ -194,7 +196,7 @@ class Profile:
         return cls("venturi", beta=beta, divergent=divergent)
 
     @classmethod
-    def table(cls, points) -> "Profile":
+    def table(cls, points: Sequence[Sequence[float]] | np.ndarray) -> "Profile":
         """``(s, r)`` pairs, s from 0 to 1, joined by a monotone cubic."""
         return cls("table", points=points)
 
@@ -203,13 +205,13 @@ class Profile:
             return f"Profile.table({[list(p) for p in self.points]})"
         return f"Profile.{self.kind}(" + ", ".join(f"{k}={v!r}" for k, v in self._fields) + ")"
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JSONObject:
         """``{"kind": …, <fields>}``, JSON-ready."""
         return {"kind": self.kind, **{k: [list(p) for p in v] if k == "points" else v
                                       for k, v in self._fields}}
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Profile":
+    def from_dict(cls, d: JSONObject) -> "Profile":
         d = dict(d)
         return cls(d.pop("kind", None), **d)
 

@@ -25,15 +25,19 @@ from __future__ import annotations
 
 import itertools
 import weakref
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 
 from .. import _gmsh, _occ
 from .._gmsh import gmsh
-from ..errors import InternalError
+from ..errors import InternalError, required
 from .errors import AssemblyError
 from .quality import QualityReport
+from ..types import JSONObject
+
+if TYPE_CHECKING:
+    from .assembler import Assembly
 from . import _checks, _output, _realise
 
 #: gmsh element type number → the name ``Mesh.cells`` and ``Mesh.groups``
@@ -100,9 +104,9 @@ class Mesh:
       :meth:`write` writes them with ``walls_by_fitting=False``.
     """
 
-    def __init__(self, assembly, model: str, *, description: dict | None,
+    def __init__(self, assembly: Assembly, model: str, *, description: JSONObject | None,
                  dim: int, order: int, incomplete: bool) -> None:
-        self._assembly = assembly
+        self._assembly: Assembly | None = assembly     # None once closed
         self._model = model
         self._description = description
         self._options: dict[str, Any] = {"dim": dim, "order": order, "incomplete": incomplete}
@@ -171,7 +175,7 @@ class Mesh:
     # --- what it is --------------------------------------------------------
 
     @property
-    def description(self) -> dict | None:
+    def description(self) -> JSONObject | None:
         """The assembly's ``to_dict()`` it was meshed from, or ``None`` for
         an assembly no description can hold."""
         return self._description
@@ -239,7 +243,8 @@ class Mesh:
             if self._arrays is None:
                 o = self._options
                 # the groups as written by default, whatever was written last
-                self._assembly.mesh(o["dim"], order=o["order"], incomplete=o["incomplete"])
+                asm = required(self._assembly, "an open Mesh's assembly")
+                asm.mesh(o["dim"], order=o["order"], incomplete=o["incomplete"])
                 self._arrays = _arrays()
         return self._arrays
 

@@ -47,7 +47,10 @@ report.
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, TypeVar
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Self, TypeVar
+
+from hexmesh.types import JSONObject, JSONValue
 
 _T = TypeVar("_T")
 
@@ -59,7 +62,7 @@ __all__ = ["HexmeshError", "HexmeshWarning", "HexmeshNotice", "SpecError", "Spec
 ISSUES = "https://github.com/sigveka/hexmesh/issues"
 
 
-def jsonable(x):
+def jsonable(x: object) -> JSONValue:
     """*x* as JSON-safe data: numbers, strings, lists and dicts (numpy
     scalars and arrays, tuples and sets converted; anything else as its
     ``repr``).  A non-finite float becomes its string ("inf", "nan")."""
@@ -92,7 +95,7 @@ class _Fields:
         self.where = dict(where or {})
         self.value, self.limit, self.hint = value, limit, hint
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JSONObject:
         """Every field as JSON-safe data; ``type`` is the class name."""
         return {"type": type(self).__name__, "code": self.code, "message": str(self),
                 "where": jsonable(self.where), "value": jsonable(self.value),
@@ -114,13 +117,15 @@ class HexmeshError(_Fields, ValueError):
     """An error a user's input caused: the message, plus ``code``, ``where``,
     ``value``, ``limit`` and ``hint`` (module docstring)."""
 
-    def __init__(self, message: str, *, code: str, where: dict | None = None,
-                 value=None, limit=None, hint: str | None = None):
+    def __init__(self, message: str, *, code: str, where: Mapping[str, object] | None = None,
+                 value: object = None, limit: object = None,
+                 hint: str | None = None) -> None:
         super().__init__(message)
         self._set(code, where, value, limit, hint)
 
     @classmethod
-    def wrap(cls, err: BaseException, message: str, *, code: str, **where):
+    def wrap(cls, err: BaseException, message: str, *, code: str,
+             **where: object) -> Self:
         """A *cls* error with *message* (which quotes *err*), keeping *err*'s
         code, value, limit and hint when it is a :class:`HexmeshError`, else
         taking *code*; *where* adds to *err*'s location."""
@@ -166,7 +171,8 @@ class InternalError(_Fields, RuntimeError):
     input (task 0106).  Code ``internal_invariant``; the message asks for a
     report, with the input that caused it."""
 
-    def __init__(self, message: str, *, where: dict | None = None, value=None):
+    def __init__(self, message: str, *, where: Mapping[str, object] | None = None,
+                 value: object = None) -> None:
         super().__init__(f"{message} (an internal check failed: this is a bug in hexmesh; "
                          f"please report it, with the input that caused it, at {ISSUES})")
         self._set(code="internal_invariant", where=where, value=value, limit=None, hint=None)
@@ -186,8 +192,9 @@ def required(value: _T | None, what: str) -> _T:
 class HexmeshWarning(_Fields, UserWarning):
     """A warning with the fields of :class:`HexmeshError`."""
 
-    def __init__(self, message: str, *, code: str, where: dict | None = None,
-                 value=None, limit=None, hint: str | None = None):
+    def __init__(self, message: str, *, code: str, where: Mapping[str, object] | None = None,
+                 value: object = None, limit: object = None,
+                 hint: str | None = None) -> None:
         super().__init__(message)
         self._set(code, where, value, limit, hint)
 
@@ -198,8 +205,9 @@ class HexmeshNotice(_Fields, Exception):
     raised; collected in ``Assembly.notices``, with the fields of
     :class:`HexmeshError`."""
 
-    def __init__(self, message: str, *, code: str, where: dict | None = None,
-                 value=None, limit=None, hint: str | None = None):
+    def __init__(self, message: str, *, code: str, where: Mapping[str, object] | None = None,
+                 value: object = None, limit: object = None,
+                 hint: str | None = None) -> None:
         super().__init__(message)
         self._set(code, where, value, limit, hint)
 

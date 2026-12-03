@@ -73,6 +73,7 @@ from hexmesh.core.grading import (bump, bump_for_first_cell, first_cell_height,
                                   progression_for_first_cell)
 from hexmesh.core.shape import core_wall_span
 from hexmesh.errors import required
+from hexmesh.types import JSONObject
 
 from ._describe import _checks, _jsonable, _length, section
 
@@ -553,7 +554,7 @@ def _spec_with(spec: dict, dens: dict) -> dict:
     return spec
 
 
-def apply(description: dict, table: dict) -> dict:
+def apply(description: JSONObject, table: JSONObject) -> JSONObject:
     """*description* (``Assembly.to_dict()``) with the resolution
     *table*'s density in every spec and its axial counts per fitting.
     Build it with ``Assembly.from_dict``."""
@@ -635,7 +636,7 @@ def _solve(asm, d, sections, inp, accuracy, ar_straight, minimal, tied):
             "assembly": built, "cells": built.cell_count()}
 
 
-def advise(x, inputs: dict) -> dict:
+def advise(x: Assembly | JSONObject, inputs: JSONObject) -> JSONObject:
     """The resolution report for *x* (an ``Assembly`` or its ``to_dict()``)
     under *inputs* (module docstring).  Needs no GMSH session."""
     inp = _inputs(inputs)

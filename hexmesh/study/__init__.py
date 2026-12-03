@@ -32,6 +32,9 @@ From Python::
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable
+
+from ..types import JSONObject
 
 from .definition import Study, StudyError, canonical, load_study, variant_hash
 from . import manifest
@@ -52,7 +55,7 @@ __all__ = ["Study", "StudyError", "PreflightFailed", "case_stage", "run_stage", 
 class PreflightFailed(StudyError):
     """Preflight found failing variants; nothing was meshed."""
 
-    def __init__(self, rows: list[dict]):
+    def __init__(self, rows: list[JSONObject]) -> None:
         self.rows = rows
         n = sum(r["status"] == "preflight_failed" for r in rows)
         super().__init__(f"preflight: {n} of {len(rows)} variant(s) failed; nothing meshed "
@@ -66,7 +69,8 @@ def last_stage(study: Study) -> str:
 
 
 def run(study: Study, stage: str | None = None, *, jobs: int | None = None,
-        keep_going: bool = False, log=None, force: bool = False) -> list[dict]:
+        keep_going: bool = False, log: Callable[[str], object] | None = None,
+        force: bool = False) -> list[JSONObject]:
     """Run the stages up to *stage* (default: the study's last); write the
     manifest; return the rows.
 

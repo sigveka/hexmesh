@@ -43,6 +43,7 @@ from hexmesh import Drum, Nozzle, OnHead, OnShell, PipeSpec, Profile
 from hexmesh.assembly import intent, limits
 from hexmesh.core.params import RANGES
 from hexmesh.core.shape import SHAPES
+from hexmesh.types import JSONObject
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 
@@ -326,7 +327,7 @@ def _defs() -> dict:
     return defs
 
 
-def schema() -> dict:
+def schema() -> JSONObject:
     """The JSON Schema (draft 2020-12) of an ``Assembly.to_dict()``
     description at the current ``intent.VERSION``.  ``$defs`` holds the
     spec, each fitting type, the shapes and the equipment, which validate

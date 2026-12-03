@@ -52,12 +52,14 @@ import math
 import re
 from collections.abc import Sequence
 from dataclasses import KW_ONLY, dataclass, field
+from typing import cast
 
 import numpy as np
 
 from ..errors import HexmeshError, InternalError, required
 from ..core.params import param
 from ..core.spec import PipeSpec
+from ..types import JSONObject, Vec3Like
 from .interface import Frame, outer_radius
 
 HEADS = ("ellipsoidal_2_1", "hemispherical", "torispherical")
@@ -131,17 +133,17 @@ class Drum:
     _: KW_ONLY
     diameter:  float = param("length", "inside diameter", exclusiveMinimum=0)
     length:    float = param("length", "tangent-to-tangent length", exclusiveMinimum=0)
-    position:  tuple = param("length", "centre of the first tangent plane",
+    position:  Vec3Like = param("length", "centre of the first tangent plane",
                              default=(0.0, 0.0, 0.0))
-    axis:      tuple = param("direction", "drum axis direction", default=(1.0, 0.0, 0.0))
-    up:        tuple = param("direction", "up direction, made perpendicular to axis",
+    axis:      Vec3Like = param("direction", "drum axis direction", default=(1.0, 0.0, 0.0))
+    up:        Vec3Like = param("direction", "up direction, made perpendicular to axis",
                              default=(0.0, 0.0, 1.0))
     head:      str = param("-", "head type", default="ellipsoidal_2_1", enum=list(HEADS))
     crown_radius:   float | None = param("length", "torispherical heads: crown radius",
                                          default=None, exclusiveMinimum=0)
     knuckle_radius: float | None = param("length", "torispherical heads: knuckle radius",
                                          default=None, exclusiveMinimum=0)
-    nozzles:   Sequence = param("-", "the drum's nozzles", default=())    # stored as a tuple
+    nozzles:   Sequence[Nozzle] = param("-", "the drum's nozzles", default=())    # stored as a tuple
     _frame:    Frame = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -200,18 +202,18 @@ class Drum:
                                  code="nozzle_name_duplicate",
                                  where={"part": self.name, "field": "nozzles"}, value=dup,
                                  hint=f"rename one of each, e.g. {dup[0]}_2")
-        for n in self.nozzles:                  # the schema's ranges (task 0095)
-            loc = n.location
+        for noz in self.nozzles:                  # the schema's ranges (task 0095)
+            loc = noz.location
             checks = [("projection", loc.projection, {"min_exclusive": 0})]
             if isinstance(loc, OnHead):
                 checks.append(("offset", loc.offset, {"min": 0}))
             for field_, v, lim in checks:
                 if not (v > 0 if "min_exclusive" in lim else v >= 0):
                     raise EquipmentError(
-                        f"drum {self.name}: nozzle {n.name} {field_} must be "
+                        f"drum {self.name}: nozzle {noz.name} {field_} must be "
                         f"{'positive' if 'min_exclusive' in lim else 'non-negative'}, got {v!r}",
                         code="size_not_positive",
-                        where={"part": self.name, "nozzle": n.name, "field": field_},
+                        where={"part": self.name, "nozzle": noz.name, "field": field_},
                         value=v, limit=lim)
 
     # ------------------------------------------------------------------
@@ -408,7 +410,7 @@ class Drum:
                                          code="nozzle_footprints_overlap",
                                          where={"part": self.name}, value=[a.name, b.name],
                                          hint=f"axial positions at least {gap:g} apart (now "
-                                              f"{abs(a.location.axial - b.location.axial):g}), "
+                                              f"{abs(cast(OnShell, a.location).axial - cast(OnShell, b.location).axial):g}), "
                                               "or their angles further apart")
         for head in ("first", "second"):
             on = [n for n in self.nozzles
@@ -417,8 +419,9 @@ class Drum:
                 for b in on[i + 1:]:
                     # Axis-parallel nozzles: footprints are discs in the
                     # tangent-plane projection.
-                    ca = a.location.offset * self.radial(a.location.angle)
-                    cb = b.location.offset * self.radial(b.location.angle)
+                    la, lb = cast(OnHead, a.location), cast(OnHead, b.location)
+                    ca = la.offset * self.radial(la.angle)
+                    cb = lb.offset * self.radial(lb.angle)
                     gap = outer_radius(a.spec) + outer_radius(b.spec)
                     if np.linalg.norm(ca - cb) < gap:
                         raise EquipmentError(f"drum {self.name}: footprints of nozzles "
@@ -455,7 +458,7 @@ class Drum:
     # Serialisation (docs/tasks/0006)
     # ------------------------------------------------------------------
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JSONObject:
         def loc(l):
             if isinstance(l, OnShell):
                 return {"type": "shell", "axial": l.axial, "angle": l.angle,
@@ -473,7 +476,7 @@ class Drum:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Drum":
+    def from_dict(cls, d: JSONObject) -> "Drum":
         def loc(l):
             l = dict(l)
             kind = l.pop("type")

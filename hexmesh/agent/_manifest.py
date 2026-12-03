@@ -33,6 +33,7 @@ from hexmesh.assembly import limits
 from hexmesh.assembly.intent import FORMAT as DESCRIPTION_FORMAT
 from hexmesh.assembly.intent import VERSION as DESCRIPTION_VERSION
 from hexmesh.errors import CODES
+from hexmesh.types import JSONObject
 
 from . import _commands
 from . import _advise
@@ -142,7 +143,7 @@ def validation() -> dict:
     return json.loads(VALIDATION.read_text(encoding="utf-8"))
 
 
-def manifest() -> dict:
+def manifest() -> JSONObject:
     """The manifest: what hexmesh does, how its commands chain, and what it
     accepts.  An agent reads it first (``hexmesh manifest``)."""
     return {

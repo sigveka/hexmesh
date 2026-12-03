@@ -34,6 +34,7 @@ import itertools
 import numpy as np
 
 from .definition import Study, StudyError
+from ..types import JSONObject
 
 
 def _number(text: str):
@@ -93,6 +94,6 @@ def samples(study: Study) -> list[dict]:
                      limit=["table", "grid", "lhs"])
 
 
-def variants(study: Study) -> list[dict]:
+def variants(study: Study) -> list[JSONObject]:
     """Every variant's resolved parameters: the fixed ones updated by each sample."""
     return [{**study.parameters, **row} for row in samples(study)]

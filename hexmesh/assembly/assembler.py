@@ -34,7 +34,9 @@ Usage::
 
 from __future__ import annotations
 import json
-from typing import Iterable
+import os
+from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING, TypeAlias, overload
 
 import numpy as np
 
@@ -52,6 +54,19 @@ from . import _graph, _validate, _realise, _checks, _output
 from . import mesh as _mesh
 from ._graph import Edge
 from ._realise import curve_constraints  # noqa: F401  (tests import it from here)
+from ..types import JSONObject, Vec3Like
+from .sweep import Sweep
+
+if TYPE_CHECKING:
+    from .equipment import Drum
+    from .mesh import Mesh
+    from .switch import Switch
+    from .tee import Tee, TeeOutlets
+    from .wye import Wye, WyeOutlets
+    from . import Fitting
+
+#: a fitting with one outlet (``add``'s overloads)
+_OneOutlet: TypeAlias = "Sweep | Switch"
 
 
 class Assembly:
@@ -75,9 +90,9 @@ class Assembly:
     def __init__(
         self,
         spec:       PipeSpec,
-        *, position=None,
-        direction=None,
-        up=None,
+        *, position: Vec3Like | None = None,
+        direction: Vec3Like | None = None,
+        up: Vec3Like | None = None,
         inlet_name: str = "inlet",
         axial_cell: float | None = None,
     ) -> None:
@@ -100,7 +115,7 @@ class Assembly:
         self.projection_report: dict[str, dict[str, float]] = {}
         #: per fitting name: what hexmesh changed in gmsh's mesh in the last
         #: mesh() (decision 0046 rule 5, task 0123): :meth:`_record_corrections`
-        self.corrections: dict[str, dict] = {}
+        self.corrections: dict[str, JSONObject] = {}
         self._faces_built = False
         self._nozzle: tuple | None = None    # (drum, nozzle name) for from_nozzle()
         self._group_roles: dict[str, str] = {}
@@ -120,7 +135,7 @@ class Assembly:
         self._tail = self.inlet
 
     @classmethod
-    def from_nozzle(cls, drum, nozzle: str, *,
+    def from_nozzle(cls, drum: Drum, nozzle: str, *,
                     axial_cell: float | None = None) -> "Assembly":
         """Start a network at a drum nozzle (decision 0002).
 
@@ -141,8 +156,47 @@ class Assembly:
     # 1–2. Intent and placement (pure Python)
     # ------------------------------------------------------------------
 
-    def add(self, source, fitting=None, *, names: Iterable[str] | dict | None = None,
-            label: str | None = None, origin: dict | None = None):
+    @overload
+    def add(self, source: Tee, fitting: None = None, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None) -> TeeOutlets: ...
+
+    @overload
+    def add(self, source: Wye, fitting: None = None, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None) -> WyeOutlets: ...
+
+    @overload
+    def add(self, source: _OneOutlet, fitting: None = None, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None) -> Interface: ...
+
+    @overload
+    def add(self, source: Interface, fitting: Tee, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None) -> TeeOutlets: ...
+
+    @overload
+    def add(self, source: Interface, fitting: Wye, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None) -> WyeOutlets: ...
+
+    @overload
+    def add(self, source: Interface, fitting: _OneOutlet, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None) -> Interface: ...
+
+    def add(self, source: Interface | Fitting, fitting: Fitting | None = None, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None,
+            ) -> Interface | TeeOutlets | WyeOutlets:
         """Append a fitting.
 
         ``add(fitting)`` continues from the tail; ``add(interface, fitting)``
@@ -168,8 +222,9 @@ class Assembly:
         """
         return _graph.add(self, source, fitting, names, label, origin)
 
-    def close(self, source: Interface, target: Interface, fitting, *,
-              label: str | None = None, origin: dict | None = None) -> None:
+    def close(self, source: Interface, target: Interface, fitting: Fitting, *,
+              label: str | None = None,
+              origin: Mapping[str, object] | None = None) -> None:
         """Join two existing open interfaces with *fitting* (DESIGN.md §8).
 
         *source* must be a downstream end (an outlet of its fitting) and
@@ -182,7 +237,7 @@ class Assembly:
         return _graph.close(self, source, target, fitting, label, origin)
 
     def prepend(self, fitting: Straight, *, label: str | None = None,
-                origin: dict | None = None) -> Interface:
+                origin: Mapping[str, object] | None = None) -> Interface:
         """Place *fitting* upstream of the inlet; return the new inlet.
 
         The new inlet sits ``fitting.length`` back along the current
@@ -211,7 +266,7 @@ class Assembly:
     # Intent serialisation (docs/tasks/0006)
     # ------------------------------------------------------------------
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JSONObject:
         """The Intent layer as plain JSON-serialisable data.
 
         Inlet pose and spec, then every ``add`` / ``close`` in order with
@@ -221,12 +276,12 @@ class Assembly:
         return intent.to_dict(self)
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Assembly":
+    def from_dict(cls, d: JSONObject) -> "Assembly":
         """Rebuild an assembly from :meth:`to_dict` output."""
         return intent.from_dict(cls, d)
 
     @classmethod
-    def from_msh(cls, path) -> "Assembly":
+    def from_msh(cls, path: str | os.PathLike[str]) -> "Assembly":
         """Rebuild the assembly a ``.msh`` was written from, by the recipe
         in its ``$Comments`` block (decision 0038)."""
         recipe = msh_comments.read_recipe(path)
@@ -275,13 +330,13 @@ class Assembly:
                                 limit={"min": 1, "integer": True})
         return type(self).from_dict(intent.refined_dict(self.to_dict(), int(k)))
 
-    def save(self, path) -> None:
+    def save(self, path: str | os.PathLike[str]) -> None:
         """Write :meth:`to_dict` as indented JSON with sorted keys."""
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(intent.dumps(self))
 
     @classmethod
-    def load(cls, path) -> "Assembly":
+    def load(cls, path: str | os.PathLike[str]) -> "Assembly":
         """Read an assembly written by :meth:`save`."""
         with open(path, encoding="utf-8") as f:
             return cls.from_dict(json.load(f))
@@ -410,7 +465,7 @@ class Assembly:
             self, dim, order=order, incomplete=incomplete, walls_by_fitting=walls_by_fitting)
 
     def to_mesh(self, *, dim: int = 3, order: int = 1,
-                incomplete: bool = False) -> "_mesh.Mesh":
+                incomplete: bool = False) -> Mesh:
         """Mesh a copy of the assembly, without a ``Session``: a
         :class:`~hexmesh.Mesh` that holds the mesh as a value (its arrays,
         quality, ``write`` and ``write_openfoam``) in a gmsh model of its

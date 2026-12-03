@@ -36,13 +36,17 @@ import sys
 import time
 import traceback
 import warnings
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ..errors import HexmeshWarning, required
+from ..types import JSONObject
 from .definition import Study, StudyError, StudyTypeError, canonical, variant_hash
 from .sampling import variants
+
+if TYPE_CHECKING:
+    from ..assembly import Assembly
 
 STATUS = ("checked", "preflight_failed", "meshed", "mesh_failed", "case_ready", "case_failed",
           "done", "run_failed")
@@ -65,15 +69,16 @@ def _counts(fitting) -> dict:
     out = {}
     if dataclasses.is_dataclass(fitting):
         for f in dataclasses.fields(fitting):
-            kind = str(f.type)
-            if "int" in kind and "float" not in kind:
+            # an int or int | None field, by its annotation as written
+            kind = {w.strip() for w in str(f.type).split("|")} - {"None"}
+            if kind == {"int"}:
                 out[f.name] = getattr(fitting, f.name)
     for i, spec in getattr(fitting, "stack_changes", None) or ():
         out.setdefault("stack_changes", []).append([int(i), _spec_key(spec)])
     return out
 
 
-def topology_key(asm, length: int = 12) -> str:
+def topology_key(asm: Assembly, length: int = 12) -> str:
     """Hash over every interface's connectivity and every fitting's type,
     ports and counts, in creation order.  Variants with equal keys are
     node-aligned: the same node tags and hex connectivity (decision 0025,
@@ -89,7 +94,7 @@ def topology_key(asm, length: int = 12) -> str:
 
 # --- preflight ---------------------------------------------------------------
 
-def preflight(study: Study) -> list[dict]:
+def preflight(study: Study) -> list[JSONObject]:
     """One row per variant: ``hash``, ``params``, ``status`` ("checked" or
     "preflight_failed"), ``cells``, ``topology``, ``warnings``, ``error``,
     ``preflight_time``, and ``network`` (the variant's ``to_dict``)."""
@@ -133,7 +138,7 @@ def preflight(study: Study) -> list[dict]:
     return rows
 
 
-def failure_table(rows: list[dict]) -> str:
+def failure_table(rows: list[JSONObject]) -> str:
     failed = [r for r in rows if r["status"] == "preflight_failed"]
     if not failed:
         return ""
@@ -163,7 +168,7 @@ def up_to_date(study: Study, row: dict) -> bool:
     return same and result.get("status") == "meshed" and (d / study.mesh_name).exists()
 
 
-def mesh(study: Study, rows: list[dict], *, jobs: int | None = None) -> list[str]:
+def mesh(study: Study, rows: list[JSONObject], *, jobs: int | None = None) -> list[str]:
     """Mesh every "checked" row that isn't up to date; fills each row's
     mesh fields from its ``result.json``.  Returns the hashes meshed."""
     jobs = jobs or study.jobs
@@ -195,7 +200,7 @@ def mesh(study: Study, rows: list[dict], *, jobs: int | None = None) -> list[str
     return [r["hash"] for r in todo]
 
 
-def load_results(study: Study, rows: list[dict]) -> None:
+def load_results(study: Study, rows: list[JSONObject]) -> None:
     """Fill each "checked" row from its ``result.json``, if that result is
     for the variant's current ``network.json``."""
     for r in rows:
@@ -288,7 +293,7 @@ def _read_json(path: Path) -> dict | None:
         return None
 
 
-def load_case_run(study: Study, rows: list[dict]) -> None:
+def load_case_run(study: Study, rows: list[JSONObject]) -> None:
     """Fill meshed rows from ``case.json`` and ``run.json`` when they are
     for the variant's current mesh, case template and command."""
     for r in rows:
@@ -321,7 +326,7 @@ def keep_orientation(row: dict) -> bool:
     return False
 
 
-def case_stage(study: Study, rows: list[dict], *, jobs: int | None = None) -> list[str]:
+def case_stage(study: Study, rows: list[JSONObject], *, jobs: int | None = None) -> list[str]:
     """Make the OpenFOAM case of every meshed variant whose case is missing
     or out of date.  Returns the hashes done (ready or failed)."""
     import shutil
@@ -444,7 +449,7 @@ def other_runs() -> list[str]:
     return []
 
 
-def run_stage(study: Study, rows: list[dict], *, jobs: int | None = None,
+def run_stage(study: Study, rows: list[JSONObject], *, jobs: int | None = None,
               force: bool = False) -> list[str]:
     """Run the command in every ready case whose run is missing or out of
     date, then the post-processing function.  Returns the hashes run."""

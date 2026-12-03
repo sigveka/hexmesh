@@ -67,12 +67,19 @@ import hashlib
 import importlib
 import json
 import math
+import os
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import KW_ONLY, dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from ..errors import HexmeshError
+from ..types import JSONObject, JSONValue
+
+if TYPE_CHECKING:
+    from ..assembly import Assembly
 
 KEYS = {"template", "parameters", "sampling", "budget", "output", "jobs", "format",
         "walls_by_fitting", "case", "run"}
@@ -95,17 +102,17 @@ class StudyTypeError(StudyError, TypeError):
 class Study:
     path:       Path
     _: KW_ONLY
-    template:   dict
-    parameters: dict = field(default_factory=dict)
-    sampling:   dict | None = None
-    budget:     dict = field(default_factory=dict)
+    template:   JSONObject
+    parameters: JSONObject = field(default_factory=dict)
+    sampling:   JSONObject | None = None
+    budget:     JSONObject = field(default_factory=dict)
     output:     Path = Path("study")
     jobs:       int = 1
     format:     str = "msh"
     walls_by_fitting: bool = False
-    case:       dict | None = None
-    run:        dict | None = None
-    raw:        dict = field(default_factory=dict)
+    case:       JSONObject | None = None
+    run:        JSONObject | None = None
+    raw:        JSONObject = field(default_factory=dict)
 
     @property
     def root(self) -> Path:
@@ -115,13 +122,13 @@ class Study:
     def mesh_name(self) -> str:
         return "mesh.msh"
 
-    def resolve(self, p) -> Path:
+    def resolve(self, p: str | os.PathLike[str]) -> Path:
         p = Path(p)
         return p if p.is_absolute() else self.root / p
 
     # -- templates -----------------------------------------------------------
 
-    def function(self, target: str, what: str):
+    def function(self, target: str, what: str) -> Callable[..., Any]:
         """Import ``module:function``, the study file's directory first on
         ``sys.path``."""
         if not isinstance(target, str) or target.count(":") != 1:
@@ -148,7 +155,7 @@ class Study:
         except AttributeError as e:
             raise not_found(e, f"define {fn}(params) in {mod}") from None
 
-    def builder(self):
+    def builder(self) -> Callable[[JSONObject], Assembly]:
         """``params -> Assembly`` for this study's template."""
         if "python" in self.template:
             return self.function(self.template["python"], "template.python")
@@ -184,7 +191,7 @@ def _did_you_mean(unknown, known) -> str | None:
     return "; ".join(f"rename {u!r} to {m[0]!r}" for u, m in pairs if m) or None
 
 
-def load_study(path) -> Study:
+def load_study(path: str | os.PathLike[str]) -> Study:
     path = Path(path).resolve()
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
@@ -289,7 +296,7 @@ def substitute(obj, params: dict):
 
 # --- variant identity --------------------------------------------------------
 
-def canonical(obj):
+def canonical(obj: object) -> JSONValue:
     """JSON-ready *obj* with floats in a canonical form: integral floats as
     ints (``90.0`` → ``90``), others by their shortest repr; NaN rejected."""
     if isinstance(obj, dict):
@@ -310,7 +317,7 @@ def canonical(obj):
                      code="parameter_not_json", value=repr(obj))
 
 
-def variant_hash(params: dict, length: int = 12) -> str:
+def variant_hash(params: JSONObject, length: int = 12) -> str:
     """A short stable name for a variant's resolved parameters."""
     text = json.dumps(canonical(params), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()[:length]

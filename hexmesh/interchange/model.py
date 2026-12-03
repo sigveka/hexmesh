@@ -32,12 +32,18 @@ Build an ``Assembly`` with ``hexmesh.interchange.build`` (or the
 from __future__ import annotations
 
 import itertools
+from collections.abc import Iterable
 from dataclasses import KW_ONLY, dataclass, field
-from typing import Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 import numpy as np
 
 from ..units import inch
+from ..types import JSONObject, Vec3Like
+
+if TYPE_CHECKING:
+    from ..assembly import Assembly
+    from ..core.spec import PipeSpec
 
 
 #: The default snap tolerance: two ends closer than this are one point.
@@ -80,17 +86,17 @@ class Provenance:
     record_id: str = ""                # e.g. the component index in the file
     line: int | None = None
     guid: str | None = None
-    attributes: tuple = ()             # (key, value) pairs a formatter may use
+    attributes: tuple[tuple[str, object], ...] = ()   # (key, value) pairs a formatter may use
 
 
 #: format → ``f(part, at, name) -> str``: how messages name a part of that
 #: format (decision 0032, item 2).  ``at``: the point to report (metres) or
 #: None; ``name``: the label to use (a piece of a split part has its own).
 #: Importers register theirs.
-FORMATTERS: dict[str, Callable] = {}
+FORMATTERS: dict[str, Callable[[Part, Vec3Like | None, str], str]] = {}
 
 
-def register_formatter(fmt: str, fn: Callable) -> None:
+def register_formatter(fmt: str, fn: Callable[[Part, Vec3Like | None, str], str]) -> None:
     """Name parts whose provenance has format *fmt* with ``fn(part, at, name)``."""
     FORMATTERS[fmt] = fn
 
@@ -107,7 +113,7 @@ OPERATIONS: dict[str, Callable] = {}
 IMPORTERS: dict[str, Callable] = {}
 
 
-def describe(part: "Part", *, at=None, name: str | None = None) -> str:
+def describe(part: "Part", *, at: Vec3Like | None = None, name: str | None = None) -> str:
     """The part as messages name it: by its importer's formatter, or
     ``part <id> (<type> <name> at <point>)``.  Not
     ``hexmesh.agent.describe``, which summarises a whole assembly or model
@@ -142,7 +148,7 @@ class Port:
     flow:       str | None = None
     section:    Section | None = None
     insulation: str | None = None
-    equipment:  dict | None = None
+    equipment:  dict[str, object] | None = None
     provenance: Provenance | None = None
     tag:        str | None = None
 
@@ -164,7 +170,7 @@ class Part:
     type:       str = ""
     system:     str = ""
     insulation: str | None = None
-    attributes: dict = field(default_factory=dict)
+    attributes: dict[str, object] = field(default_factory=dict)
     provenance: Provenance | None = None
     reject:     str | None = None
 
@@ -190,7 +196,7 @@ class Bend(Part):
     corner:        np.ndarray | None = None
     stated_angle:  float | None = None
     stated_radius: float | None = None
-    stated_names:  dict = field(default_factory=dict)
+    stated_names:  dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(eq=False, kw_only=True)
@@ -296,10 +302,10 @@ class Network:
 
     name:  str
     _: KW_ONLY
-    parts: set = field(default_factory=set)
+    parts: set[str] = field(default_factory=set)
     kind:  str = "network"
     insulation_thickness: float | None = None
-    attributes: dict = field(default_factory=dict)
+    attributes: dict[str, object] = field(default_factory=dict)
 
 
 # ---------------------------------------------------------------------------
@@ -325,19 +331,19 @@ class NetworkModel:
     (``"pcf"``, ``"bathymetry"``); a model built by hand has the default,
     ``TOL_FLOOR`` (0.11"), and ``"default"``."""
 
-    ports:       dict = field(default_factory=dict)       # id → Port
-    parts:       dict = field(default_factory=dict)       # id → Part, source order
-    connections: list = field(default_factory=list)
-    networks:    dict = field(default_factory=dict)       # name → Network
-    report:      dict = field(default_factory=dict)
-    cuts:        list = field(default_factory=list)
-    log:         list = field(default_factory=list)
+    ports:       dict[str, Port] = field(default_factory=dict)
+    parts:       dict[str, Part] = field(default_factory=dict)   # source order
+    connections: list[Connection] = field(default_factory=list)
+    networks:    dict[str, Network] = field(default_factory=dict)
+    report:      JSONObject = field(default_factory=dict)
+    cuts:        list[Cut] = field(default_factory=list)
+    log:         list[JSONObject] = field(default_factory=list)
     snap_tolerance: float = TOL_FLOOR
     snap_source:    str = "default"
 
     # --- construction ------------------------------------------------------
 
-    def add_port(self, position, **kw) -> Port:
+    def add_port(self, position: Vec3Like | None, **kw: Any) -> Port:
         """A new port with a fresh id (``p<n>``), or ``id=`` given."""
         pid = kw.pop("id", None) or self._fresh("p", self.ports)
         port = Port(pid, position=None if position is None else np.asarray(position, dtype=float), **kw)
@@ -348,7 +354,8 @@ class NetworkModel:
         self.ports[pid] = port
         return port
 
-    def add_part(self, cls, positions_or_ports, **kw) -> Part:
+    def add_part(self, cls: type[Part], positions_or_ports: Iterable[Vec3Like | Port],
+                 **kw: Any) -> Part:
         """A new part of class *cls* (``Straight``, ``Bend``, …) through new
         ports at *positions* (or existing ``Port``s), in order.  Keywords
         go to the part; ``id=`` sets its id (default ``<n>``)."""
@@ -385,13 +392,13 @@ class NetworkModel:
     def port(self, pid: str) -> Port:
         return self.ports[pid]
 
-    def positions(self, part: Part) -> list:
+    def positions(self, part: Part) -> list[np.ndarray | None]:
         return [self.ports[p].position for p in part.ports]
 
     # --- operations (task 0066; hexmesh.interchange.operations) --------------
 
-    def select(self, parts=None, *, network: str | None = None, from_port: str | None = None,
-               up_to=()) -> Selection:
+    def select(self, parts: Iterable[str] | None = None, *, network: str | None = None,
+               from_port: str | None = None, up_to: Iterable[str] = ()) -> Selection:
         """The parts to build, as a ``Selection``: give one of *parts* (ids),
         *network* (a name) or *from_port*.
 
@@ -406,7 +413,7 @@ class NetworkModel:
         """
         return OPERATIONS["select"](self, parts, network, from_port, up_to)
 
-    def cut(self, connection) -> Cut:
+    def cut(self, connection: Connection | tuple[str, str]) -> Cut:
         """Disconnect two ports that meet: *connection* is a ``Connection``
         or a pair of port ids.  Both become open ends, named by their
         ``tag`` or ``<network>_<port id>``.  Logged.
@@ -415,7 +422,7 @@ class NetworkModel:
         """
         return OPERATIONS["cut"](self, connection)
 
-    def cut_at(self, port: str, names: tuple | None = None) -> list:
+    def cut_at(self, port: str, names: tuple[str, str] | None = None) -> list[Cut]:
         """Disconnect *port* from every port it meets, and return the
         ``Cut``s.  *names*: tags for (*port*, the other port), with one
         other port only.  Logged.
@@ -473,11 +480,11 @@ class NetworkModel:
 
     # --- building ----------------------------------------------------------
 
-    def to_assembly(self, spec, **options):
+    def to_assembly(self, spec: PipeSpec, **options: Any) -> Assembly:
         """``hexmesh.interchange.build(self, spec, **options)``."""
         return BUILDERS["build"](self, spec, **options)
 
-    def to_assemblies(self, spec, **options) -> dict:
+    def to_assemblies(self, spec: PipeSpec, **options: Any) -> dict[str, Assembly]:
         """``hexmesh.interchange.build_pieces(self, spec, **options)``: one
         ``Assembly`` per connected piece."""
         return BUILDERS["build_pieces"](self, spec, **options)

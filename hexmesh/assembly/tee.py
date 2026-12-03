@@ -96,6 +96,9 @@ from ..errors import jsonable, required
 from ..core.shape import CircleShape, RectShape, as_circle
 from ..core.params import param
 from ..core.spec import PipeSpec
+from ..core.cross_section import LayeredCrossSection
+from ..types import Vec3Like
+from .sweep import FillResult
 from ..sections import circle_radius, oh
 from .blocks import (
     ArcAbout, BlockLayout, LayoutError, Spline, bind_face, corner_shift,
@@ -343,7 +346,7 @@ class Tee:
         "branch direction about the main axis from the inlet's up; a multiple of the section's "
         "period",
         default=0.0)
-    toward:   tuple | None = param(
+    toward:   Vec3Like | None = param(
         "direction", "absolute direction, instead of roll: resolved to the nearest allowed roll",
         input=True, limit="JUNCTION_TOWARD_TOL")
     angle:    float = param(
@@ -430,7 +433,8 @@ class Tee:
                                      "branch (docs/guide/sections.md, \"A branch with its own wall "
                                      "cell\")")
 
-    def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell=None, outlet=None) -> "Tee":
+    def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell: float | None = None,
+                outlet: Frame | None = None) -> "Tee":
         """The tee with what the spec decides filled in (DESIGN §6): a duct
         tap's template; else the round branch shorthand as ``branch_radius``,
         ``toward`` as the roll, the branch's first cell as its radial
@@ -594,7 +598,7 @@ class Tee:
         ob = o if self.offset == 0 else o + self._hy() * ey
         return ob, ca * ex + sa * ez, sa * ex - ca * ez
 
-    def ports(self, inlet: Frame, spec: PipeSpec):
+    def ports(self, inlet: Frame, spec: PipeSpec) -> list[tuple[Frame, PipeSpec]]:
         """The outlets ``[(frame, spec)]``: the run's outlet with the main's
         spec, the branch's with its own (the main's for an equal tee)."""
         tpl = self._template(spec)
@@ -793,7 +797,8 @@ class Tee:
             return tpl.cell_count(frames, spec)
         return self.layout(frames, spec).cell_count()
 
-    def fill(self, faces, frames, spec):
+    def fill(self, faces: list[LayeredCrossSection], frames: list[Frame],
+             spec: PipeSpec) -> FillResult:
         """The tee's blocks between its ports' *faces*: the layout, with the
         main ports' faces bound across the roll's corner shift."""
         tpl = self._template(spec)

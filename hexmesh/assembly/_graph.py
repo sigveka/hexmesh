@@ -19,6 +19,7 @@ import math
 import re
 from dataclasses import dataclass, replace
 from pathlib import PurePath
+from collections.abc import Mapping
 from typing import Any, Iterable
 
 from .errors import AssemblyError, AssemblyTypeError
@@ -29,11 +30,11 @@ from .interface import (Frame, Interface, check_arcs, check_supported, hydraulic
                         rolled, toward_roll)
 
 
-def _at(origin: dict | None) -> str:
+def _at(origin: Mapping[str, object] | None) -> str:
     """``", <file name>:<line>"`` for an *origin* with both, else ""."""
     if not origin or not origin.get("file") or not origin.get("line"):
         return ""
-    return f", {PurePath(origin['file']).name}:{origin['line']}"
+    return f", {PurePath(str(origin['file'])).name}:{origin['line']}"
 
 
 @dataclass(eq=False)
@@ -75,7 +76,7 @@ class Edge:
 
 
 def add(asm, source, fitting=None, names: Iterable[str] | dict | None = None,
-        label: str | None = None, origin: dict | None = None):
+        label: str | None = None, origin: Mapping[str, object] | None = None):
     if asm._faces_built:
         raise AssemblyError("cannot add fittings after the assembly is built",
                             code="assembly_already_built")
@@ -115,7 +116,7 @@ def add(asm, source, fitting=None, names: Iterable[str] | dict | None = None,
 
 
 def close(asm, source: Interface, target: Interface, fitting,
-          label: str | None = None, origin: dict | None = None) -> None:
+          label: str | None = None, origin: Mapping[str, object] | None = None) -> None:
     if asm._faces_built:
         raise AssemblyError("cannot add fittings after the assembly is built",
                             code="assembly_already_built")
@@ -152,7 +153,7 @@ def close(asm, source: Interface, target: Interface, fitting,
 
 
 def prepend(asm, fitting: Straight, label: str | None = None,
-            origin: dict | None = None) -> Interface:
+            origin: Mapping[str, object] | None = None) -> Interface:
     if asm._faces_built:
         raise AssemblyError("cannot add fittings after the assembly is built",
                             code="assembly_already_built")
@@ -272,7 +273,7 @@ def _twist_for_toward(asm, fitting, source: Interface) -> None:
 
 
 def _resolved(asm, fitting, source: Interface, target: Interface | None = None,
-              origin: dict | None = None):
+              origin: Mapping[str, object] | None = None):
     """*fitting* with input-only fields resolved at *source* (and
     *target*, for ``close``).  Angled fittings warn from their
     ``resolve`` on an angle that looks like radians (decision 0024)."""

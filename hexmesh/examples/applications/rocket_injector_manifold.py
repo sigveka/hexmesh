@@ -119,6 +119,7 @@ def build() -> Assembly:
     # The feed line: insulated from two cells out, then up toward the tank
     # through the venturi.
     insulated = pipe(D_FEED).shell("insulation", dR=INSULATION, n_radial=2)
+    assert feed is not None            # the loop's first tee made it
     end = asm.add(feed, Straight(0.12, n_layers=8, stack_changes=((2, insulated),)))
     end = asm.add(end, Bend(radius=0.08, angle=90, toward=(0, 0, 1), n_layers=8))
     end = asm.add(end, Straight(0.15, n_layers=6))

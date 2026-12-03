@@ -38,10 +38,12 @@ A leaf (DESIGN §3.1): plain dicts and strings, nothing about assemblies.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
 from ...errors import InternalError, ReaderError
+from ...types import JSONObject
 
 BEGIN, END = "hexmesh-recipe-begin", "hexmesh-recipe-end"
 WRAP = 200                  # recipe characters per line (gmsh re-wraps at 255)
@@ -123,7 +125,7 @@ def insert(path, lines: list[str]) -> None:
     p.write_bytes(data[:i] + "".join(f"{l}{eol}" for l in lines).encode("ascii") + data[i:])
 
 
-def read_recipe(path) -> dict | None:
+def read_recipe(path: str | os.PathLike[str]) -> JSONObject | None:
     """The recipe in the file's hexmesh ``$Comments`` block, or None when
     there is no block or no recipe.  The lines between the markers are
     joined (a gmsh re-save breaks them) and parsed as JSON.  The file is

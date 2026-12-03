@@ -31,11 +31,17 @@ from .tee       import Tee, TeeOutlets
 from .switch    import Switch
 from .wye       import Wye, WyeOutlets
 from .equipment import Drum, Nozzle, OnHead, OnShell, EquipmentError
+from .sweep     import Sweep as _Sweep
+
+#: Any fitting ``Assembly.add`` and ``Assembly.close`` take: a sweep
+#: (``Straight``, ``Bend`` … ``Closure``), a ``Switch``, a ``Tee`` or a
+#: ``Wye`` (decision 0064).  A union, so ``isinstance(x, Fitting)`` works.
+Fitting = _Sweep | Switch | Tee | Wye
 
 __all__ = [
     "Frame", "Interface", "port_type",
     "Straight", "Bend", "MiterBend", "Elbow", "Reducer", "Transition", "SplinePipe", "Closure",
     "FillResult", "Profile",
     "Assembly", "AssemblyError", "AssemblyTypeError", "Mesh", "ELEMENT_TYPES", "Tee", "TeeOutlets", "Wye", "WyeOutlets", "Switch",
-    "Drum", "Nozzle", "OnShell", "OnHead", "EquipmentError",
+    "Drum", "Nozzle", "OnShell", "OnHead", "EquipmentError", "Fitting",
 ]

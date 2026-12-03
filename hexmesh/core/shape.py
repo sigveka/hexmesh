@@ -98,6 +98,7 @@ import numpy as np
 
 from ..errors import InternalError, SpecError, required
 from .params import param
+from ..types import JSONObject
 
 
 @runtime_checkable
@@ -283,7 +284,7 @@ class CircleShape:
     def lerp(self, other: "CircleShape", u: float) -> "CircleShape":
         return self.resized(self.radius + (other.radius - self.radius) * u)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JSONObject:
         if self.arcs is not None:
             return {"type": "circle", "radius": self.radius, "arcs": list(self.arcs)}
         return {"type": "circle", "radius": self.radius, "n_arc": self.n_arc}
@@ -408,7 +409,7 @@ class RectShape:
                          self.half_h + (other.half_h - self.half_h) * u,
                          n_width=self.n_width, n_height=self.n_height)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> JSONObject:
         return {"type": "rect", "half_w": self.half_w, "half_h": self.half_h,
                 "n_width": self.n_width, "n_height": self.n_height}
 

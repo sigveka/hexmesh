@@ -24,7 +24,8 @@ from __future__ import annotations
 import copy
 import math
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Self
 
 import numpy as np
 
@@ -455,7 +456,7 @@ class Sweep:
         n_layers: int | None
         length: float       # the default centreline_length's; others override it
 
-        def ports(self, inlet: Frame, spec: PipeSpec) -> list: ...
+        def ports(self, inlet: Frame, spec: PipeSpec) -> list[tuple[Frame, PipeSpec]]: ...
 
     @property
     def _n_layers(self) -> int:
@@ -464,7 +465,7 @@ class Sweep:
                                         "Assembly.add)")
 
     def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell: float | None = None,
-                outlet: Frame | None = None):
+                outlet: Frame | None = None) -> Self:
         """This fitting with its input-only fields resolved from the inlet
         it is added at (``Assembly.add``; decision 0024).
 
@@ -521,7 +522,8 @@ class Sweep:
         if self.stack_changes:
             self.check_stack_changes(spec)
 
-    def tight_spot(self, a: Frame, b: Frame, spec: PipeSpec, R: float):
+    def tight_spot(self, a: Frame, b: Frame, spec: PipeSpec,
+                   R: float) -> tuple[dict[str, str | int], str, str] | None:
         """Where a path with no ``radius`` field bends tightest, for
         ``bend_radius_below_outer_radius``: ``(where, hint, text)``, the
         text appended to the message; ``None`` for a fitting whose
@@ -586,7 +588,7 @@ class Sweep:
 
     # -- layer termination (decision 0006) -----------------------------
 
-    stack_changes: tuple = ()
+    stack_changes: Sequence[tuple[int, PipeSpec]] = ()
 
     def cell_specs(self, spec: PipeSpec) -> list[PipeSpec]:
         """Layer stack of each axial cell: *spec*, changed by every

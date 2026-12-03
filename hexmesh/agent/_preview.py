@@ -27,6 +27,7 @@ deterministic: a fixed size and DPI, no timestamp or software tag.
 from __future__ import annotations
 
 import math
+import os
 from pathlib import Path
 from typing import Callable
 
@@ -35,6 +36,7 @@ import numpy as np
 from hexmesh import Assembly
 from hexmesh.assembly import AssemblyTypeError
 from hexmesh.interchange import NetworkModel
+from hexmesh.types import JSONObject
 
 from ._describe import centreline
 
@@ -48,7 +50,7 @@ _ISO_Y = np.array([-1.0, -1.0, 2.0]) / math.sqrt(6)
 _SEGMENTS = 48            # points per circle outline
 
 
-def preview(x, path) -> Path:
+def preview(x: Assembly | JSONObject | NetworkModel, path: str | os.PathLike[str]) -> Path:
     """Draw *x* (an ``Assembly``, its ``to_dict()`` description or a
     ``NetworkModel``) to the PNG *path*; returns the path."""
     try:
@@ -132,10 +134,11 @@ def _model_geometry(m: NetworkModel):
     for p in m.parts.values():
         pts = [q for q in m.positions(p) if q is not None]
         centre = getattr(p, "centre", None)
+        corner = getattr(p, "corner", None)
         if centre is not None and len(pts) > 2:        # a junction: runs from its centre
             lines += [np.array([centre, q], dtype=float) for q in pts]
-        elif getattr(p, "corner", None) is not None and len(pts) == 2:
-            lines.append(np.array([pts[0], p.corner, pts[1]], dtype=float))
+        elif corner is not None and len(pts) == 2:
+            lines.append(np.array([pts[0], corner, pts[1]], dtype=float))
         elif len(pts) >= 2:
             lines.append(np.array(pts, dtype=float))
         if pts:

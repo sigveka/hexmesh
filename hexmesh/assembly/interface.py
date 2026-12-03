@@ -39,6 +39,7 @@ from ..core.cross_section import LayeredCrossSection
 from ..core.spec import PipeSpec
 from .. import sections
 from .limits import OUTLINE_MIN_GAP
+from ..types import Vec3Like
 
 
 
@@ -76,7 +77,8 @@ class Frame:
     up:       np.ndarray
 
     @classmethod
-    def from_vectors(cls, position=None, normal=None, up=None) -> "Frame":
+    def from_vectors(cls, position: Vec3Like | None = None, normal: Vec3Like | None = None,
+                     up: Vec3Like | None = None) -> "Frame":
         p = np.zeros(3) if position is None else np.asarray(position, dtype=float)
         n = np.array([1., 0., 0.]) if normal is None else np.asarray(normal, dtype=float)
         n = n / np.linalg.norm(n)
@@ -94,7 +96,7 @@ class Frame:
         return np.cross(self.normal, self.up)
 
 
-def port_type(spec: PipeSpec) -> tuple:
+def port_type(spec: PipeSpec) -> tuple[object, ...]:
     """Hashable type key of *spec* (rule A4)."""
     core_name, core_shape = spec._defined_core
     return (

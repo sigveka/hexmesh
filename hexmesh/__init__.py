@@ -43,7 +43,7 @@ from .assembly import (
     Assembly, AssemblyError, Bend, Closure, Elbow, ELEMENT_TYPES, Frame, Interface, Mesh,
     MiterBend, Profile, Reducer, SplinePipe, Straight, Switch, Tee, TeeOutlets, Transition, Wye,
     WyeOutlets,
-    Drum, Nozzle, OnShell, OnHead, EquipmentError,
+    Drum, Nozzle, OnShell, OnHead, EquipmentError, Fitting,
 )
 from .assembly.quality import QualityReport, RegionQuality
 from .core.shape import CircleShape
@@ -56,7 +56,7 @@ __all__ = [
     "Assembly", "AssemblyError", "Frame", "Interface", "Mesh", "ELEMENT_TYPES",
     "Straight", "Bend", "Elbow", "MiterBend", "Reducer", "Profile", "Transition", "SplinePipe",
     "Closure", "Tee", "TeeOutlets", "Wye", "WyeOutlets", "Switch",
-    "Drum", "Nozzle", "OnShell", "OnHead", "EquipmentError",
+    "Drum", "Nozzle", "OnShell", "OnHead", "EquipmentError", "Fitting",
     "HexmeshError", "HexmeshWarning", "HexmeshNotice",
     "PipeSpec", "CircleShape",
     "QualityReport", "RegionQuality", "HexVolumeQuality", "hex_all_metrics",

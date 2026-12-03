@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**The public API typed precisely** (task 0214, decision 0064).  hexmesh
+ships type information, and every parameter and return of the public API
+now has a precise annotation, so `mypy`, Pyright and editors check a
+script's calls before it meshes.  `hexmesh.types` gives the aliases
+(`Vec3`, `Vec3Like`, `JSONObject`, `JSONValue`); `hexmesh.Fitting` is
+the union of the fitting classes; `Assembly.add` is overloaded, so
+`run, branch = asm.add(tee)` type-checks as `TeeOutlets`.  Inputs accept
+what they accepted before (a list, a tuple or an array for a point): no
+call that ran becomes a type error.  API.md's signature headings are
+generated from the code (`tools/api_headings.py`) and show the types.
+Three had drifted: `Straight` lacked `twist`, `Bend` `stack_changes`,
+`Tee` `n_radial` and `radial_grading`.  `tests/test_public_types.py` and
+`tests/test_api_headings.py` keep both in step.
+
 **Validation: a sheet for every case, a glossary and a scorecard**
 (task 0199).  Each case's README opens with its sheet: the question it
 asks, the conditions in plain words, the reference, the gates with the

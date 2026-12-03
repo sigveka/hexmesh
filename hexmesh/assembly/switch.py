@@ -64,6 +64,8 @@ from ..core.grading import bump
 from ..core.params import param
 from ..core.shape import as_outline, as_rect
 from ..core.spec import PipeSpec
+from ..core.cross_section import LayeredCrossSection
+from .sweep import FillResult
 from ..sections import h, layout_of, oh
 from . import limits
 from .blocks import BlockLayout, LayoutError, bind_face, face_vertices
@@ -340,7 +342,8 @@ class Switch:
         d = self.wall_shift(spec)
         return min(sj, shear_sj(d / self.length)) if d else sj
 
-    def fill(self, faces, frames, spec):
+    def fill(self, faces: list[LayeredCrossSection], frames: list[Frame],
+             spec: PipeSpec) -> FillResult:
         lay = self.layout(frames, spec)
         prefixes = ("O", "H") if spec.layout == "oh" else ("H", "O")
         for prefix, face in zip(prefixes, faces):

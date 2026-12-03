@@ -32,11 +32,13 @@ import math
 import warnings
 from dataclasses import KW_ONLY, dataclass, replace
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 import numpy as np
 
 from ..errors import HexmeshWarning, required
+from ..types import Vec3Like
+from ..core.cross_section import LayeredCrossSection
 from .errors import AssemblyError, AssemblyTypeError
 from ..core.shape import BlendShape, as_outline, as_rect
 from ..core.params import param
@@ -46,7 +48,7 @@ from .interface import (Frame, check_outlines, half_extent, outer_radius, roll_m
 from . import limits
 from .limits import RADIANS_WARNING_BELOW
 from .profile import CHORD_TOL, Profile, RadiusProfile, hint_for
-from .sweep import MAX_CHORD_TURN, Arc, Path, Sweep, _check_n_layers
+from .sweep import MAX_CHORD_TURN, Arc, FillResult, Path, Sweep, _check_n_layers
 
 # No __all__: hexmesh and hexmesh.assembly are the promised paths to the
 # fittings (task 0150, row 9).
@@ -59,12 +61,12 @@ class _Toward:
     :meth:`resolve` also warns on an angle that looks like radians."""
 
     if TYPE_CHECKING:       # the fields of the fittings it mixes into
-        toward: tuple | None
+        toward: Vec3Like | None
         roll: float
         angle: float
 
     def resolve(self, inlet: Frame, spec: PipeSpec, axial_cell: float | None = None,
-                outlet: Frame | None = None):
+                outlet: Frame | None = None) -> Self:
         fitting = self
         if self.toward is not None:
             name = type(self).__name__
@@ -141,7 +143,7 @@ class Straight(Sweep):
     axial_grading: float = param(
         "1", "ratio of consecutive axial cell lengths, inlet → outlet (1 = uniform)", default=1.0,
         exclusiveMinimum=0)
-    stack_changes: tuple = param(
+    stack_changes: Sequence[tuple[int, PipeSpec]] = param(
         "-",
         "(i, spec) pairs ending or starting outer layers from axial cell i on (decision 0006)",
         default=())
@@ -181,7 +183,8 @@ class Straight(Sweep):
             n += 1
         return n
 
-    def layers_ok(self, n, inlet, spec, outlet=None) -> bool:
+    def layers_ok(self, n: int, inlet: Frame, spec: PipeSpec,
+                  outlet: Frame | None = None) -> bool:
         return self.layer_twist(n) <= limits.STRAIGHT_TWIST_WARN + 1e-9
 
     def validate(self, frames: list[Frame], spec: PipeSpec) -> list[str]:
@@ -303,7 +306,7 @@ class Straight(Sweep):
             return Path([a, b], [self._n_layers], axial_grading=self.axial_grading)
         # A station at each change; graded sub-slabs continue the same
         # progression, so the nodes are those of the unsplit run.
-        cuts = [0] + [i for i, _ in self.stack_changes] + [self.n_layers]
+        cuts = [0] + [i for i, _ in self.stack_changes] + [self._n_layers]
         u = self.fractions(self._n_layers)
         frames = [a] + [Frame(a.position + (b.position - a.position) * u[i],
                               a.normal, a.up) for i in cuts[1:-1]] + [b]
@@ -368,18 +371,20 @@ class Bend(_Toward, Sweep):
     axial_grading: float = param(
         "1", "ratio of consecutive axial cell lengths, inlet → outlet (1 = uniform)", default=1.0,
         exclusiveMinimum=0)
-    stack_changes: tuple = param(
+    stack_changes: Sequence[tuple[int, PipeSpec]] = param(
         "-",
         "(i, spec) pairs ending or starting outer layers from axial cell i on (decision 0006)",
         default=())
-    toward:   tuple | None = param(
+    toward:   Vec3Like | None = param(
         "direction", "absolute direction to turn toward, instead of roll (input only: roll is saved)",
         input=True)
 
-    def centreline_length(self, inlet, spec, outlet=None) -> float:
+    def centreline_length(self, inlet: Frame, spec: PipeSpec,
+                          outlet: Frame | None = None) -> float:
         return self.radius * math.radians(abs(self.angle))
 
-    def layers_ok(self, n, inlet, spec, outlet=None) -> bool:
+    def layers_ok(self, n: int, inlet: Frame, spec: PipeSpec,
+                  outlet: Frame | None = None) -> bool:
         # a slab turning 180° has antiparallel faces (corners.frame_offset)
         return abs(self.angle) / n < limits.MAX_SLAB_TURN - 1e-9
 
@@ -489,11 +494,12 @@ class MiterBend(_Toward, Sweep):
     roll:     float = param(
         "deg", "bend-plane rotation about the inlet axis (0 = toward the inlet's up)",
         default=0.0)
-    toward:   tuple | None = param(
+    toward:   Vec3Like | None = param(
         "direction", "absolute direction to turn toward, instead of roll (input only: roll is saved)",
         input=True)
 
-    def centreline_length(self, inlet, spec, outlet=None) -> float:
+    def centreline_length(self, inlet: Frame, spec: PipeSpec,
+                          outlet: Frame | None = None) -> float:
         # n_layers counts the cells of one end leg (inner segments get 2×)
         return self.radius * math.tan(math.radians(abs(self.cut_angle)) / 2)
 
@@ -620,16 +626,18 @@ class Elbow(_Toward, Sweep):
     axial_grading: float = param(
         "1", "ratio of consecutive axial cell lengths, inlet → outlet (1 = uniform)", default=1.0,
         exclusiveMinimum=0)
-    toward:   tuple | None = param(
+    toward:   Vec3Like | None = param(
         "direction", "absolute direction to turn toward, instead of roll (input only: roll is saved)",
         input=True)
 
     FACTORS = {"long": 1.5, "short": 1.0}
 
-    def centreline_length(self, inlet, spec, outlet=None) -> float:
+    def centreline_length(self, inlet: Frame, spec: PipeSpec,
+                          outlet: Frame | None = None) -> float:
         return self.radius(spec) * math.radians(abs(self.angle))
 
-    def layers_ok(self, n, inlet, spec, outlet=None) -> bool:
+    def layers_ok(self, n: int, inlet: Frame, spec: PipeSpec,
+                  outlet: Frame | None = None) -> bool:
         return self.bend(spec).layers_ok(n, inlet, spec)
 
     def radius(self, spec: PipeSpec) -> float:
@@ -806,7 +814,8 @@ class Reducer(_AxialOutlet):
                 hint=hint or "Profile.cosine(s0), Profile.venturi(beta, divergent) or "
                              "Profile.table(points)")
 
-    def layers_ok(self, n, inlet, spec, outlet=None) -> bool:
+    def layers_ok(self, n: int, inlet: Frame, spec: PipeSpec,
+                  outlet: Frame | None = None) -> bool:
         if self.profile is None:
             return True
         prof = self._profile(spec)
@@ -1137,7 +1146,8 @@ class Transition(_AxialOutlet):
             return super().cell_count(frames, spec)
         return sum(part.cell_count(list(fr), s) for part, fr, s in self._parts(frames, spec))
 
-    def fill(self, faces, frames, spec):
+    def fill(self, faces: list[LayeredCrossSection], frames: list[Frame],
+             spec: PipeSpec) -> FillResult:
         if self._h_end(spec) is None:
             return super().fill(faces, frames, spec)
         from .interface import build_face
@@ -1364,12 +1374,12 @@ class SplinePipe(Sweep):
 
     strategies = frozenset({0})   # switch classes it bridges (DESIGN A4)
 
-    points:      Sequence = param(      # any sequence; stored as a tuple of float triples
+    points:      Sequence[Vec3Like] = param(      # any sequence; stored as a tuple of float triples
         "length", "curve points, at least two; the first is the inlet position")
     n_layers:    int | None = param(
         "cells", "axial layers (stations) along the curve; None resolves from axial_cell",
         default=None, minimum=1, limit="MAX_CHORD_TURN")
-    end_tangent: tuple | None = param(
+    end_tangent: Vec3Like | None = param(
         "direction", "outlet direction; None leaves the curve free", default=None)
     axial_grading: float = param(
         "1", "ratio of consecutive axial cell lengths, inlet → outlet (1 = uniform)", default=1.0,
@@ -1387,11 +1397,13 @@ class SplinePipe(Sweep):
             d1 = np.asarray(self.end_tangent) / np.linalg.norm(self.end_tangent)
         return _cubic_spline(P, inlet.normal, d1)
 
-    def centreline_length(self, inlet, spec, outlet=None) -> float:
+    def centreline_length(self, inlet: Frame, spec: PipeSpec,
+                          outlet: Frame | None = None) -> float:
         self._check_points(inlet, layers=False)
         return _arc_length(self._curve(inlet))
 
-    def layers_ok(self, n, inlet, spec, outlet=None) -> bool:
+    def layers_ok(self, n: int, inlet: Frame, spec: PipeSpec,
+                  outlet: Frame | None = None) -> bool:
         frames, _ = _transported_stations(self._curve(inlet), n, inlet,
                                           fractions=self.fractions(n))
         return _max_turn(frames) <= MAX_CHORD_TURN
@@ -1426,7 +1438,8 @@ class SplinePipe(Sweep):
                                           fractions=self.fractions(self._n_layers))
         return [(frames[-1], spec)]
 
-    def tight_spot(self, a: Frame, b: Frame, spec: PipeSpec, R: float):
+    def tight_spot(self, a: Frame, b: Frame, spec: PipeSpec,
+                   R: float) -> tuple[dict[str, str | int], str, str] | None:
         """The tightest place: its arc length, point and segment
         ``points[i]``–``points[i+1]``; the hint names the segment's end
         nearer to it (never ``points[0]``, the inlet).  In the last segment with an
@@ -1507,16 +1520,19 @@ class Closure(Sweep):
 
     places_outlet = False
 
-    def centreline_length(self, inlet, spec, outlet=None) -> float:
-        return _arc_length(self._curve(inlet, outlet))
+    def centreline_length(self, inlet: Frame, spec: PipeSpec,
+                          outlet: Frame | None = None) -> float:
+        return _arc_length(self._curve(inlet, required(outlet, "Closure's outlet frame")))
 
-    def layers_ok(self, n, inlet, spec, outlet=None) -> bool:
-        frames, _ = _transported_stations(self._curve(inlet, outlet), n, inlet,
+    def layers_ok(self, n: int, inlet: Frame, spec: PipeSpec,
+                  outlet: Frame | None = None) -> bool:
+        curve = self._curve(inlet, required(outlet, "Closure's outlet frame"))
+        frames, _ = _transported_stations(curve, n, inlet,
                                           end=outlet, period=math.radians(spec.period_deg),
                                           fractions=self.fractions(n))
         return _max_turn(frames) <= MAX_CHORD_TURN
 
-    def ports(self, inlet: Frame, spec: PipeSpec):
+    def ports(self, inlet: Frame, spec: PipeSpec) -> list[tuple[Frame, PipeSpec]]:
         raise AssemblyTypeError("Closure joins two existing interfaces; use Assembly.close()",
                                 code="closure_needs_close", hint="use Assembly.close()")
 

@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import inspect
 import math
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
@@ -52,7 +53,9 @@ from .insulation import (
 )
 
 if TYPE_CHECKING:
-    from ..assembly import AssemblyError
+    from ..assembly import Assembly, AssemblyError
+    from ..core.spec import PipeSpec
+    from ..types import Vec3Like
 
 
 #: a branch within this many degrees of perpendicular is built as a plain
@@ -370,9 +373,11 @@ def _split_hosts(comps, labels, tol, seton_run):
         del comps[k], labels[k]
 
 
-def build(model: NetworkModel, spec, *, selection=None, axial_cell: float | None = None,
+def build(model: NetworkModel, spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *,
+          selection: Iterable[str] | None = None, axial_cell: float | None = None,
           kinks: str = "error", tol: float | None = None,
-          inlet=None, insulation: bool = False, insulation_n_radial: int = 2):
+          inlet: str | Vec3Like | None = None, insulation: bool = False,
+          insulation_n_radial: int = 2) -> Assembly:
     """Build an ``hexmesh.assembly.Assembly`` from a network model.
 
     The parts form a graph, joined where their ports meet (within *tol*),
@@ -441,9 +446,10 @@ def build(model: NetworkModel, spec, *, selection=None, axial_cell: float | None
     return asm
 
 
-def build_pieces(model: NetworkModel, spec, *, axial_cell: float | None = None,
+def build_pieces(model: NetworkModel, spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *,
+                 axial_cell: float | None = None,
                  kinks: str = "error", tol: float | None = None,
-                 insulation: bool = False, insulation_n_radial: int = 2) -> dict:
+                 insulation: bool = False, insulation_n_radial: int = 2) -> dict[str, Assembly]:
     """One ``Assembly`` per connected piece of *model*: ``build`` with a
     selection per piece (same options; the root is chosen per piece).
 
