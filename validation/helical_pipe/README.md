@@ -34,6 +34,8 @@
 
 <img src="figure.png" width="100%" alt="Laminar flow in a helical pipe (the SIET coil): the results graph">
 
+<img src="img/flow_re1800_n8.png" width="100%" alt="The flow on a plane through the geometry, level re1800_n8">
+
 <img src="img/n12.png" width="60%" alt="The mesh, its named groups coloured">
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).

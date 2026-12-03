@@ -176,16 +176,21 @@ sheet's content, the docs page and the terminal.
   -dict` loads no field without `-fields`; `write_slice` now passes
   `-fields '(U p pMean)'` (docs/integrations/openfoam.md).  The 0.2 MB
   level-1 slice of 2026-11-29 was geometry only.
-- **Step 4, the pictures: state on 2026-12-03.**
-  | case | slice from | state |
-  |---|---|---|
-  | junction_loss (the tee) | the k2 time-accurate run (div_a q 0.6, `--keep-work`), running | waits for that run; re-cut with fields from its kept last time |
-  | turbulent_bend | `fixed_k1` steady (2 min) | waits: needs a slice writer and a free machine |
-  | stenosis | k2 (13 min) | waits: as above |
-  | square_bend | matched k1 or k2 (small) | waits: as above |
-  | helical_pipe | n8 at one Re (100k cells) | waits: as above |
-  No CFD is started while the tee run holds 4 of 8 cores on a clock
-  budget.
+- **Step 4, the pictures (2026-12-03, the user: "run the cheap runs").**
+  Each run went to scratch (`--work`, `--json` in the scratchpad,
+  `--keep-work`), so the committed results were untouched; each
+  reproduced its stored numbers; `slices.cut` sliced the kept case at
+  its last time; the runs were deleted after.  2 cores each, beside the
+  tee's 4.
+  | case | level | plane | wall time | slice kept |
+  |---|---|---|---|---|
+  | stenosis | k2 | y = 0, the axis | 32 min | 343 kB |
+  | turbulent_bend | fixed_k1, steady SST | z = 0, the bend's plane | minutes (its stored run: 111 s) | 184 kB |
+  | square_bend | matched_k2 | y = 0, the symmetry plane | ≤ 20 min | 273 kB |
+  | helical_pipe | re1800_n8 (reported, not gated) | y = 0 through the coil axis; one tube section drawn | ≤ 20 min | 71 kB |
+  | junction_loss (the tee) | k2 time-accurate (div_a q 0.6), running | y = 0, the branch axes | — | waits for that run, re-cut with fields from its kept last time |
+  The bend's picture is a steady RANS run, not a gated time-accurate
+  level; its caption says so.
 - **A bug found on the way** (task 0200's `compare`, fixed in 6722742):
   recheck rows say "fail", and `compare` looked for "miss", so a
   failing series read pass.

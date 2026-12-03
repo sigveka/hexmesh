@@ -35,6 +35,8 @@
 
 <img src="figure.png" width="100%" alt="Laminar flow in a 90° square-duct bend, Re 790: the results graph">
 
+<img src="img/flow_matched_k2.png" width="100%" alt="The flow on a plane through the geometry, level matched_k2">
+
 <img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
