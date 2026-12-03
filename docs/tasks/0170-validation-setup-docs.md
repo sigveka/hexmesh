@@ -146,4 +146,11 @@ before they show a validation command, and they must work on Windows.
 - **Surprise:** regenerating the sheets also refreshed the tee's sheet
   for task 0191's new mesh image.  That fixes a sheet test failing at
   2d691e6 (see 0191's Outcome).
+- **Caught by CI's Windows jobs (fbb8685, run 47222476291):** two tests
+  hard-coded `python3` in the volunteer CLI's output, which `PROG` now
+  gives as `python` on Windows (`test_list_and_info_fit_a_terminal`,
+  `test_the_old_volunteer_names_say_the_new_command`).  They now compare
+  with `vol.PROG` and `cli.PROG`.  The redirect note now names the front
+  door as `cli.PROG` does (`py -m validation` on Windows), not `python -m
+  validation`.
 - **Follow-up, proposed:** none.

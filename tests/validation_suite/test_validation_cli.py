@@ -318,7 +318,7 @@ def test_dev_holds_the_maintainers_tools():
 
 def test_the_old_volunteer_names_say_the_new_command(capsys):
     assert vol.main(["list"]) == 0
-    assert "`python3 -m validation list --open`" in capsys.readouterr().err
+    assert f"`{vcli.PROG} list --open`" in capsys.readouterr().err   # py on Windows
     assert set(vol.NEW_NAMES) == {"list", "info", "check", "docs"}   # not prepare, run, collect
 
 

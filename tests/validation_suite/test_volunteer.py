@@ -214,7 +214,7 @@ def test_list_and_info_fit_a_terminal(capsys):
         assert "|---" not in out and "$" not in out
     assert vol.main(["list"]) == 0
     out = capsys.readouterr().out
-    assert ("python3 -m validation.volunteer prepare helical_pipe re3000_n24 --dir run/" in out
+    assert (f"{vol.PROG} prepare helical_pipe re3000_n24 --dir run/" in out   # python on Windows
             and "git clone --branch volunteer-3" in out)
 
 

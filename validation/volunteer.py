@@ -1333,7 +1333,7 @@ def main(argv=None) -> int:
     sub.add_parser("docs", help="regenerate validation/VOLUNTEERS.md")
     args = ap.parse_args(argv)
     if args.command in NEW_NAMES:                  # the front door's names (decision 0061)
-        door = PROG.removesuffix(".volunteer")
+        door = ("py" if os.name == "nt" else "python3") + " -m validation"   # as cli.PROG
         print(f"note: the validation command is now `{door}`; this is "
               f"`{door} {NEW_NAMES[args.command]}`.  This name keeps working "
               "through 1.x.", file=sys.stderr)
