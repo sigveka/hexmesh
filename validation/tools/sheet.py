@@ -110,6 +110,7 @@ def content(case: str) -> dict:
         "history": "history.svg" if (here / "history.svg").exists() else None,
         "mesh": _mesh_picture(here),
         "sketch": "img/sketch.svg" if (here / "img/sketch.svg").exists() else None,
+        "flow": [q.relative_to(here).as_posix() for q in sorted((here / "img").glob("flow_*.png"))],
         "results": "RESULTS.md" if (here / "RESULTS.md").exists() else None,
         # a bundle and compare need a driver that gives the reference (task 0200)
         "bundle": (here / "problem.json").exists() and (here / "run.py").exists()
@@ -206,6 +207,10 @@ def markdown(c: dict, gl: dict | None = None) -> str:
     if c["figure"]:
         lines += [f'<img src="{c["figure"]}" width="100%" alt="{c["title"]}: the results '
                   'graph">', ""]
+    for f in c["flow"]:
+        level = f.split("flow_", 1)[1].removesuffix(".png")
+        lines += [f'<img src="{f}" width="100%" alt="The flow on a plane through the '
+                  f'geometry, level {level}">', ""]
     if c["mesh"]:
         lines += [f'<img src="{c["mesh"]}" width="60%" alt="The mesh, its named groups '
                   'coloured">', ""]

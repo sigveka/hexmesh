@@ -32,6 +32,8 @@
 
 <img src="figure.png" width="100%" alt="Smooth cosine constriction, Re = 500: the results graph">
 
+<img src="img/flow_k2.png" width="100%" alt="The flow on a plane through the geometry, level k2">
+
 <img src="img/k2.png" width="60%" alt="The mesh, its named groups coloured">
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).

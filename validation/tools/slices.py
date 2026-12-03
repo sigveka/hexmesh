@@ -130,9 +130,16 @@ def _plane(points: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def render(s: dict, out: Path, *, u_b: float | None = None, title: str = "",
-           note: str = "", field: str = "U") -> Path:
-    """|*field*| on the slice (over *u_b* when given), each cell its polygon."""
+           note: str = "", field: str = "U", origin=None, axes=None, window=None) -> Path:
+    """|*field*| on the slice (over *u_b* when given), each cell its polygon.
+    *origin* and *axes* (two 3-vectors: across, up the page) fix the view
+    (default: fitted to the points); *window* ``((u0, u1), (v0, v1))``
+    crops it, in those coordinates."""
     o, e1, e2 = _plane(s["points"])
+    if origin is not None:
+        o = np.asarray(origin, float)
+    if axes is not None:
+        e1, e2 = (np.asarray(a, float) for a in axes)
     xy = np.column_stack([(s["points"] - o) @ e1, (s["points"] - o) @ e2])
     starts = np.concatenate([[0], s["offsets"][:-1]])
     polys = [xy[s["connectivity"][a:b]] for a, b in zip(starts, s["offsets"])]
@@ -140,16 +147,18 @@ def render(s: dict, out: Path, *, u_b: float | None = None, title: str = "",
     mag = np.linalg.norm(v, axis=1) if v.ndim > 1 else np.abs(v)
     if u_b:
         mag = mag / u_b
-    w = float(np.ptp(xy[:, 0])) or 1.0
-    h = float(np.ptp(xy[:, 1])) or 1.0
+    (u0, u1), (v0, v1) = window or ((xy[:, 0].min(), xy[:, 0].max()),
+                                    (xy[:, 1].min(), xy[:, 1].max()))
+    w, h = (u1 - u0) or 1.0, (v1 - v0) or 1.0
     fig = Figure(figsize=(7.0, max(1.6, min(5.0, 6.2 * h / w + 0.9))), dpi=100,
                  facecolor="white")
     FigureCanvasAgg(fig)
     ax = fig.subplots()
-    pc = PolyCollection(polys, array=mag, cmap="viridis", edgecolors="face", linewidths=0.05)
+    pc = PolyCollection(polys, array=mag, cmap="viridis", linewidths=0,
+                        antialiaseds=False)                  # no seams between cells
     ax.add_collection(pc)
-    ax.set_xlim(xy[:, 0].min(), xy[:, 0].max())
-    ax.set_ylim(xy[:, 1].min(), xy[:, 1].max())
+    ax.set_xlim(u0, u1)
+    ax.set_ylim(v0, v1)
     ax.set_aspect("equal")
     ax.axis("off")
     cb = fig.colorbar(pc, ax=ax, fraction=0.035, pad=0.02)
@@ -166,13 +175,14 @@ def render(s: dict, out: Path, *, u_b: float | None = None, title: str = "",
 
 
 def store(case_dir: Path, level: str, src: Path, *, u_b: float | None = None,
-          title: str = "", note: str = "", fields: tuple[str, ...] = ("U", "p", "pMean")
-          ) -> dict:
+          title: str = "", note: str = "", fields: tuple[str, ...] = ("U", "p", "pMean"),
+          **view) -> dict:
     """Keep *src* as ``slices/<level>.vtp`` when compressed it is at most
     :data:`LIMIT` bytes (else delete it) and render ``img/flow_<level>.png``.
     Returns what was kept, for the case's record."""
     s = read(src)
-    png = render(s, case_dir / "img" / f"flow_{level}.png", u_b=u_b, title=title, note=note)
+    png = render(s, case_dir / "img" / f"flow_{level}.png", u_b=u_b, title=title, note=note,
+                 **view)
     vtp = write(case_dir / "slices" / f"{level}.vtp", s, fields)
     size = vtp.stat().st_size
     kept = size <= LIMIT
@@ -187,14 +197,60 @@ def store(case_dir: Path, level: str, src: Path, *, u_b: float | None = None,
             "slice_bytes": size, "cells": int(len(s["offsets"]))}
 
 
+_DICT = """FoamFile {{ version 2.0; format ascii; class dictionary; object slice; }}
+functions
+{{
+    slice
+    {{
+        type            surfaces;
+        libs            (sampling);
+        surfaceFormat   vtk;
+        fields          ({fields});
+        interpolate     false;
+        surfaces
+        {{
+            plane
+            {{
+                type        cuttingPlane;
+                point       ({p[0]:.9g} {p[1]:.9g} {p[2]:.9g});
+                normal      ({n[0]:.9g} {n[1]:.9g} {n[2]:.9g});
+                interpolate false;
+            }}
+        }}
+    }}
+}}
+"""
+
+
+def cut(case: Path, point, normal, fields: tuple[str, ...] = ("U", "p"),
+        runner: str = "docker:opencfd/openfoam-default:2406") -> Path:
+    """The plane through *point* with *normal* in the OpenFOAM *case* at
+    its latest time, as VTK; returns the ``.vtp`` path.  ``-fields`` is
+    needed: ``postProcess -dict`` loads no field by itself (the slice
+    would be geometry only; docs/integrations/openfoam.md)."""
+    sys.path.insert(0, str(ROOT))
+    from hexmesh.study import openfoam as of
+    of.set_runner(runner)
+    (case / "system/sliceHexmesh").write_text(
+        _DICT.format(fields=" ".join(fields), p=point, n=normal), encoding="utf-8", newline="\n")
+    names = " ".join(fields)
+    of.foam(f"postProcess -latestTime -fields '({names})' -dict system/sliceHexmesh", case,
+            "log.sliceHexmesh")
+    got = sorted((case / "postProcessing/slice").glob("*/plane.vtp"),
+                 key=lambda q: float(q.parent.name))
+    if not got:
+        raise SystemExit(f"{case}: no slice written; see log.sliceHexmesh")
+    return got[-1]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Keep a plane slice and draw its flow picture.")
-    ap.add_argument("case")
-    ap.add_argument("level")
-    ap.add_argument("slice", type=Path)
+    ap.add_argument("case", help="the case, e.g. stenosis")
+    ap.add_argument("level", help="the level the slice is from, e.g. k2")
+    ap.add_argument("slice", type=Path, help="the .vtp OpenFOAM's cuttingPlane wrote")
     ap.add_argument("--u-b", type=float, default=None, help="bulk velocity, to scale |U|")
-    ap.add_argument("--title", default="")
-    ap.add_argument("--note", default="")
+    ap.add_argument("--title", default="", help="the picture's title")
+    ap.add_argument("--note", default="", help="a line under the picture")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(ROOT))
     import importlib.util

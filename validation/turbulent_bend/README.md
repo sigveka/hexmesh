@@ -48,6 +48,8 @@
 
 <img src="figure.png" width="100%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the results graph">
 
+<img src="img/flow_fixed_k1.png" width="100%" alt="The flow on a plane through the geometry, level fixed_k1">
+
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle turbulent_bend`.
 
 <!-- sheet:end -->
