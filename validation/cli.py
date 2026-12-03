@@ -728,6 +728,10 @@ def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
         elif args.runner:                                  # no card yet (0179): as given
             from hexmesh.study.openfoam import set_runner
             set_runner(args.runner)
+        elif vol.cards():                                  # no card: the project's OpenFOAM,
+            of = next(iter(vol.cards().values()))["openfoam"]   # Docker if this one differs
+            vol.use_runner(resolve_runner({"openfoam": of}, None), of["version"],
+                           args.allow_version)
     stages = iface.stages(drv, current())
     lv = iface.level(drv, level, d, args.np or 1)
     out.progress(f"{args.case} {level}: stages {', '.join(only)} in {d}")
