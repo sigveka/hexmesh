@@ -2376,7 +2376,7 @@
     "members": {}
    },
    "Fitting": {
-    "kind": "UnionType"
+    "kind": "type_alias"
    },
    "Frame": {
     "bases": [],
@@ -6667,7 +6667,7 @@
     }
    },
    "Fitting": {
-    "kind": "UnionType"
+    "kind": "type_alias"
    },
    "Frame": {
     "bases": [],
@@ -12853,36 +12853,16 @@
   },
   "hexmesh.types": {
    "JSONObject": {
-    "kind": "function",
-    "signature": [
-     {
-      "kind": "var_positional",
-      "name": "args"
-     },
-     {
-      "kind": "var_keyword",
-      "name": "kwargs"
-     }
-    ]
+    "kind": "type_alias"
    },
    "JSONValue": {
-    "kind": "UnionType"
+    "kind": "type_alias"
    },
    "Vec3": {
-    "kind": "function",
-    "signature": [
-     {
-      "kind": "var_positional",
-      "name": "args"
-     },
-     {
-      "kind": "var_keyword",
-      "name": "kwargs"
-     }
-    ]
+    "kind": "type_alias"
    },
    "Vec3Like": {
-    "kind": "UnionType"
+    "kind": "type_alias"
    }
   },
   "hexmesh.units": {

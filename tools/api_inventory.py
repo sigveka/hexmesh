@@ -48,6 +48,7 @@ import inspect
 import json
 import pkgutil
 import sys
+import typing
 import warnings
 from pathlib import Path, PurePath
 
@@ -150,6 +151,12 @@ def _class(cls) -> dict:
 
 
 def describe(obj) -> dict:
+    if typing.get_origin(obj) is not None:
+        # a type alias (Vec3, a union): its runtime type and signature
+        # differ between Python versions (3.14 renamed UnionType to Union;
+        # tuple[...]'s signature changed), and its repr between numpy
+        # versions.  Its meaning is checked by mypy and test_public_types.
+        return {"kind": "type_alias"}
     if inspect.isclass(obj):
         return _class(obj)
     if inspect.ismodule(obj):
