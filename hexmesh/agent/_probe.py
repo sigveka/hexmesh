@@ -21,7 +21,7 @@ data, written by::
 
     python3 -m hexmesh.agent._probe
 
-``tests/test_agent_manifest.py`` probes again and fails, naming this
+``tests/agent/test_agent_manifest.py`` probes again and fails, naming this
 command, when the library and ``support.json`` disagree.
 """
 

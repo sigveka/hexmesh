@@ -30,7 +30,7 @@ What it lists:
 - **not_promised:** class members that are importable but not promised
   (``NOT_PROMISED``), left out of the class entries.
 
-``tests/test_api_inventory.py`` runs the comparison: a change to the
+``tests/project/test_api_inventory.py`` runs the comparison: a change to the
 surface fails until the file is regenerated on purpose.  The hexmesh
 version is left out, so a release doesn't change the file.
 """

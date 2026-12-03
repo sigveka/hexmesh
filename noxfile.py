@@ -35,10 +35,10 @@ nox.options.reuse_existing_virtualenvs = True
 nox.options.sessions = ["tests-gmsh412", "tests-gmsh-latest"]
 
 #: the junction and plate tests (task 0145's failures were among them)
-JUNCTIONS = ["tests/test_tee.py", "tests/test_equal_tee.py", "tests/test_wye.py",
-             "tests/test_duct_tap.py", "tests/test_tee_branch_grading.py",
-             "tests/test_junction_quality.py", "tests/test_pcf_junctions.py",
-             "tests/test_units.py"]
+JUNCTIONS = ["tests/fittings/test_tee.py", "tests/fittings/test_equal_tee.py", "tests/fittings/test_wye.py",
+             "tests/fittings/test_duct_tap.py", "tests/fittings/test_tee_branch_grading.py",
+             "tests/assembly/test_junction_quality.py", "tests/interchange/test_pcf_junctions.py",
+             "tests/core/test_units.py"]
 
 
 def _tests(session: nox.Session, gmsh: str | None) -> None:

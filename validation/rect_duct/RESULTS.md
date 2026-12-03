@@ -288,5 +288,5 @@ Jacobian 1.000 at every level.
 ```bash
 python3 validation/rect_duct/run.py --json out.json      # every mesh, ~100 min serial
 python3 validation/rect_duct/run.py --meshes h --np 2     # the H series, ~20 min
-python3 -m pytest -m openfoam tests/test_validation.py -k rect_duct
+python3 -m pytest -m openfoam tests/validation_suite/test_validation.py -k rect_duct
 ```

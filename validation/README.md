@@ -146,7 +146,7 @@ A run that stops can be started again: finished levels are in the
 results file and are skipped.
 
 **Quick checks in the test suite.**  `python3 -m pytest -m openfoam
-tests/test_validation.py` runs the cheap levels of poiseuille (all three
+tests/validation_suite/test_validation.py` runs the cheap levels of poiseuille (all three
 levels, about 22 min), heated_rod, layered_conduction, stenosis (coarse),
 womersley, the pulsating stenosis (one period) and rect_duct, and asserts
 their gates.  It needs an **installed** OpenFOAM (`native`): with only
@@ -275,7 +275,7 @@ tool's `collect`, unless they also say `finished: true` (stopped at its
 step limit by design, say).  The main entry runs a level with `driver.run_level`, which
 skips levels already in `results.json`.
 
-Then add the case to `PORTED` in `tests/test_validation_stages.py`.
+Then add the case to `PORTED` in `tests/validation_suite/test_validation_stages.py`.
 That test checks the driver against the interface
 (`driver.problems`).  Run the cheapest level with `python3 -m validation
 run <case> --level <level>`, and store it with `--store`.
@@ -307,7 +307,7 @@ the finest mesh's answer, from the same extrapolation.
 
 `RESULTS.md` in each case is written by people: it explains the verdicts
 and the history.  Its graphs come from `plots`, and its tables match
-`recheck`; `tests/test_validation_meta.py` fails if a graph is out of
+`recheck`; `tests/validation_suite/test_validation_meta.py` fails if a graph is out of
 date and names the command that refreshes it.
 
 ## Sending results back

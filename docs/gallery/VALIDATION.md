@@ -215,7 +215,7 @@ Does a mesh arrive intact and usable in another code?  One consumer per export f
 
 | Check | Format | Consumer | Checks | Status |
 |---|---|---|---|---|
-| [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) | `.msh` 4.1 (Hex8, Hex27) | FEniCSx (dolfinx) v0.11.0 | import: dolfinx's cell count equals cell_count() at every level (recheck); cell types and group names on the written file (tests/test_export_formats.py); exact: the manufactured solution: relative L2 and H1 errors reported per level; no absolute tolerance, the order gate is on these errors; order: L2 order of Q2 on the Hex27 mesh, Dirichlet and Neumann, every pair of levels: >= 2.7 on straight, bend and tee | ● passes |
+| [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) | `.msh` 4.1 (Hex8, Hex27) | FEniCSx (dolfinx) v0.11.0 | import: dolfinx's cell count equals cell_count() at every level (recheck); cell types and group names on the written file (tests/io_formats/test_export_formats.py); exact: the manufactured solution: relative L2 and H1 errors reported per level; no absolute tolerance, the order gate is on these errors; order: L2 order of Q2 on the Hex27 mesh, Dirichlet and Neumann, every pair of levels: >= 2.7 on straight, bend and tee | ● passes |
 
 ### FEniCSx: second-order export checked end to end
 

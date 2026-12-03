@@ -75,12 +75,12 @@ checkMesh -case case -region fluid      # and each other material
 
 The retyping step is plain Python; it edits only the typing lines of
 `constant[/<region>]/polyMesh/boundary`.  *Verified* on v1912, 2026-10-26,
-in `tests/test_openfoam_boundary.py` (tee, with and without per-fitting
+in `tests/io_formats/test_openfoam_boundary.py` (tee, with and without per-fitting
 walls; three-material pipe after the split).
 
 All *verified* on v1912, 2026-10-25, on `examples/insulated_pipe`
 (fluid / steel / insulation) and `examples/tee`, and in the test
-`tests/test_openfoam_output.py::test_openfoam_cht_split`.
+`tests/io_formats/test_openfoam_output.py::test_openfoam_cht_split`.
 `splitMeshRegions` needs a `system/fvSchemes` with real scheme entries
 (it reads `divSchemes`); an empty dictionary aborts it.
 
@@ -520,7 +520,7 @@ All v1912, gmsh 4.12.1, 2026-10-25.
   client's parent (e.g. a driver stopped by `timeout`) leaves the
   container running, and its output goes nowhere.  `foam()` names each
   container (`hexmesh-<pid>-<n>`), and stops it when the caller is
-  interrupted, including SIGTERM.  `tests/test_openfoam_runner.py`
+  interrupted, including SIGTERM.  `tests/io_formats/test_openfoam_runner.py`
   checks this.  *Verified* 2026-10-31.
 - **Open MPI counts physical cores, not threads.**  `mpirun -np 6` in
   the v2406 image on this machine (4 cores, 8 threads) stops with "not
@@ -694,7 +694,7 @@ All v1912, gmsh 4.12.1, 2026-10-25.
     mounted.
   - Evidence: the volunteer run of `helical_pipe re3000_n24` at
     `--np 16` failed at the first `mpirun`.  After the change it runs,
-    and `tests/test_openfoam_runner.py -m openfoam` passes on Windows
+    and `tests/io_formats/test_openfoam_runner.py -m openfoam` passes on Windows
     (including the `mpirun -np 2` solver test).
 
 - **Parallel runs leave Linux symlinks that Windows can't open**

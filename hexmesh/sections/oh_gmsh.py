@@ -14,7 +14,7 @@
 The O-H layout's GMSH faces (task 0082): the realisation of
 ``sections.oh``.  Corner positions, the rectangle's inset, the inner arcs
 and the corner directions all come from there (and ``core.shape``), so
-the face and the block layouts can't disagree; ``tests/test_sections.py``
+the face and the block layouts can't disagree; ``tests/core/test_sections.py``
 checks it.
 
 - :func:`build_oh_circle`: the 5-patch circle (``n_outer = 4``);

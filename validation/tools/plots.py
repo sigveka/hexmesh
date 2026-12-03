@@ -27,7 +27,7 @@ errors per series.
 
 The PNGs carry no software or time chunk; a ``source-sha256`` text chunk
 holds the hash of the ``results.json`` they were drawn from, which
-``tests/test_validation_meta.py`` compares.  Each case's ``RESULTS.md``
+``tests/validation_suite/test_validation_meta.py`` compares.  Each case's ``RESULTS.md``
 embeds its graphs between ``<!-- graphs:start -->`` and
 ``<!-- graphs:end -->``, rewritten here.
 """

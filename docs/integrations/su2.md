@@ -30,7 +30,7 @@ dependency; it runs in Docker, locally only (decision 0055).
   (12, hexahedron), `NPOIN`, then `NMARK` and per boundary group a
   `MARKER_TAG= <group name>` with its faces (VTK 9, quad).  **The
   volume groups' names are not in the file**: SU2 has no cell zones, so
-  a layered mesh's zones merge into one volume (`tests/test_export_formats.py`).
+  a layered mesh's zones merge into one volume (`tests/io_formats/test_export_formats.py`).
 - **SU2 reads it as written:** its log lists every hexahedron (`5184
   hexahedra.`), the three markers by name with their face counts, and
   `All volume elements are correctly oriented.`

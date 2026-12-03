@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**The test suite in folders, and the conformance kit meshes each case
+twice, not five times.**  `tests/` is grouped by subject (`core/`,
+`fittings/`, `assembly/`, `io_formats/`, `interchange/`, `agent/`,
+`validation_suite/`, `project/`; CONTRIBUTING.md says what goes where),
+so `python3 -m pytest tests/fittings` runs one subject.  The kit's
+realisation, wall-group, wall-surface and order checks shared their
+meshes: they now run as one forward pass with per-fitting wall groups
+and one reversed pass with the default groups, every assertion kept
+(4 689 tests, from 5 214).
+
 **The public API typed precisely** (task 0214, decision 0064).  hexmesh
 ships type information, and every parameter and return of the public API
 now has a precise annotation, so `mypy`, Pyright and editors check a

@@ -66,7 +66,7 @@ python3 -m validation run layered_conduction --level fixed-1  # one level's stag
 python3 validation/layered_conduction/run.py                  # both variants, 3 levels (~45 min)
 python3 validation/layered_conduction/run.py --levels 1       # coarsest level (~1 min per variant)
 python3 validation/layered_conduction/run.py --json out.json  # results as JSON
-python3 -m pytest -m openfoam tests/test_validation.py -k layered   # coarsest level
+python3 -m pytest -m openfoam tests/validation_suite/test_validation.py -k layered   # coarsest level
 ```
 
 Needs OpenFOAM v1912 (`/usr/share/openfoam/etc/bashrc`).  Cases go to

@@ -56,7 +56,7 @@ python3 -m validation run stenosis_pulsatile --level coarse --runner docker:open
 python3 validation/stenosis_pulsatile/run.py --levels coarse --periods-max 1   # ~5 min
 python3 validation/stenosis_pulsatile/run.py --levels coarse k2 k3 --dt-halved k2 \
     --np 4 --json out.json                                                     # ~1 day
-python3 -m pytest -m openfoam tests/test_validation.py -k pulsatile            # one period
+python3 -m pytest -m openfoam tests/validation_suite/test_validation.py -k pulsatile            # one period
 ```
 
 Needs Docker and the `opencfd/openfoam-default:2406` image

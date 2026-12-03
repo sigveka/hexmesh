@@ -224,7 +224,7 @@ def recheck(data: dict) -> list[dict]:
     """From ``results.json``: the import, dolfinx's cell count equal to
     ``cell_count()`` at every level (decision 0057's import check; cell
     types and group names are checked on the written file by
-    ``tests/test_export_formats.py``); per case, the gate, Hex27/Q2's L2
+    ``tests/io_formats/test_export_formats.py``); per case, the gate, Hex27/Q2's L2
     order ≥ :data:`ORDER_MIN` between every pair of levels, Dirichlet and
     Neumann; the Hex8 rows reported in the note (Q2 on Hex8 with the exact
     wall's flux is the geometry-limited row)."""

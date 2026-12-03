@@ -43,7 +43,7 @@
     "version": "v8.6.0"
   },
   "checks": {
-    "import": "SU2's hexahedra equal cell_count(), every boundary group a marker by name, every volume element correctly oriented, at each level (recheck); markers, cell types and counts on the written file (tests/test_export_formats.py)",
+    "import": "SU2's hexahedra equal cell_count(), every boundary group a marker by name, every volume element correctly oriented, at each level (recheck); markers, cell types and counts on the written file (tests/io_formats/test_export_formats.py)",
     "exact": "laminar Poiseuille at Re 100: Δp between 15 D and 25 D, and u on the axis at 20 D, each within 2 % of Poiseuille at U_b at the finest level",
     "order": "the errors' order over k = 1, 2, 3 reported (Richardson)"
   }

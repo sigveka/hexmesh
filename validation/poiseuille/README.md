@@ -51,7 +51,7 @@ python3 -m validation run poiseuille --level coarse        # one level, its six 
 python3 validation/poiseuille/run.py                       # all levels + n_arc sweep (~22 min)
 python3 validation/poiseuille/run.py --levels coarse --no-trend   # one level (~5 s)
 python3 validation/poiseuille/run.py --json out.json       # results as JSON
-python3 -m pytest -m openfoam tests/test_validation.py     # acceptance checks
+python3 -m pytest -m openfoam tests/validation_suite/test_validation.py     # acceptance checks
 ```
 
 Needs OpenFOAM v1912 (`/usr/share/openfoam/etc/bashrc`).  Cases go to
@@ -154,7 +154,7 @@ are unchanged.  `python3 -m validation run poiseuille --level coarse
 Exact values: Δp = 32 ν Ū L / D² = 8.0e-5 m²/s² over L = 10 D, and
 u_max = 2 Ū = 1.0e-2 m/s.
 
-**Acceptance** (`tests/test_validation.py`), against the realised-flow
+**Acceptance** (`tests/validation_suite/test_validation.py`), against the realised-flow
 reference:
 - extrapolated Δp and u_max within 0.1 %;
 - fine-level |error| below 1 % for both, decreasing at every level;

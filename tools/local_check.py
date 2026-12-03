@@ -71,7 +71,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCKER_RUNNER = "docker:opencfd/openfoam-default:2406"
-TESTS = ("tests/test_openfoam_runner.py", "tests/test_msh_recipe.py")
+TESTS = ("tests/io_formats/test_openfoam_runner.py", "tests/io_formats/test_msh_recipe.py")
 TRY = ("poiseuille", "try_np2")
 #: the level step b also runs as stages, against its stored values (task 0198)
 STAGED = "coarse"

@@ -21,7 +21,7 @@ Found by task 0092's first CI run (GitHub Actions run 41537461766,
 locale's code page, cp1252 on the runners (Python 3.10 and 3.15).  A
 UTF-8 source with `–` or `≈` then fails: `UnicodeDecodeError: 'charmap'
 codec can't decode byte 0x81`.  The architecture test's encoding rule
-(`tests/test_architecture.py`, `ENCODING_TREES`) covers `hexmesh/`,
+(`tests/project/test_architecture.py`, `ENCODING_TREES`) covers `hexmesh/`,
 `tests/` and `docs/`.
 
 ### Windows: `str(path)` uses `\` — *verified*
@@ -30,7 +30,7 @@ messages that tests match (`0\U: unknown placeholder(s)`) and would have
 changed a content digest across systems (`study.stages._tree_digest`).
 Use `.as_posix()` wherever a path becomes text that is compared, hashed
 or stored.
-**Rule:** `tests/test_architecture.py::test_no_bare_path_in_compared_text`
+**Rule:** `tests/project/test_architecture.py::test_no_bare_path_in_compared_text`
 (task 0157): an `assert` comparing text with an f-string that holds a
 bare `tmp_path` or `*path`/`*dir` name.
 
@@ -72,14 +72,14 @@ stopped with `FOAM FATAL IO ERROR … file: …/functions/lda/probeLocations
 has NumPy 1.26.4, so no local run, local check or volunteer check here
 saw it.  `hexmesh.study.openfoam.num(x)` is now the one way to put a
 number into OpenFOAM text (`repr(float(x))`); `_format` uses it too, as
-NumPy's `float64` is a `float`.  `tests/test_bend_history.py` checks the
+NumPy's `float64` is a `float`.  `tests/validation_suite/test_bend_history.py` checks the
 writers with a float that prints as NumPy 2 does, so it bites on NumPy 1
 as well.  The local check prints NumPy's version.
 
 ### Windows: `subprocess.run(["bash", …])` starts WSL's launcher, not Git's bash — *verified*
 `subprocess.run(["bash", "-n", r"C:\…\job.sh"])` exited 1 on both
 `windows-latest` jobs (run 43185960002, 2026-11-12, commit c1c7c9f;
-`tests/test_volunteer.py`).  Task 0157's CI step (run 43428690797,
+`tests/validation_suite/test_volunteer.py`).  Task 0157's CI step (run 43428690797,
 2026-11-13, `windows-latest`, Python 3.x) showed why:
 - **On the PATH, Git's bash is first:** `where.exe bash` lists
   `C:\Program Files\Git\bin\bash.exe`, then
@@ -95,7 +95,7 @@ unless its full path is given (`shutil.which("bash")`).  The earlier
 inference (WSL's launcher ahead on the PATH) had the launcher right and
 the reason wrong.
 A test that runs `bash` (or any POSIX tool) is POSIX-only.
-**Rule:** `tests/test_architecture.py::test_posix_tools_are_marked`
+**Rule:** `tests/project/test_architecture.py::test_posix_tools_are_marked`
 (task 0157): a test running `bash`, `sh`, `timeout` or an OpenFOAM
 utility carries `@pytest.mark.posix_only` (or `openfoam`), which
 `tests/conftest.py` skips on Windows.  It replaced c7a64b9's inline
@@ -121,7 +121,7 @@ heights then differed on macOS by up to about 2.5e-3 m (CI run
 3.7e-3 m.  `read_bathymetry` now interpolates a grid bilinearly
 (`RegularGridInterpolator`, task 0171); scattered points keep Qhull.
 **Rule:** `test_example_builds_the_same_description_on_every_platform`
-(`tests/test_intent.py`) builds every example on every CI job and
+(`tests/assembly/test_intent.py`) builds every example on every CI job and
 compares it with `tests/data/examples_built.json`.
 
 ### Syntax newer than the floor: ruff catches it, `ast` doesn't always — *verified*

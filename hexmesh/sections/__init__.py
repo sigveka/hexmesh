@@ -66,7 +66,7 @@ class SectionLayout(Protocol):
     - ``levels(spec)``: corner levels, each corner's in-plane position and
       each edge's divisions and grading.  The block layouts place a face
       from it (``assembly.blocks.face_vertices``), and it is the
-      declaration the GMSH face is checked against (``tests/test_sections``).
+      declaration the GMSH face is checked against (``tests/core/test_sections``).
     - ``patches(spec)``: (material, corners) of each patch: the block
       layouts' port faces and cell zones.
     - ``corner0_angle(spec)``: the angle of corner 0, for corner matching

@@ -20,7 +20,7 @@ built by `hexmesh.interchange.build` (`NetworkSpec.to_assembly()` →
   outside it**.  Keep it local (gitignored), and summarise facts here
   rather than copying text.
 - Reader tested against hand-written fixtures in
-  `tests/test_io_readers.py`, written from the guide's syntax.  These
+  `tests/io_formats/test_io_readers.py`, written from the guide's syntax.  These
   include the guide's BEND example rebuilt with our own coordinates, and
   equivalents of pcf2iso's demos.
   - pcf2iso's three example files (commit `ab0764b`) were run locally
@@ -153,7 +153,7 @@ guide's BEND example with a full header (`PIPE` → `BEND` → `PIPE`,
 
 | # | Behaviour | Spec | Effect |
 |---|---|---|---|
-| 1 | **Elbow/bend `CENTRE-POINT` read as the arc centre** (`_elbow_params`, and the tangency check in `_build_assembly`) | Tangent-leg intersection (corner) | **Spec-conformant bends are rejected**: "elbow is not tangent to the incoming pipe".  For non-90° bends, radius and angle would also be wrong (the leg is R·tan(θ/2), and the corner angle is 180° − θ).  The test fixture (`tests/test_io_readers.py:31–34`) uses the arc-centre convention, so tests pass **Fixed 2026-10-26 (task 0021).** |
+| 1 | **Elbow/bend `CENTRE-POINT` read as the arc centre** (`_elbow_params`, and the tangency check in `_build_assembly`) | Tangent-leg intersection (corner) | **Spec-conformant bends are rejected**: "elbow is not tangent to the incoming pipe".  For non-90° bends, radius and angle would also be wrong (the leg is R·tan(θ/2), and the corner angle is 180° − θ).  The test fixture (`tests/io_formats/test_io_readers.py:31–34`) uses the arc-centre convention, so tests pass **Fixed 2026-10-26 (task 0021).** |
 | 2 | Bore scaled by the **coordinate** unit factor | `UNITS-BORE` independent; nominal size | 4" read as 0.004 m **Fixed 2026-10-26 (task 0021).** |
 | 3 | Header ignored; `unit_scale=1e-3` assumed | `UNITS-CO-ORDS` decides | `INCH` or `MM-HUNDREDTHS` files are silently mis-scaled **Fixed 2026-10-26 (task 0021).** |
 | 4 | Every column-1 line is treated as a component | Header, `PIPELINE-REFERENCE`, `END-CONNECTION-*`, `MATERIALS` and `MATERIAL-IDENTIFIER` are column-1 non-components | 9 spurious "unsupported component" warnings on a minimal valid file **Fixed 2026-10-26 (task 0021).** |

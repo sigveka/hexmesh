@@ -24,7 +24,7 @@ the fitting's own block layout (pure, no GMSH); the measurement is
 definition ``checkMesh`` and the meshed check use.  Cases:
 
 * ``kit``: every junction of the conformance kit
-  (``tests/test_fitting_conformance.py``): tees, laterals, duct taps on
+  (``tests/assembly/test_fitting_conformance.py``): tees, laterals, duct taps on
   O-H and H mains, wyes;
 * ``sweep``: task 0060's tee sweep, angle × r/R × 0 / 2 shells × n_arc 4 /
   8, with 35° in place of 30° (which doesn't mesh).  A case the Tee

@@ -66,7 +66,7 @@ GitHub does with a direct push under this rule is recorded in
 
 ## 2. The version
 
-One version, in five places.  `tests/test_readme.py`
+One version, in five places.  `tests/project/test_readme.py`
 (`test_the_version_agrees_everywhere`) fails until they agree:
 - `pyproject.toml`: `version` (`hexmesh.__version__` reads it);
 - `CITATION.cff`: `version` and `date-released`;
@@ -99,7 +99,7 @@ The cheap cases are those of the quick checks:
 ```sh
 pgrep -af pytest          # another session's run: wait for it
 free -h                   # the checks need a few GB
-python3 -m pytest -m openfoam tests/test_validation.py
+python3 -m pytest -m openfoam tests/validation_suite/test_validation.py
 ```
 
 They need OpenFOAM: native, or `HEXMESH_OPENFOAM`

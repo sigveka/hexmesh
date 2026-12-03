@@ -23,7 +23,7 @@ bathymetry = [          # interchange/importers/bathymetry.py, imported when use
     "fiona>=1.9",       # shapefile / GeoPackage routes
     "shapely>=2.0",
 ]
-gallery = [             # docs/gallery/build.py; tests/test_validation_meta.py
+gallery = [             # docs/gallery/build.py; tests/validation_suite/test_validation_meta.py
     "vtk>=9.2",
     "Pillow>=10",
     "jsonschema>=4.10",
@@ -69,7 +69,7 @@ markers = [
     "openfoam: needs an OpenFOAM installation (gmshToFoam, splitMeshRegions, ...); opt-in with -m openfoam",
     "posix_only: runs a POSIX tool (bash, sh, timeout, OpenFOAM); skipped on Windows, whose bash is WSL's (docs/integrations/platforms.md)",
     "subprocess: starts a fresh Python to check what importing hexmesh loads (about 2 s each); the pre-commit hook leaves these out, CI runs them",
-    "slow: long runs: the package built and installed into a venv (tests/test_install.py), the README's example meshed (tests/test_readme.py); opt-in with -m slow",
+    "slow: long runs: the package built and installed into a venv (tests/project/test_install.py), the README's example meshed (tests/project/test_readme.py); opt-in with -m slow",
 ]
 
 # Lint (decision 0062, task 0209): pyflakes (F) and bugbear (B) on hexmesh,
@@ -123,4 +123,4 @@ ignore = [
 "hexmesh/interchange/insulation.py" = ["B023"]
 "hexmesh/sections/oh_gmsh.py" = ["B023"]
 "hexmesh/study/openfoam.py" = ["B023"]
-"tests/test_architecture.py" = ["B023"]
+"tests/project/test_architecture.py" = ["B023"]

@@ -117,8 +117,20 @@ python3 tools/local_check.py       # what CI doesn't run: OpenFOAM, in about 5 m
 python3 -m pytest -q -m slow       # the package installed into a venv; the README example meshed
 ```
 
+The tests live in `tests/` by subject: `core/` (shapes, sections,
+specs), `fittings/` (one file per fitting), `assembly/` (the
+conformance kit, refinement, groups, quality), `io_formats/` (readers,
+writers, OpenFOAM output), `interchange/` (PCF and the interchange
+model), `agent/` (the agent interface and CLI), `validation_suite/`
+(the `validation/` tooling and drivers) and `project/` (architecture,
+API, install, release tools, examples).  `python3 -m pytest -q
+tests/fittings` runs one subject.  A new fitting goes into
+`tests/assembly/test_fitting_conformance.py`'s `CASES`, which carries it
+through every contract check; give it its own file in `fittings/` only
+for what is particular to it.
+
 Before a pull request:
-- **The suite passes**, including `tests/test_architecture.py`, which
+- **The suite passes**, including `tests/project/test_architecture.py`, which
   checks the package layers and that every error a user can meet is a
   coded `HexmeshError`.  A new error needs a registered code in
   `hexmesh/errors.py`, and a hint when there is a fix.
@@ -150,13 +162,13 @@ Before a pull request:
   `Any`.  Use `hexmesh.types` (`Vec3Like` for a point you accept,
   `Vec3` for one you return, `JSONObject` for JSON data).  Accept what
   the runtime accepts, so no call that runs becomes a type error.
-  `tests/test_public_types.py` checks this, and lists each exception
+  `tests/project/test_public_types.py` checks this, and lists each exception
   with its reason.
 - **API.md's signature headings come from the code:** after changing a
   public signature, run `python3 tools/api_headings.py`.
-  `tests/test_api_headings.py` fails while a heading differs.
+  `tests/project/test_api_headings.py` fails while a heading differs.
 
-**An optional pre-commit hook** runs `tests/test_architecture.py`
+**An optional pre-commit hook** runs `tests/project/test_architecture.py`
 (about 10 s here; the three tests that start a fresh Python, marked
 `subprocess`, are left to CI) before each commit, so a broken layer rule or platform rule
 (a POSIX tool without `posix_only`, a bare path in compared text) shows

@@ -14,7 +14,7 @@ mesh.  Steps 1–3 must never call gmsh (DESIGN P3/P4).
 | 4.15.2 | bundled | PyPI wheel, scratch venv | Tried only for the legacy Y-junction (see quirks) |
 
 To support a new version, the conformance kit
-(`tests/test_fitting_conformance.py`) and the assembly tests must pass
+(`tests/assembly/test_fitting_conformance.py`) and the assembly tests must pass
 unchanged.  Record the result here.
 
 The gmsh version is **not pinned** in packaging.  Consider pinning it,
@@ -66,7 +66,7 @@ gmsh 4.12.1, 2026-11-02, design session (scripts in its scratchpad).
   then `$EndMeshFormat\n`.  The same in MSH 2.2 binary.  So "insert after
   `$EndMeshFormat\n`" places the block after the marker in both ASCII and
   binary files.  gmsh reads the result with identical nodes, hexes and
-  physical groups (`tests/test_msh_recipe.py`).
+  physical groups (`tests/io_formats/test_msh_recipe.py`).
 
 ### OCC `getBoundary` returns curve end points in tag order — *verified*
 For a curve, `gmsh.model.getBoundary([(1, c)], oriented=False)` lists its
@@ -193,7 +193,7 @@ same for L = 1, 0.3, 0.1).  Uniform curves (q = 1) are exact to 1e-16.
 Presumably the nodes come from numerically integrating the spacing law.
 Consequence: a mesh and its `refined(k)` agree at the coarse nodes only to
 ~1e-9 L on graded curves, and transfinite interiors inherit it (task 0026;
-`tests/test_refined.py` gates at 1e-8 R).  Measured 2026-10-26.
+`tests/assembly/test_refined.py` gates at 1e-8 R).  Measured 2026-10-26.
 
 ### Transfinite volumes need exactly 5 or 6 bounding surfaces — *verified*
 
@@ -451,7 +451,7 @@ invalid surface.  The volume then has a hole and meshing fails.
 `occ.addBSplineFilling(loop, type="Stretch")` works on the same loop;
 `type="Coons"` fails.  It shows up between the tilted stations of a miter
 segment.  Prism slabs use Stretch filling (`sweep._ruled`), with a
-regression test in `tests/test_miter.py`.  Found in task 0012.
+regression test in `tests/fittings/test_miter.py`.  Found in task 0012.
 
 ### A plane face can replace an edge with one that has no end points (gmsh 4.12.1, task 0061, 2026-11-09) — *verified*
 4.12.1 / OCC 7.6.3.  In an offset tee (r/R 0.3, h/R 0.6, nang 8),
@@ -476,7 +476,7 @@ lines, quads, hexes) with physical tag 0, and `gmshToFoam` puts the whole
 boundary in one `patch0`.  Guard the call with `if dimTags:`.  gmsh
 4.12.1, 2026-10-25.  Hit by `Assembly.write_openfoam` on single-material
 meshes, which have no interface groups to drop; found and fixed in task
-0009, with a regression test in `tests/test_openfoam_output.py`.
+0009, with a regression test in `tests/io_formats/test_openfoam_output.py`.
 
 ### `occ.synchronize` costs time proportional to the model — *verified*
 4.12.1 / OCC 7.6.3.  Each call rebuilds the GMSH model from the whole OCC
@@ -513,7 +513,7 @@ one arc centre per corner height) and removes them in one call.
   `addCircleArc(a, c, b)`, `addSpline([a, …, b])` and
   `addBSpline([a, …, b])` the start (lower parameter bound) is `a`, and
   `getType` gives `Line`, `Circle`, `BSpline`, `BSpline`.  Checked on
-  every curve of every kit case (`tests/test_build_sync.py`).
+  every curve of every kit case (`tests/assembly/test_build_sync.py`).
 
 ### Default MSH output version is 4.1
 gmsh 4.x writes MSH 4.1 unless `Mesh.MshFileVersion` is set.  For
@@ -574,7 +574,7 @@ Probe: examples meshed with `Assembly.mesh(3)`, then
 
 ### Second-order hexes in hexmesh: what the implementation found (gmsh 4.12.1, task 0076, 2026-11-05) — *verified*
 
-Follows the design probe above.  Evidence: `tests/test_second_order.py`
+Follows the design probe above.  Evidence: `tests/assembly/test_second_order.py`
 and the task file's measurements.
 - **`setOrder(2)` leaves interior edges straight, even on transfinite
   volumes.**  It puts boundary high-order nodes on the OCC surfaces.  In
@@ -701,7 +701,7 @@ length in model units (signature from `inspect.signature`; `tol2d=1e-5`
 is parametric).  hexmesh passes `tol3d` scaled to the face only for the
 wall plates (`blocks.py`, `_WALL_TOL * scale`); the interior plates
 (`blocks.py` `addSurfaceFilling(loop)`, `corners.py`) take the default.
-Evidence, the README tee (`tests/test_units.py::_readme`, main radius
+Evidence, the README tee (`tests/core/test_units.py::_readme`, main radius
 0.1 m) with every length × s, nodes compared with the full-size mesh
 × s:
 - default `tol3d`: drift 7.4e-5 of the size at s = 0.5, 2.5e-4 at 0.05;
@@ -859,7 +859,7 @@ so gmsh's writers decide.  Only `.msh` gets the provenance block.
   0181 expected 2467).  A group's header ends with its entity count;
   the name follows; then entities two a line, `8 <element label> 0 0`
   (8 = an element).  Every element carries colour 7.  Parsed in
-  `tests/test_unv.py`; `gmsh.merge` reads it back with the same nodes
+  `tests/io_formats/test_unv.py`; `gmsh.merge` reads it back with the same nodes
   and elements; code_saturne 9.2.0 reads the groups by name
   ([code_saturne.md](code_saturne.md)).
 - **CGNS:** the system gmsh 4.12.1 (Ubuntu's build): "This version of
@@ -870,7 +870,7 @@ so gmsh's writers decide.  Only `.msh` gets the provenance block.
   physical group's name.  The names survive, one family per entity
   rather than per group; `gmsh.merge` reads them back as the groups
   with the same counts (the equal tee: 8000 hexes, 192 + 192 + 192 +
-  1312 quads).  `tests/test_export_formats.py` checks it where gmsh
+  1312 quads).  `tests/io_formats/test_export_formats.py` checks it where gmsh
   has CGNS and skips elsewhere.  Not tried in a CGNS consumer.
 
 ## Open questions

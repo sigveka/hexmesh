@@ -30,7 +30,7 @@ hand-written.
 ``--check`` also lists, without failing, each parameter that its
 section's prose never mentions.
 
-``tests/test_api_headings.py`` runs ``--check``.
+``tests/project/test_api_headings.py`` runs ``--check``.
 """
 
 from __future__ import annotations

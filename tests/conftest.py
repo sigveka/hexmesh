@@ -27,6 +27,16 @@ import sys
 import pytest
 import gmsh
 
+# The tests live in folders by subject (core/, fittings/, assembly/, ...).  A
+# few import another test module by name (``import test_fitting_conformance
+# as kit``, the conformance kit's cases), so every folder is on the path,
+# whichever is collected first.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _d in sorted(os.listdir(_HERE)):
+    _p = os.path.join(_HERE, _d)
+    if os.path.isdir(_p) and _d not in ("data", "__pycache__") and _p not in sys.path:
+        sys.path.insert(0, _p)
+
 from hexmesh.core.spec import PipeSpec
 from hexmesh.core.shape import CircleShape, RectShape
 

@@ -48,7 +48,7 @@ python3 -m validation run heated_rod --level uniform-1      # one level's stages
 python3 validation/heated_rod/run.py                         # both series, 5 levels
 python3 validation/heated_rod/run.py --levels 1 --series uniform   # one level (~2 s)
 python3 validation/heated_rod/run.py --json out.json         # results as JSON
-python3 -m pytest -m openfoam tests/test_validation.py -k heated   # coarsest level
+python3 -m pytest -m openfoam tests/validation_suite/test_validation.py -k heated   # coarsest level
 ```
 
 Needs OpenFOAM v1912 (`/usr/share/openfoam/etc/bashrc`).  Cases go to

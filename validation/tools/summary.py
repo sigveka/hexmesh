@@ -17,7 +17,7 @@ into package data, ``hexmesh/agent/validation.json``::
 
     python3 -m validation.tools.summary            # from the repository root
 
-``tests/test_agent_manifest.py`` regenerates it and fails, naming this
+``tests/agent/test_agent_manifest.py`` regenerates it and fails, naming this
 command, when the committed file differs.  The installed package has no
 ``validation/`` directory, so the manifest reads the committed copy.
 """

@@ -96,7 +96,7 @@ python3 validation/rect_duct/run.py --ratios 1 --levels 1   # one case per mesh 
 python3 validation/rect_duct/run.py --meshes cartesian      # the control only
 python3 validation/rect_duct/run.py --meshes h --np 2       # the H series, on 2 processes
 python3 validation/rect_duct/run.py --meshes hg --np 2      # graded H, a/b 2 (reported)
-python3 -m pytest -m openfoam tests/test_validation.py -k rect_duct
+python3 -m pytest -m openfoam tests/validation_suite/test_validation.py -k rect_duct
 ```
 
 OpenFOAM v2406 in Docker by default (`--openfoam native` for a local

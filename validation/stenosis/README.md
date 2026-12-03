@@ -52,7 +52,7 @@ To measure a kept level again, rerun its extract and evaluate stages.
 python3 -m validation run stenosis --level k2 --runner docker:opencfd/openfoam-default:2406
 python3 validation/stenosis/run.py --levels k2 --np 4      # one level
 python3 validation/stenosis/run.py --np 4 --json out.json   # k = 2, 3, 4 (about 7 h)
-python3 -m pytest -m openfoam tests/test_validation.py -k stenosis
+python3 -m pytest -m openfoam tests/validation_suite/test_validation.py -k stenosis
 ```
 
 Runs OpenFOAM v2406 in Docker (`opencfd/openfoam-default:2406`) by

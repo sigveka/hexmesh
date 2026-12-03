@@ -188,7 +188,7 @@ sheet's content, the docs page and the terminal.
   | turbulent_bend | fixed_k1, steady SST | z = 0, the bend's plane | minutes (its stored run: 111 s) | 184 kB |
   | square_bend | matched_k2 | y = 0, the symmetry plane | ≤ 20 min | 273 kB |
   | helical_pipe | re1800_n8 (reported, not gated) | y = 0 through the coil axis; one tube section drawn | ≤ 20 min | 71 kB |
-  | junction_loss (the tee) | k2 time-accurate (div_a q 0.6), running | y = 0, the branch axes | — | waits for that run, re-cut with fields from its kept last time |
+  | junction_loss (the tee) | k2 time-accurate (div_a q 0.6): stopped 2026-12-04 at 1.22 flow-throughs (84.5 h), to be resumed on better hardware | y = 0, the branch axes | — | waits for that run; re-cut with fields (`slices.cut`) from its kept last time |
   The bend's picture is a steady RANS run, not a gated time-accurate
   level; its caption says so.
 - **A bug found on the way** (task 0200's `compare`, fixed in 6722742):

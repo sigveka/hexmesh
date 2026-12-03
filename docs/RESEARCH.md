@@ -2040,7 +2040,7 @@ So decision 0005 B holds, on one condition: the core cut-line nodes are
 placed at the full patch's (discrete) TFI isoline.  That isoline is
 known before GMSH from the boundary nodes, for any O-H shape.
 
-**Built (task 0088, 2026-11-11; `tests/test_n_outer_partition.py`).**
+**Built (task 0088, 2026-11-11; `tests/core/test_n_outer_partition.py`).**
 - **gmsh's transfinite fill isn't a Coons patch.**  It parametrises a
   patch by the averaged segment lengths of opposite sides, so a
   sub-patch isn't the restriction of the full patch: exact cut lines
@@ -2764,7 +2764,7 @@ growing.  Decision 0037 (accepted 2026-11-02) sets the boundaries.
 
 ### 12.4 After task 0081 (2026-11-02)
 
-`tests/test_architecture.py` now enforces DESIGN §3.1 (task 0081,
+`tests/project/test_architecture.py` now enforces DESIGN §3.1 (task 0081,
 `942184c`).
 - **Shape sites: 69** by the test's AST definition (§12.2's grep said 89).
   - By file: tee 17, spec 14, interface 9, wye 8, corners 6,
@@ -2793,7 +2793,7 @@ growing.  Decision 0037 (accepted 2026-11-02) sets the boundaries.
 - **Shape sites: 69 → 59** (the architecture-test cap).
 - **Size:** the face code went from 1045 to 807 lines.  The modules
   involved went from 3259 to 2942 lines in total.
-- **An agreement test** (`tests/test_sections.py`, 27 tests, 13 specs)
+- **An agreement test** (`tests/core/test_sections.py`, 27 tests, 13 specs)
   checks every declared corner, edge division and patch against the
   gmsh face.
 - **A latent disagreement it found:** the old block declaration did not

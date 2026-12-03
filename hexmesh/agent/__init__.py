@@ -14,7 +14,7 @@
 (decision 0040's tool layer; task 0095 starts it).
 
 Built on the public API only.  Nothing in the library imports this
-package (``tests/test_architecture.py``).
+package (``tests/project/test_architecture.py``).
 
 - :func:`schema`: a JSON Schema (draft 2020-12) of the saved
   ``hexmesh.assembly`` description, generated from the fitting, spec,
@@ -32,7 +32,7 @@ package (``tests/test_architecture.py``).
 The functions live in private modules (``_schema``, ``_describe``,
 ``_preview``, ``_advise``), so that ``hexmesh.agent.schema`` and the rest
 stay the functions: a public submodule of the same name would replace one
-once imported (task 0150; ``tests/test_architecture.py``).
+once imported (task 0150; ``tests/project/test_architecture.py``).
 """
 
 from ._describe import describe

@@ -38,5 +38,5 @@ k = 1).  The exact values are Poiseuille's at the flow SU2 actually
 carries.
 
 **SU2 has no cell zones:** a layered mesh's materials arrive as one
-volume; the format test (`tests/test_export_formats.py`) checks that the
+volume; the format test (`tests/io_formats/test_export_formats.py`) checks that the
 volume group's name is not in the file.
