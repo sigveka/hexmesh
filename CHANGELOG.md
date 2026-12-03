@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Development: CI runs once per commit** (task 0161, decision 0052).
+`main` is protected: it takes only a commit whose seven test jobs have
+passed, admins included.  So `tests.yml` no longer runs on pushes to
+`main`, only on `next` and on pull requests, which saves a second run of
+about 40 runner-minutes at each promotion.
+
 **Docs: validation needs a clone, said first** (task 0170, decision
 0054).  Every page with a `validation` command says, before its first
 one, that it runs from a clone of the repository: a `pip install` of

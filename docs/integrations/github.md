@@ -8,9 +8,10 @@ commits CI has passed (decision 0052).
 machine.  The repository is public, on a personal account
 (`sigveka/hexmesh`).
 
-**Features used:** Actions workflows on push (`main`, `next`) and pull
-requests; required status checks, by classic branch protection or a
-ruleset; `gh run list --commit`, `gh run view --json jobs`
+**Features used:** Actions workflows on push (`next`; `main` too until
+task 0161) and pull requests; required status checks, by classic branch
+protection (on `main` since 2026-12-04: the seven test jobs, admins
+included, as `docs/RELEASING.md` gives it); `gh run list --commit`, `gh run view --json jobs`
 (`tools/promote.py`).
 
 ## Known quirks

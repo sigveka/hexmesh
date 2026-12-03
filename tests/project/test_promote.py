@@ -108,3 +108,13 @@ def test_already_main_pushes_nothing():
 def test_main_exits_1_and_says_refused(capsys):
     assert promote.main(["aaaa"], run=Fake(runs=[])) == 1
     assert capsys.readouterr().err.startswith("refused: no tests.yml run")
+
+
+def test_ci_runs_on_next_and_pull_requests_not_on_main():
+    """One run per commit (task 0161): CI tests a commit on ``next``; ``main``
+    takes it by promotion, behind branch protection, without a second run."""
+    ci = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+    on = ci.split("\non:\n", 1)[1].split("\njobs:", 1)[0]
+    code = "\n".join(line.split("#", 1)[0] for line in on.splitlines())   # comments out
+    assert "branches: [next]" in code and "pull_request:" in code
+    assert "main" not in code

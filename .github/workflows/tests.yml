@@ -5,11 +5,17 @@
 # OpenFOAM (decision 0055).  They run in the local check,
 # `python3 tools/local_check.py` (task 0178), before a push that touches
 # hexmesh/study/, the OpenFOAM writer or validation/.
+#
+# Runs on pushes to `next` and on pull requests, not on pushes to `main`
+# (task 0161).  `main` only moves to a commit this workflow has passed on
+# `next` (`tools/promote.py`, decision 0052), and branch protection on
+# `main` requires these jobs' checks (admins included; docs/RELEASING.md),
+# so a second run on `main` would test the same commit again.
 name: tests
 
 on:
   push:
-    branches: [main, next]        # next: tested before main moves (decision 0052)
+    branches: [next]              # tested before main moves (decision 0052)
   pull_request:
 
 jobs:

@@ -1,6 +1,6 @@
 # 0161 — CI runs once per commit; the preflight test without a wall-clock limit
 
-- **Status:** in progress (step 1 waits for the user to confirm `main` is protected)
+- **Status:** done
 - **Decision:** [0052](../decisions/0052-ci-gates-main.md); the answers
   in task 0156's *Questions for design*.
 - **Depends on:** 0156.
@@ -95,3 +95,16 @@ protected (with admins included).
 - The CLI's `took - base < 1.0`: kept.
 - `test_agent_manifest.py` and `test_agent_describe.py`: 87 passed.
 
+**Step 1** (done 2026-12-04):
+- The user set classic branch protection on `main` with RELEASING.md's
+  `gh api` command: the seven test jobs required (app 15368), admins
+  included (`enforce_admins: true`), no force pushes or deletions.  The
+  API's answer confirmed each field.
+- `.github/workflows/tests.yml`: `push: branches: [next]` and
+  `pull_request:`; the header says why.  `tools/promote.py` already reads
+  the newest `tests` run on the commit, on any branch, so it is
+  unchanged.  `release.yml` (on a release) and `docs.yml` don't depend on
+  it.
+- `tests/project/test_promote.py::test_ci_runs_on_next_and_pull_requests_not_on_main`:
+  the trigger, comments stripped (it catches `[main, next]`).  11 passed.
+- Recorded in `docs/RELEASING.md` and `docs/integrations/github.md`.

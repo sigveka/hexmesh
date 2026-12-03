@@ -28,6 +28,9 @@ promoted commit (step 6).
 
 ### Branch protection on `main` (the maintainer; once)
 
+Set on 2026-12-04, by the `gh api` command below.  Since then `tests.yml`
+doesn't run on pushes to `main` (task 0161): the run on `next` is the one.
+
 Protection makes the rule GitHub's, not only a habit.  An admin sets it:
 Settings → Branches → Add branch ruleset (or classic rule) for `main`:
 - **Require status checks to pass**, with these seven checks (the job
