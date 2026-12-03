@@ -24,8 +24,9 @@ validation cases, in a checkout.  From the repository root::
     python3 -m validation dev <tool> …         # docs, recheck, plots, summary, local-check
 
 (``py -m validation`` on Windows.)  A case has levels; each runs here, as
-a try-out, or is open to volunteers.  ``run`` takes the cheapest level by
-default, resumes when rerun, and ends with the verdict.
+a try-out, or is open to volunteers.  Every case can be run here: ``run``
+takes its quickest level by default, resumes when rerun, and ends with the
+verdict.
 
 Output is Markdown for people (``hexmesh.agent.output``); ``--json`` (or
 ``HEXMESH_OUTPUT=json``) gives the envelope ``{version, command, ok,
@@ -201,7 +202,7 @@ def _state_word(r: dict) -> str:
         return f"contributed by {r['by'] or 'a volunteer'}" + (
             f" ({str(r['date'])[:10]})" if r["date"] else "") + (
             f", on {r['on']}" if r.get("on") else "")
-    return {"here": "run here", "try-out": "try-out", "open": "open to volunteers"}[r["state"]]
+    return {"here": "stored", "try-out": "try-out", "open": "open to volunteers"}[r["state"]]
 
 
 def _levels_word(lv: list[dict]) -> str:
@@ -209,7 +210,7 @@ def _levels_word(lv: list[dict]) -> str:
     for r in lv:
         key = "contributed" if r["state"] == "contributed" else r["state"]
         counts[key] = counts.get(key, 0) + 1
-    words = {"here": "run here", "contributed": "contributed", "try-out": "try-out",
+    words = {"here": "stored", "contributed": "contributed", "try-out": "try-out",
              "open": "open"}
     return ", ".join(f"{n} {words[k]}" for k, n in counts.items()) or "none stored"
 
@@ -389,8 +390,8 @@ def cmd_start(args) -> tuple[bool, dict, out.Doc]:
         [out.code("doctor"), "Python, NumPy, gmsh, the OpenFOAM runner, disk, cores"],
         [out.code("list [--open]"), "every case; `--open`: the levels open to volunteers"],
         [out.code("show <case>"), "a case's sheet: verdict, gates, levels, the commands"],
-        [out.code("run <case>"), "run its cheapest level (`--level`, `--np`, `--contribute`; "
-                                 "`--stage` for a case run as stages)"],
+        [out.code("run <case>"), "run it on your machine: its quickest level (`--level`, "
+                                 "`--np`, `--contribute`; `--stage` for one step)"],
         [out.code("check <file>"), "check a contribution, as the maintainers will"],
         [out.code("dev …"), "the maintainers' tools"]])
     doc.p(f"Help on one: `{PROG} <command> --help`.  On Windows: `py -m validation`.")
@@ -416,6 +417,49 @@ def cmd_doctor(args) -> tuple[bool, dict, out.Doc]:
         doc.p("Not ready: fix the FAIL rows.")
         doc.next([(f"{PROG} doctor", "after the fixes, check again")])
     return ok, {"ok": ok, "checks": checks}, doc
+
+
+# --- what anyone can run ----------------------------------------------------
+# Every case invites a run: ``run <case> --level <level>`` works for a level
+# offered to volunteers, a level of a case on the stage interface, and a level
+# the case's own driver can name back (the tee, until task 0213), which
+# ``run`` launches itself.  ``run <case>`` takes the quickest of them.
+
+def _how(c: dict) -> dict[str, str]:
+    """Each runnable level of case *c*: ``offered``, ``stages`` or ``driver``."""
+    how = {r["name"]: "offered" for r in c["levels"] if r["offered"]}
+    for name in _stage_levels(c["case"]):
+        how.setdefault(name, "stages")
+    if not how:
+        try:
+            drv = vol.driver(c["case"])
+        except FileNotFoundError:
+            drv = None
+        if drv is not None and hasattr(drv, "level_argv"):
+            for r in c["levels"]:
+                if drv.level_argv(r["name"]) is not None:
+                    how[r["name"]] = "driver"
+    return how
+
+
+def _quickest(c: dict) -> dict | None:
+    """The quickest runnable level of *c*: a try-out first, then the fewest
+    cells (many stored levels record no wall time; within a case, cells
+    order the times), then the shortest time.  None when nothing runs."""
+    how = _how(c)
+    rows = [r for r in c["levels"] if r["name"] in how]
+    if not rows:
+        return None
+    return min(rows, key=lambda r: (r["state"] != "try-out", r["cells"] or 1e15,
+                                    r["hours"] or 0.0))
+
+
+def _try_cell(c: dict) -> str:
+    q = _quickest(c)
+    if q is None:
+        return "—"
+    t = f" ({_hours(q['hours'])})" if q["hours"] is not None else ""
+    return out.code(f"{PROG} run {c['case']} --level {q['name']}") + t
 
 
 def cmd_list(args) -> tuple[bool, dict, out.Doc]:
@@ -446,22 +490,23 @@ def cmd_list(args) -> tuple[bool, dict, out.Doc]:
     val = {n: c for n, c in cases.items() if c["kind"] != "export"}
     exp = {n: c for n, c in cases.items() if c["kind"] == "export"}
     doc.h("Validation cases", 2)
-    doc.table(["case", "verdict", "levels", "cheapest you can run"],
-              [[n, c["verdict"], _levels_word(c["levels"]),
-                f"{c['cheapest']} ({_hours(_cheap(c)['hours'])})" if c["cheapest"] else "—"]
+    doc.p("Every case can be run on your machine: the last column is the quickest "
+          "level of each, as a command to copy.  Its numbers are checked against the "
+          "stored ones, so you see whether you get the same answer.")
+    doc.table(["case", "verdict", "levels", "try it"],
+              [[n, c["verdict"], _levels_word(c["levels"]), _try_cell(c)]
                for n, c in val.items()])
     if exp:
         doc.h("Export checks", 3)
         doc.table(["check", "verdict", "levels"],
                   [[n, c["verdict"], _levels_word(c["levels"])] for n, c in exp.items()])
-    runnable = sorted((c for c in cases.values() if c["cheapest"]),
-                      key=lambda c: _cheap(c)["hours"] or 1e9)
-    first = runnable[0]["case"] if runnable else next(iter(val), None)
-    doc.p("Every level runs here, as a try-out, or is open to volunteers: "
-          f"`{PROG} list --open` lists those.")
-    doc.next([first and (f"{PROG} show {first}", "its sheet"),
-              runnable and (f"{PROG} run {first}", "run its cheapest level"),
-              (f"{PROG} list --open", "levels open to volunteers")])
+    quick = sorted(((c, _quickest(c)) for c in val.values()), key=lambda x: (
+        x[1] is None, (x[1] or {}).get("state") != "try-out", (x[1] or {}).get("hours") or 1e9))
+    first = quick[0][0]["case"] if quick and quick[0][1] else next(iter(val), None)
+    doc.p(f"Levels that need volunteers with more cores: `{PROG} list --open`.")
+    doc.next([first and (f"{PROG} run {first}", "the quickest run of all"),
+              first and (f"{PROG} show {first}", "what it checks"),
+              (f"{PROG} list --open", "levels that need volunteers")])
     return True, {"cases": {n: {k: c[k] for k in ("kind", "title", "verdict", "cheapest")}
                             | {"levels": [{k: r[k] for k in ("name", "state", "by", "hours")}
                                           for r in c["levels"]]}
@@ -499,14 +544,23 @@ def cmd_show(args) -> tuple[bool, dict, out.Doc]:
     if c["checks"]:
         doc.h("Checks", 3).bullets(c["checks"] if isinstance(c["checks"][0], str)
                                    else [json.dumps(x) for x in c["checks"]])
+    how = _how(c)
+    q = _quickest(c)
+    if q is not None:
+        t = f" (about {_hours(q['hours'])})" if q["hours"] is not None else ""
+        doc.h("Run it yourself", 3)
+        doc.p(f"`{PROG} run {c['case']}` runs {q['name']}{t} on your machine and checks "
+              "your numbers against the stored ones.  Any level below runs the same way "
+              "with `--level`" + ("; `--stage` runs one step of it (mesh, setup, run, "
+                                  "extract, evaluate)" if "stages" in how.values() else "")
+              + ".")
     doc.h("Levels", 3)
-    staged = (ROOT / c["rel"] / "problem.json").is_file()       # runs as stages (task 0198)
-    doc.table(["level", "cells", "where", "wall time", "command"],
+    doc.table(["level", "cells", "result", "wall time", "run it"],
               [[r["name"], r["cells"], _state_word(r),
                 (("~" if r["basis"] == "estimated" else "") + _hours(r["hours"]))
                 if r["hours"] is not None else "—",
                 out.code(f"{PROG} run {c['case']} --level {r['name']}")
-                if r["offered"] or staged else "maintainers' driver"]
+                if r["name"] in how else "—"]
                for r in c["levels"]], align="lrlll")
     if c["lessons"]:
         doc.h("What to watch", 3).bullets(
@@ -516,11 +570,11 @@ def cmd_show(args) -> tuple[bool, dict, out.Doc]:
     if links:
         doc.p("More: " + ", ".join(links) + ".")
     opens = [r for r in c["levels"] if r["state"] == "open"]
-    steps = [c["cheapest"] and (f"{PROG} run {c['case']}", f"its cheapest level, {c['cheapest']}")]
+    steps = [q and (f"{PROG} run {c['case']}", f"run it: {q['name']}")]
     if opens:
-        steps.append((f"{PROG} list --open", "levels open to volunteers"))
-    if not c["cheapest"]:
-        steps.append((f"{PROG} list", "a case you can run here"))
+        steps.append((f"{PROG} list --open", "levels that need volunteers"))
+    if q is None:
+        steps.append((f"{PROG} list", "a case to run"))
     doc.next(steps)
     return True, {k: c[k] for k in c if k != "rel"} | {"path": c["rel"]}, doc
 
@@ -729,6 +783,13 @@ def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
 def cmd_run(args) -> tuple[bool, dict, out.Doc]:
     c = _case(args.case)
     offered = {r["name"]: r for r in c["levels"] if r["offered"]}
+    if not args.level and not any(getattr(args, o, None) for o in _STAGE_OPTIONS):
+        q = _quickest(c)                                   # run <case>: its quickest level
+        if q is not None:
+            args.level = q["name"]
+            out.progress(f"{args.case}: its quickest level, {q['name']}"
+                         + (f" (about {_hours(q['hours'])})" if q["hours"] is not None else "")
+                         + f"; `{PROG} show {args.case}` lists the others")
     staged = _staged(args, offered)
     if staged:
         return _run_stages(args, c, *staged)
@@ -741,12 +802,7 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
                            f"{PROG} run {args.case} --level {staged_levels[0]}")
         own = _driver_command(c, args)
         if own is not None:
-            level, cmd = own
-            raise CliError(f"{args.case} doesn't run through `run` yet: its levels run with "
-                           "the case's own driver",
-                           f"run {level} with it: it writes into {_runs_dir(args)}, leaves "
-                           "the stored results alone, and makes no contribution file yet",
-                           cmd)
+            return _run_driver(args, *own)
         raise CliError(f"{args.case} has no level that runs from here yet",
                        "its levels are run by the maintainers' driver; pick a case with a "
                        "level to run", f"{PROG} list")
@@ -816,40 +872,51 @@ def _runs_dir(args) -> Path:
     return Path(args.dir) if args.dir else Path("runs") / args.case
 
 
-def _driver_command(c: dict, args) -> tuple[str, str] | None:
-    """``(level, command)`` running *args.level* (else the quickest level it
-    can name) with the case's own driver, for a case not yet on the stage
-    interface (the tee, until task 0213): its ``level_argv``.  None when the
-    driver can't name the level back."""
+def _driver_command(c: dict, args) -> tuple[str, list[str]] | None:
+    """``(level, argv)`` running *args.level* (else the quickest level it can
+    name) with the case's own driver, for a case not yet on the stage
+    interface (the tee, until task 0213): its ``level_argv``, into the run
+    folder, the stored results untouched.  None when the driver can't name
+    the level back."""
     try:
         drv = vol.driver(args.case)
     except FileNotFoundError:
         return None
     if not hasattr(drv, "level_argv"):
         return None
-    if args.level:
-        names = [args.level]
-    else:                                                  # the quickest it can run
-        names = [r["name"] for r in sorted(c["levels"], key=lambda r: r.get("hours") or 1e9)]
+    names = [args.level] if args.level else [
+        r["name"] for r in sorted(c["levels"], key=lambda r: r.get("hours") or 1e9)]
     for name in names:
         argv = drv.level_argv(name)
         if argv is not None:
             break
     else:
         return None
-    script = Path(drv.__file__).resolve()
-    try:
-        script = script.relative_to(Path.cwd().resolve())
-    except ValueError:
-        pass
     runs = _runs_dir(args)
-    python = PROG.split(" -m ")[0]
     extra = ["--np", str(args.np)] if args.np else []
-    quote = lambda a: f'"{a}"' if " " in a else a     # noqa: E731
-    cmd = " ".join([python, quote(script.as_posix()), *argv, *extra,
-                    "--work", quote((runs / "work").as_posix()),
-                    "--json", quote((runs / "results.json").as_posix())])
-    return name, cmd
+    return name, [sys.executable, str(Path(drv.__file__).resolve()), *argv, *extra,
+                  "--work", str(runs / "work"), "--json", str(runs / "results.json"),
+                  "--keep-work"]
+
+
+def _run_driver(args, level: str, argv: list[str]) -> tuple[bool, dict, out.Doc]:
+    """Run *level* with the case's own driver, its output as progress."""
+    import subprocess
+    runs = _runs_dir(args)
+    runs.mkdir(parents=True, exist_ok=True)
+    out.progress(f"{args.case} {level}: with the case's own driver, in {runs.resolve()} "
+                 "(the stored results are left alone)")
+    r = subprocess.run(argv, stdout=sys.stderr, stderr=sys.stderr)
+    ok = r.returncode == 0
+    doc = out.Doc().h(f"{args.case} {level}: {'done' if ok else 'stopped'}", 2)
+    doc.p(f"Results: `{(runs / 'results.json').as_posix()}`; the case: "
+          f"`{(runs / 'work').as_posix()}`.  This case doesn't make a contribution file "
+          "yet: its numbers are printed above, against the stored ones in "
+          f"`{PROG} show {args.case}`.")
+    doc.next([(f"{PROG} show {args.case}", "the stored numbers and the gates"),
+              (f"{PROG} list", "another case to run")])
+    return ok, {"case": args.case, "level": level, "ok": ok,
+                "results": str(runs / "results.json")}, doc
 
 
 def _stage_driver(case: str):
@@ -1165,7 +1232,7 @@ def parser() -> argparse.ArgumentParser:
                               formatter_class=raw, epilog=_examples(*examples))
     add("doctor", "Check this machine can run a case: Python, NumPy, gmsh, the OpenFOAM "
                   "runner (Docker), free disk, cores.", "doctor")
-    p = add("list", "Every case: its verdict, levels and the cheapest to run.", "list",
+    p = add("list", "Every case: its verdict, levels and the command to try it.", "list",
             "list --open")
     p.add_argument("--open", action="store_true", help="only the levels open to volunteers, "
                                                        "cheapest first")
@@ -1179,7 +1246,7 @@ def parser() -> argparse.ArgumentParser:
             "run helical_pipe --level re3000_n24 --np 64 --contribute --name \"Ada L.\"",
             "run poiseuille --level coarse --from extract --to evaluate")
     p.add_argument("case", help="the case, as `list` names it")
-    p.add_argument("--level", help="the level (default: the cheapest)")
+    p.add_argument("--level", help="the level (default: the quickest)")
     p.add_argument("--np", type=int, help="MPI processes (default: the level's, capped at "
                                           "this machine's physical cores)")
     p.add_argument("--runner", help="native, path, docker:IMAGE or apptainer:IMAGE "

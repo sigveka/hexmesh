@@ -103,9 +103,9 @@ def test_show_is_the_case_sheet(run):
     code, out, _ = run("show", "poiseuille")
     assert code == 0 and out.startswith("## poiseuille: ")
     assert "verdict: **accepted**" in out and "### Gates" in out
-    assert "| try_np2 " in out and "try-out" in out and "run here" in out
+    assert "| try_np2 " in out and "try-out" in out and "stored" in out and "Run it yourself" in out
     assert "`validation/poiseuille/README.md`" in out
-    assert f"`{P} run poiseuille`: its cheapest level, try_np2" in out
+    assert f"`{P} run poiseuille`: run it: try_np2" in out
 
 
 def test_a_contributed_level_names_where_it_ran(run):
@@ -259,16 +259,22 @@ def test_ctrl_c_says_rerun_the_same_command(run, stages, monkeypatch):
     assert code == 130 and f"Rerun the same command to continue: {P} run poiseuille" in err
 
 
-def test_run_on_the_tee_gives_its_drivers_command(run):
-    """The tee isn't on the stage interface yet (0213): ``run`` names the
-    command that runs the level with its own driver, into the run folder."""
-    code, _, err = run("run", "junction_loss", "--level", "div_a_q0.6_k1", "--np", "4")
-    assert code == 1 and "doesn't run through `run` yet" in err
-    assert ("validation/junction_loss/run.py --points div_a:0.6 --levels 1 --np 4 "
-            "--work runs/junction_loss/work --json runs/junction_loss/results.json") in err
-    assert "makes no contribution file yet" in err
+def test_run_on_the_tee_runs_its_own_driver(run, monkeypatch, tmp_path):
+    """The tee isn't on the stage interface yet (0213): ``run`` launches its
+    driver for the level, into the run folder, the stored results untouched."""
+    import subprocess
+    got = []
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(subprocess, "run", lambda argv, **kw: got.append(argv)
+                        or subprocess.CompletedProcess(argv, 0))
+    code, out, err = run("run", "junction_loss", "--level", "div_a_q0.6_k1", "--np", "4")
+    assert code == 0 and "with the case's own driver" in err
+    argv = got[0]
+    assert argv[1].endswith("run.py") and argv[2:8] == [
+        "--points", "div_a:0.6", "--levels", "1", "--np", "4"]
+    assert argv[argv.index("--work") + 1] == str(Path("runs/junction_loss/work"))
     code, _, err = run("run", "junction_loss")           # the quickest level it can name
-    assert code == 1 and "--points div_a:0.6 --levels 1" in err
+    assert code == 0 and "its quickest level, fixed_div_a_q0.6_k1" in err
 
 
 def test_the_tee_names_its_levels_back_as_driver_options():
@@ -283,9 +289,13 @@ def test_the_tee_names_its_levels_back_as_driver_options():
     assert jl.level_argv("nope") is None
 
 
-def test_run_a_staged_case_without_a_level_names_one(run):
+def test_run_a_staged_case_without_a_level_takes_its_quickest(run, monkeypatch):
+    """``run <case>`` runs something for every case: the quickest level."""
+    got = []
+    monkeypatch.setattr(vcli, "_run_stages", lambda args, c, drv, level: got.append(level)
+                        or (True, {}, vcli.out.Doc()))
     code, _, err = run("run", "heated_pipe")
-    assert code == 1 and "--level" in err and f"{P} run heated_pipe --level k1" in err
+    assert code == 0 and got == ["k1"] and "its quickest level, k1" in err
 
 
 def test_run_an_unknown_level(run):

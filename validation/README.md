@@ -16,9 +16,9 @@ covers.  This page is about running them yourself.
 ```bash
 python3 -m validation                    # where to start
 python3 -m validation doctor             # is this machine ready? each problem with its fix
-python3 -m validation list               # every case: verdict, levels, the cheapest to run
+python3 -m validation list               # every case: verdict, levels, the command to try it
 python3 -m validation show <case>        # a case's sheet: gates, levels, the command for each
-python3 -m validation run poiseuille     # the try-out; run <case> --level L for another level
+python3 -m validation run <case>         # any case, its quickest level; --level L, --stage S
 ```
 
 Each command ends with what to do next.  A case has levels, and each
