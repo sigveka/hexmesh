@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+**Docs: validation needs a clone, said first** (task 0170, decision
+0054).  Every page with a `validation` command says, before its first
+one, that it runs from a clone of the repository: a `pip install` of
+hexmesh has no `validation`.  That covers validation/README.md,
+VOLUNTEERS.md, every case's sheet and the export checks' READMEs.
+validation/README.md gains a Windows note (`py`, `Activate.ps1`,
+`$env:HEXMESH_OPENFOAM`, `run` for `job.sh`, OneDrive, sleep), and
+VOLUNTEERS.md a note to keep the machine awake.  The volunteer CLI's
+hints say `python` on Windows.  A text test keeps the pages in order,
+and two slow tests check that the wheel gives no `validation` and that
+the documented clone workflow runs.
+
 **Docs: the gallery in step with the cases** (task 0191).  The gallery
 and README.md now list all 14 cases and 3 export checks (they showed
 13 and 1, with the turbulent bend still planned).  Their API links

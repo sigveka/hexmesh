@@ -219,7 +219,11 @@ def markdown(c: dict, gl: dict | None = None) -> str:
         more.append(f"[every number]({c['results']})")
     if c["bundle"]:
         more.append(f"run it in your own solver: `python3 -m validation bundle {c['case']}`")
-    lines += ["More: " + " · ".join(more) + ".", "", END]
+    lines += ["**Run it** from a clone of the repository, in its top folder: a `pip install` "
+              "of hexmesh has no `validation` "
+              "([the setup](../../README.md#validate-or-volunteer); on Windows write `py` "
+              "for `python3`).", "",
+              "More: " + " · ".join(more) + ".", "", END]
     return "\n".join(lines)
 
 

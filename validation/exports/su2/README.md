@@ -5,6 +5,10 @@ An export check (decision 0057; task 0183): hexmesh's `.su2`
 Poiseuille on it.  It passes or fails, with no V-category.  The `.su2`
 export stays **experimental** (the README, the GUIDE's *Other solvers*).
 
+From a clone of the repository, in its top folder: a `pip install` of hexmesh
+has no `validation` ([the setup](../../../README.md#validate-or-volunteer);
+on Windows write `py` for `python3`).
+
 ```bash
 docker build -t hexmesh-su2:8.6.0 validation/exports/su2       # once
 python3 validation/exports/su2/run.py --threads 4              # k = 1, 2, 3

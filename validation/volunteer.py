@@ -97,7 +97,8 @@ STATE = "volunteer-run.json"            # a run directory's record
 MAX_CONTRIB_BYTES = 1_000_000
 LOG_LINES = 200
 BASES = ("measured", "estimated")
-PROG = "python3 -m validation.volunteer"
+#: the command in printed hints and the usage line, as this platform types it
+PROG = ("python" if os.name == "nt" else "python3") + " -m validation.volunteer"
 WIDTH = 100                             # list and info fit a terminal this wide
 
 
@@ -1077,6 +1078,12 @@ def render() -> str:
            "then judged against the case's pass/fail limits, fixed before any run, and "
            "reported whether it passes or not.  Contributed results are under the "
            "project's BSD-3 licence, and you are credited in the case's results.", "",
+           "**You need a clone of the repository at the card's tag**, not only `pip install "
+           "hexmesh`: the cases' drivers and reference data live in the repository's "
+           "`validation/` folder, which isn't in the package, and a contribution's mesh is "
+           "checked against the exact code of that tag.  Step 1 below makes the clone; every "
+           "command after it runs from the clone's top folder.  On Windows, the steps give "
+           "the PowerShell form (`python` for `python3`).", "",
            "**This is a trial.**  The volunteer framework is new: a test of whether people "
            "with more computing power can take the validation cases beyond what the "
            "maintainer can run on one desktop.  Expect rough edges, and tell us what went "
@@ -1103,6 +1110,7 @@ def render() -> str:
            "- **Stopping and resuming:** the run saves its state every 50 solver steps.  "
            "Run the same command again after a stop (a time limit, Ctrl-C); it continues "
            "from the last save.",
+           "- **Keep the machine awake** during a run: sleep pauses Docker and the solver.",
            "- **Moving a run folder** (out of a synced folder, say): stop the run, move the "
            "folder, and run the same command with `--dir <new place>`; it continues there.",
            "- **What is sent back:** the level's numbers, the versions used, the mesh's "
@@ -1325,8 +1333,9 @@ def main(argv=None) -> int:
     sub.add_parser("docs", help="regenerate validation/VOLUNTEERS.md")
     args = ap.parse_args(argv)
     if args.command in NEW_NAMES:                  # the front door's names (decision 0061)
-        print(f"note: the validation command is now `python3 -m validation`; this is "
-              f"`python3 -m validation {NEW_NAMES[args.command]}`.  This name keeps working "
+        door = PROG.removesuffix(".volunteer")
+        print(f"note: the validation command is now `{door}`; this is "
+              f"`{door} {NEW_NAMES[args.command]}`.  This name keeps working "
               "through 1.x.", file=sys.stderr)
     from hexmesh.study.definition import StudyError
     try:

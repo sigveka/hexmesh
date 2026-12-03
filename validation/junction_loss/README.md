@@ -33,6 +33,10 @@
 
 <img src="figure.png" width="100%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST: the results graph">
 
+<img src="img/tee.png" width="60%" alt="The mesh, its named groups coloured">
+
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
 
 <!-- sheet:end -->

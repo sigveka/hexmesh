@@ -50,6 +50,8 @@
 
 <img src="img/flow_fixed_k1.png" width="100%" alt="The flow on a plane through the geometry, level fixed_k1">
 
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle turbulent_bend`.
 
 <!-- sheet:end -->

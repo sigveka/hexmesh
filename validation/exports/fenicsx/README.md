@@ -8,6 +8,10 @@ Hex27, read by dolfinx v0.11.0; it passes or fails, with no V-category.  Q2 elem
 second-order geometry.  On straight-sided cells, the wall's error holds
 them near order 2.
 
+From a clone of the repository, in its top folder: a `pip install` of hexmesh
+has no `validation` ([the setup](../../../README.md#validate-or-volunteer);
+on Windows write `py` for `python3`).
+
 ```bash
 python3 validation/exports/fenicsx/run.py --memory 6g       # 3 cases × k = 1, 2, 4
 python3 validation/exports/fenicsx/run.py --cases bend --levels 1 2

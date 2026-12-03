@@ -11,7 +11,15 @@ The gallery's [Validation page](../docs/gallery/VALIDATION.md) shows
 every case with its mesh and verdict, and which hexmesh features each one
 covers.  This page is about running them yourself.
 
-**Start here**, from the repository root (`py -m validation` on Windows):
+**You need a clone of the repository**, not only `pip install hexmesh`.
+The cases' drivers, reference data and results live in this folder,
+which isn't in the package, and a volunteer's mesh is checked against
+the exact code of a tag.  After a plain `pip install`, `python3 -m
+validation` fails with `ModuleNotFoundError`.  Set up as
+[What you need](#what-you-need) says (README:
+[Validate or volunteer](../README.md#validate-or-volunteer)).
+
+**Start here**, from the clone's top folder (`py -m validation` on Windows):
 
 ```bash
 python3 -m validation                    # where to start
@@ -33,8 +41,9 @@ maintainers' tools.
 
 ## What you need
 
-1. **hexmesh**, from a checkout: `pip install -e .` (Python 3.11 or later).
-   This brings gmsh; nothing else to install for meshing.
+1. **hexmesh**, from a clone: `git clone https://github.com/sigveka/hexmesh`,
+   then, in a venv in its top folder, `pip install -e .` (Python 3.11 or
+   later).  This brings gmsh; nothing else to install for meshing.
 2. **OpenFOAM v2406**, one of three ways:
 
    | | How | Then |
@@ -54,6 +63,14 @@ maintainers' tools.
    `work/` folder (not committed) and deleted once its numbers are
    stored.  The coarse levels need well under 1 GB; the finest levels of
    the large cases need several GB of memory and disk.
+5. **On Windows (PowerShell):** write `py` (or `python`) for `python3`;
+   activate the venv with `.\.venv\Scripts\Activate.ps1`; set a runner
+   with `$env:HEXMESH_OPENFOAM = "…"` for `export HEXMESH_OPENFOAM=…`; and
+   run a prepared volunteer level with `py -m validation.volunteer run
+   run/` for `bash run/job.sh`.  Start the Docker engine first.  Keep run
+   folders (`--dir`) outside OneDrive, which can lock a folder `prepare`
+   deletes and remakes, and keep the machine from sleeping during a run:
+   sleep pauses Docker and the solver.
 
 ## Scorecard
 

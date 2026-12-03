@@ -6,6 +6,10 @@ laminar Poiseuille on it.  It passes or fails, with no V-category.  The
 `.unv` export stays **experimental** (the README, the GUIDE's *Other
 solvers*): this checks code_saturne, not Fluent or STAR-CCM+.
 
+From a clone of the repository, in its top folder: a `pip install` of hexmesh
+has no `validation` ([the setup](../../../README.md#validate-or-volunteer);
+on Windows write `py` for `python3`).
+
 ```bash
 python3 validation/exports/code_saturne/run.py                    # the tee's import, k = 1, 2, 3, the 16 MMS fittings
 python3 validation/exports/code_saturne/run.py --levels 1 --mms   # the import and k = 1 alone

@@ -4,6 +4,8 @@
 
 Each validation case has levels: most run here, and some need more computer than we have.  Those are open to volunteers.  If you have the computer, one command runs a level from start to verdict, says beforehand what it costs, and leaves one small file to send back.  We check that file mechanically: the mesh must be ours and the numbers must agree with each other.  The result is then judged against the case's pass/fail limits, fixed before any run, and reported whether it passes or not.  Contributed results are under the project's BSD-3 licence, and you are credited in the case's results.
 
+**You need a clone of the repository at the card's tag**, not only `pip install hexmesh`: the cases' drivers and reference data live in the repository's `validation/` folder, which isn't in the package, and a contribution's mesh is checked against the exact code of that tag.  Step 1 below makes the clone; every command after it runs from the clone's top folder.  On Windows, the steps give the PowerShell form (`python` for `python3`).
+
 **This is a trial.**  The volunteer framework is new: a test of whether people with more computing power can take the validation cases beyond what the maintainer can run on one desktop.  Expect rough edges, and tell us what went wrong (an issue) as well as what worked.
 
 ## The open levels
@@ -152,6 +154,7 @@ Its message names the problem and the next command; `doctor` first.  If that isn
 - **Cores:** `run` uses the card's recommended cores, at most your physical cores; `--np N` changes that.
 - **On a cluster:** put the `run` line in your job script and give it the job's cores, e.g. `--np $SLURM_NTASKS`.
 - **Stopping and resuming:** the run saves its state every 50 solver steps.  Run the same command again after a stop (a time limit, Ctrl-C); it continues from the last save.
+- **Keep the machine awake** during a run: sleep pauses Docker and the solver.
 - **Moving a run folder** (out of a synced folder, say): stop the run, move the folder, and run the same command with `--dir <new place>`; it continues there.
 - **What is sent back:** the level's numbers, the versions used, the mesh's fingerprint and check, cores, wall time, solver time and peak memory, the machine (OS, CPU model and count, memory; for Docker the engine's CPUs and memory; on a cluster the Slurm node and task counts), and the last 200 lines of the solver log.  No host name, user name or paths; no fields, no mesh: well under 1 MB.  `--no-machine` leaves the machine out.
 

@@ -93,6 +93,13 @@ before its stale test.
 - **Measurements:** the tee's mesh at k = 2: 526 336 cells, min SICN 0.028,
   min SJ 0.398 (in the Tee), max aspect 103.6; the Poiseuille k = 1 pipe
   (SU2, code_saturne): 5 184 cells, min SICN 0.192.
+- **Missed, fixed in task 0170's commit:** the tee's new mesh image
+  changed its case sheet (the sheet shows `img/<first>.png`), and
+  `tests/validation_suite/test_validation_sheet.py` was not among the
+  tests run here, so `test_every_case_readme_holds_its_current_sheet[junction_loss]`
+  fails at 2d691e6 (checked in a worktree).  The rule: after
+  `build.py --validation`, regenerate the sheets
+  (`python3 -m validation.tools.sheet`) and run the validation suite.
 - **Follow-up, proposed:** the example renders and metrics are from the
   last full build, 2026-11-19 at 3bf6edf with uncommitted changes (the
   pages' footer says so).  A full `build.py` run (not needed here) would
