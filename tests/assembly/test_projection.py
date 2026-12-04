@@ -4,12 +4,14 @@ Wall projection (decision 0029, task 0051): the tube-union projector
 """
 
 import math
+from collections import OrderedDict
 
 import gmsh
 import numpy as np
 import pytest
 
 from hexmesh.assembly import Assembly, AssemblyError, Straight, Wye, limits
+from hexmesh.assembly import wye as wye_module
 from hexmesh.assembly.projection import Tube, TubeUnion
 from hexmesh.core.shape import CircleShape
 from hexmesh.core.spec import PipeSpec
@@ -171,6 +173,12 @@ class _Mirrored(_Swapped):
 
 
 def _with_projector(monkeypatch, make):
+    """Wye's wall replaced by *make*'s projector, with an empty layout cache
+    of its own: the layout holds the wall's projectors (``lay.walls``), and
+    a patched projector cached there would reach later tests on this
+    worker (macOS CI, aa5a728: ``test_surface_mesh_is_projected_too`` got
+    the mirrored one).  The cache is put back afterwards."""
+    monkeypatch.setattr(wye_module, "_LAYOUTS", OrderedDict())
     wall = Wye.wall
 
     def patched(self, inlet, spec, radius=None):
