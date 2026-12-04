@@ -421,24 +421,14 @@ def cmd_doctor(args) -> tuple[bool, dict, out.Doc]:
 
 # --- what anyone can run ----------------------------------------------------
 # Every case invites a run: ``run <case> --level <level>`` works for a level
-# offered to volunteers, a level of a case on the stage interface, and a level
-# the case's own driver can name back (the tee, until task 0213), which
-# ``run`` launches itself.  ``run <case>`` takes the quickest of them.
+# offered to volunteers and a level of a case on the stage interface (every
+# case since task 0213).  ``run <case>`` takes the quickest of them.
 
 def _how(c: dict) -> dict[str, str]:
-    """Each runnable level of case *c*: ``offered``, ``stages`` or ``driver``."""
+    """Each runnable level of case *c*: ``offered`` or ``stages``."""
     how = {r["name"]: "offered" for r in c["levels"] if r["offered"]}
     for name in _stage_levels(c["case"]):
         how.setdefault(name, "stages")
-    if not how:
-        try:
-            drv = vol.driver(c["case"])
-        except FileNotFoundError:
-            drv = None
-        if drv is not None and hasattr(drv, "level_argv"):
-            for r in c["levels"]:
-                if drv.level_argv(r["name"]) is not None:
-                    how[r["name"]] = "driver"
     return how
 
 
@@ -811,9 +801,6 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
                            f"as stages with --level ({', '.join(staged_levels)})",
                            "name a level; the solver levels may need --runner",
                            f"{PROG} run {args.case} --level {staged_levels[0]}")
-        own = _driver_command(c, args)
-        if own is not None:
-            return _run_driver(args, *own)
         raise CliError(f"{args.case} has no level that runs from here yet",
                        "its levels are run by the maintainers' driver; pick a case with a "
                        "level to run", f"{PROG} list")
@@ -893,53 +880,6 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
 
 def _runs_dir(args) -> Path:
     return Path(args.dir) if args.dir else Path("runs") / args.case
-
-
-def _driver_command(c: dict, args) -> tuple[str, list[str]] | None:
-    """``(level, argv)`` running *args.level* (else the quickest level it can
-    name) with the case's own driver, for a case not yet on the stage
-    interface (the tee, until task 0213): its ``level_argv``, into the run
-    folder, the stored results untouched.  None when the driver can't name
-    the level back."""
-    try:
-        drv = vol.driver(args.case)
-    except FileNotFoundError:
-        return None
-    if not hasattr(drv, "level_argv"):
-        return None
-    names = [args.level] if args.level else [
-        r["name"] for r in sorted(c["levels"], key=lambda r: r.get("hours") or 1e9)]
-    for name in names:
-        argv = drv.level_argv(name)
-        if argv is not None:
-            break
-    else:
-        return None
-    runs = _runs_dir(args)
-    extra = ["--np", str(args.np)] if args.np else []
-    return name, [sys.executable, str(Path(drv.__file__).resolve()), *argv, *extra,
-                  "--work", str(runs / "work"), "--json", str(runs / "results.json"),
-                  "--keep-work"]
-
-
-def _run_driver(args, level: str, argv: list[str]) -> tuple[bool, dict, out.Doc]:
-    """Run *level* with the case's own driver, its output as progress."""
-    import subprocess
-    runs = _runs_dir(args)
-    runs.mkdir(parents=True, exist_ok=True)
-    out.progress(f"{args.case} {level}: with the case's own driver, in {runs.resolve()} "
-                 "(the stored results are left alone)")
-    r = subprocess.run(argv, stdout=sys.stderr, stderr=sys.stderr)
-    ok = r.returncode == 0
-    doc = out.Doc().h(f"{args.case} {level}: {'done' if ok else 'stopped'}", 2)
-    doc.p(f"Results: `{(runs / 'results.json').as_posix()}`; the case: "
-          f"`{(runs / 'work').as_posix()}`.  This case doesn't make a contribution file "
-          "yet: its numbers are printed above, against the stored ones in "
-          f"`{PROG} show {args.case}`.")
-    doc.next([(f"{PROG} show {args.case}", "the stored numbers and the gates"),
-              (f"{PROG} list", "another case to run")])
-    return ok, {"case": args.case, "level": level, "ok": ok,
-                "results": str(runs / "results.json")}, doc
 
 
 def _stage_driver(case: str):

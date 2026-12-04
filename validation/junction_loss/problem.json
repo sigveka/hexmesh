@@ -1,0 +1,168 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "junction_loss",
+  "title": "Loss coefficients of an equal-diameter 90° tee, RANS k-ω SST, against Štigler, Klas & Šperka (2014)",
+  "units": "SI: m, s, m/s; lengths in geometry are in diameters D",
+  "geometry": {
+    "diameter": 0.1,
+    "branch_D": 25,
+    "gamma_deg": 90.0,
+    "stations_D": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "precursor_length_D": 0.5,
+    "note": "an equal tee, each of its three branches a straight pipe 25 D long from the tee: a (the inlet port, fluid_inlet) and b (fluid_b) on the x axis, c (fluid_c) on the z axis through the junction centre; the precursor (fixed-wall levels) is a periodic pipe 0.5 D long on the same section"
+  },
+  "fluid": {
+    "kinematic_viscosity": 1e-06
+  },
+  "turbulence": {
+    "model": "k-omega SST (Menter et al. 2003); realizable k-epsilon on the *_rke levels, for comparison",
+    "wall": "wall functions on the first cell: kqRWall, omegaWall, nu_t from Spalding's law (task 0049); nutkWallFunction on the levels named *_nutk and on the from-rest transient levels",
+    "inlet": "uniform, 5 % intensity, mixing length 0.07 D"
+  },
+  "boundaries": {
+    "fluid_inlet": {
+      "type": "velocity",
+      "profile": "uniform",
+      "note": "branch a.  The configuration sets which branches are inlets, which outlets, and which one is the pressure outlet (p = 0): Div a (in at a; p at b), Com a (out at a, p there), Div c (in at c; p at b), Com c (out at c, p there).  The branch carrying the total flow has U = 1 m/s and Re 10⁵; the others share it by the flow-rate ratio q.  A velocity branch has a fixed volume flow (flowRateInletVelocity or flowRateOutletVelocity); a pressure branch pressureInletOutletVelocity"
+    },
+    "fluid_b": {
+      "type": "pressure",
+      "value": 0,
+      "note": "branch b: the pressure outlet at Div a and Div c; a velocity branch (its share of the flow) otherwise"
+    },
+    "fluid_c": {
+      "type": "velocity",
+      "profile": "uniform",
+      "note": "branch c: the side branch; the pressure outlet at Com c"
+    },
+    "fluid_wall": {
+      "type": "no-slip",
+      "note": "every wall patch (fluid_wall*, one per fitting); the wall functions above"
+    }
+  },
+  "initial": {
+    "velocity": 0,
+    "note": "at rest, k from 5 % intensity at 1 m/s and omega from a 0.07 D mixing length"
+  },
+  "time": {
+    "kind": "steady",
+    "stop": {
+      "max_iterations": 8000,
+      "note": "simpleFoam for 8000 iterations (it stops earlier only if its residualControl is met); the steady solve oscillates with a period of about 1200 iterations, so the coefficients are the mean over the last 2400 (12 fields, 200 apart), their spread the standard deviation"
+    },
+    "averaging": "the mean of the last 12 fields written, 200 iterations apart"
+  },
+  "variants": {
+    "time_accurate": {
+      "boundaries": {},
+      "note": "the transient_fixed_* levels (task 0186): the fixed-wall family, SST with Spalding's wall, solved in time; the gates of the fixed-wall family are on these",
+      "initial": {
+        "velocity": "2000 steady iterations from rest"
+      },
+      "time": {
+        "kind": "transient",
+        "stop": {
+          "max_courant": 1.0,
+          "mean_tolerance": 0.001,
+          "max_flow_throughs": 8,
+          "note": "pimpleFoam in chunks of half a flow-through; p averaged from 2 flow-throughs on; stopped once both coefficients' running means change by under mean_tolerance (relative) over the last flow-through, or at max_flow_throughs"
+        },
+        "averaging": "the coefficients from p's time mean (pMean) at the end; both also at every step from the station layers, for the cycle and the mean's uncertainty"
+      }
+    },
+    "transient": {
+      "boundaries": {},
+      "note": "the *_transient levels: pimpleFoam from rest with nutkWallFunction, as the paper's CFD (task 0162 Q3); reported, never gated",
+      "time": {
+        "kind": "transient",
+        "stop": {
+          "end_time": 32.0,
+          "note": "32 s"
+        },
+        "averaging": "p averaged over the last 12 s; 12 fields for the spread"
+      }
+    }
+  },
+  "samples": {
+    "ports": {
+      "kind": "value",
+      "columns": [
+        "branch",
+        "area"
+      ],
+      "at": "one row per branch (0 a, 1 b, 2 c): the area of its end face (the group fluid_inlet, fluid_b, fluid_c)"
+    },
+    "layers": {
+      "kind": "volume",
+      "columns": [
+        "sample",
+        "time",
+        "branch",
+        "s",
+        "p"
+      ],
+      "at": "each averaged field written (sample 0, 1, …, at time): per branch, per axial cell layer beyond 2 D from the junction centre, the layer's volume-weighted distance s from the centre along the branch's axis and its volume-averaged p (kinematic, m²/s²).  No rows on a time-accurate level"
+    },
+    "layers_mean": {
+      "kind": "volume",
+      "columns": [
+        "branch",
+        "s",
+        "p"
+      ],
+      "at": "the same layers of the averaged field the coefficients come from: the mean of the samples' p (steady), or p's time mean (transient, time-accurate)"
+    },
+    "zones": {
+      "kind": "volume",
+      "columns": [
+        "zone",
+        "branch",
+        "s"
+      ],
+      "at": "a time-accurate level's station layers, the two either side of each station: their branch and distance from the centre.  No rows on a steady level"
+    },
+    "stations": {
+      "kind": "series",
+      "columns": [
+        "t",
+        "zone",
+        "p"
+      ],
+      "at": "each station layer's volume-averaged p at every time step of a time-accurate level.  No rows on a steady level"
+    },
+    "precursor": {
+      "kind": "value",
+      "columns": [
+        "f"
+      ],
+      "at": "one row on a fixed-wall level: the Darcy friction factor of the periodic pipe on the level's section, at the total branch's U and Re (task 0049's wall-function check against McKeon); no rows otherwise"
+    }
+  },
+  "quantities": {
+    "xi_PG": {
+      "unit": "",
+      "formula": "−2 Σ_b (½ v_b² + p_b) Q_b / (v_x² |Q_x|) (eqs. 5, 15), x the branch with the total flow, p_b each branch's pressure carried to the centre along a straight line through its layers' p at the stations, relative to branch x's"
+    },
+    "xi_MGb": {
+      "unit": "",
+      "formula": "((v_a² + p_a) − (v_b² + p_b) − (v_c² + p_c) cos γ) / v_x² (eqs. 8, 16)"
+    }
+  },
+  "references": {
+    "stigler_2014": {
+      "file": "reference/stigler_2014.csv",
+      "note": "Štigler, Klas & Šperka (2014), figures 5, 6, 9-12, 15, 16, digitised (CC-BY 2.0)"
+    }
+  }
+}

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Validation: the tee runs as stages** (task 0213).  The last case
+moves to the driver interface: `junction_loss`'s `run.py` (1755 lines) is
+split into `mesh.py`, `openfoam.py` and `quantities.py`, with a
+`problem.json`, and its levels run as the six stages, as every other
+case's do.  `python3 -m validation run junction_loss --level <level>`
+runs one beside the stored one, `--stage` runs one stage, and `bundle`
+gives the case to another solver.  The time-accurate levels (task 0186)
+resume from their last chunk through the shared chunked run, and keep
+`--max-hours`.  The steady levels run as the stored ones did, 8000
+iterations averaged over the last 2400, so the driver's `--end-time`,
+`--window` and `--samples` are gone.  The CLI's path for a case on its own
+driver is removed.
+
 **Validation: the contribution file only with `--contribute`** (task
 0213, decision 0061).  `python3 -m validation run` on a level open to
 volunteers still checks its result as the maintainers will.  Without

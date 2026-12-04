@@ -171,9 +171,9 @@ Docker it skips.
 
 ## How a case runs
 
-Every case except the tee (`junction_loss`, still to be converted)
-runs each level as six stages (decision 0060, tasks 0198 and 0213), each
-reading the files the stages before it wrote in the level's directory:
+Every case runs each level as six stages (decision 0060, tasks 0198
+and 0213), each reading the files the stages before it wrote in the
+level's directory:
 
 | Stage | Does | Writes | Solver-specific |
 |---|---|---|---|

@@ -253,7 +253,7 @@ def test_contribute_writes_the_file_here(run, stages, tmp_path):
 
 
 @pytest.mark.parametrize("argv", [("poiseuille", "--level", "coarse"),      # stages
-                                  ("junction_loss",)])                        # its own driver
+                                  ("junction_loss",)])                        # no open level
 def test_contribute_is_refused_on_a_level_not_open(run, stages, argv):
     code, out, err = run("run", *argv, "--contribute")
     assert code != 0 and not stages
@@ -291,34 +291,30 @@ def test_ctrl_c_says_rerun_the_same_command(run, stages, monkeypatch):
     assert code == 130 and f"Rerun the same command to continue: {P} run poiseuille" in err
 
 
-def test_run_on_the_tee_runs_its_own_driver(run, monkeypatch, tmp_path):
-    """The tee isn't on the stage interface yet (0213): ``run`` launches its
-    driver for the level, into the run folder, the stored results untouched."""
-    import subprocess
+def test_the_tee_runs_as_stages_its_quickest_level_first(run, monkeypatch):
+    """The tee is on the stage interface (task 0213): ``run`` takes its
+    quickest stored level, the fixed wall's steady k = 1."""
     got = []
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(subprocess, "run", lambda argv, **kw: got.append(argv)
-                        or subprocess.CompletedProcess(argv, 0))
-    code, out, err = run("run", "junction_loss", "--level", "div_a_q0.6_k1", "--np", "4")
-    assert code == 0 and "with the case's own driver" in err
-    argv = got[0]
-    assert argv[1].endswith("run.py") and argv[2:8] == [
-        "--points", "div_a:0.6", "--levels", "1", "--np", "4"]
-    assert argv[argv.index("--work") + 1] == str(Path("runs/junction_loss/work"))
-    code, _, err = run("run", "junction_loss")           # the quickest level it can name
-    assert code == 0 and "its quickest level, fixed_div_a_q0.6_k1" in err
+    monkeypatch.setattr(vcli, "_run_stages", lambda args, c, drv, level: got.append(level)
+                        or (True, {}, vcli.out.Doc()))
+    code, _, err = run("run", "junction_loss")
+    assert code == 0 and got == ["fixed_div_a_q0.6_k1"]
+    assert "its quickest level, fixed_div_a_q0.6_k1" in err
 
 
-def test_the_tee_names_its_levels_back_as_driver_options():
+def test_the_tee_declares_every_stored_level_it_can_run():
+    """Each stored level but the 0050 Q5 stop study (a method the driver no
+    longer has) is a level of the driver, under the name it was stored as."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("jl_run", ROOT / "validation/junction_loss/run.py")
     jl = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(jl)
-    assert jl.level_argv("transient_fixed_div_a_q0.6_k1") == [
-        "--points", "div_a:0.6", "--levels", "1", "--family", "fixed_wall", "--time-accurate"]
-    assert jl.level_argv("div_a_q0.6_k2_rke_nutk")[-4:] == ["--model", "rke", "--wall", "nutk"]
-    assert jl.level_argv("q5stop_fixed_div_a_q0.6_k1") is None       # a study variant
-    assert jl.level_argv("nope") is None
+    data = json.loads((ROOT / "validation/junction_loss/results.json").read_text(encoding="utf-8"))
+    missing = [lv["name"] for lv in data["levels"] if lv["name"] not in jl.LEVEL_ARGS]
+    assert missing == ["q5stop_fixed_div_a_q0.6_k1"]
+    for name, a in jl.LEVEL_ARGS.items():
+        assert jl.level_args(a["config"], a["q"], a["k"], a["re"], a["model"], a["transient"],
+                             a["wall"], a["family"], a["accurate"]) == a, name
 
 
 def test_run_a_staged_case_without_a_level_takes_its_quickest(run, monkeypatch):
@@ -379,7 +375,15 @@ def test_run_stage_mistakes_are_one_line(run, tmp_path, argv, says):
     assert code == 1 and says in err and "Traceback" not in err
 
 
-def test_stage_options_on_a_case_without_stages_say_so(run, tmp_path):
+@pytest.fixture
+def no_stages(monkeypatch):
+    """Every case runs as stages since task 0213; a driver without the
+    interface (a new case's, say) stands in."""
+    import types
+    monkeypatch.setattr(vol, "driver", lambda case: types.SimpleNamespace())
+
+
+def test_stage_options_on_a_case_without_stages_say_so(run, tmp_path, no_stages):
     code, _, err = run("run", "junction_loss", "--level", "k1", "--stage", "mesh",
                        "--dir", tmp_path / "x")
     assert code == 1 and "doesn't run as stages yet" in err
@@ -486,7 +490,7 @@ def test_compare_one_file_for_a_case_with_several_asks_for_the_directory(run, tm
     assert code == 1 and "poiseuille reads 5 samples files, not one" in err
 
 
-def test_compare_a_case_without_stages_says_so(run, tmp_path):
+def test_compare_a_case_without_stages_says_so(run, tmp_path, no_stages):
     code, _, err = run("compare", "junction_loss", tmp_path)
     assert code == 1 and "doesn't run as stages yet" in err
 

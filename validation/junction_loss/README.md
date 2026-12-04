@@ -12,6 +12,8 @@
 
 **Note.** ξ_MGb passes at the finest level, narrowly: its extrapolated value, 0.468, lies 0.006 outside the gate's band and moves away from the measurement as the mesh is refined.  Only the dividing flow at q = 0.6 is stored; the gates' other flow splits and the combining flow are still to run.
 
+<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+
 **Conditions**
 
 | where | what |
@@ -39,7 +41,7 @@
 
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
 
-More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle junction_loss`.
 
 <!-- sheet:end -->
 
@@ -57,11 +59,18 @@ steady, gives 0.575 with Spalding's wall function and 0.567 with
 `nutkWallFunction`.  Results and the reasons in [RESULTS.md](RESULTS.md).
 
 ```bash
-python3 validation/junction_loss/run.py --points div_a:0.6 --levels 1 2 3 --end-time 8000 --window 2400 --samples 12 --np 3
-python3 validation/junction_loss/run.py --points div_a:0.6 --levels 2 --model rke ...   # their model, not gated
-python3 validation/junction_loss/run.py --points div_a:0.6 --levels 2 --model rke --wall nutk ...   # and their wall treatment's nearest
+python3 validation/junction_loss/run.py --points div_a:0.6 --levels 1 2 3 --np 3
+python3 validation/junction_loss/run.py --points div_a:0.6 --levels 2 --model rke --np 3   # their model, not gated
+python3 validation/junction_loss/run.py --points div_a:0.6 --levels 2 --model rke --wall nutk --np 3   # and their wall treatment's nearest
+python3 validation/junction_loss/run.py --points div_a:0.6 --levels 1 2 --family fixed_wall --time-accurate --np 4   # task 0186's gates
+python3 -m validation run junction_loss --level fixed_div_a_q0.6_k1 --np 4   # one level, beside the stored one
 python3 -m validation.tools.recheck junction_loss       # gates, from results.json
 ```
+
+Each level runs as the six stages of the other cases (mesh, setup, run,
+extract, evaluate, plot): `run.py`'s docstring lists what each writes.  A
+time-accurate level resumes from its last chunk when run again, and
+`--max-hours` caps its solver's clock time.
 
 The runs need OpenFOAM v2406 (Docker `opencfd/openfoam-default:2406` by
 default).  At `--np 3` a point takes about 33 min at k = 1, 4 h at k = 2
@@ -73,7 +82,7 @@ and 14 h at k = 3.
 |---|---|
 | Network | an equal `Tee` (D = 0.1 m), each branch a `Straight` 25 D from the tee, as in the paper's CFD.  Sharp intersection (the default) |
 | Branches | the paper's `a` is the inlet port (`fluid_inlet`), `b` the run outlet (`fluid_b`), `c` the branch (`fluid_c`) |
-| Configurations | Div a: in at a, out at b and c, q = Q_c / Q_a.  Com a, Div c and Com c are set up in `run.py` but not run |
+| Configurations | Div a: in at a, out at b and c, q = Q_c / Q_a.  Com a, Div c and Com c are levels of the driver too, but not run |
 | Flow | the branch with the total flow at U = 1 m/s, Re 10⁵ (the paper gives none).  One pressure outlet (p = 0), the others at fixed flow rates.  Uniform inlets, 5 % intensity, as in the paper's CFD |
 | Model | `kOmegaSST`, steady `simpleFoam`, Spalding's wall function (`nutUSpaldingWallFunction`) with the wall cell at y⁺ ≈ 30 at k = 1: task 0049's gated wall-function set-up |
 | Levels | `refined(k)`, k = 1, 2, 3: 65 792, 526 336 and 1 776 384 cells.  Each runs 8000 iterations; the coefficients are the mean over the last 2400 (12 samples), because the steady solve oscillates with a period of about 1200 |

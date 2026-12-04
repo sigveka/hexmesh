@@ -1,6 +1,6 @@
 # 0213 — One validation driver interface: the shared parts once, all 14 drivers ported
 
-- **Status:** in progress (both questions answered 2026-12-04; answer 1, the contribution file, done; answer 2, the tee's port, next)
+- **Status:** done (2026-12-04)
 - **Decision:** [0062](../decisions/0062-maintainability-before-1-0.md) (item 5);
   [0060](../decisions/0060-validation-readable-and-solver-neutral.md) (the stages)
 - **Depends on:** 0198 (the stage pipeline, proved on Poiseuille).
@@ -447,6 +447,61 @@ Contributions from older tags are checked by today's fingerprint and
   CLI's "doesn't run as stages yet (Poiseuille does)" lost its stale
   parenthesis.
 
+- **junction_loss** (14/14, 2026-12-04; answer 2: whole, before 0186's
+  level-2 rerun):
+  - split into `mesh.py` (the families, the tee and the precursor),
+    `problem.json` (new; it validates against the schema),
+    `openfoam.py` (the dictionaries, the cases, the steady and the
+    time-accurate runs, `cycle_check`, the slice) and `quantities.py`
+    (the coefficients, the profile and the time-mean statistics, from
+    the samples alone).  `run.py` went from 1755 to 521 lines, and the
+    four files hold 2240;
+  - levels (204): every configuration and q at k = 1, 2, 3, steady
+    (refined and fixed wall) and time-accurate (fixed wall); the rke,
+    rke + nutk and from-rest transient studies at the two convergence
+    points; the Reynolds check.  `main` adds any other combination of
+    its options as a level when asked.  Every stored level is one but
+    `q5stop_fixed_div_a_q0.6_k1` (0050 Q5's stop, a method the driver no
+    longer has; the old `level_argv` couldn't name it either);
+  - the samples: the ports' areas, each branch's layer pressures for
+    every field of the steady window and for their mean (or pMean), and
+    on a time-accurate level the station layers' p at every step
+    (`zones.csv`, `stations.csv`); the precursor's f.  The layers are
+    written exactly as the old code computed them, so evaluate does the
+    same arithmetic.  The wall's y⁺ is a solver fact (`solver.json`);
+  - the time-accurate run is on the shared march: `transient/start.json`
+    (the precursor, the steady start, the flow-through, Co) and
+    `transient/chunks.json` (each chunk's record and running mean) in
+    place of `history.json`.  `--max-hours` stays an option of `main`
+    (a module setting the run stage reads, not a level argument: a
+    capped run is the same level stopped early).  The slice is still
+    written beside the level, `<level>_midplane.vtp`;
+  - the steady levels run as every stored one did (8000 iterations, the
+    mean over the last 2400, 12 fields).  The old defaults (4000, 1000,
+    10) had never made a stored level; the README passed the stored
+    values.  `--end-time`, `--window` and `--samples` are gone;
+  - `reference()` (the CSV's rows) is `measured()`, and `reference(args)`
+    is the bundle's table, as the other drivers'.  `bundle
+    junction_loss` works; the sheet now offers it;
+  - the CLI's path for a case on its own driver (`level_argv`,
+    `_driver_command`, `_run_driver`) is gone with its last user.  The
+    tests for "a case without stages" stand a bare driver in;
+  - checks: `recheck` and `analyse`, old and new on `results.json`, give
+    the same rows; the meshes of `div_a_q0.6_k1`, `fixed_div_a_q0.6_k1`
+    (and its precursor) and `com_c_q0.2_k1` are byte-identical to the
+    old driver's; `validation run junction_loss --level
+    fixed_div_a_q0.6_k1 --np 4` reproduces ξ_PG and ξ_MGb to +0.0, and
+    its values match the stored level key for key (plus `finished`);
+  - the time-accurate level 1, old driver and new, each capped after
+    one chunk (`--max-hours 0.0001`, 2 processes): the same precursor,
+    steady start and flow-through; the chunk's record the same keys and
+    values (1878 steps to t = 4.375 s, one attempt; the clock 4199 s
+    against 4203 s); U, p, k, ω and ν_t after the chunk byte-identical,
+    and the controlDict and station zones too.  Neither can read
+    coefficients after one chunk: pMean starts at 2 flow-throughs.  The
+    old driver failed inside its run, the new one at extract;
+  - `tests/test_tee_resume.py` passes on the re-exported names.
+
 - **Answer 1 done (2026-12-04): the contribution file is opt-in.**
   `validation/cli.py`'s `run`:
   - `--contribute` on a level that isn't open to volunteers (a stage
@@ -538,3 +593,25 @@ Raised with the user by the coding session; the user sent both here on
    bundle and 0168's card then build on the ported driver.
 
 ## Outcome
+
+- **All 14 drivers are on the interface** (`validation/tools/driver.py`'s
+  `Driver`), the tee last.  The shared parts are in `driver.py` (192
+  lines) and `march.py` (53).  `recheck` gives the stored rows for every
+  case, and the meshes are byte-identical where checked (notes above,
+  per case).
+- **Lines:** the 13 cases' table is in the notes; the tee's `run.py`
+  went from 1755 to 521, and its four files hold 2240.
+- **Docs:** `validation/README.md`'s *How a case runs* covers every
+  case; *Adding a case* is written against the interface.  CHANGELOG.
+- **Answer 1:** the contribution file is opt-in (`--contribute`), on
+  open levels only.
+- **Tests:** the fast suite passes (see the commit); new tests in
+  `test_validation_cli.py` for the tee's stage levels and the opt-in.
+- **Surprises:** the tee's stored steady levels ran with options its
+  defaults didn't give (8000/2400/12), so the defaults couldn't
+  reproduce them; and a time-accurate level stopped before averaging
+  begins has no coefficients in either driver.
+- **Proposed follow-ups:** for 0186's rerun, a `--max-hours` that
+  stops before 2 flow-throughs leaves no level to store (as before);
+  extract could report the run's state instead of failing.  For 0168,
+  the tee's volunteer card can now use the stage hooks.
