@@ -1,6 +1,9 @@
 # 0186 — The tee benchmark with the wall cell fixed: is its order 1.9 a mesh convergence?
 
-- **Status:** in progress (2026-11-30: Q5 answered, level 2 runs here
+- **Status:** in progress (2026-12-04: level 2 stopped at 1.22
+  flow-throughs, 84.5 h; its state deleted; rerun from t = 0 on other
+  hardware after 0213 ports the tee, sized from its first chunk, Q6;
+  2026-11-30: Q5 answered, level 2 runs here
   capped at 100 h, started 00:16; 2026-11-29: Q4 answered by the user, the stop
   rule: ξ_MGb gated, ξ_PG reported; level 2 at Co 1; Q2 and Q3 answered and run; Q1 answered 2026-11-28, option A;
   level 3 moves to the volunteer card, task 0168)
@@ -509,5 +512,28 @@ other 19 points of 0162's sweep (both in task 0168's card).
   uncertainty; ξ_MGb is judged on that.  A restart after the shell is
   killed resumes from the last save, and each one is noted here with the
   time lost; the 100 h counts the solver's time across restarts.
+
+- **Q6 (2026-12-04, the design session).  Level 2 stopped at 1.22
+  flow-throughs after 84.5 h (task 0199's table): about 69 h a
+  flow-through on 4 cores here, so ~240 h to the earliest stop (3.5)
+  and ~550 h to `TA_MAX` (8).  The 100 h cap can't reach the stop rule.
+  Its state was deleted 2026-12-03 for disk space (the user); it is
+  rerun from t = 0 on better hardware.  How is the rerun sized?**
+
+  **Answer (the user, 2026-12-04: "measure, then ask").**
+  1. **First, record the stop here** under *Agent notes*: the
+     flow-throughs and clock time reached, the chunks' rates, why it
+     ended (`work/level2.out` says "failed" after the second half
+     flow-through, which took 173 400 s against the first's 52 515 s:
+     find out why, if the log says), and the deletion.
+  2. **The rerun uses the ported driver** (task 0213, Q2): it starts
+     after the tee's port is pushed.
+  3. **On the new machine,** run the first chunk (half a flow-through)
+     and project the time to the earliest stop and to `TA_MAX` from it.
+     Write the machine (cores, CPU) and the projection here, and ask the
+     user for `--max-hours` before going on.  No fixed 100 h cap.
+  4. **Q5's rule otherwise stands:** if the stop rule isn't met by the
+     cap the user sets, keep the last save and report the window
+     reached with its uncertainty; ξ_MGb is judged on that.
 
 ## Outcome

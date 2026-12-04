@@ -1,6 +1,6 @@
 # 0213 — One validation driver interface: the shared parts once, all 14 drivers ported
 
-- **Status:** in progress
+- **Status:** in progress (both questions answered 2026-12-04: the contribution file opt-in, open levels only; the tee ported whole, now, before 0186's rerun)
 - **Decision:** [0062](../decisions/0062-maintainability-before-1-0.md) (item 5);
   [0060](../decisions/0060-validation-readable-and-solver-neutral.md) (the stages)
 - **Depends on:** 0198 (the stage pipeline, proved on Poiseuille).
@@ -30,8 +30,13 @@ the tee repeated the bend's record-order bug.
    - result tables and `results.json`;
    - OpenFOAM version and Docker selection, which stays where 0203 put it.
 3. **Port all 14 drivers,** one per commit, the cheapest first.
-   - Port the tee (`junction_loss`) only after 0186's level 2 has
-     finished and its results are stored.
+   - Port the tee (`junction_loss`) now, whole: the steady levels and
+     the time-accurate path, before 0186's level 2 is rerun, so that
+     run uses one driver throughout (design session, 2026-12-04, Q2).
+     Its checks are step 4's, plus `tests/test_tee_resume.py` passing
+     and a level-1 time-accurate run of one chunk giving the same
+     `chunk_record` keys as before.  Tell the user when it's pushed:
+     the rerun waits for it.
    - A driver that can't fit without distortion is recorded with the
      reason, under *Questions for design*.
 4. **Behaviour preserved,** checked after each port:
@@ -443,5 +448,69 @@ Contributions from older tags are checked by today's fingerprint and
   parenthesis.
 
 ## Questions for design
+
+Raised with the user by the coding session; the user sent both here on
+2026-12-04.
+
+1. **Should any run make a contribution file, by choice?**  The user's
+   answer: *"Can it just be voluntary (opt-in) to write a contribution
+   file?"*  Today (`validation/cli.py`, `run`):
+   - a level on a volunteer card always writes
+     `<case>-<level>.contrib.json` (prepare, run, collect, check);
+     `--contribute` only adds where to send it and the credit;
+   - a level run as stages (`run <case> --level L`, 0198) or by the
+     case's own driver writes none.
+   So the user's wording is a change in two ways: the file would be
+   written only with `--contribute`, and on any level, not only a card's.
+   For the design session to settle (a decision, not a coding choice):
+   - **What is checked without a card.**  `volunteer.check` compares the
+     mesh with the one the card's tag makes, and the card fixes the
+     OpenFOAM version and the requirements.  A level without a card has
+     no pinned tag: check against the contributor's commit
+     (`environment.hexmesh`) instead, or require a tagged commit?
+   - **What it counts as.**  A contributed result for a level the
+     maintainers already ran: a second opinion stored beside it, a
+     replacement, or only a report?  Decision 0044's credit and
+     `results.json`'s `contributed` field assume a card level.
+   - **Default off for card levels too?**  A card level's file costs
+     nothing and the try-out relies on it (`check` runs on it); making
+     it opt-in there changes VOLUNTEERS.md's steps.
+2. **The tee's steady levels on the stage interface before 0186/0187?**
+   Step 3 ports the tee (`junction_loss`, 1720 lines) only after 0186's
+   level 2 is stored.  That level was stopped at 1.22 flow-throughs and
+   its state deleted on 2026-12-03 (task 0199): it reruns from the start
+   on better hardware, with no date.  The steady levels (k = 1, 2, 3,
+   stored) don't depend on it.  Port them now, as stages, leaving the
+   time-accurate path on the old driver until 0186 ends (two code paths
+   in one case for a while), or keep the tee whole and wait?  0200's tee
+   bundle and 0168's card wait on the same port.
+
+**Answers (the design session with the user, 2026-12-04).**
+
+1. **Opt-in, open levels only.  No new decision: decision 0061 already
+   says it.**  Its command table gives `run … --contribute` as "the
+   same, plus the machine record and the contribution file", so a run
+   without the flag writes no file.  The code deviates from 0061 there.
+   - **Bring the code in line:** `<case>-<level>.contrib.json` is
+     written to the working folder only with `--contribute`.
+   - **Without the flag:** a card level, and a try-out, still runs
+     `check` as stage 4.  It checks a record kept inside the run folder,
+     deleted with it unless `--keep`.  So the try-out still checks the
+     setup, and nothing is left to send.
+   - **Only levels open to volunteers** (on a card) take
+     `--contribute`.  A level already stored here refuses it, saying the
+     level isn't open and pointing to `list --open`.  So the
+     questions of what is checked without a card, and what a second
+     result counts as, don't arise.  Reproductions of stored levels can
+     come later if a volunteer asks for them, as a decision of their
+     own.
+   - VOLUNTEERS.md's steps and the card text gain the flag where they
+     tell volunteers to send a file.  A test that a run without the
+     flag leaves no `.contrib.json` in the working folder.
+2. **Port the tee now, whole** (the user chose this over the split):
+   step 3 is changed above.  The rerun of 0186's level 2 starts from
+   t = 0 on other hardware, so porting first changes no driver
+   mid-run, and it avoids two code paths in one case.  0200's tee
+   bundle and 0168's card then build on the ported driver.
 
 ## Outcome

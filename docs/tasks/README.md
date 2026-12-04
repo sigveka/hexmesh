@@ -180,7 +180,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0183](0183-export-check-su2.md) | Export check: `.su2` in SU2 (format test, Poiseuille with its order) | done | 0057 |
 | [0184](0184-stamp-environment-at-run-start.md) | `results.json` records the code that ran: the environment taken at the start of a run (drivers, volunteer `prepare`/`collect`, FEniCSx) | done | — |
 | [0185](0185-level-run-length.md) | Every level in `results.json` records how long its run took (`wall_s`; `cores` and `solve_s` where known) | done | 0044 |
-| [0186](0186-tee-fixed-wall-cell.md) | The tee benchmark with the wall cell fixed: is 0162's order 1.9 a mesh convergence? (y⁺ fell as 1/k) | in progress (level 2 runs, capped at 100 h, Q5; Q4 answered, the stop rule: ξ_MGb gated, ξ_PG reported; level 3 by volunteers; before 1.0, decision 0058) | 0012, 0015, 0058 |
+| [0186](0186-tee-fixed-wall-cell.md) | The tee benchmark with the wall cell fixed: is 0162's order 1.9 a mesh convergence? (y⁺ fell as 1/k) | in progress (level 2 stopped at 1.22 flow-throughs, 84.5 h; rerun on other hardware, sized from its first chunk, Q6; Q4 answered, the stop rule: ξ_MGb gated, ξ_PG reported; level 3 by volunteers; before 1.0, decision 0058) | 0012, 0015, 0058 |
 | [0187](0187-tee-diagnosis-ladder.md) | The tee's miss, diagnosed: setup sensitivity, code_saturne SST on the same mesh, k-ε on the fixed-wall level | ready (after 0186; before 1.0) | 0058 |
 | [0188](0188-hints-from-validation.md) | Hints from validation: a GUIDE section, docstrings at the traps, `lessons` for agents | in progress (first pass done; before 1.0) | 0058 |
 | [0189](0189-export-check-nek.md) | Export check: Hex27 in Nek5000 or NekRS (the ladder's higher-order step), with a stop rule | ready (before 1.0) | 0058, 0057, 0034 |
@@ -193,7 +193,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0196](0196-bend-volunteer-empty-history.md) | Volunteer runs under NumPy 2 write `np.float64(…)` into OpenFOAM dictionaries (all drivers); the bend then crashes on an empty history; resume, `volunteer-bend-2` | done | 0044, 0055 |
 | [0197](0197-volunteer-cards-stenosis.md) | Volunteer cards for the two stenosis cases: steady k5/k6 (the series is oscillatory), pulsatile k4 (k1 is outside the asymptotic range) | ready | 0044, 0055 |
 | [0198](0198-validation-stage-pipeline.md) | The validation stage pipeline (mesh, setup, run, extract, evaluate, plot), `problem.json`, `samples.csv`, stamps; proved on Poiseuille | done | 0060 |
-| [0199](0199-case-sheets-plots-glossary.md) | Case sheets, standard plots (gate band, convergence, time history, flow pictures), a glossary and a scorecard for every case | in progress (before 1.0) | 0060 |
+| [0199](0199-case-sheets-plots-glossary.md) | Case sheets, standard plots (gate band, convergence, time history, flow pictures), a glossary and a scorecard for every case | in progress (before 1.0; steps 1–3, 5–7 done, the tee's flow picture waits for its k2 rerun) | 0060 |
 | [0200](0200-validation-bundles-compare.md) | Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee | ready (questions answered by 0063; the tee after 0186, 0187; before 1.0) | 0060, 0063 |
 | [0201](0201-validation-stages-remaining.md) | The remaining validation cases on stages, with bundles | ready (after 1.0) | 0060 |
 | [0202](0202-validation-vattenfall-stage-b-les.md) | Validation: the Vattenfall T-junction, stage (b): the LES by a volunteer, and the comparison | ready (after 0120; before 1.0) | 0012, 0044, 0042 |
@@ -207,7 +207,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0210](0210-contributor-reading-map.md) | A reading map in CONTRIBUTING.md: what a human reads first, what is history, a map of the code | done | 0062 |
 | [0211](0211-mypy-public-modules.md) | mypy in CI on the modules behind the public API, widened by a list; `py.typed` | done | 0062 |
 | [0212](0212-long-geometry-functions.md) | The six longest geometry functions split into named steps with docstrings; fingerprints unchanged | done | 0062 |
-| [0213](0213-validation-driver-interface.md) | One validation driver interface on 0198's stages: shared parts once, all 14 drivers ported; recheck unchanged | in progress | 0062, 0060 |
+| [0213](0213-validation-driver-interface.md) | One validation driver interface on 0198's stages: shared parts once, all 14 drivers ported; recheck unchanged | in progress (questions answered 2026-12-04: contribution file opt-in, open levels only; the tee ported whole now) | 0062, 0060 |
 | [0214](0214-typed-public-api.md) | The public API typed precisely (`hexmesh.types`, a test), API.md's headings generated from the signatures, users told | done (2026-12-03; the last quarter of the suite left to CI) | 0064 |
 
 ### Validation
