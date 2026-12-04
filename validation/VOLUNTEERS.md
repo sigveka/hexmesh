@@ -89,10 +89,10 @@ Start here.  The try-out runs every stage of a volunteer run on a small case: th
 - dp … vs the card's reference …: … (tolerance 1e-05)
 - a try-out: no pass/fail limits, nothing is stored
 
-Contribution: `poiseuille-try_np2.contrib.json`. A try-out: nothing to send.
+A try-out: nothing to send.
 ```
 
-**Accepted** means the file has the right form, the mesh is ours (its fingerprint matches the one `check` makes: the same elements and groups, and nodes within 1e-9 of the mesh's size, on any platform), the numbers agree with each other, and dp agrees with our reference within 1e-05 of itself.  Delete `poiseuille-try_np2.contrib.json`: a try-out isn't sent.
+**Accepted** means the run's record (kept in its run folder, which `run` then deletes) has the right form, the mesh is ours (its fingerprint matches the one `check` makes: the same elements and groups, and nodes within 1e-9 of the mesh's size, on any platform), the numbers agree with each other, and dp agrees with our reference within 1e-05 of itself.  Nothing is left to send: a file to send takes `--contribute`, on a level open to volunteers (step 5).
 
 ### 4. Choose a level
 

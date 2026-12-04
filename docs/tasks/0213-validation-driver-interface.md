@@ -1,6 +1,6 @@
 # 0213 — One validation driver interface: the shared parts once, all 14 drivers ported
 
-- **Status:** in progress (both questions answered 2026-12-04: the contribution file opt-in, open levels only; the tee ported whole, now, before 0186's rerun)
+- **Status:** in progress (both questions answered 2026-12-04; answer 1, the contribution file, done; answer 2, the tee's port, next)
 - **Decision:** [0062](../decisions/0062-maintainability-before-1-0.md) (item 5);
   [0060](../decisions/0060-validation-readable-and-solver-neutral.md) (the stages)
 - **Depends on:** 0198 (the stage pipeline, proved on Poiseuille).
@@ -446,6 +446,30 @@ Contributions from older tags are checked by today's fingerprint and
   a validation case* points to it.  The CHANGELOG has the entry.  The
   CLI's "doesn't run as stages yet (Poiseuille does)" lost its stale
   parenthesis.
+
+- **Answer 1 done (2026-12-04): the contribution file is opt-in.**
+  `validation/cli.py`'s `run`:
+  - `--contribute` on a level that isn't open to volunteers (a stage
+    level such as `poiseuille --level coarse`, or a case run by its own
+    driver such as the tee) is refused before anything runs, naming
+    `list --open`;
+  - on a card level without `--contribute`, `collect` writes the record
+    into the run folder, `check` runs on it as stage 4, and the folder
+    goes afterwards unless `--keep` (which keeps the record there and
+    says where).  Nothing lands in the working folder.  With
+    `--contribute`, the file goes to the working folder as before and
+    the run folder is deleted after collect;
+  - the try-out still ends "A try-out: nothing to send."; stage 3 reads
+    "collect: the run's record"; `check`'s hint and help say "the
+    .contrib.json that `run --contribute` wrote".
+  - VOLUNTEERS.md: the open levels' commands already had `--contribute`;
+    the try-out's sample output and its "Accepted means…" paragraph
+    changed (no file to delete), and Poiseuille's card's `returns`.
+  - Tests (`tests/validation_suite/test_validation_cli.py`): the fake
+    `collect` writes where it's told; a run without the flag leaves no
+    `.contrib.json` in the working folder and no run folder (with
+    `--keep`, the record is in the run folder); with it, the file is in
+    the working folder; refused on a stage level and on the tee.
 
 ## Questions for design
 

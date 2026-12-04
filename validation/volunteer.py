@@ -1181,7 +1181,6 @@ def _try_section(tag: str) -> list[str]:
     case, name, lv = tries[0]
     ref = lv["reproduce"]
     clone = f"git clone --branch {tag} https://github.com/sigveka/hexmesh"
-    file = f"{case}-{name}.contrib.json"
     return [
         "## Step by step", "",
         "**You need** Python 3.11 or later, git, and OpenFOAM in one of the ways under "
@@ -1218,13 +1217,15 @@ def _try_section(tag: str) -> list[str]:
         "(fingerprint format 2)",
         f"- {ref['quantity']} … vs the card's reference …: … (tolerance {ref['rel_tol']:g})",
         "- a try-out: no pass/fail limits, nothing is stored", "",
-        f"Contribution: `{file}`. A try-out: nothing to send.", "```", "",
-        f"**Accepted** means the file has the right form, the mesh is ours (its "
+        "A try-out: nothing to send.", "```", "",
+        f"**Accepted** means the run's record (kept in its run folder, which `run` then "
+        f"deletes) has the right form, the mesh is ours (its "
         f"fingerprint matches the one `check` makes: the same elements and groups, and "
         f"nodes within {TOL_TEXT} of the mesh's size, on any platform), the numbers agree "
         f"with each other, "
         f"and {ref['quantity']} agrees with our reference within {ref['rel_tol']:g} of "
-        f"itself.  Delete `{file}`: a try-out isn't sent.", "",
+        f"itself.  Nothing is left to send: a file to send takes `--contribute`, on a "
+        f"level open to volunteers (step 5).", "",
         "### 4. Choose a level", "",
         *_both(["python3 -m validation list --open"], ["python -m validation list --open"]),
         "The table above, with each level's command.  `python3 -m validation show "

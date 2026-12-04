@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Validation: the contribution file only with `--contribute`** (task
+0213, decision 0061).  `python3 -m validation run` on a level open to
+volunteers still checks its result as the maintainers will.  Without
+`--contribute`, it checks a record inside the run folder, which goes with
+the folder, so nothing is left in the working folder to send.
+`--contribute` writes `<case>-<level>.contrib.json` there as before.  It
+is refused on a level that isn't open to volunteers, with a pointer to
+`list --open`.
+
 **Development: CI runs once per commit** (task 0161, decision 0052).
 `main` is protected: it takes only a commit whose seven test jobs have
 passed, admins included.  So `tests.yml` no longer runs on pushes to

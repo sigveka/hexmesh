@@ -17,7 +17,7 @@
     "version": "4.12.1",
     "note": "the version our meshes were made with; if the mesh check fails, install gmsh 4.12.1"
   },
-  "returns": "nothing: `run` writes `poiseuille-try_np2.contrib.json` (about 25 kB) and checks it, and it needn't be sent",
+  "returns": "nothing: `run` checks the run's record (about 25 kB) inside the run folder, which it then deletes; only `--contribute` writes a file to send",
   "levels": {
     "try_np2": {
       "try": true,

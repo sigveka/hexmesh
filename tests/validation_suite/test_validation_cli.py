@@ -212,7 +212,10 @@ def stages(monkeypatch, tmp_path):
                             (Path(a.dir) / vol.STATE).write_text("{}", encoding="utf-8")))
     monkeypatch.setattr(vol, "cmd_run", lambda a: done.append(("run",)) or
                         print("finished; next: python3 -m validation.volunteer collect x"))
-    monkeypatch.setattr(vol, "cmd_collect", lambda a: done.append(("collect", a.delete)))
+    def collect(a):                       # writes where run tells it, as the real one does
+        done.append(("collect", a.delete))
+        (Path(a.out) / "rec.contrib.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(vol, "cmd_collect", collect)
     monkeypatch.setattr(vol, "check", lambda p: (True, ["poiseuille try_np2: OpenFOAM v2406",
                                                         "a try-out: nothing is stored",
                                                         "accepted"]))
@@ -222,11 +225,40 @@ def stages(monkeypatch, tmp_path):
 def test_run_takes_the_cheapest_level_and_ends_with_the_verdict(run, stages):
     code, out, err = run("run", "poiseuille", "--np", "2")
     assert code == 0
-    assert stages == [("prepare", "try_np2", 2), ("run",), ("collect", True)]
+    assert stages == [("prepare", "try_np2", 2), ("run",), ("collect", False)]
     assert out.startswith("## poiseuille try_np2: accepted")
     assert "A try-out: nothing to send." in out and f"`{P} list --open`" in out
     assert "[1/4] prepare" in err and "[4/4] check" in err
     assert "next: python3 -m validation.volunteer" not in err + out     # the old hints
+
+
+def test_without_contribute_no_file_is_left(run, stages, tmp_path):
+    """Decision 0061, task 0213: the contribution file only with --contribute.
+    Without it, the record is checked inside the run folder and goes with it."""
+    code, out, _ = run("run", "turbulent_bend", "--level", "transient_fixed_k3")
+    assert code == 0 and stages[-1] == ("collect", False)
+    assert not list(tmp_path.glob("*.contrib.json"))
+    assert not (tmp_path / "runs" / "turbulent_bend-transient_fixed_k3").exists()
+    assert "No contribution file: that takes `--contribute`." in out
+    code, out, _ = run("run", "turbulent_bend", "--level", "transient_fixed_k3", "--keep")
+    assert not list(tmp_path.glob("*.contrib.json"))
+    assert list((tmp_path / "runs" / "turbulent_bend-transient_fixed_k3").glob("*.contrib.json"))
+
+
+def test_contribute_writes_the_file_here(run, stages, tmp_path):
+    code, out, _ = run("run", "turbulent_bend", "--level", "transient_fixed_k3", "--contribute")
+    assert code == 0 and stages[-1] == ("collect", True)        # the run folder goes after
+    assert [p.name for p in tmp_path.glob("*.contrib.json")] == ["rec.contrib.json"]
+    assert "Send it: attach the file" in out
+
+
+@pytest.mark.parametrize("argv", [("poiseuille", "--level", "coarse"),      # stages
+                                  ("junction_loss",)])                        # its own driver
+def test_contribute_is_refused_on_a_level_not_open(run, stages, argv):
+    code, out, err = run("run", *argv, "--contribute")
+    assert code != 0 and not stages
+    assert "--contribute is for a level open to volunteers" in err + out
+    assert f"{P} list --open" in err + out
 
 
 def test_run_says_the_processes_it_uses_beside_the_cards_estimate(run, stages, monkeypatch):

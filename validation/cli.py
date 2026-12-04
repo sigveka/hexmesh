@@ -588,7 +588,7 @@ def _contrib_doc(ok: bool, lines: list[str], title: str) -> out.Doc:
 def cmd_check(args) -> tuple[bool, dict, out.Doc]:
     path = Path(args.file)
     if not path.is_file():
-        raise CliError(f"no file {str(path)!r}", "give the .contrib.json that `run` wrote",
+        raise CliError(f"no file {str(path)!r}", "give the .contrib.json that `run --contribute` wrote",
                        f"{PROG} check <case>-<level>.contrib.json")
     ok, lines = vol.check(path)
     doc = _contrib_doc(ok, lines, path.name)
@@ -795,6 +795,13 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
                          + (f" (about {_hours(q['hours'])})" if q["hours"] is not None else "")
                          + f"; `{PROG} show {args.case}` lists the others")
     staged = _staged(args, offered)
+    target = args.level or (c["cheapest"] if offered else None)
+    if args.contribute and (staged or target not in offered):
+        # decision 0061, task 0213: a contribution is for a level open to volunteers
+        raise CliError(f"{args.case}" + (f" {target}" if target else "") + ": --contribute is "
+                       "for a level open to volunteers, and this one isn't; its results are "
+                       "the maintainers'", "run it without --contribute, or pick an open level",
+                       f"{PROG} list --open")
     if staged:
         return _run_stages(args, c, *staged)
     if not offered:
@@ -831,7 +838,10 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
     if synced:                                             # a warning, not an error (task 0208)
         out.progress(f"warning: {house.synced_warning(synced)}")
     ns = argparse.Namespace
-    contrib = Path.cwd() / f"{args.case}-{level}.contrib.json"
+    # The contribution file goes to the working folder only with --contribute (decision
+    # 0061); without it, the record stays in the run folder, for check, and goes with it.
+    where = Path.cwd() if args.contribute else d
+    contrib = where / f"{args.case}-{level}.contrib.json"
     # the card's time is for the card's cores; say which the run uses when they differ
     est = _req_hours(req["wall_time"]).lstrip("~")
     out.progress(f"{args.case} {level}: {n_proc} MPI processes; the card estimates {est} "
@@ -847,15 +857,23 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
             _stage(1, 4, f"prepare: done before, in {d}")
         _stage(2, 4, "run: the solver (rerun the same command to continue if stopped)")
         vol.cmd_run(ns(dir=d, extra=[], np=n_proc))
-        _stage(3, 4, "collect: the contribution file")
+        _stage(3, 4, "collect: the run's record")
         vol.cmd_collect(ns(dir=d, extra=[], name=args.name, machine=args.machine,
-                           no_machine=args.no_machine, out=Path.cwd(),
-                           delete=not args.keep, keep=args.keep))
+                           no_machine=args.no_machine, out=where,
+                           delete=args.contribute and not args.keep, keep=True))
         _stage(4, 4, "check: as the maintainers will")
         ok, lines = vol.check(contrib)
+    if not args.contribute and not args.keep:
+        vol.housekeeping().tidy(d)                        # the record goes with the folder
     trial = vol.is_try(args.case, level)
     doc = _contrib_doc(ok, lines, f"{args.case} {level}")
-    doc.p(f"Contribution: `{contrib.name}`." + (" A try-out: nothing to send." if trial else ""))
+    if trial:
+        doc.p("A try-out: nothing to send.")
+    elif args.contribute:
+        doc.p(f"Contribution: `{contrib.name}`.")
+    else:
+        doc.p("No contribution file: that takes `--contribute`."
+              + (f"  The checked record is in `{contrib}`." if args.keep else ""))
     if args.contribute and ok and not trial:
         doc.p("Send it: attach the file to an issue labelled `volunteer-run` at "
               "https://github.com/sigveka/hexmesh/issues.")
@@ -869,7 +887,8 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
         steps.insert(0, (f"{PROG} doctor", "check the setup"))
     doc.next(steps)
     return ok, {"case": args.case, "level": level, "ok": ok, "report": lines,
-                "contribution": contrib.name, "dir": str(d) if args.keep else None}, doc
+                "contribution": contrib.name if args.contribute else None,
+                "dir": str(d) if args.keep else None}, doc
 
 
 def _runs_dir(args) -> Path:
@@ -1258,7 +1277,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--dir", help="the run directory (default: runs/<case>-<level>)")
     p.add_argument("--keep", action="store_true", help="keep the run directory afterwards")
     p.add_argument("--contribute", action="store_true",
-                   help="for a level open to volunteers: say where to send the file")
+                   help="for a level open to volunteers: write the contribution file, to send")
     p.add_argument("--name", help="your name, for the credit")
     p.add_argument("--machine", help="a label for the machine in the credit, e.g. "
                    "'cluster X, 2x EPYC 7763'")
@@ -1278,7 +1297,7 @@ def parser() -> argparse.ArgumentParser:
                    help="run with another OpenFOAM version than the card's")
     p = add("check", "Check a contribution file, as the maintainers will.",
             "check poiseuille-try_np2.contrib.json")
-    p.add_argument("file", help="the .contrib.json that run wrote")
+    p.add_argument("file", help="the .contrib.json that run --contribute wrote")
     p = add("compare", "Another solver's samples, evaluated as ours: each level's values "
                        "beside ours, and the gates judged on your levels alone once you give "
                        "every level they need.",
