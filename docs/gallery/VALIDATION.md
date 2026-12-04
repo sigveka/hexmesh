@@ -158,6 +158,8 @@ Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v
 
 Gates: geometry coefficients ξ_PG (eq. 15) and ξ_MGb (eq. 16) at γ = 90°, configurations Div a, Com a, Div c, Com c, q = 0.2, 0.4, 0.6, 0.8, 1.0 (40 values, 20 flow points), finest level, Re 10⁵ on the combined branch; each branch's pressure carried to the centre along the solution's own gradient (a line through the stations 10–18 D), as the paper's CFD does (§3); the developed McKeon gradient, the experiment's way, reported beside it: each value within u_measured + T of the measured point (reference/stigler_2014.csv), where T is the largest |CFD − measured| of the paper's own CFD over the five q: Div a ξ_PG 0.02, ξ_MGb 0.015; Com a ξ_PG 0.055, ξ_MGb 0.035; Div c ξ_PG 0.30, ξ_MGb 0.03; Com c ξ_PG 0.07, ξ_MGb 0.02. The case passes when every value passes; the pass count per curve is reported; mesh convergence of ξ_PG and ξ_MGb at q = 0.6, Div a and Com a (refined(k), three levels): Richardson status converging; order, extrapolation and GCI reported; Reynolds dependence at Div a, q = 0.6: Re 5 × 10⁴ and 2 × 10⁵: reported (the paper gives no Re; 10⁵ is the task's choice); reported, not gated: realizable k–ε with wall functions at one level (their model); the 45° points (no equal lateral in hexmesh); cells, wall time and peak memory per level (finest under about 6 GB): reported.
 
+**Note:** ξ_MGb passes at the finest level, narrowly: its extrapolated value, 0.468, lies 0.006 outside the gate's band and moves away from the measurement as the mesh is refined.  Only the dividing flow at q = 0.6 is stored; the gates' other flow splits and the combining flow are still to run.
+
 <p><img src="../../validation/junction_loss/img/tee.png" width="68%"> <img src="../../validation/junction_loss/img/tee_section.png" width="29%"></p>
 
 <img src="../../validation/junction_loss/figure.png" width="70%">
@@ -183,6 +185,8 @@ Case: `validation/square_bend/`: [README.md](../../validation/square_bend/README
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `bend`, `OpenFOAM v2406 (docker)`.
 
 Gates: axial velocity $w/W_{vol}$ on the horizontal line through the axis, at the six LDA planes (2.43 to 30.82 D after the bend), finest level: RMS difference over the 19 LDA points of each plane within 0.10; the side of the peak of $w$ at each plane, finest level: the measured side (the outer wall); reported, not gated: the bend's loss coefficient K with GCI (k = 1, 2, 3); the peak $w$ at 2.43 D and 10.7 D with GCI; Ekat et al.'s own k-ω SST RMS per plane beside ours: reported.
+
+**Note:** K is not mesh-converged yet: it rises from 0.220 at level 1 to 0.262 at level 2, so the match with Ito's 0.263 needs level 3 (open to volunteers) before it means anything; with two levels there is no GCI.  The gated levels are time-accurate runs carried to a steady plateau; the flow picture is a steady RANS run of the fixed-wall level 1, not a gated level.
 
 <img src="../../validation/turbulent_bend/figure.png" width="70%">
 

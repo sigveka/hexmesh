@@ -6,9 +6,11 @@
 
 | | |
 |---|---|
-| Verdict | **in progress**: in progress; two levels, time-accurate to steady: at 450 k cells within 0.060–0.096 U_b RMS of the LDA at six planes, peaks on the measured side; K 0.262 (Ito 0.263); level 3 left for volunteers |
+| Verdict | **in progress**: not judged yet; two levels, time-accurate to steady: at 450 k cells within 0.060–0.096 U_b RMS of the LDA at six planes, peaks on the measured side; K 0.262 (Ito 0.263); level 3 left for volunteers |
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Straka, Koglin & Eichler (2020)](https://doi.org/10.1515/teme-2019-0120) (LDA, PTB Berlin; the profiles as [Ekat et al. (2023)](https://doi.org/10.51560/ofj.v3.36) Fig. 3 gives them); [Ekat et al. (2023)](https://doi.org/10.51560/ofj.v3.36) (secondary) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 16 checked from the stored results: 16 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+
+**Note.** K is not mesh-converged yet: it rises from 0.220 at level 1 to 0.262 at level 2, so the match with Ito's 0.263 needs level 3 (open to volunteers) before it means anything; with two levels there is no GCI.  The gated levels are time-accurate runs carried to a steady plateau; the flow picture is a steady RANS run of the fixed-wall level 1, not a gated level.
 
 <img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
 

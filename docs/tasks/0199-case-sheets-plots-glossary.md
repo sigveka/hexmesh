@@ -1,6 +1,6 @@
 # 0199 — Case sheets, standard plots, a glossary and a scorecard for every validation case
 
-- **Status:** in progress
+- **Status:** in progress (steps 1–3 and 5–7 done; step 4's tee picture waits for the tee's k2 rerun on better hardware)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   points 1 and 2
 - **Depends on:** none: it works from the stored `results.json`.  The flow
@@ -200,6 +200,66 @@ sheet's content, the docs page and the terminal.
   "within X %", "within A of B", "≤ X", "≥ X", "≈ C (± T)"; other gates
   have no bar).  The tee's ξ_PG reads 3.5× its band.
 
+- **Step 6, the newcomer check (2026-12-04, the user's OK):** a fresh
+  agent session given only three sheets (Poiseuille, the turbulent bend,
+  the tee), their pictures and the glossary, with no repository or web,
+  answered "what does it test, did it pass, how sure are we?".
+  - **Right on all three:** what each case tests and against what, the
+    verdicts (accepted, in progress with 16 of 16 gates met, missed on
+    ξ_PG), and the reference strengths.  It read the tee's miss as solid
+    (converged, GCI 0.012) and Poiseuille as very sure.
+  - **What it got wrong or couldn't tell, and the fixes:**
+    - the verdict line read "in progress: in progress": now "not judged
+      yet" (`sheet.py`);
+    - the bend's K: it saw the 19 % change between the two levels only in
+      the history plot, and read "K 0.262 (Ito 0.263)" as better than it
+      is.  RESULTS.md says so, but the sheet didn't.  The tee's ξ_MGb
+      passes at k = 3 while its extrapolated 0.468 lies outside the band:
+      also in RESULTS.md, not on the sheet.  Fix: the sheet now shows
+      `case.json`'s `notes` (the schema's "a caveat a reader needs before
+      trusting the comparison") under the verdict, and the bend and the
+      tee have notes saying these things;
+    - steady or time-accurate: the bend's note says the gated levels are
+      time-accurate runs to a steady plateau, and the flow picture a
+      steady RANS run of level fixed_k1, not a gated level;
+    - "0.6 in the run so far" (the tee's conditions): now "q = 0.6 in
+      every stored level";
+    - undefined words: the glossary gains *Realised flow* and *Precursor*,
+      and *Bulk velocity* says it's written w_vol in the bend.
+  - **Not fixed here; proposed below:** see *Outcome*'s follow-ups.
+- **Step 7, the tests:** most were there from steps 1–5 (every sheet
+  current and linking only what exists, the glossary's anchors, the
+  scorecard, the gates chart, the sketch, every plot current and
+  embedded, the slices).  Added to `tests/validation_suite/test_validation_sheet.py`:
+  the schema holds `question` and `conditions` and refuses bad ones
+  (too short, wrong type, no `where`, an unknown key), and every flow
+  picture names a stored level of its case, is under 100 kB and is on
+  the sheet (the four done: stenosis, the bend, the square bend, the
+  helical pipe).
+
 ## Questions for design
 
 ## Outcome
+
+Steps 1–3 and 5–7 done; step 4 has four of five flow pictures, the tee's
+waits for its k2 run (deleted 2026-12-03 at the user's request, to be run
+again from the start on better hardware).
+
+- **Step 6 and 7's files:** `validation/tools/sheet.py` (`notes`, the
+  in-progress wording); `validation/GLOSSARY.md`; the bend's and the
+  tee's `case.json`; the 14 sheets regenerated (three changed: the bend,
+  the tee, and the pulsatile stenosis, whose existing note now shows);
+  `docs/gallery/VALIDATION.md`; `tests/validation_suite/test_validation_sheet.py`
+  (2 tests); CHANGELOG.
+- **Follow-ups, proposed (from the newcomer check):**
+  - each sketch labels what its lengths are (upstream, downstream, a
+    sampling plane) and where Δp is taken; the tee has no sketch;
+  - cell counts per level on the sheet (now only in RESULTS.md);
+  - the gate limits' internal references, "(decision 0063)",
+    "(task 0049)", in plain words, and McKeon and Ito cited by key;
+  - the tee's terms (ξ_PG, ξ_MGb, Div a, q, u + T) and the bend's K
+    defined on the page or in the glossary;
+  - the bend's peak-side gate passes at x/R −0.309 at 10.7 D, near the
+    axis, and three planes give exactly −0.439: the newcomer read it as
+    a weak gate.  A question for design, not a wording fix;
+  - the measurement uncertainty of the V3 references on their sheets.

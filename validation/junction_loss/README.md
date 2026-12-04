@@ -10,13 +10,15 @@
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Štigler, Klas & Šperka (2014)](https://doi.org/10.1051/epjconf/20146702110) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 5 checked from the stored results: 4 pass, 1 [miss](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
+**Note.** ξ_MGb passes at the finest level, narrowly: its extrapolated value, 0.468, lies 0.006 outside the gate's band and moves away from the measurement as the mesh is refined.  Only the dividing flow at q = 0.6 is stored; the gates' other flow splits and the combining flow are still to run.
+
 **Conditions**
 
 | where | what |
 |---|---|
 | inlet (port a) | The total flow at a uniform 1 m/s, Re 10⁵, 5 % turbulence intensity. |
 | run outlet (b) | Pressure 0. |
-| branch outlet (c) | A fixed flow rate, the fraction q of the total (0.6 in the run so far). |
+| branch outlet (c) | A fixed flow rate, the fraction q of the total (q = 0.6 in every stored level). |
 | wall | No slip, with wall functions; each port a straight pipe 25 D long. |
 
 **[Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.")**, fixed before the first run, and the stored results against them:

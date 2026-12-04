@@ -14,7 +14,7 @@
     },
     {
       "where": "branch outlet (c)",
-      "what": "A fixed flow rate, the fraction q of the total (0.6 in the run so far)."
+      "what": "A fixed flow rate, the fraction q of the total (q = 0.6 in every stored level)."
     },
     {
       "where": "wall",
@@ -72,5 +72,6 @@
       "text": "These levels set first_cell at k = 1 and call refined(k), which splits the wall cell, so y+ falls as 1/k and the order 1.9 doesn't show grid convergence of one model (RESEARCH section 7.2 correction; task 0186 reruns it with the wall cell fixed).",
       "link": "docs/RESEARCH.md"
     }
-  ]
+  ],
+  "notes": "ξ_MGb passes at the finest level, narrowly: its extrapolated value, 0.468, lies 0.006 outside the gate's band and moves away from the measurement as the mesh is refined.  Only the dividing flow at q = 0.6 is stored; the gates' other flow splits and the combining flow are still to run."
 }

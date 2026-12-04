@@ -137,3 +137,37 @@ def test_the_geometry_sketch_is_current_and_small(case):
     <case>``); a changed mesh.py shows as stale."""
     assert sketch.stale(case) is None
     assert (sheet.where.path(case, ROOT) / sketch.SKETCH).stat().st_size < 60_000
+
+
+def test_the_schema_holds_the_question_and_conditions():
+    """``case.json``'s fields for the sheet (task 0199) are in the schema,
+    which refuses a question that isn't a sentence and a condition without
+    its place."""
+    jsonschema = pytest.importorskip("jsonschema")
+    schema = json.loads((ROOT / "validation/case.schema.json").read_text(encoding="utf-8"))
+    good = json.loads((ROOT / "validation/poiseuille/case.json").read_text(encoding="utf-8"))
+    jsonschema.validate(good, schema)
+    for bad in ({"question": "Δp?"},                                   # too short to say anything
+                {"question": 42},
+                {"conditions": []},
+                {"conditions": [{"what": "No slip, a fixed temperature."}]},   # no "where"
+                {"conditions": [{"where": "wall", "what": "No slip.", "solver": "x"}]}):
+        with pytest.raises(jsonschema.ValidationError):
+            jsonschema.validate({**good, **bad}, schema)
+
+
+#: the flow pictures task 0199 lists as done; the tee's waits for its rerun
+FLOW = {"stenosis", "turbulent_bend", "square_bend", "helical_pipe"}
+
+
+def test_every_flow_picture_is_a_stored_level_and_small():
+    found = sorted((ROOT / "validation").glob("*/img/flow_*.png"))
+    assert {p.parents[1].name for p in found} >= FLOW
+    for png in found:
+        case = png.parents[1]
+        level = png.stem.removeprefix("flow_")
+        names = {lv["name"] for lv in json.loads((case / "results.json")
+                                                 .read_text(encoding="utf-8"))["levels"]}
+        assert level in names, f"{png.relative_to(ROOT)}: no stored level {level!r}"
+        assert png.stat().st_size < 100_000, f"{png.relative_to(ROOT)}: keep it under 100 kB"
+        assert f"img/{png.name}" in sheet.content(case.name)["flow"], png

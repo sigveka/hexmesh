@@ -9,6 +9,7 @@ links its terms here; hovering a term there shows the first sentence.
 [Richardson extrapolation](#richardson-extrapolation) · [GCI](#gci) ·
 [Oscillatory convergence](#oscillatory-convergence) · [y⁺](#y) ·
 [Wall functions](#wall-functions) · [Bulk velocity](#bulk-velocity) ·
+[Realised flow](#realised-flow) · [Precursor](#precursor) ·
 [Flow-through](#flow-through) ·
 [Steady plateau and time mean](#steady-plateau-and-time-mean) ·
 [Samples](#samples) · [Stages](#stages) · [Export check](#export-check)
@@ -130,9 +131,25 @@ when the first cell sits at a suitable [y⁺](#y), which is why the
 
 ## Bulk velocity
 
-The flow rate divided by the pipe's cross-section area, written U_b: the
-average speed of the flow.  The Reynolds number and the loss
+The flow rate divided by the pipe's cross-section area, written U_b (and
+w_vol in the bend's measurements): the average speed of the flow.  The Reynolds number and the loss
 coefficients are based on it.
+
+## Realised flow
+
+The flow rate a run actually carried, measured from its samples, as
+against the one it was set up for.  A solver's inlet can deliver slightly
+more or less than intended, so a result is compared with the reference at
+the realised flow, and the realised Reynolds number is itself checked
+against the intended one.
+
+## Precursor
+
+A short pipe with periodic ends on the same cross-section, run first to
+give a turbulent case fully developed inflow: its velocity profile
+becomes the inlet of the case itself.  Its friction factor is checked
+against McKeon et al.'s correlation for smooth pipes, so the inflow is
+known to be right before the case is judged.
 
 ## Flow-through
 

@@ -101,7 +101,7 @@ def content(case: str) -> dict:
     return {
         "case": case, "title": meta["title"], "question": meta.get("question"),
         "conditions": meta.get("conditions", []), "category": meta.get("category"),
-        "status": meta["status"], "headline": meta.get("headline"),
+        "status": meta["status"], "headline": meta.get("headline"), "notes": meta.get("notes"),
         "references": meta.get("references", []),
         "gates_stated": meta.get("gates", []),
         "gates": gates, "passed": passed, "missed": len(gates) - passed,
@@ -167,8 +167,8 @@ def markdown(c: dict, gl: dict | None = None) -> str:
     bib = bibliography()
     t = lambda w, e: term(w, e, gl)  # noqa: E731
     cat = c["category"]
-    status = {"accepted": "passed its gates", "missed": "missed a gate"}.get(
-        c["status"], c["status"])
+    status = {"accepted": "passed its gates", "missed": "missed a gate",
+              "in progress": "not judged yet"}.get(c["status"], c["status"])
     lines = [START, "", f"> **The question.** {c['question'] or '(not stated yet)'}", ""]
     facts = [["Verdict", f"**{c['status']}**: {status}"
               + (f"; {c['headline']}" if c["headline"] else "")]]
@@ -180,6 +180,8 @@ def markdown(c: dict, gl: dict | None = None) -> str:
                       f"results: {c['passed']} pass, {c['missed']} "
                       + t("miss" if c["missed"] == 1 else "misses", "Miss")])
     lines += ["| | |", "|---|---|"] + [f"| {a} | {_cell(b)} |" for a, b in facts] + [""]
+    if c["notes"]:                     # what the verdict alone doesn't say (task 0199, step 6)
+        lines += [f"**Note.** {c['notes']}", ""]
     if c["sketch"]:
         lines += [f'<img src="{c["sketch"]}" width="100%" alt="The geometry, dimensioned">', ""]
     if c["conditions"]:

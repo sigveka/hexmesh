@@ -63,6 +63,11 @@ stored results against them, and the verdict, generated from
 Richardson extrapolation, GCI, y⁺, flow-through and more), with their
 explanation as hover text.  `validation/README.md` gains a scorecard:
 every case's verdict and how close its tightest gate is to its limit.
+A newcomer's reading of three sheets led to three changes.  A sheet now
+shows the case's caveat under its verdict: the bend's K isn't
+mesh-converged yet, and the tee's ξ_MGb passes only at the finest level.
+The glossary gains *realised flow* and *precursor*.  Flow pictures are
+shown for the stenosis, both bends and the helical pipe.
 
 **Validation: gates judged at the flow a run realised; `compare` over a
 series** (task 0200, decision 0063).  A gated quantity is compared with
