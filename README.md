@@ -566,6 +566,7 @@ what to do.
 
 | | |
 |---|---|
+| [Website](https://sigveka.github.io/hexmesh/) | all of these pages as a website, with a sidebar and each page's contents, built from `main` |
 | [Guide](docs/GUIDE.md) | a learning path and chapters: every fitting, cross-sections, physical groups, OpenFOAM output, studies, plant data |
 | [API](API.md) | the reference |
 | [Gallery](docs/GALLERY.md) | every example with its mesh, quality numbers and the code, on three pages: features by family, applications, validation cases |

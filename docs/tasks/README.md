@@ -133,7 +133,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0134](0134-remove-cube-probe-and-gallery-render-helper.md) | Housekeeping: one render helper in the gallery builder (`_cube_probe.py` stays) | done | 0043 |
 | [0135](0135-library-deduplication.md) | De-duplicate four repeated blocks in the library | done | 0042 |
 | [0136](0136-split-assembly-internally.md) | Split `Assembly` into internal modules behind the same class | done | 0042 |
-| [0137](0137-docs-site.md) | The docs site: Essens pages, our navigation and template, GitHub Pages | in progress (Essens 0.1.5 pinned by 0172: the workflow's first run, then the README link) | 0049 |
+| [0137](0137-docs-site.md) | The docs site: Essens pages, our navigation and template, GitHub Pages | done (2026-12-05; live, linked from the README) | 0049 |
 | [0138](0138-snap-tolerance-per-reader.md) | The snap tolerance: one per reader, carried by the model, and documented | done | 0128 (Q2), 0018 |
 | [0139](0139-relative-plate-tolerance.md) | Interior plates' tolerance relative to the face (scale) | done | 0128 (Q1), 0018, 0046 |
 | [0140](0140-rocket-injector-manifold.md) | Example: a liquid-rocket propellant feed line and ring injector manifold | done | — |
@@ -209,6 +209,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0212](0212-long-geometry-functions.md) | The six longest geometry functions split into named steps with docstrings; fingerprints unchanged | done | 0062 |
 | [0213](0213-validation-driver-interface.md) | One validation driver interface on 0198's stages: shared parts once, all 14 drivers ported; recheck unchanged | done (2026-12-04) | 0062, 0060 |
 | [0214](0214-typed-public-api.md) | The public API typed precisely (`hexmesh.types`, a test), API.md's headings generated from the signatures, users told | done (2026-12-03; the last quarter of the suite left to CI) | 0064 |
+| [0215](0215-ci-fast-path-for-records.md) | A fast CI path for record-only pushes behind one `tests passed` gate; `promote.py` and branch protection follow | ready | 0066, 0052 |
+| [0216](0216-docs-site-triggers.md) | The docs site checked on every push to `next`, deployed when `main` moves; the README links it (finishes 0137) | in progress (run IDs after the push) | 0066, 0049 |
 
 ### Validation
 
@@ -263,9 +265,10 @@ waits on a long run or on the user.
    check, with its stop rule) can go in between.
 4. **Small, any time:** **0170** (validation setups in the docs),
    **0179** (a card for every case).
-5. **The docs site, now Essens v0.1.5 is out (2026-12-05):** **0172**
-   (pin it, the layout, MathML, decision 0065's profile), which also
-   finishes **0137** (`folder-pages`, checked on the release).
+5. **The docs site and CI (decision 0066):** **0216** (the docs
+   workflow on `next` and `main`, the first deploy, the README link),
+   which finishes **0137**; **0215** (the fast path for record-only
+   pushes; the user changes branch protection).
 6. **After 1.0:** **0201** (the other cases on stages), **0133**.
 
 Runs that write more than ~1 GB follow CLAUDE.md's disk rule.  Long

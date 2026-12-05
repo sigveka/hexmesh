@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Docs: the website is live** (tasks 0216 and 0137, decision 0066).
+The docs are now also a website at <https://sigveka.github.io/hexmesh/>,
+linked from the README.  CI builds and checks it on every push to `next`
+and on pull requests, and deploys it when `main` moves, so the site is
+always what `main` holds.
+
 **Docs: the site on Essens 0.1.5, with hexmesh's look** (task 0172,
 decision 0065).  The docs site is built with the Essens 0.1.5 release.
 Its look is Essens's stylesheet with hexmesh's material colours: links

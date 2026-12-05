@@ -1,22 +1,35 @@
 # The docs site: Essens renders the Markdown, docs/site.py adds the
-# navigation and checks links, GitHub Pages serves it (decision 0049;
-# task 0137).
+# navigation and checks links, GitHub Pages serves it (decisions 0049,
+# 0065, 0066; tasks 0137, 0172, 0216).
 #
-# Manual runs only for now: the Essens repository (Essens-lang/essens)
-# is private, so a runner can't download the release without a token.
-# When it is public, or an ESSENS_TOKEN secret with read access is set,
-# add `push: branches: [main]` (deploys) and `pull_request:` (builds and
-# checks only) here.
+# When it runs (decision 0066 point 5):
+# - push to next: build and check the whole site (Essens lint, links,
+#   anchors), no deploy.  Records included: RESEARCH and the decisions
+#   are pages too.  Not a required check: a failure doesn't block main,
+#   but is fixed before the next promotion;
+# - push to main (tools/promote.py moving it): build, check and deploy,
+#   so the site is always what main holds;
+# - pull requests: build and check.  A fork's pull request can't read
+#   ESSENS_TOKEN: the build is skipped with a notice, not failed;
+# - by hand (workflow_dispatch): deploys only when run on main.
+#
+# Essens's repository is private: the runner fetches the pinned release
+# archive with the ESSENS_TOKEN secret (a token with read access to it).
 name: docs
 
 on:
+  push:
+    branches: [next, main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  # one run per branch at a time, so a build on next never displaces a
+  # pending deploy from main
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -30,10 +43,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Install Essens
+      - name: Is the token there?
+        id: token
         env:
-          # github.token reads a public repository; a private one needs the secret
-          GH_TOKEN: ${{ secrets.ESSENS_TOKEN || github.token }}
+          ESSENS_TOKEN: ${{ secrets.ESSENS_TOKEN }}
+        run: |
+          if [ -n "$ESSENS_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=docs site not built::no ESSENS_TOKEN here (a fork's pull request): Essens's private release can't be fetched, so the build is skipped"
+          fi
+      - name: Install Essens
+        if: steps.token.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.ESSENS_TOKEN }}
         run: |
           gh release download "v${ESSENS_VERSION}" --repo Essens-lang/essens \
             --pattern "essens-v${ESSENS_VERSION}-linux-x64.tar.gz" --dir "$RUNNER_TEMP"
@@ -42,14 +66,16 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/essens" --version
       - name: Build and check
+        if: steps.token.outputs.present == 'true'
         run: python docs/site.py --out build/site
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+        if: steps.token.outputs.present == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: build/site
 
   deploy:
-    if: github.event_name != 'pull_request'
+    # main only: a push to next or a pull request builds and checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

@@ -1,6 +1,6 @@
 # 0137 — The docs site: Essens pages, our navigation and template, GitHub Pages
 
-- **Status:** in progress: done but for the docs workflow's first green run and the README link once the site is live.  `folder-pages` works on Essens 0.1.5, which the workflow pins since task 0172 (2026-12-05)
+- **Status:** done (2026-12-05): live at <https://sigveka.github.io/hexmesh/> since the docs workflow's first green run (47528232183, task 0172's pin), linked from the README by task 0216
 - **Decision:** [0049 — A docs site rendered from the Markdown by Essens](../decisions/0049-docs-site-from-markdown.md)
 - **Depends on:** none.
 

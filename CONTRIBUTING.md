@@ -252,7 +252,15 @@ python3 -m http.server -d build/site 8000   # then open http://localhost:8000
 ```
 
 The build fails on an Essens error and on a broken relative link or
-anchor, so run it after moving or renaming a heading or a file.  Two
+anchor, so run it after moving or renaming a heading or a file.  CI
+builds and checks the site on every push to `next` and on pull
+requests, and deploys it to <https://sigveka.github.io/hexmesh/> when
+`main` moves (the `docs` workflow).  A failed `docs` run doesn't block
+`main`, but fix it before the next promotion.  Its *Build and check*
+step's log lists each broken link as `page: link`, and each Essens
+error as `document:line: kind: message`.  A pull request from a fork
+skips the build, with a notice: it can't read the token that fetches
+Essens.  Two
 things that show in the site but not on GitHub:
 - a `<word>` in prose is read as HTML (GitHub hides it): put
   placeholders in a code span, `` `<fitting>` ``, or write *fitting*;

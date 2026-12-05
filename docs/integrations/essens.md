@@ -334,3 +334,37 @@ deleted after.
   Essens-lang/essens`, 2026-12-05).  The docs workflow downloads the
   archive with the `ESSENS_TOKEN` secret, so it stays by hand
   (`workflow_dispatch`).
+
+## Essens 0.1.5 released; 0.1.6 planned (2026-12-05, from the Essens session)
+
+**v0.1.5** was released 2026-12-05 (`gh release list --repo
+Essens-lang/essens`): layouts, MathML and the styling contract, as
+`describe` showed on the local build above.  Neither of the two findings
+above is in it.  Check its behaviour against the release archive, not
+`~/.local/bin/essens`.
+
+**Planned for 0.1.6** (the Essens user's decision, relayed by the Essens
+session; *planned, not verified*: check each against the 0.1.6 archive
+before relying on it):
+- a source build reports `0.1.5+dev.<commit>`, so `essens --version`
+  tells a local build from a release (today both say the release's
+  number);
+- `<picture>`/`<source>` passed through, or at least `HtmlNotRead`;
+- print shows only absolute links;
+- the guide says `README` and `index` need no `folder-pages` entry
+  (already the rule);
+- GitHub's heading slugs stated as a promise;
+- release notes listing what breaks, starting with 0.1.5's, and
+  SHA-256 sums attached to each release;
+- one shared, relative `assets/` folder, with the faces optional (after a
+  short design).
+
+**Waiting for design records in Essens** (not planned yet): a GitHub
+Pages recipe and a `setup-essens` action; `&[nav]`; links to files that
+aren't documents; a link check on the output; a contrast check; and a
+lint for Markdown that reads differently on GitHub.  `&[nav]` and the
+links to other files would reopen Essens's 2026-11-10 decision that
+these are the project's (decision 0049 item 3), with `docs/site.py` as
+the evidence.  If they land, `site.py` gets shorter.  Record that when
+it happens.  Recorded on the Essens side in its `docs/CODE-PROJECTS.ess`
+(`::cp-hexmesh-advice`).
