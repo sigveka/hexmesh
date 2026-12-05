@@ -133,7 +133,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0134](0134-remove-cube-probe-and-gallery-render-helper.md) | Housekeeping: one render helper in the gallery builder (`_cube_probe.py` stays) | done | 0043 |
 | [0135](0135-library-deduplication.md) | De-duplicate four repeated blocks in the library | done | 0042 |
 | [0136](0136-split-assembly-internally.md) | Split `Assembly` into internal modules behind the same class | done | 0042 |
-| [0137](0137-docs-site.md) | The docs site: Essens pages, our navigation and template, GitHub Pages | in progress (design session: waits for an Essens release with folder-pages) | 0049 |
+| [0137](0137-docs-site.md) | The docs site: Essens pages, our navigation and template, GitHub Pages | in progress (finished by 0172 on Essens v0.1.5: `folder-pages` and the README link) | 0049 |
 | [0138](0138-snap-tolerance-per-reader.md) | The snap tolerance: one per reader, carried by the model, and documented | done | 0128 (Q2), 0018 |
 | [0139](0139-relative-plate-tolerance.md) | Interior plates' tolerance relative to the face (scale) | done | 0128 (Q1), 0018, 0046 |
 | [0140](0140-rocket-injector-manifold.md) | Example: a liquid-rocket propellant feed line and ring injector manifold | done | — |
@@ -167,7 +167,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0169](0169-volunteer-card-turbulent-bend.md) | A volunteer card for the turbulent bend | superseded by 0190 (2026-11-27) | 0044 |
 | [0170](0170-validation-setup-docs.md) | Validation needs a checkout: three setups in the docs, Windows forms, a test of the boundary | done | 0054 |
 | [0171](0171-bathymetry-platform-independent.md) | The bathymetry reader gives the same route on every platform (bilinear on grids; a platform test over the examples) | done | — |
-| [0172](0172-docs-site-next-essens.md) | The docs site on the next Essens release: `--layout`, MathML in place of KaTeX, the stylesheet; CONTRIBUTING names v0.1.4 now | ready (step 1; the rest after a release) | 0049 |
+| [0172](0172-docs-site-next-essens.md) | The docs site on the next Essens release: `--layout`, MathML in place of KaTeX, decision 0065's visual profile; CONTRIBUTING names v0.1.4 now | ready (Essens v0.1.5 released 2026-12-05) | 0049, 0065 |
 | [0173](0173-windows-volunteer-run.md) | Windows volunteer run: gmsh clobbers `PATH`, `mpirun` as root, processor symlinks, a stopped Docker reported as "no OpenFOAM" | done | 0039 |
 | [0174](0174-windows-volunteer-tool-gaps.md) | Volunteer tool off Linux: peak memory without `/proc`, generated files with LF, the POSIX-tool scan widened | done | 0039, 0044 |
 | [0175](0175-volunteer-machine-record.md) | Volunteer runs record the machine (an allow-list) and the solver time | done | 0044 |
@@ -262,10 +262,10 @@ waits on a long run or on the user.
    **0202** (Vattenfall, stages (a) and (b)).  **0189** (Nek export
    check, with its stop rule) can go in between.
 4. **Small, any time:** **0170** (validation setups in the docs),
-   **0179** (a card for every case), **0172** step 1.
-5. **Waiting on others:**
-   - **0161** waits for the user to confirm that `main` is protected;
-   - **0137** and the rest of **0172** wait for an Essens release.
+   **0179** (a card for every case).
+5. **The docs site, now Essens v0.1.5 is out (2026-12-05):** **0172**
+   (pin it, the layout, MathML, decision 0065's profile), which also
+   finishes **0137** (`folder-pages`, checked on the release).
 6. **After 1.0:** **0201** (the other cases on stages), **0133**.
 
 Runs that write more than ~1 GB follow CLAUDE.md's disk rule.  Long

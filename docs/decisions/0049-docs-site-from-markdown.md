@@ -1,6 +1,7 @@
 # 0049 — A docs site rendered from the Markdown by Essens
 
-- **Status:** accepted (2026-11-10, the user: "I am thinking we use
+- **Status:** accepted; item 5 (the CSS strategy) superseded by
+  [0065](0065-docs-site-visual-profile.md) on 2026-12-05 (2026-11-10, the user: "I am thinking we use
   hexmesh markdown files and render pages using essens similar to MkDocs
   and Jekyll", then "yes, but hold until we have a strategy for css";
   the CSS strategy: "yes that sounds good")

@@ -206,3 +206,70 @@ copied into the render's assets like a PNG: `essens render --to html
 a chart meant for the site is an SVG file, never inline.  matplotlib's
 SVG with `svg.fonttype = "none"` (text as text) is about a tenth of the
 size with paths (rect_duct's 36-gate chart: 52 kB against 146 kB).
+
+## The local build reporting 0.1.4, 2026-12-05: `essens describe` again (design session, decision 0065)
+
+The release is still v0.1.4 (`gh release list --repo Essens-lang/essens`,
+2026-12-05).  The local `~/.local/bin/essens` was rebuilt 2026-12-05
+00:53 and still says `0.1.4`.  Its `contracts` moved on from 2026-11-17's
+all-1.0: bindings 1.1, codes 1.5, command-json 2.3, describe 2.0, editor
+1.0, mcp 2.0, schemas 2.2.  Evidence: `essens describe`, `essens describe
+styling`, `essens describe layouts`, `essens schema yaml`, `essens css`,
+and a scratch build of the whole site with `docs/site.py` patched to
+`--layout … --linked` (358 pages, links and anchors all resolved;
+the session's scratchpad, deleted after).
+
+**New since 2026-11-17, useful to the site:**
+- **A styling contract** (`describe styling`): Essens's look is one
+  stylesheet, `essens.css` (39 kB, `essens css` prints it).  A project
+  restyles it by setting its custom properties (`--c-*` colours with a
+  role each, `--font-display`, `--font-body`, `--font-mono`,
+  `--line-height`, …) and styling its selectors, in a stylesheet of its
+  own.  "Names are kept: a property or selector here is never renamed";
+  values are Essens's to change, and a property the project sets keeps
+  the project's value.  Each text colour must reach 4.5:1 on the grounds
+  `describe styling` lists with it; a project that changes a colour
+  keeps that ratio itself.
+- **Dark mode is in the stylesheet:** `:root { color-scheme: light
+  dark }` and every colour is `light-dark(…, …)`, so a profile gives
+  both values per property.
+- **`render.html.stylesheet`** (one path or a list, linked after
+  Essens's, so its rules win) is **relative to the page**: on a site
+  with pages in subfolders it can't be one fixed path.  A layout can
+  link the stylesheet itself (`docs/site.py` fills `@@ROOT@@`).
+- **`&[preamble]`** in a layout gives the page's Essens styles and
+  script, so a layout that replaces the whole page keeps them.
+- **`essens.js`** adds Copy buttons to code blocks and "Copy LaTeX" to
+  display equations; headings get a hover `§` before them and a `#`
+  self-link after.  The `§` (`h1[id]::before`) takes space in the line,
+  so a heading sits indented from the text unless the project
+  positions it into the margin.
+- **`render.html.source-url`**: each heading links to its source line
+  (`…/blob/COMMIT/path#Lnn`).  **`toc-depth`**, **`toc-title`** shape
+  `&[toc]`.  **`layouts:`** in `essens.yaml` picks a layout by path
+  pattern.
+- **MathML** renders RESEARCH's numbered equations with their numbers at
+  the right, in the browser's math face (seen in Firefox 2026-12-05).
+
+**Found on the scratch build:**
+- **`--linked` writes an `assets/` folder beside the pages of every
+  output folder:** 30 folders, each with `essens.css`, `essens.js`,
+  `essens-faces.css` and the 9 faces (about 1 MB a copy, 932 kB of it
+  faces), so the site grew to 71.6 MB (29.8 MB on 2026-11-11, 237
+  pages then).  `asset-base-url` would share one copy, but it is a URL
+  (absolute on GitHub Pages, so a local preview from `file://` would
+  break).  A project that sets its own faces still gets Essens's faces
+  copied (browsers fetch only the faces in use, so it costs disk and
+  the Pages upload, not views).
+- **`<picture>` is dropped with no diagnostic:** README's hero
+  (`<picture>` with dark and reduced-motion `<source>`s around an
+  `<img>`) renders as its `<img>` only, the static light PNG.  So the
+  site loses the animated WebP and the dark hero GitHub shows.  Lint
+  reports `<sub>`, `<label>` and `<t>` as `HtmlNotRead`, but nothing for
+  `<picture>` or `<source>`.
+- Lint on the docs: 6 warnings, all `HtmlNotRead` (`<sub>` ×2 in README,
+  `<label>` in task 0175, `<t>` ×3 in task 0196); no errors.
+- Headless Firefox `--screenshot` ignored
+  `layout.css.prefers-color-scheme.content-override` in a fresh profile;
+  forcing `:root { color-scheme: dark }` in a copy of the stylesheet
+  showed the dark scheme.  Snap Chromium can't write to `/tmp`.

@@ -79,6 +79,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0062](0062-maintainability-before-1-0.md) | Maintainability before 1.0: ruff lint ratchet, a reading map, mypy on the public modules, the long geometry functions split, one validation driver interface | accepted |
 | [0063](0063-gates-at-realised-conditions-compare-series.md) | Gates judged at the conditions a run realised (flow, Re; geometry as specified), for every solver; `compare` takes whole series and never mixes solvers' levels | accepted |
 | [0064](0064-typed-public-api-and-reference.md) | The public API's types as a promise: complete, precise annotations (`hexmesh.types`), API.md's headings generated from them, users told; before 1.0 | accepted |
+| [0065](0065-docs-site-visual-profile.md) | The docs site's visual profile: Essens's stylesheet with hexmesh's material colours (fluid, steel, insulation), system faces, the O-H mark; simple.css goes (supersedes 0049 item 5) | accepted |
 
 ## Future expansions
 
