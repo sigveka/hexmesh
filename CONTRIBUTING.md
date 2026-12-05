@@ -203,7 +203,13 @@ and unit tests, at `-n 2`.  (`pip install nox` works too, in place of
 
 **What CI runs, and what the local check runs.**  CI (`.github/workflows/tests.yml`)
 runs the suite on Linux, macOS and Windows, and on Linux with gmsh
-4.12.1.  It doesn't run OpenFOAM (decision 0055).  OpenFOAM runs in the
+4.12.1.  A push that changes only records (decisions, tasks, integration
+notes, `docs/RESEARCH.md`, `CHANGELOG.md`) runs lint and one Linux job
+with the tests that read them, a few minutes instead of about 45
+(decision 0066).  Anything else, the README and the guide included, runs
+everything.  `python3 tools/ci_changes.py --base origin/main` says which
+your branch gets.  One check, `tests passed`, says whether the run is
+good.  CI doesn't run OpenFOAM (decision 0055).  OpenFOAM runs in the
 **local check**, about 5 minutes with Docker:
 
 ```bash

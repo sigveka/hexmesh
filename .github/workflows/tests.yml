@@ -9,8 +9,17 @@
 # Runs on pushes to `next` and on pull requests, not on pushes to `main`
 # (task 0161).  `main` only moves to a commit this workflow has passed on
 # `next` (`tools/promote.py`, decision 0052), and branch protection on
-# `main` requires these jobs' checks (admins included; docs/RELEASING.md),
-# so a second run on `main` would test the same commit again.
+# `main` requires its `tests passed` check (admins included;
+# docs/RELEASING.md), so a second run on `main` would test the same
+# commit again.
+#
+# A record-only push (decision 0066; task 0215): when every file changed
+# since `main` is a record (decisions, tasks, integration notes, RESEARCH,
+# CHANGELOG: `tools/ci_changes.py`), lint and one Ubuntu job with the
+# tests that open a record run; the type check and the matrix are
+# skipped.  Anything else runs everything.  The gate, `tests passed`,
+# recomputes the kind and passes only when the right jobs ran and
+# succeeded and the right ones were skipped.
 name: tests
 
 on:
@@ -19,6 +28,20 @@ on:
   pull_request:
 
 jobs:
+  changes:
+    # record-only or full: every file changed since the merge base with
+    # main (a pull request: with its base branch)
+    name: changes
+    runs-on: ubuntu-latest
+    outputs:
+      kind: ${{ steps.kind.outputs.kind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: kind
+        run: python3 tools/ci_changes.py --base "origin/${{ github.base_ref || 'main' }}" --github-output
+
   lint:
     # ruff's pyflakes and bugbear rules (decision 0062, task 0209), with
     # pyproject.toml's ignores and their reasons; ruff at the dev extra's pin
@@ -41,6 +64,8 @@ jobs:
     # (scipy-stubs needs Python 3.12).  No hexmesh install: mypy reads
     # the checkout.
     name: typecheck (mypy)
+    needs: changes
+    if: needs.changes.outputs.kind == 'full'          # a record-only push changes no Python
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +79,8 @@ jobs:
 
   suite:
     name: ${{ matrix.os }}, Python ${{ matrix.python }}${{ matrix.gmsh && format(', gmsh {0}', matrix.gmsh) || '' }}
+    needs: changes
+    if: needs.changes.outputs.kind == 'full'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -81,3 +108,36 @@ jobs:
         run: python -c "import sys, gmsh, hexmesh; print(sys.version, gmsh.__version__, hexmesh.__version__)"
       - name: Test
         run: python -m pytest -q
+
+  records:
+    # a record-only push: the tests that open a record, once
+    name: records (Ubuntu, Python 3.x)
+    needs: changes
+    if: needs.changes.outputs.kind == 'record-only'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: gmsh's system libraries
+        run: sudo apt-get update && sudo apt-get install -y libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1
+      - name: Install
+        run: python -m pip install -e ".[dev,study]"
+      - name: Test
+        run: python -m pytest -q $(python tools/ci_changes.py --record-tests)
+
+  gate:
+    # the one check branch protection requires (decision 0066 point 3)
+    name: tests passed
+    needs: [changes, lint, typecheck, suite, records]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The right jobs ran, and passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 tools/ci_changes.py --base "origin/${{ github.base_ref || 'main' }}" --gate "$NEEDS"

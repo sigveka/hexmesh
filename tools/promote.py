@@ -20,8 +20,9 @@ From the repository root::
     python3 tools/promote.py <sha> --dry-run  # the checks only
 
 It refuses, and says why, unless:
-- the newest ``tests`` run on *sha* is completed and every one of its
-  jobs succeeded;
+- the newest ``tests`` run on *sha* is completed, and every one of its
+  jobs succeeded, or was skipped in a run whose ``tests passed`` gate
+  succeeded (a record-only push, decision 0066);
 - *sha* is ``origin/main`` or a descendant of it (a fast-forward).
 
 Then it runs ``git push origin <sha>:refs/heads/main``.  It needs ``git``
@@ -36,6 +37,8 @@ import subprocess
 import sys
 
 WORKFLOW = "tests.yml"
+#: the job that judges a run's skips (decision 0066; tools/ci_changes.py)
+GATE = "tests passed"
 
 
 class Refused(Exception):
@@ -75,12 +78,15 @@ def newest_run(sha: str, run=_run) -> dict:
         raise Refused(f"run {rid} on {sha[:7]} is {latest['status']}: gh run watch {rid}, "
                       "then promote again")
     jobs = json.loads(_out(run, ["gh", "run", "view", str(rid), "--json", "jobs"]))["jobs"]
+    gated = any(j["name"] == GATE and j["conclusion"] == "success" for j in jobs)
+    ok = ("success", "skipped") if gated else ("success",)
     bad = [f"{j['name']}: {j['conclusion'] or j['status']}" for j in jobs
-           if j["conclusion"] != "success"]
+           if j["conclusion"] not in ok]
     if not jobs or bad or latest["conclusion"] != "success":
         raise Refused(f"run {rid} on {sha[:7]} isn't green ({latest['conclusion']}): "
                       + ("; ".join(bad) or "no jobs") + f".  See gh run view {rid}")
-    return {**latest, "jobs": len(jobs)}
+    ran = sum(j["conclusion"] == "success" for j in jobs)
+    return {**latest, "jobs": ran, "skipped": len(jobs) - ran}
 
 
 def fast_forward(sha: str, run=_run) -> str:
@@ -100,7 +106,8 @@ def promote(sha: str, dry_run: bool = False, run=_run) -> list[str]:
     green = newest_run(full, run)
     main = fast_forward(full, run)
     lines = [f"{full[:7]}: run {green['databaseId']} ({green['headBranch']}, "
-             f"{green['event']}) green, {green['jobs']} jobs",
+             f"{green['event']}) green, {green['jobs']} jobs"
+             + (f", {green['skipped']} skipped (record-only)" if green["skipped"] else ""),
              f"origin/main {main[:7]} -> {full[:7]}: "
              + ("already there" if main == full else "a fast-forward")]
     if main == full:

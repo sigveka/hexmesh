@@ -118,3 +118,43 @@ def test_ci_runs_on_next_and_pull_requests_not_on_main():
     code = "\n".join(line.split("#", 1)[0] for line in on.splitlines())   # comments out
     assert "branches: [next]" in code and "pull_request:" in code
     assert "main" not in code
+
+
+# --- a record-only run (decision 0066; task 0215) ------------------------------
+
+def _job(name, conclusion):
+    return {"name": name, "status": "completed", "conclusion": conclusion}
+
+
+MATRIX = ["ubuntu-latest, Python 3.11", "windows-latest, Python 3.x"]
+RECORD_ONLY = [_job("changes", "success"), _job("lint (ruff)", "success"),
+               _job("typecheck (mypy)", "skipped"), *[_job(n, "skipped") for n in MATRIX],
+               _job("records (Ubuntu, Python 3.x)", "success"), _job("tests passed", "success")]
+
+
+def test_a_record_only_run_with_its_gate_is_promoted():
+    fake = Fake(jobs=RECORD_ONLY)
+    lines = promote.promote("aaaa", run=fake)
+    assert "green, 4 jobs, 3 skipped (record-only)" in lines[0]
+    assert fake.pushed
+
+
+def test_a_full_run_with_its_gate_is_promoted():
+    full = [_job(j["name"], "success" if j["name"] != "records (Ubuntu, Python 3.x)" else "skipped")
+            for j in RECORD_ONLY]
+    fake = Fake(jobs=full)
+    assert "green, 6 jobs, 1 skipped" in promote.promote("aaaa", run=fake)[0]
+    assert fake.pushed
+
+
+@pytest.mark.parametrize("jobs, says", [
+    ([*RECORD_ONLY[:-1], _job("tests passed", "failure")], "tests passed: failure"),
+    (RECORD_ONLY[:-1], "typecheck \\(mypy\\): skipped"),            # an old run: no gate
+    ([*RECORD_ONLY[:1], _job("lint (ruff)", "cancelled"), *RECORD_ONLY[2:]],
+     "lint \\(ruff\\): cancelled"),                                     # a gate can't excuse it
+])
+def test_skips_count_only_behind_a_green_gate(jobs, says):
+    fake = Fake(jobs=jobs)
+    with pytest.raises(promote.Refused, match=says):
+        promote.promote("aaaa", run=fake)
+    assert not fake.pushed

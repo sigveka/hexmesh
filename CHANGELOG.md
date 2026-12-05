@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Development: a fast CI run for record-only pushes** (task 0215,
+decision 0066).  A push that changes only records (decisions, tasks,
+integration notes, `docs/RESEARCH.md`, `CHANGELOG.md`) runs lint and one
+Linux job with the tests that read them, instead of the full matrix.
+Anything else, the README and the guide included, runs everything.
+`tools/ci_changes.py` decides; one gate job, `tests passed`, checks that
+the right jobs ran and passed, and is now the check `main` requires.
+`tools/promote.py` accepts skipped jobs only behind a green gate.
+
 **Docs: the website is live** (tasks 0216 and 0137, decision 0066).
 The docs are now also a website at <https://sigveka.github.io/hexmesh/>,
 linked from the README.  CI builds and checks it on every push to `next`

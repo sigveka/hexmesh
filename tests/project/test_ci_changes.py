@@ -1,0 +1,254 @@
+#        _.-------._
+#    .-''     |     ''-.
+#  .'  \      |      /  '.     _                                         _
+# /     +-----+-----+     \   | |__   ___  __  __  _ __ ___   ___  ___  | |__
+# |     |     |     |     |   | '_ \ / _ \ \ \/ / | '_ ` _ \ / _ \/ __| | '_ \
+# |-----+-----+-----+-----|   | | | |  __/  >  <  | | | | | |  __/\__ \ | | | |
+# |     |     |     |     |   |_| |_|\___| /_/\_\ |_| |_| |_|\___||___/ |_| |_|
+# \     +-----+-----+     /
+#  '.  /      |      \  .'    structured all-hex meshes for pipe networks
+#    '-..     |     ..-'
+#        '---------'
+#
+"""
+The fast CI path for record-only pushes (decision 0066; task 0215):
+``tools/ci_changes.py`` says which pushes are record-only, the ``tests
+passed`` gate judges a run's skips, and every test that opens a record
+is in the fast job's list.  ``tests.yml`` is read as text: no GitHub.
+"""
+
+import ast
+import importlib.util
+import json
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location("ci_changes", ROOT / "tools" / "ci_changes.py")
+cc = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cc)
+WORKFLOW = ROOT / ".github" / "workflows" / "tests.yml"
+
+
+def workflow_jobs() -> dict[str, dict]:
+    """tests.yml's jobs: each one's ``name``, ``if`` and ``needs`` as
+    written (a line reader: PyYAML isn't a dependency)."""
+    text = WORKFLOW.read_text(encoding="utf-8").split("\njobs:\n", 1)[1]
+    jobs: dict[str, dict] = {}
+    for line in text.splitlines():
+        if m := re.fullmatch(r"  ([\w-]+):\s*", line):
+            jobs[m.group(1)] = {}
+            current = jobs[m.group(1)]
+        elif m := re.fullmatch(r"    (name|if|needs): (.+?)(?:\s+#.*)?", line):
+            value = m.group(2).strip()
+            if m.group(1) == "needs":
+                value = [v.strip() for v in value.strip("[]").split(",")]
+            current[m.group(1)] = value
+    return jobs
+
+
+# --- which pushes are record-only ---------------------------------------------
+
+@pytest.mark.parametrize("path", [
+    "docs/decisions/0066-ci-fast-path.md", "docs/decisions/README.md",
+    "docs/tasks/0215-ci-fast-path-for-records.md", "docs/tasks/README.md",
+    "docs/integrations/essens.md", "docs/RESEARCH.md", "CHANGELOG.md"])
+def test_each_kind_of_record_alone_is_record_only(path):
+    assert cc.classify([("M", path)]) == cc.RECORD_ONLY
+    assert cc.classify([("A", path)]) == cc.RECORD_ONLY
+
+
+@pytest.mark.parametrize("path", [
+    "README.md", "API.md", "CONTRIBUTING.md", "DESIGN.md", "docs/GUIDE.md",
+    "docs/guide/install.md", "docs/gallery/features.md", "docs/site.py",
+    "docs/site/hexmesh.css", "essens.yaml", ".github/workflows/tests.yml",
+    "validation/stenosis/README.md", "hexmesh/__init__.py",
+    "docs/tasks/sub/x.md", "docs/tasks/notes.txt", "docs/CHANGELOG.md",
+    "docs/RESEARCH.md.orig"])
+def test_one_non_record_makes_it_full(path):
+    assert not cc.is_record(path)
+    assert cc.classify([("M", "docs/tasks/README.md"), ("M", path)]) == cc.FULL
+
+
+@pytest.mark.parametrize("changes", [
+    [("D", "docs/tasks/0001-old.md")],                                  # a deletion
+    [("D", "docs/notes.md"), ("A", "docs/tasks/0300-notes.md")],      # a rename into tasks
+    [("D", "docs/tasks/0300-notes.md"), ("A", "docs/notes.md")],      # a rename out
+    [("D", "docs/tasks/a.md"), ("A", "docs/tasks/b.md")],             # within: a deletion still
+    [("T", "CHANGELOG.md")],                                           # a type change
+    [],                                                                # nothing to judge
+])
+def test_deletions_renames_and_nothing_are_full(changes):
+    assert cc.classify(changes) == cc.FULL
+
+
+def test_changes_reads_git_from_the_merge_base(tmp_path):
+    """A real repository: a commit on ``main``, two on a branch."""
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=tmp_path, check=True, capture_output=True,
+                              text=True).stdout
+    git("init", "-q", "-b", "main")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    (tmp_path / "CHANGELOG.md").write_text("a\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text("a\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "base")
+    git("checkout", "-qb", "next")
+    (tmp_path / "CHANGELOG.md").write_text("b\n", encoding="utf-8")
+    git("commit", "-qam", "record")
+    (tmp_path / "docs" / "tasks").mkdir(parents=True)
+    (tmp_path / "docs" / "tasks" / "0001-x.md").write_text("x\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-qm", "another record")
+
+    def run(argv, **kw):
+        return subprocess.run(argv, cwd=tmp_path, **kw)
+    found = cc.changes("main", run=run)
+    assert sorted(found) == [("A", "docs/tasks/0001-x.md"), ("M", "CHANGELOG.md")]
+    assert cc.classify(found) == cc.RECORD_ONLY
+
+
+# --- the gate ------------------------------------------------------------------
+
+def needs(kind, **results):
+    full = kind == cc.FULL
+    out = {"changes": {"result": "success", "outputs": {"kind": kind}},
+           "lint": {"result": "success", "outputs": {}},
+           "typecheck": {"result": "success" if full else "skipped", "outputs": {}},
+           "suite": {"result": "success" if full else "skipped", "outputs": {}},
+           "records": {"result": "skipped" if full else "success", "outputs": {}}}
+    for job, result in results.items():
+        out[job]["result"] = result
+    return out
+
+
+@pytest.mark.parametrize("kind", [cc.FULL, cc.RECORD_ONLY])
+def test_the_gate_passes_the_right_jobs(kind):
+    assert cc.gate(kind, needs(kind)) == []
+
+
+@pytest.mark.parametrize("kind, job, result", [
+    (cc.FULL, "suite", "failure"), (cc.FULL, "suite", "cancelled"),
+    (cc.FULL, "suite", "skipped"),            # a skip on a full push
+    (cc.FULL, "typecheck", "skipped"), (cc.FULL, "lint", "failure"),
+    (cc.FULL, "changes", "failure"),
+    (cc.RECORD_ONLY, "records", "failure"), (cc.RECORD_ONLY, "records", "skipped"),
+    (cc.RECORD_ONLY, "lint", "cancelled"),
+    (cc.RECORD_ONLY, "suite", "success"),     # ran when it shouldn't: the kinds disagree
+])
+def test_the_gate_fails_anything_else(kind, job, result):
+    assert any(line.startswith(f"{job}: {result}") for line in cc.gate(kind, needs(kind, **{job: result})))
+
+
+def test_the_gate_recomputes_the_kind():
+    """The changes job said record-only (and the matrix was skipped), but the
+    diff is full: the gate fails."""
+    bad = cc.gate(cc.FULL, needs(cc.RECORD_ONLY))
+    assert "the changes job said 'record-only'; recomputed 'full'" in bad
+    assert any(b.startswith("suite: skipped") for b in bad)
+
+
+def test_the_gate_cli_reads_the_needs_json(monkeypatch, capsys):
+    monkeypatch.setattr(cc, "changes", lambda base: [("M", "CHANGELOG.md")])
+    assert cc.main(["--base", "origin/main", "--gate", json.dumps(needs(cc.RECORD_ONLY))]) == 0
+    assert "tests passed: yes (record-only)" in capsys.readouterr().out
+    assert cc.main(["--base", "origin/main", "--gate", json.dumps(needs(cc.FULL))]) == 1
+
+
+# --- the workflow uses the script --------------------------------------------
+
+def test_the_workflow_wires_the_kinds():
+    jobs = workflow_jobs()
+    assert set(jobs) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS, "gate"}
+    assert jobs["gate"]["name"] == "tests passed" and jobs["gate"]["if"] == "always()"
+    assert set(jobs["gate"]["needs"]) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS}
+    for job in cc.FULL_JOBS:
+        assert jobs[job]["if"].startswith("needs.changes.outputs.kind == 'full'"), job
+    for job in cc.FAST_JOBS:
+        assert jobs[job]["if"] == "needs.changes.outputs.kind == 'record-only'", job
+    assert "if" not in jobs["lint"] and "if" not in jobs["changes"]
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "tools/ci_changes.py --record-tests" in text
+    assert text.count("tools/ci_changes.py --base") == 2          # the changes job, the gate
+
+
+def test_the_gate_s_name_is_promote_s():
+    spec = importlib.util.spec_from_file_location("promote", ROOT / "tools" / "promote.py")
+    promote = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(promote)
+    jobs = workflow_jobs()
+    assert jobs["gate"]["name"] == promote.GATE
+
+
+# --- every test that opens a record runs on a record-only push ------------------
+
+#: How a test file is judged to open a record: a string in its code (not a
+#: docstring, not a comment) naming a record (CHANGELOG, RESEARCH,
+#: docs/decisions, docs/tasks, docs/integrations), or the strings "docs"
+#: and a record folder's name in one file (a path built with /), or a
+#: recursive *.md glob.  A test that opens a record another way (following
+#: links, as test_readme's link check does) is listed by hand.
+MARK = re.compile(r"CHANGELOG|RESEARCH|docs/(?:decisions|tasks|integrations)\b")
+FOLDERS = {"decisions", "tasks", "integrations"}
+#: flagged, but opens no record: why
+EXEMPT = {
+    "tests/project/test_architecture.py": "cites decisions in its failure messages",
+    "tests/project/test_local_check.py": "'CHANGELOG.md' is a fake staged file name, never opened",
+    "tests/project/test_ci_changes.py": "record paths as data for the classification",
+}
+
+
+def _strings(tree: ast.AST) -> list[str]:
+    docstrings = {id(n.body[0].value) for n in ast.walk(tree)
+                  if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+                  and n.body and isinstance(n.body[0], ast.Expr)
+                  and isinstance(n.body[0].value, ast.Constant)}
+    return [n.value for n in ast.walk(tree)
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings]
+
+
+def _md_rglob(tree: ast.AST) -> bool:
+    return any(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+               and n.func.attr == "rglob" and n.args and isinstance(n.args[0], ast.Constant)
+               and str(n.args[0].value).endswith(".md") for n in ast.walk(tree))
+
+
+def opens_a_record(path: Path) -> bool:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    strings = _strings(tree)
+    return (any(MARK.search(s) for s in strings) or ("docs" in strings and bool(FOLDERS & set(strings)))
+            or _md_rglob(tree))
+
+
+def flagged() -> set[str]:
+    return {p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "tests").rglob("*.py"))
+            if opens_a_record(p)}
+
+
+def test_every_test_that_opens_a_record_is_in_the_fast_job():
+    missing = flagged() - set(cc.RECORD_TESTS) - set(EXEMPT)
+    assert not missing, ("these tests read a record: add them to tools/ci_changes.py's "
+                         "RECORD_TESTS, or to EXEMPT here with the reason")
+
+
+def test_the_lists_are_not_stale():
+    found = flagged()
+    assert set(EXEMPT) <= found, "an exemption no longer needed"
+    assert all((ROOT / t).is_file() for t in cc.RECORD_TESTS)
+    assert set(cc.RECORD_TESTS) & set(EXEMPT) == set()
+
+
+def test_the_check_finds_a_planted_reader(tmp_path):
+    for i, code in enumerate(['(ROOT / "CHANGELOG.md").read_text()',
+                              'ROOT / "docs" / "tasks" / "README.md"',
+                              'list((ROOT / "docs").rglob("*.md"))']):
+        f = tmp_path / f"t{i}.py"
+        f.write_text(f'"""Reads docs/tasks in the docstring only."""\nx = {code}\n', encoding="utf-8")
+        assert opens_a_record(f), code
+    quiet = tmp_path / "quiet.py"
+    quiet.write_text('"""See docs/tasks/0215 and CHANGELOG."""\n# CHANGELOG\nx = 1\n', encoding="utf-8")
+    assert not opens_a_record(quiet)

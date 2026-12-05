@@ -23,22 +23,27 @@ python3 tools/promote.py <sha>           # main moves to <sha>, if green
 
 `tools/promote.py` refuses, saying why, unless the newest `tests` run on
 the commit is completed with every job green and the commit is a
-fast-forward of `origin/main`; `--dry-run` checks only.  Then tag the
+fast-forward of `origin/main`; `--dry-run` checks only.  A record-only
+push (only decisions, tasks, integration notes, RESEARCH, CHANGELOG;
+decision 0066) runs lint and one Linux job and skips the rest; its
+skipped jobs count only when the run's `tests passed` gate succeeded.  Then tag the
 promoted commit (step 6).
 
 ### Branch protection on `main` (the maintainer; once)
 
-Set on 2026-12-04, by the `gh api` command below.  Since then `tests.yml`
-doesn't run on pushes to `main` (task 0161): the run on `next` is the one.
+Set on 2026-12-04 with the seven test jobs as checks.  Since then
+`tests.yml` doesn't run on pushes to `main` (task 0161): the run on
+`next` is the one.  Since task 0215 (decision 0066) the required check is
+the one gate job, `tests passed`, which passes a full run or a
+record-only run with the right jobs skipped.  On a record-only push the
+seven matrix jobs don't run, so requiring them would keep `main` waiting.
 
 Protection makes the rule GitHub's, not only a habit.  An admin sets it:
-Settings → Branches → Add branch ruleset (or classic rule) for `main`:
-- **Require status checks to pass**, with these seven checks (the job
-  names in `.github/workflows/tests.yml`; source: GitHub Actions):
-  `ubuntu-latest, Python 3.11`, `ubuntu-latest, Python 3.x`,
-  `macos-latest, Python 3.11`, `macos-latest, Python 3.x`,
-  `windows-latest, Python 3.11`, `windows-latest, Python 3.x`,
-  `ubuntu-latest, Python 3.12, gmsh 4.12.1`.  OpenFOAM isn't one: it
+Settings → Branches → the rule for `main`:
+- **Require status checks to pass**, with one check: `tests passed`
+  (source: GitHub Actions).  It needs every other job of
+  `.github/workflows/tests.yml` and fails if any failed or ran when it
+  shouldn't have, so it stands for them all.  OpenFOAM isn't one: it
   runs in the local check, `python3 tools/local_check.py` (decision
   0055);
 - **Do not allow bypassing the above settings** (include
@@ -50,21 +55,18 @@ Or, with `gh` as an admin:
 ```sh
 gh api -X PUT repos/sigveka/hexmesh/branches/main/protection --input - <<'JSON'
 {"required_status_checks": {"strict": false, "checks": [
-   {"context": "ubuntu-latest, Python 3.11", "app_id": 15368},
-   {"context": "ubuntu-latest, Python 3.x", "app_id": 15368},
-   {"context": "macos-latest, Python 3.11", "app_id": 15368},
-   {"context": "macos-latest, Python 3.x", "app_id": 15368},
-   {"context": "windows-latest, Python 3.11", "app_id": 15368},
-   {"context": "windows-latest, Python 3.x", "app_id": 15368},
-   {"context": "ubuntu-latest, Python 3.12, gmsh 4.12.1", "app_id": 15368}]},
+   {"context": "tests passed", "app_id": 15368}]},
  "enforce_admins": true, "required_pull_request_reviews": null,
  "restrictions": null, "allow_force_pushes": false, "allow_deletions": false}
 JSON
+gh api repos/sigveka/hexmesh/branches/main/protection \
+  --jq '.required_status_checks.contexts, .enforce_admins.enabled'   # ["tests passed"], true
 ```
 
-`app_id` 15368 is GitHub Actions.  A job renamed in `tests.yml` must be
-renamed here too, or `main` waits for a check that never comes.  What
-GitHub does with a direct push under this rule is recorded in
+`app_id` 15368 is GitHub Actions.  If the gate job is renamed in
+`tests.yml` (and `GATE` in `tools/promote.py`, which a test compares), it
+must be renamed here too, or `main` waits for a check that never comes.
+What GitHub does with a direct push under this rule is recorded in
 `docs/integrations/github.md`.
 
 ## 2. The version
