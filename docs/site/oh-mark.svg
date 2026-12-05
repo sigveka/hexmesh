@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round">
+  <!-- the O-H cross-section: an O-grid ring around an H core, hexmesh's own topology -->
+  <circle cx="50" cy="50" r="45" stroke="#1F63B8" stroke-width="7"/>
+  <rect x="31" y="31" width="38" height="38" stroke="#D9822B" stroke-width="5"/>
+  <path d="M31 31 18.2 18.2M69 31 81.8 18.2M31 69 18.2 81.8M69 69 81.8 81.8" stroke="#4E9A65" stroke-width="5"/>
+  <path d="M50 31V69M31 50H69" stroke="#D9822B" stroke-width="3"/>
+</svg>

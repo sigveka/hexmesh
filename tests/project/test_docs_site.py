@@ -1,0 +1,176 @@
+#        _.-------._
+#    .-''     |     ''-.
+#  .'  \      |      /  '.     _                                         _
+# /     +-----+-----+     \   | |__   ___  __  __  _ __ ___   ___  ___  | |__
+# |     |     |     |     |   | '_ \ / _ \ \ \/ / | '_ ` _ \ / _ \/ __| | '_ \
+# |-----+-----+-----+-----|   | | | |  __/  >  <  | | | | | |  __/\__ \ | | | |
+# |     |     |     |     |   |_| |_|\___| /_/\_\ |_| |_| |_|\___||___/ |_| |_|
+# \     +-----+-----+     /
+#  '.  /      |      \  .'    structured all-hex meshes for pipe networks
+#    '-..     |     ..-'
+#        '---------'
+#
+"""
+The docs site's look (decision 0065, task 0172): hexmesh's profile on
+Essens's stylesheet.  Every text colour reaches 4.5:1 (WCAG AA) on each
+ground Essens lists with it, in light and in dark; the layout keeps
+Essens's styles and script and links the profile; the site needs the
+pinned Essens.  Text checks: no Essens or browser needed.
+"""
+
+import importlib.util
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / "docs" / "site"
+PROFILE = SITE / "hexmesh.css"
+LAYOUT = SITE / "page.html.layout"
+
+#: ``essens describe styling``, ``styling.text_colours_and_their_grounds``,
+#: copied from Essens 0.1.5 (the ``describe`` contract 2.0, 2026-12-05)
+DESCRIBE_CONTRACT = "2.0"
+TEXT_GROUNDS = {
+    "--c-basalt": ["--c-parchment", "--c-code-ground"],
+    "--c-basalt-shade": ["--c-parchment", "--c-code-ground"],
+    "--c-cerulean": ["--c-parchment", "--c-code-ground"],
+    "--c-cerulean-shade": ["--c-parchment", "--c-code-ground", "--c-cerulean-tint"],
+    "--c-comment-lt": ["--c-parchment", "--c-code-ground"],
+    "--c-gold-text": ["--c-parchment", "--c-code-ground"],
+    "--c-ink": ["--c-parchment", "--c-code-ground", "--c-parchment-dark"],
+    "--c-parchment": ["--c-ink"],
+    "--c-sienna": ["--c-parchment", "--c-code-ground", "--c-sienna-tint"],
+    "--c-verdigris-text": ["--c-parchment", "--c-code-ground", "--c-verdigris-tint"],
+    "--c-violet": ["--c-parchment", "--c-code-ground"],
+}
+#: the profile's own text on the header band, dark in both schemes
+HEADER_GROUNDS = ("#1B2330", "#161B22")
+HEADER_TEXT = ("#E6EDF3", "#AEB8C4")     # the title, the tagline
+AA = 4.5
+
+
+def _profile() -> dict[str, tuple[str, str]]:
+    """The profile's ``:root`` colours as (light, dark) hex pairs."""
+    css = PROFILE.read_text(encoding="utf-8")
+    root = re.search(r":root\s*\{(.*?)\}", css, re.S).group(1)
+    out = {}
+    for name, value in re.findall(r"(--c-[\w-]+)\s*:\s*([^;]+);", root):
+        pair = re.fullmatch(r"light-dark\(\s*(#[0-9A-Fa-f]{6})\s*,\s*(#[0-9A-Fa-f]{6})\s*\)",
+                            value.strip())
+        if pair:
+            out[name] = pair.groups()
+        elif re.fullmatch(r"#[0-9A-Fa-f]{6}", value.strip()):
+            out[name] = (value.strip(), value.strip())
+    return out
+
+
+def _luminance(hex_: str) -> float:
+    def channel(c: int) -> float:
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hex_[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+
+
+def contrast(a: str, b: str) -> float:
+    """The WCAG contrast ratio of two ``#RRGGBB`` colours."""
+    la, lb = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def test_contrast_is_the_wcag_ratio():
+    assert contrast("#000000", "#FFFFFF") == pytest.approx(21)
+    assert contrast("#777777", "#FFFFFF") == pytest.approx(4.48, abs=0.01)
+
+
+def test_the_profile_sets_every_colour_essens_lists():
+    colours = _profile()
+    listed = set(TEXT_GROUNDS) | {g for gs in TEXT_GROUNDS.values() for g in gs}
+    assert not listed - set(colours), "set in the profile, light and dark"
+
+
+@pytest.mark.parametrize("scheme", [0, 1], ids=["light", "dark"])
+def test_every_text_colour_reads_on_its_grounds(scheme):
+    colours = _profile()
+    low = [f"{text} on {ground}: {contrast(colours[text][scheme], colours[ground][scheme]):.2f}"
+           for text, grounds in TEXT_GROUNDS.items() for ground in grounds
+           if contrast(colours[text][scheme], colours[ground][scheme]) < AA]
+    assert not low, f"under {AA}:1"
+
+
+def test_the_header_text_reads_on_its_band():
+    css = PROFILE.read_text(encoding="utf-8")
+    for colour in (*HEADER_GROUNDS, *HEADER_TEXT):
+        assert colour.upper() in css.upper()
+    assert all(contrast(t, g) >= AA for t in HEADER_TEXT for g in HEADER_GROUNDS)
+
+
+def test_the_grounds_list_is_essens_own():
+    """Against ``essens describe styling`` when an Essens with the same
+    ``describe`` contract is on PATH; skipped otherwise (as on CI)."""
+    exe = shutil.which("essens")
+    if exe is None:
+        pytest.skip("no essens on PATH")
+    try:
+        described = json.loads(subprocess.run([exe, "describe"], capture_output=True,
+                                              text=True, timeout=60).stdout)
+        styling = json.loads(subprocess.run([exe, "describe", "styling"], capture_output=True,
+                                            text=True, timeout=60).stdout)["styling"]
+    except (json.JSONDecodeError, KeyError, subprocess.TimeoutExpired):
+        pytest.skip("this essens has no styling contract")
+    if described.get("contracts", {}).get("describe") != DESCRIBE_CONTRACT:
+        pytest.skip(f"describe contract {described.get('contracts', {}).get('describe')}, "
+                    f"not {DESCRIBE_CONTRACT}: re-copy TEXT_GROUNDS and the version")
+    assert styling["text_colours_and_their_grounds"] == TEXT_GROUNDS
+
+
+def test_the_layout_keeps_essens_and_links_the_profile():
+    layout = LAYOUT.read_text(encoding="utf-8")
+    for slot in ("&[preamble]", "&[textus]", "&[toc]"):
+        assert layout.count(slot) == 1, slot
+    assert '<link rel="stylesheet" href="@@ROOT@@_static/hexmesh.css">' in layout
+    assert layout.index("&[preamble]") < layout.index("hexmesh.css"), "the profile after Essens's"
+    assert layout.count("@@ROOT@@_static/oh-mark.svg") == 2, "the favicon and the header's mark"
+    assert "katex" not in layout.lower() and "simple.css" not in layout
+
+
+def test_essens_yaml_names_the_layout_and_links_assets():
+    yaml = (ROOT / "essens.yaml").read_text(encoding="utf-8")
+    assert re.search(r"^\s+layout: docs/site/page\.html\.layout\s*$", yaml, re.M)
+    assert re.search(r"^\s+assets: linked\b", yaml, re.M)
+    assert "pictures:" not in yaml
+
+
+def _site():
+    spec = importlib.util.spec_from_file_location("site", ROOT / "docs" / "site.py")
+    site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site)
+    return site
+
+
+def test_the_site_copies_its_profile_and_nothing_vendored():
+    site = _site()
+    assert all((SITE / name).is_file() for name in site.STATIC)
+    assert sorted(p.name for p in SITE.iterdir()) == sorted([*site.STATIC, LAYOUT.name])
+
+
+def test_the_site_pins_the_workflows_essens():
+    site = _site()
+    workflow = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
+    pin = re.search(r'ESSENS_VERSION: "([\d.]+)"', workflow).group(1)
+    assert pin == ".".join(map(str, site.ESSENS_VERSION))
+
+
+@pytest.mark.parametrize("reported, ok", [
+    ("essens 0.1.5", True), ("essens 0.2.0", True), ("essens 1.0.0\n", True),
+    ("essens 0.1.4", False), ("", False), ("essens", False)])
+def test_an_older_essens_gets_a_message_naming_the_archive(reported, ok):
+    why = _site().need_version(reported)
+    assert (why is None) == ok
+    if not ok:
+        assert "0.1.5" in why and "CONTRIBUTING" in why

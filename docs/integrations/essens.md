@@ -76,6 +76,9 @@ Jekyll would).  A scratch copy of all 233 tracked `.md` files outside
 
 ## The docs site's build (task 0137, 2026-11-11)
 
+*History: the site moved to Essens 0.1.5 on 2026-12-05 (task 0172, below).
+simple.css, KaTeX and `--template` are gone.*
+
 **Pinned and vendored:**
 - Essens **0.1.4** (the build installed 2026-11-10 23:43); the CI pin
   is in `.github/workflows/docs.yml`: the release archive
@@ -137,6 +140,9 @@ Jekyll would).  A scratch copy of all 233 tracked `.md` files outside
 
 
 ## The local build after 0.1.4 (2026-11-17), from `essens describe`
+
+*History: the 0.1.5 release carries these changes; its own behaviour is
+in the last section.*
 
 `essens describe` prints Essens's integration surface as JSON. Its
 `contracts` key gives each promise to other programs a version of its
@@ -209,6 +215,9 @@ size with paths (rect_duct's 36-gate chart: 52 kB against 146 kB).
 
 ## The local build reporting 0.1.4, 2026-12-05: `essens describe` again (design session, decision 0065)
 
+*History: checked again on the 0.1.5 release archive the same day (the
+next section); all of it holds there.*
+
 The release is still v0.1.4 (`gh release list --repo Essens-lang/essens`,
 2026-12-05).  The local `~/.local/bin/essens` was rebuilt 2026-12-05
 00:53 and still says `0.1.4`.  Its `contracts` moved on from 2026-11-17's
@@ -273,3 +282,55 @@ the session's scratchpad, deleted after).
   `layout.css.prefers-color-scheme.content-override` in a fresh profile;
   forcing `:root { color-scheme: dark }` in a copy of the stylesheet
   showed the dark scheme.  Snap Chromium can't write to `/tmp`.
+
+## Essens 0.1.5, the release (2026-12-05, task 0172)
+
+The site's pin (`ESSENS_VERSION` in `.github/workflows/docs.yml`).
+Checked on the release archive itself, `essens-v0.1.5-linux-x64.tar.gz`
+(published 2026-12-05 09:31 UTC; `essens --version` says `essens
+0.1.5`), not on a local build.  Evidence: `essens describe`, `describe
+styling`, `describe layouts`, `render --help`, and the whole site built
+with it by `docs/site.py` (359 pages), in this session's scratch folder,
+deleted after.
+
+- **`contracts`** are the 2026-12-05 local build's: bindings 1.1, codes
+  1.5, command-json 2.3, describe 2.0, editor 1.0, mcp 2.0, schemas 2.2.
+- **The styling contract** is under `describe styling` → `styling`:
+  `properties`, `selectors`, `stable` and `text_colours_and_their_grounds`.
+  That list is what `tests/project/test_docs_site.py` copies, with the
+  `describe` contract version (2.0).  The test also compares the two
+  when an `essens` with that contract is on `PATH`.
+- **A layout from `essens.yaml`:** `render.html.layout:
+  docs/site/page.html.layout` is read as a path from the yaml's folder
+  (0.1.4 read it as a name only).  So `docs/site.py` passes no
+  `--template` or `--layout`.  `&[preamble]` in an HTML layout gives the
+  links to `assets/essens-faces.css`, `assets/essens.css` and
+  `assets/essens.js`.  `&[textus]` and `&[toc]` are as before, and other
+  text (`@@ROOT@@`, …) passes through.
+- **`render.html.assets: linked`** replaces `pictures: linked`.  It
+  still writes an `assets/` folder beside the pages of every output
+  folder: 30 on hexmesh's site.  Essens's own files (stylesheet, script,
+  faces) are 1 MB a copy, 29.7 MB in all.  The site is 71.7 MB:
+  19.4 MB pictures, the rest HTML.  One shared copy is planned for 0.1.6.
+- **MathML:** 293 equations on 14 pages, every one converted (no
+  `MathNotConverted`; each `span.math-inline` / `div.math-display` holds
+  a `<math>`).  RESEARCH has 209.  Display equations keep their numbers
+  and get "Copy LaTeX".
+- **`folder-pages`:** lint passes with 21 `README.md` and 13
+  `RESULTS.md`, with `folder-pages: [RESULTS]` only.  v0.1.4 fails the
+  same docs on the first clash: "duplicate document id 'README':
+  'README.md' and 'docs/decisions/README.md' both map to the same id".
+- **`<picture>` is still dropped with no diagnostic:** the README's hero
+  on the site is its `<img>`, the static light PNG.  The fix is planned
+  for 0.1.6.
+- **Lint on the docs:** 6 warnings, all `HtmlNotRead` (`<sub>` ×2 in
+  README, `<label>` in task 0175, `<t>` ×3 in task 0196), no errors.  The
+  same as the local build.
+- **Time:** 65 s for the whole build, lint included.
+- **Print:** Essens's print rules write a link's target after its text,
+  relative ones included (`(../GLOSSARY.html#gate)`).  The profile
+  hides the header and sidebars.  Checked in headless Chromium's PDF.
+- **The repository is still private** (`gh repo view
+  Essens-lang/essens`, 2026-12-05).  The docs workflow downloads the
+  archive with the `ESSENS_TOKEN` secret, so it stays by hand
+  (`workflow_dispatch`).

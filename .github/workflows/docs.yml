@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ESSENS_VERSION: "0.1.4"           # docs/integrations/essens.md
+  ESSENS_VERSION: "0.1.5"           # docs/integrations/essens.md; docs/site.py checks it
 
 jobs:
   build:

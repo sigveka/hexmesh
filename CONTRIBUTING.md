@@ -237,8 +237,14 @@ Questions about the code are welcome as issues too.
 
 The Markdown files are the docs: GitHub shows them as they are, and a
 website is built from them (decision 0049).  Write plain Markdown; the
-site needs nothing else.  To build and preview it you need
-[Essens](docs/integrations/essens.md) on your `PATH`:
+site needs nothing else.  To build and preview it you need Essens
+0.1.5 or later on your `PATH`: the `essens-v0.1.5-linux-x64.tar.gz`
+release archive (the `essens` binary at its root), the version the docs
+workflow pins (`.github/workflows/docs.yml`).  `docs/site.py` stops with
+a message if your `essens` reports an older version.  A source build of
+Essens may also report an older version, though it isn't; its
+behaviour isn't the release's, so build with the archive
+([docs/integrations/essens.md](docs/integrations/essens.md)).
 
 ```bash
 python3 docs/site.py                        # builds build/site/ (about 20 s)
@@ -252,9 +258,13 @@ things that show in the site but not on GitHub:
   placeholders in a code span, `` `<fitting>` ``, or write *fitting*;
 - `[[name]]` is an Essens cross-reference: quote it in a code span.
 
-Layout and styles are in `docs/site/` (`page.html.tmpl`, `site.css`, and
-the vendored simple.css and KaTeX); `docs/site.py` holds the sidebar's
-order.
+The page around each document is the layout `docs/site/page.html.layout`.
+The look is Essens's stylesheet with hexmesh's profile on top,
+`docs/site/hexmesh.css`, and the mark `oh-mark.svg` (decision 0065).  If
+you change a colour there, keep `tests/project/test_docs_site.py`
+passing: every text colour must reach 4.5:1 on its grounds, in light
+and dark.  Equations are MathML, which the browser typesets.
+`docs/site.py` holds the sidebar's order.
 
 ## Run a validation case
 

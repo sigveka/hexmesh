@@ -13,7 +13,8 @@ bibliography:
 
 render:
   html:
-    pictures: linked                      # images to assets/, not inlined
-# The page template, docs/site/page.html.tmpl, is passed by docs/site.py
-# as --template: Essens 0.1.4 reads render.html.template here as a
-# template name only, not a path (docs/integrations/essens.md).
+    # the page around each document: our header, sidebar and contents
+    # column, with Essens's styles and script (&[preamble]); docs/site.py
+    # fills its @@…@@ markers (decision 0065)
+    layout: docs/site/page.html.layout
+    assets: linked                        # Essens's stylesheet, script and pictures to assets/

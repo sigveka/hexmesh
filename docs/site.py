@@ -18,17 +18,19 @@ Decision 0049, task 0137.  Run from anywhere::
 
 1. Lists every tracked ``.md`` outside ``hexmesh/`` and ``tests/``.
 2. ``essens lint`` on them: an error-level diagnostic fails the build.
-3. ``essens render`` in one call, through ``docs/site/page.html.tmpl``,
-   into the output folder (``essens.yaml`` holds the rest of the setup).
-4. Fills the template's markers per page: title, the path back to the
+3. ``essens render`` in one call into the output folder, each page set
+   in the layout ``docs/site/page.html.layout`` (``essens.yaml`` names it
+   and holds the rest of the setup).
+4. Fills the layout's markers per page: title, the path back to the
    root, the sidebar, the source link and commit.
 5. Points links to files that aren't docs (LICENSE, ``.json``, ``.py``,
    folders) at GitHub at the current commit.
-6. Copies ``docs/site/`` (stylesheets, KaTeX) to ``_static/`` and the
-   README's page to ``index.html``.
+6. Copies hexmesh's profile (``docs/site/hexmesh.css``, the mark
+   ``oh-mark.svg``; decision 0065) to ``_static/`` and the README's page
+   to ``index.html``.
 7. Checks every relative link and anchor; a broken one fails the build.
 
-Pure Python and Essens; no other dependency.
+Pure Python and Essens (ESSENS_VERSION or later); no other dependency.
 """
 
 from __future__ import annotations
@@ -36,7 +38,6 @@ from __future__ import annotations
 import argparse
 import html
 import json
-import os
 import posixpath
 import re
 import shutil
@@ -47,7 +48,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs" / "site"
-TEMPLATE = SITE / "page.html.tmpl"
+#: the files of hexmesh's profile, copied to _static/ (decision 0065)
+STATIC = ("hexmesh.css", "oh-mark.svg")
+#: the Essens release the site is built with (the docs workflow's pin)
+ESSENS_VERSION = (0, 1, 5)
 REPO_URL = "https://github.com/sigveka/hexmesh"
 
 #: the sidebar's top level, in this order, with short labels; every other
@@ -87,6 +91,23 @@ def essens(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run([exe, *args], cwd=ROOT, capture_output=True, text=True)
 
 
+def need_version(reported: str) -> str | None:
+    """Why the Essens reporting *reported* can't build the site, or None."""
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", reported)
+    want = ".".join(map(str, ESSENS_VERSION))
+    if m and tuple(map(int, m.groups())) >= ESSENS_VERSION:
+        return None
+    return (f"site: the site needs Essens {want} or later (layouts, linked assets, "
+            f"MathML); this one reports {reported.strip() or 'nothing'}.  Install the "
+            f"v{want} release archive (CONTRIBUTING.md, \"The docs site\").")
+
+
+def check_version() -> None:
+    why = need_version(essens("--version").stdout)
+    if why:
+        sys.exit(why)
+
+
 def lint(files: list[str]) -> None:
     """Fail on error-level diagnostics; report the rest by kind."""
     r = essens("lint", "--scratch", "--format", "json", *files)
@@ -112,9 +133,8 @@ def lint(files: list[str]) -> None:
 
 
 def render(files: list[str], out: Path) -> None:
-    # --template, not essens.yaml: 0.1.4 reads the yaml key as a name only
-    r = essens("render", "--scratch", "--to", "html", "--template", str(TEMPLATE),
-               "--output-dir", str(out), *files)
+    # the layout and linked assets come from essens.yaml
+    r = essens("render", "--scratch", "--to", "html", "--output-dir", str(out), *files)
     if r.returncode != 0:
         sys.exit(f"site: essens render failed:\n{r.stderr[-4000:]}")
 
@@ -262,6 +282,7 @@ def main(argv=None) -> int:
     files = sources()
     print(f"site: {len(files)} pages, commit {commit[:10]}")
 
+    check_version()
     lint(files)
     if out.exists():
         shutil.rmtree(out)
@@ -286,8 +307,9 @@ def main(argv=None) -> int:
                     .replace("@@COMMIT@@", commit[:10]))
         f.write_text(rewrite_links(text, page, out, blob), encoding="utf-8")
 
-    shutil.copytree(SITE / "vendor", out / "_static", dirs_exist_ok=True)
-    shutil.copy2(SITE / "site.css", out / "_static" / "site.css")
+    (out / "_static").mkdir(exist_ok=True)
+    for name in STATIC:
+        shutil.copy2(SITE / name, out / "_static" / name)
     shutil.copy2(out / "README.html", out / "index.html")
     (out / ".nojekyll").write_text("", encoding="utf-8")    # serve _static/ as is
 

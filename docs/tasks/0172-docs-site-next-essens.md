@@ -1,6 +1,6 @@
 # 0172 — The docs site on the next Essens release: layouts, MathML, no KaTeX
 
-- **Status:** ready (Essens v0.1.5 released 2026-12-05: every step can start)
+- **Status:** done (2026-12-05); the docs workflow's first run is 0137's
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md)
   (the site from the Markdown); [0065](../decisions/0065-docs-site-visual-profile.md)
   (the visual profile, replacing 0049 item 5)
@@ -275,6 +275,77 @@ every push (it depends on Essens's repository being public).
   </svg>
   ```
 
+- **2026-12-05, coding session: step 1 folded into step 7.**  Step 1 (name
+  the v0.1.4 archive) wasn't done before v0.1.5 came out, so CONTRIBUTING
+  names the v0.1.5 archive.  `site.py`'s version check gives the message
+  step 1 asked for: an `essens` reporting less than 0.1.5 (a source build
+  says 0.1.4) stops with one naming the archive and CONTRIBUTING.
+- **The layout is a path in `essens.yaml`** (`render.html.layout`), not
+  `layouts/site/html.layout`.  `git mv` keeps its history from
+  `page.html.tmpl`.
+
 ## Questions for design
 
 ## Outcome
+
+**Files.**
+- New: `docs/site/hexmesh.css` and `docs/site/oh-mark.svg` (the design
+  session's drafts as they were, but for the CSS's header comment), and
+  `tests/project/test_docs_site.py` (16 tests).
+- `docs/site/page.html.tmpl` became `page.html.layout`: `&[preamble]`,
+  the favicon, the profile's link and the mark in place of simple.css and
+  KaTeX.
+- `essens.yaml`: `render.html.layout` and `assets: linked`.
+- `docs/site.py`: no `--template`; it copies `STATIC` to `_static/` and
+  checks the version (`ESSENS_VERSION = (0, 1, 5)`, `need_version`).
+- `.github/workflows/docs.yml`: pinned to `0.1.5`.
+- Removed: `docs/site/site.css` and `docs/site/vendor/` (simple.css,
+  KaTeX), 577 kB.
+- Docs: CONTRIBUTING (the archive, the layout and profile, the test),
+  `docs/integrations/essens.md` (a 0.1.5 section; the local-build sections
+  marked as history), CHANGELOG.
+
+**Tests:** the new file's 16 pass.  The fast suite, without the `.msh`
+round trips, was stopped for low memory at 99 %: 4633 passed, 0 failed.
+CI runs it all.
+
+**Measured** on the v0.1.5 release archive (details in the integration
+note):
+- 359 pages in 65 s; every relative link and anchor resolves; lint gives
+  6 `HtmlNotRead` warnings and no error.
+- `MathNotConverted`: 0, over 293 equations on 14 pages (RESEARCH: 209).
+  No Markdown needed changing.
+- Site 71.7 MB, with 30 `assets/` folders: Essens's files are 1 MB a
+  copy, 29.7 MB in all; pictures are 19.4 MB.  The November v0.1.4 site
+  was 29.8 MB for 237 pages.  v0.1.4 can't build today's docs at all:
+  its lint fails on the first duplicate `README` id.
+- Contrast: worst 5.30:1, `--c-gold-text` on `--c-code-ground` in light
+  (then `--c-sienna` on `--c-sienna-tint`, 5.34).
+- `contracts`: the same as the 2026-12-05 local build (describe 2.0).
+
+**Looked at:** RESEARCH, the GUIDE, the home page and the stenosis page:
+- light and dark at 1400 px, and phone width at 420 px, in headless
+  Firefox (dark forced with `:root { color-scheme: dark }`, as the design
+  session did);
+- print, RESEARCH and stenosis as PDF in headless Chromium.
+All read as the preview did.  The hero is the static PNG: 0.1.5 still
+drops `<picture>`.
+
+**Step 6:** lint passes on every `README.md` and `RESULTS.md`.  The
+workflow ran by hand only for two reasons.  The `folder-pages` failure
+is gone.  The private Essens repository still holds: the runner reads
+the release through the `ESSENS_TOKEN` secret.
+
+**Seen, not changed (proposed follow-ups):**
+- **The phone nav:** on a page of a big group, the open group (41
+  validation pages) fills the first screen above the article.  Folding it
+  at phone width, or a "Contents" link to jump past it, would fix it.
+- **Printed relative links:** Essens prints `(../GLOSSARY.html#gate)`
+  after each link.  The profile could hide relative targets in print
+  (`a[href^="."]::after`), if design wants it.
+- **Essens 0.1.6:** one shared `assets/` and `<picture>`.  A follow-up
+  moves the pin and checks both (this task's *Agent notes*).
+- **Triggers:** 0137's design answer adds push and pull-request triggers
+  after the release; 0172's *Out of scope* keeps them off while Essens's
+  repository is private.  With `ESSENS_TOKEN` set, they could run now;
+  which holds is for design.

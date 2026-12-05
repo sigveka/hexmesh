@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Docs: the site on Essens 0.1.5, with hexmesh's look** (task 0172,
+decision 0065).  The docs site is built with the Essens 0.1.5 release.
+Its look is Essens's stylesheet with hexmesh's material colours: links
+in fluid blue, rules and marks in steel orange, quotes in insulation
+green, on the hero image's white (and its dark ground in dark mode).
+Text is in the reader's system faces.  The header carries the O-H
+cross-section as hexmesh's mark, also the favicon.  Equations are MathML,
+typeset by the browser, so the vendored KaTeX (and simple.css) are gone,
+577 kB less in the repository.  Code blocks and equations get Copy
+buttons, and headings link to themselves.  A test keeps every text
+colour at 4.5:1 or better on its grounds, in light and dark.
+`docs/site.py` needs Essens 0.1.5 or later and says so with an older one.
+
 **Validation: the tee runs as stages** (task 0213).  The last case
 moves to the driver interface: `junction_loss`'s `run.py` (1755 lines) is
 split into `mesh.py`, `openfoam.py` and `quantities.py`, with a

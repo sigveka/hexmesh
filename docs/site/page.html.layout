@@ -4,18 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@@TITLE@@ · hexmesh</title>
-<link rel="stylesheet" href="@@ROOT@@_static/simple.css/simple.min.css">
-<link rel="stylesheet" href="@@ROOT@@_static/katex/katex.min.css">
-<link rel="stylesheet" href="@@ROOT@@_static/site.css">
-<script defer src="@@ROOT@@_static/katex/katex.min.js"></script>
-<script defer src="@@ROOT@@_static/katex/auto-render.min.js"
-  onload="renderMathInElement(document.body, {delimiters: [
-    {left: '\\[', right: '\\]', display: true},
-    {left: '\\(', right: '\\)', display: false}]})"></script>
+&[preamble]
+<link rel="icon" href="@@ROOT@@_static/oh-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="@@ROOT@@_static/hexmesh.css">
 </head>
 <body>
 <header class="site-header">
-<a class="site-title" href="@@ROOT@@index.html">hexmesh</a>
+<a class="site-title" href="@@ROOT@@index.html"><img src="@@ROOT@@_static/oh-mark.svg" alt="" width="28" height="28">hexmesh</a>
 <span class="site-tag">structured all-hex meshes for pipe networks</span>
 </header>
 <div class="site-body">
