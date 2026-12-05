@@ -165,4 +165,15 @@ seven matrix jobs are required, and `lint` and `typecheck` are not.
   section), `CONTRIBUTING.md` (*What CI runs*), CHANGELOG.
 
 Locally: `tests/project` passes (339 passed, 25 skipped), and ruff is
-clean.  Run IDs for the two pushes follow.
+clean.
+
+**The full push** (d73143a, with task 0216's commit): tests run
+47532637165.  `changes` said `full: 17 changed file(s) since the merge
+base with origin/main`.  The seven matrix jobs, `typecheck` and `lint`
+succeeded, `records` was skipped, and the gate said `tests passed: yes
+(full)`.  The protection then still required the seven jobs.
+`promote.py` moved `main` 32fa225 → d73143a.  Its line read "11 jobs, 1
+skipped (record-only)": the label is wrong on a full run, whose one skip
+is the fast job.  Fixed in the next code push, which says only "1
+skipped".
+

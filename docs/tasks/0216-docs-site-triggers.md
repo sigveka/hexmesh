@@ -1,6 +1,6 @@
 # 0216 — The docs site checked on every push to `next`, deployed when `main` moves; the README links it
 
-- **Status:** in progress (2026-12-05): done but for the run IDs of the first push to `next` and promotion
+- **Status:** done (2026-12-05)
 - **Decision:** [0066](../decisions/0066-ci-fast-path-for-records-and-docs-deploy.md)
   (point 5); [0049](../decisions/0049-docs-site-from-markdown.md)
 - **Depends on:** 0172 (done).  Finishes 0137.
@@ -92,6 +92,12 @@ It deployed to <https://sigveka.github.io/hexmesh/>.  On the live site:
 - the GUIDE was screenshotted in light (headless Firefox);
 - dark was checked on the same build locally (task 0172), since a
   scheme can't be forced on the live page without editing its CSS.
+
+**The triggers, end to end** (d73143a, pushed with task 0215):
+- push to `next`: docs run 47532637078, `build` success, `deploy`
+  skipped;
+- promotion to `main` (`promote.py`): docs run 47536871113, `build` and
+  `deploy` success.  The live footer reads "at d73143aab3".
 
 **Requests that leave the site:** only the README's five shields.io
 badges (`img.shields.io`, on the home page; in the README since

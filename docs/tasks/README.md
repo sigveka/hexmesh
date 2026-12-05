@@ -210,7 +210,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0213](0213-validation-driver-interface.md) | One validation driver interface on 0198's stages: shared parts once, all 14 drivers ported; recheck unchanged | done (2026-12-04) | 0062, 0060 |
 | [0214](0214-typed-public-api.md) | The public API typed precisely (`hexmesh.types`, a test), API.md's headings generated from the signatures, users told | done (2026-12-03; the last quarter of the suite left to CI) | 0064 |
 | [0215](0215-ci-fast-path-for-records.md) | A fast CI path for record-only pushes behind one `tests passed` gate; `promote.py` and branch protection follow | in progress | 0066, 0052 |
-| [0216](0216-docs-site-triggers.md) | The docs site checked on every push to `next`, deployed when `main` moves; the README links it (finishes 0137) | in progress (run IDs after the push) | 0066, 0049 |
+| [0216](0216-docs-site-triggers.md) | The docs site checked on every push to `next`, deployed when `main` moves; the README links it (finishes 0137) | done (2026-12-05) | 0066, 0049 |
 
 ### Validation
 
