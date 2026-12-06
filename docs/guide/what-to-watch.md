@@ -12,7 +12,7 @@ so the first-cell y⁺ falls as 1/k and each level runs a different
 near-wall model.  In the bend case y⁺ went 23, 11.6, 7.8 at k = 1, 2, 3,
 and the pipe friction drifted from McKeon by +0.6 %, +6.1 %, +9.0 %.
 *What to do:* build each level yourself with the same `first_cell=`,
-and `n_arc`, `n_radial` and the axial counts × k.  Held that way, the
+and [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer"), [`n_radial`](glossary.md#n_radial "Cells across one layer") and the axial counts × k.  Held that way, the
 bend's y⁺ stayed at 23.2 and 23.3 and its friction within +0.8 %
 ([turbulent_bend](../../validation/turbulent_bend/RESULTS.md)).
 
@@ -66,7 +66,7 @@ expect it; it isn't the mesh
 ([code_saturne's MMS](../../validation/exports/code_saturne/RESULTS.md)).
 
 **Wyes don't fully refine.**  `refined(k)` caps a wye's `n_split`
-(`refined`'s docstring), so the split region keeps its cells and a
+(`refined`'s docstring), so the split [region](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions") keeps its cells and a
 study's order there stays low: 0.27–0.51 at k 2 → 4, in both codes
 ([mms](../../validation/mms/RESULTS.md)).
 

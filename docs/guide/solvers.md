@@ -37,7 +37,7 @@ asm.add(Straight(1.0, n_layers=10, stack_changes=((3, bare), (7, insulated))))
 
 Cells 3–6 are bare.  Only outermost layers may stop or start, the
 others keep everything (to change those, use a `Reducer`), and a change
-sits inside the fitting, never at a port.  The ending layer's annulus
+sits inside the [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …"), never at a [port](glossary.md#port "A fitting's inlet or one of its outlets").  The ending layer's annulus
 becomes the `insulation_end` patch.  The rules in full:
 [API.md, *Layer termination*](../../API.md#fittings).
 
@@ -59,8 +59,8 @@ gmshToFoam pipe.msh
 splitMeshRegions -cellZonesOnly -overwrite   # multi-material (CHT) only
 ```
 
-Each material becomes a cellZone, and after the split a region with
-`mappedWall` interfaces to its neighbours.  Use `-cellZonesOnly`, not
+Each material becomes a cellZone, and after the split a [region](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions") with
+`mappedWall` [interfaces](glossary.md#interface "The face two fittings share at a port, built once") to its neighbours.  Use `-cellZonesOnly`, not
 `-cellZones`: where a material is in pieces, such as insulation stopped
 either side of a bare valve, `-cellZones` makes each piece its own
 region, named `domain2`, `domain3`… instead of after the material
@@ -71,7 +71,7 @@ rebuilds every interface as a `mappedWall` pair itself;
 
 `gmshToFoam` writes every patch as type `patch`.  `write_openfoam` also
 writes `pipe.roles.json`, the role of each group taken from the network
-(wall, open end, interface, volume), and one call retypes the walls:
+(wall, [open end](glossary.md#open-end "A port no fitting continues from: an inlet or outlet of the network"), interface, volume), and one call retypes the walls:
 
 ```python
 from hexmesh.io.writers.openfoam_boundary import apply_boundary_roles_to_regions
@@ -85,7 +85,7 @@ alone.  Verified with OpenFOAM v1912 and v2406; details in
 **`-keepOrientation` for junctions.**  `gmshToFoam`'s orientation test
 (v1912 and v2406) can turn a valid, strongly warped hex inside out: it
 happened to 6 hexes of a 90° wye.  `checkMesh` then fails.  When every
-hex is right-handed, which a positive worst scaled Jacobian shows, skip
+hex is right-handed, which a positive worst [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded") shows, skip
 the test:
 
 ```python
@@ -103,8 +103,8 @@ The validation cases all convert this way (task 0108).
 scaled Jacobian means the mesh itself has an inverted corner, which
 neither choice fixes: the mesh needs changing.
 
-**Buoyant and CHT solvers need OpenFOAM v2406 or later.**  Every hexmesh
-mesh with an O-H face is non-orthogonal at its corners (20°–40°).  The v1912 build's
+**Buoyant and [CHT](glossary.md#cht "Conjugate heat transfer: heat solved through fluid and solids together") solvers need OpenFOAM v2406 or later.**  Every hexmesh
+mesh with an [O-H](glossary.md#o-h-face "The cross-section's layout: an O-grid ring round a Cartesian square") face is non-orthogonal at its corners (20°–40°).  The v1912 build's
 buoyant and compressible solvers (`buoyantSimpleFoam`,
 `chtMultiRegion*Foam`) diverge on any non-orthogonal mesh: even the
 shipped `buoyantCavity` tutorial with its box sheared by 1° fails.  v2406
@@ -123,6 +123,13 @@ reducer: an order of 1.7–1.8 with an exact wall flux, but 1.3 down to
 ([RESEARCH §7.14](../RESEARCH.md#714-manufactured-solutions-what-limits-the-order-at-fittings-task-0074)).
 Gentler slopes help; refinement alone lowers the error but not its
 order.
+
+### Second order
+
+Second-order elements (`mesh(order=2)`, `write(…, order=2)`, `hexmesh build --order 2`) are verified with
+FEniCSx (task 0077, [RESEARCH §7.15](../RESEARCH.md)) on straights, bends
+and tees, Hex27; not for wyes and equal tees (rejected), second-order
+OpenFOAM output, or flow.
 
 ### Other solvers (experimental)
 

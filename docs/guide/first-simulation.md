@@ -39,7 +39,7 @@ with Session("elbow"):
 
 The flow enters along +x at the origin and leaves upwards (+z) at
 x = 0.8 m.  `write_openfoam` names the boundary groups by their role:
-`fluid_inlet` (the first open end), `fluid_outlet` (the last) and
+`fluid_inlet` (the first [open end](glossary.md#open-end "A port no fitting continues from: an inlet or outlet of the network")), `fluid_outlet` (the last) and
 `fluid_wall`.  The case files below use these names.
 
 ## 2. The case files
@@ -218,7 +218,7 @@ OpenFOAM.
 
 A mesh with walls and insulation, such as the README's insulated tee,
 has one cellZone per material.  `convert(…, split_regions=True)` splits
-it into regions (`fluid`, `steel`, `insulation`) with coupled interfaces,
+it into [regions](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions") (`fluid`, `steel`, `insulation`) with coupled [interfaces](glossary.md#interface "The face two fittings share at a port, built once"),
 and retypes each region's walls.  `chtMultiRegionFoam` (v2406 or later)
 then needs per region:
 - the fields in `0/<region>/`;

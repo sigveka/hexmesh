@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+**Docs: paths to first use, and a glossary** (task 0217, decision 0067).
+- The README has *Get started*: the install line, a first command, and
+  each kind of reader's first page.  The guide opens with the same table.
+- *Installation* starts from the wheel, shows what `hexmesh doctor`
+  prints, and keeps `pip install -e .` for a clone.
+- *Your first network* is shorter.  Its process pools, mesh corrections
+  and second order moved to *Running studies*, *Cross-sections* (*How
+  hexmesh meshes*) and *Into a solver*.
+- A user glossary of 19 terms, linked with hover text at each term's
+  first use in a chapter.
+
 **Added: `hexmesh build --openfoam`** (task 0221, decision 0069).  It
 writes what `Assembly.write_openfoam` writes: MSH 2.2 and
 `NAME.roles.json` beside it.  The result names both files (`roles`).

@@ -1,6 +1,6 @@
 # 0217 — Paths to first use: one install story, *Get started*, a slimmer first chapter, a user glossary
 
-- **Status:** ready
+- **Status:** done (2026-12-06)
 - **Decision:** [0067](../decisions/0067-docs-paths-to-first-use-and-diagrams.md)
   (points 1–5)
 - **Depends on:** — (0218's pages are linked once they exist; until then
@@ -86,6 +86,65 @@ rewriting other chapters beyond the moves.
   first: lists, tables, short paragraphs (about 60 words at most).
   Task 0225 follows with a *Concepts* page and reorders the path.
 
+- **Where *How hexmesh meshes* went:** a section at the end of
+  `sections.md`, not a page of its own.  Task 0225 builds a *Concepts*
+  page from figures and reorders the path; a short page now would be
+  moved again.
+- **Written visual first** (decision 0070): *Get started* and GUIDE's
+  reader table are tables; `install.md` is tables and lists; the
+  first chapter's intro is a list and *Why structured hex?* a table.
+- **The glossary is headings, not a table:** Essens drops `<a id>` in
+  a table cell, so all 50 links into a table glossary broke on the site
+  (integration note).
+- **Fixed on the way:** the PCF page said a core's `n_radial` runs "from
+  the core's centre"; it runs from the central square to the wall.
+
 ## Questions for design
 
 ## Outcome
+
+**Files.**
+- `README.md`: *Get started* at **line 52** (after the features table):
+  the wheel line, `hexmesh estimate example`, and a table of six
+  readers' first pages.  In *Contents*.  `docs/RELEASING.md` names it
+  among the install lines to bump.
+- `docs/GUIDE.md`: the same reader table at the top, a glossary line,
+  and the glossary in the chapter list (120 lines, the test's limit 150).
+- `docs/guide/install.md`, rewritten:
+  - the three setups first, the wheel's first;
+  - `hexmesh doctor`'s output shown, with what each status means;
+  - the extras as a table (`[preview]` and `[study]` added);
+  - `pip install -e .` only under *From a clone* (the grep shows line
+    77 only);
+  - the versions as a table.
+- `docs/guide/first-network.md`: 165 → **101 lines**, above the
+  "about 90" asked.  Most of what is left is the quick start's code and
+  two tables.
+  - Kept: the quick start, `to_mesh()`, *How it works*, *Why structured
+    hex?*.
+  - Added: *Look at it* (gmsh, ParaView) and **Next:** *Your first
+    simulation*.
+  - Moved:
+    - the process pool to `studies.md` (*Many assemblies at once, by
+      hand*);
+    - the accuracy list, gmsh's mesh corrections and the worst-cell
+      example to `sections.md` (*How hexmesh meshes*);
+    - *Second order* to `solvers.md` (*Second order*).
+  - The old anchors still land: `how-it-works`, `quick-start`,
+    `why-structured-hex` and `without-a-session-to_mesh` are unchanged.
+    The moved parts weren't headings; anchors `second-order` and
+    `what-hexmesh-changes-in-gmshs-mesh` stay at the pointer.
+- `docs/guide/glossary.md`: **19 terms**.  The 16 asked, plus open end,
+  conformal, first cell and roles file.  Each term has a heading, a
+  sentence or two, and *In full*.  It is in the sidebar (`docs/site.py`
+  `ORDER`) and points to the validation glossary.
+- **Term links:** the first use of each term in each chapter links the
+  glossary with hover text: 50 links in 10 chapters.  A script did it,
+  skipping code, headings, tables and existing links, and every link
+  was read.  Two were removed: "region of" meaning an area, and a
+  doubled link.
+
+**Checks.**
+- `test_readme`, `test_docs_checkout`, `test_docs_site`, and the two
+  new pages' tests: 89 passed (19 skipped).
+- The site builds: 378 pages, every link and anchor resolved.

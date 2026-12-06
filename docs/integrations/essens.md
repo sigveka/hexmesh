@@ -422,3 +422,16 @@ session's earlier report (2026-12-05) that fences would be drawn by
 - For hexmesh: Markdown can't carry `{ FIGURE }` (decision 0049), so the
   site draws fences itself (`docs/site.py` with `mmdc`, task 0219), or
   shows them as code.  Decision 0067 point 7 is reopened.
+
+## An `<a id>` in a table cell is no anchor on the site (0.1.5, 2026-12-06, task 0217)
+
+- **Found:** a first glossary was a table with `<a id="sicn"></a>` at the
+  start of each term's cell.  On GitHub the anchors work.  Built with
+  Essens 0.1.5 (`python3 docs/site.py`), all 50 links into it failed
+  `no anchor #sicn` and so on.
+- **What works:** a heading per term (`### SICN`); its slug is the anchor,
+  as in `validation/GLOSSARY.md`.
+- **Not checked:** whether an `<a id>` outside a table works, or whether
+  the cause is the cell or the inline HTML.  GUIDE's *Moved sections*
+  table uses the same form; the build reports no broken link into it,
+  but nothing on the site may link those anchors.

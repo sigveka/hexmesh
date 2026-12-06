@@ -54,6 +54,30 @@ Schema and options: [API.md](../../API.md#study-runner-hexmeshstudy).  For a
 convergence study with wall functions, read [From our
 validation](what-to-watch.md#from-our-validation-what-to-watch) first.
 
+## Many assemblies at once, by hand
+
+gmsh isn't thread-safe, so neither is `to_mesh`.  To mesh many
+assemblies at once, use processes, one build per worker; a `Mesh` stays
+in its process, so return what it wrote, or its arrays:
+
+```python
+from concurrent.futures import ProcessPoolExecutor
+
+def mesh_one(radius):
+    asm = Assembly(pipe, direction=[1, 0, 0], up=[0, 0, 1])
+    asm.add(Bend(radius=radius, angle=90, n_layers=12))
+    with asm.to_mesh() as mesh:
+        mesh.write(f"bend_{radius}.msh")
+        return radius, mesh.cell_count, mesh.check_quality("scaled_jacobian").ok
+
+if __name__ == "__main__":
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        for radius, cells, ok in pool.map(mesh_one, [0.15, 0.2, 0.3]):
+            print(radius, cells, ok)
+```
+
+`hexmesh study`, above, does this for you, with a manifest.
+
 ---
 
 **Next:** [The `hexmesh` command](cli.md) · [Back to the guide](../GUIDE.md)

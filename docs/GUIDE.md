@@ -7,6 +7,17 @@ it in hexahedra only, conformal by construction, for OpenFOAM or any
 other finite-volume solver.  The project overview is the
 [README](../README.md); every signature is in [API.md](../API.md).
 
+| You want to | Start with |
+|---|---|
+| mesh a pipe network in Python | [Your first network](guide/first-network.md) |
+| run a CFD simulation on the mesh | [Your first simulation](guide/first-simulation.md) |
+| mesh a PCF isometric, without code | [From an isometric, without code](guide/pcf-without-code.md) |
+| let an agent drive it | [With an agent](../README.md#with-an-agent) |
+| run a validation case, or volunteer one | [validation/README](../validation/README.md) |
+| change hexmesh itself | [CONTRIBUTING](../CONTRIBUTING.md) |
+
+A word you don't know: the [glossary](guide/glossary.md).
+
 ## Learning path
 
 | Step | Read | You will |
@@ -66,6 +77,7 @@ and [what to watch](guide/what-to-watch.md) before a validation-grade run.
 - [What to watch](guide/what-to-watch.md): what the validation cases taught.
 - [Examples](guide/examples.md): the shipped examples by family.
 - [Current limitations](guide/limitations.md): in full.
+- [Glossary](guide/glossary.md): the words for meshes, sections and quality, each in a sentence.
 
 > **Refinement is cubic.**  Doubling every density parameter (`n_arc`,
 > each `n_radial`, each `n_layers`) gives **8× the cells** in 3-D, not 2×.

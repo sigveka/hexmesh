@@ -48,8 +48,8 @@ asm.add(branch, Straight(0.3, n_layers=6), names={"outlet": "branch_end"})
 ```
 
 Validation runs before anything is built.  It rejects, naming the
-fitting:
-- mismatched cross-sections at an interface;
+[fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …"):
+- mismatched cross-sections at an [interface](glossary.md#interface "The face two fittings share at a port, built once");
 - bends tighter than the pipe;
 - miter cuts outside 1–90°;
 - reducers that change more than radii;
@@ -60,7 +60,7 @@ fitting:
 its junction around a cube square to all three pipes.  Leave
 `run_length` out and it resolves what the cube needs (1.27 R each side
 of the centre for a bare pipe).  It is square, centred and first order
-only.  Its quality falls as `n_arc` rises: the min scaled Jacobian is
+only.  Its quality falls as [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") rises: the min [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded") is
 0.511 at `n_arc` 8 and 0.305 at 48, still above the 0.3 warning tier;
 above 48 `validate()` warns before meshing
 ([API.md, `Tee`](../../API.md#fittings), with the measured table).
@@ -95,7 +95,7 @@ asm.add(Straight(0.5, n_layers=10))
 ```
 
 `drum.validate()` (run by `from_nozzle`) rejects nozzles whose face is
-inside the shell or head, nozzles that are too large, and footprints that
+inside the [shell](glossary.md#core-and-shell "The layers around the core, inner first: a pipe wall, insulation") or head, nozzles that are too large, and footprints that
 overlap.  The drum itself is not meshed.
 
 ## Saving a network

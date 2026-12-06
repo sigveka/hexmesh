@@ -54,12 +54,13 @@ Each entry:
 - `nominal`: the nominal bore, in metres, as the file gives it (here
   `UNITS-BORE MM`, so 100 mm is 0.1).
 - `spec`: the cross-section, from the centre out:
-  - `n_arc`: cells per quarter of the circumference, once for the
+  - [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer"): cells per quarter of the circumference, once for the
     section and once in its `shape`.  **The same in every entry:** one
     network has one density around, so a tee's branch can join its run
     ([one density per network](sections.md#one-density-per-network));
   - `core`: the fluid.  `radius` is the pipe's inner radius in metres;
-    `n_radial` the cells from the core's centre to its wall;
+    [`n_radial`](glossary.md#n_radial "Cells across one layer") the cells across the core's ring, from its central square
+    to the wall;
   - `shells`: the layers outside it, inner first.  Here the steel wall,
     4 mm thick (`dR`), 2 cells across.  The insulation comes from the
     file (step 3).
@@ -101,7 +102,7 @@ The reducing tee (file line 19) has a branch half its run's radius,
 which limits its corner cells' shape.  It is a warning: the mesh is
 valid ([what to watch](what-to-watch.md)).
 
-**`estimate`** gives the exact cell count, per fitting, before any mesh:
+**`estimate`** gives the exact cell count, per [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …"), before any mesh:
 
 ```
 | fitting | type      |  cells |
@@ -127,7 +128,7 @@ valid ([what to watch](what-to-watch.md)).
 
 With `--openfoam` the mesh is MSH 2.2, the format `gmshToFoam` reads
 best, and `line.roles.json` beside it says what each boundary is: wall,
-open end or interface.
+[open end](glossary.md#open-end "A port no fitting continues from: an inlet or outlet of the network") or [interface](glossary.md#interface "The face two fittings share at a port, built once").
 
 `gmsh line.msh` opens it.  The boundaries are named by the file:
 `fluid_V_101_N1` at the vessel nozzle, `fluid_A_100_end2` and
@@ -152,7 +153,7 @@ splitMeshRegions -cellZonesOnly -overwrite   # several materials only
   some valid ones ([solvers](solvers.md#openfoam)).
 - **`-cellZonesOnly`**, not `-cellZones`: this line's insulation is in two
   pieces either side of the bare valve.  `-cellZones` would make each
-  piece its own region (`domain2`, `domain3`).  `-cellZonesOnly` keeps one
+  piece its own [region](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions") (`domain2`, `domain3`).  `-cellZonesOnly` keeps one
   region per material: `fluid`, `steel`, `insulation`
   (`docs/integrations/openfoam.md`).
 - **Wall types:** every boundary is a plain `patch` after `gmshToFoam`.
@@ -166,7 +167,7 @@ splitMeshRegions -cellZonesOnly -overwrite   # several materials only
   ```
 
   Or set `type wall;` by hand in `constant/<region>/polyMesh/boundary`
-  for the patches the roles file calls `wall`.
+  for the patches the [roles file](glossary.md#roles-file "NAME.roles.json: each group's role, wall, open end or interface") calls `wall`.
 
 From here the case needs its fields and properties per region; [Your
 first simulation](first-simulation.md) shows a complete case, and the

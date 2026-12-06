@@ -17,7 +17,7 @@ The reader follows the PCF reference guide.  Units come from
 `UNITS-CO-ORDS` and `UNITS-BORE`.  `bore` is the **nominal** size in
 metres (4" → 0.1016 m), not an inside diameter.
 
-`to_assembly` maps the PCF components to fittings:
+`to_assembly` maps the PCF components to [fittings](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …"):
 - pipes, flanges, valves and caps become `Straight`;
 - elbows and bends become `Bend`, from their corner point, checked against
   `ANGLE` and `BEND-RADIUS`;
@@ -28,7 +28,7 @@ metres (4" → 0.1016 m), not an inside diameter.
   neighbouring straight runs instead of being meshed as slivers.
 
 **Branched files** are read as a tree, joined by end points across
-pipelines and files.  The root is the first open end (preferring a
+pipelines and files.  The root is the first [open end](glossary.md#open-end "A port no fitting continues from: an inlet or outlet of the network") (preferring a
 `FLOW` upstream end) from which every junction is entered through its
 inlet.  Labels trace patches back to the isometric: fittings from the
 file (`TEE_1`, `OLET_2`, or the `COMPONENT-IDENTIFIER`), open ends from
@@ -58,7 +58,7 @@ always warn.  A branch leaning upstream of the build is
 `tee_branch_angled`: build from the other end (`inlet=`).
 
 **Insulation** (`insulation=True`): components marked `INSULATION ON`
-get an `insulation` shell of the pipeline's `INSULATION-THICKNESS`.
+get an `insulation` [shell](glossary.md#core-and-shell "The layers around the core, inner first: a pipe wall, insulation") of the pipeline's `INSULATION-THICKNESS`.
 Where it stops or starts (a bare valve or flange), the change sits one
 cell inside the neighbouring straight component, giving `insulation_end`
 wall patches.  Junctions carry it through; a bare branch ends it one
@@ -97,12 +97,12 @@ the only way parts are joined by position.
   couplings and gaskets up to `joint_max` (1/16") are joints, absorbed
   into the runs either side (the report lists them).
 - A PCF set-on branch (`END-CONNECTION-PIPELINE`) is declared at a point
-  where two ports meet within it.
+  where two [ports](glossary.md#port "A fitting's inlet or one of its outlets") meet within it.
 
 **What it doesn't do.**
 - It never adds pipe across a gap.  To join two ends that are apart,
   close the gap yourself: `Assembly.close(a, b, fitting)` adds the fitting
-  you choose between two open interfaces.  `model.join(p, q, tol=…)`
+  you choose between two open [interfaces](glossary.md#interface "The face two fittings share at a port, built once").  `model.join(p, q, tol=…)`
   declares that two ports meet; above the snap tolerance the build needs
   the same `tol=` to place them as one point.
 - Ends further apart than the tolerance stay apart.  Inside one chain of

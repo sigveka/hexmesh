@@ -70,7 +70,7 @@ SKIP = {"CLAUDE.md"}
 ORDER = {"docs/guide": ["install", "first-network", "networks", "sections", "solvers",
                         "first-simulation", "plant-data", "pcf-without-code", "studies", "cli",
                         "what-to-watch", "examples",
-                        "limitations"]}
+                        "limitations", "glossary"]}
 
 
 # ---------------------------------------------------------------------------

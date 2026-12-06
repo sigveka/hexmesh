@@ -211,7 +211,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0214](0214-typed-public-api.md) | The public API typed precisely (`hexmesh.types`, a test), API.md's headings generated from the signatures, users told | done (2026-12-03; the last quarter of the suite left to CI) | 0064 |
 | [0215](0215-ci-fast-path-for-records.md) | A fast CI path for record-only pushes behind one `tests passed` gate; `promote.py` and branch protection follow | done (2026-12-06) | 0066, 0052 |
 | [0216](0216-docs-site-triggers.md) | The docs site checked on every push to `next`, deployed when `main` moves; the README links it (finishes 0137) | done (2026-12-05) | 0066, 0049 |
-| [0217](0217-docs-paths-install-first-chapter.md) | Paths to first use: one install story, the README's *Get started*, a slimmer *Your first network*, a user glossary | ready | 0067 |
+| [0217](0217-docs-paths-install-first-chapter.md) | Paths to first use: one install story, the README's *Get started*, a slimmer *Your first network*, a user glossary | done (2026-12-06) | 0067 |
 | [0218](0218-docs-first-simulation-and-pcf-without-code.md) | Two guide pages: *Your first simulation* (mesh to a converged OpenFOAM run and ParaView) and *From an isometric, without code* | done (2026-12-06) | 0067 |
 | [0219](0219-docs-diagrams-and-cross-section-picture.md) | Diagrams in Mermaid (paths, pipeline, network graph, mesh to solver, CLI loop) and the annotated cross-section picture | ready | 0067, 0065 |
 | [0220](0220-deprecate-write-openfoam-case.md) | Deprecate `write_openfoam_case`, drop it from the 1.0 promise; remove it before 1.0 | in progress (steps 1–3, 5 done 2026-12-06; step 4, the removal, in the last release before 1.0) | 0068 |

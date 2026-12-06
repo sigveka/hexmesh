@@ -4,7 +4,7 @@ What a cross-section is made of (a fluid core and its shells), circular and rect
 
 ## Cross-section specification
 
-A `PipeSpec` is a fluid core and the shells around it, inside out:
+A `PipeSpec` is a fluid core and the [shells](glossary.md#core-and-shell "The layers around the core, inner first: a pipe wall, insulation") around it, inside out:
 
 ```python
 from hexmesh import PipeSpec
@@ -57,8 +57,8 @@ exactly, where building it small would move junction nodes by up to
 0.6 % (task 0139; [Current limitations](limitations.md)).
 
 Each layer becomes its own physical volume.  Neighbouring layers meet at
-conformal material interfaces, which is what conjugate heat transfer
-needs.  A circular core is a 5-patch O-H cross-section, whose centre
+[conformal](glossary.md#conformal "Neighbouring cells share whole faces and nodes") material [interfaces](glossary.md#interface "The face two fittings share at a port, built once"), which is what conjugate heat transfer
+needs.  A circular core is a 5-patch [O-H](glossary.md#o-h-face "The cross-section's layout: an O-grid ring round a Cartesian square") cross-section, whose centre
 square avoids the singular pole of a pure O-grid:
 
 ```
@@ -102,7 +102,7 @@ PipeSpec(n_width=16, n_height=8).core("air", half_w=0.1, half_h=0.05, first_cell
   only turned by 180°, so loops close modulo 180°.
 - **Duct to pipe.**  `Transition` joins a duct to a circular pipe, or to
   a duct of another size, when the counts per side match (a circle's
-  `n_arc` equals the duct's `n_width` and `n_height`).  It changes every
+  [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") equals the duct's `n_width` and `n_height`).  It changes every
   layer of a stack together, so an insulated pipe can become an insulated
   duct.  Between an O-H and an H duct of the same size, put a `Switch`
   (a `Transition` ending on an H duct embeds one).
@@ -131,7 +131,7 @@ asm.add(Straight(0.3, n_layers=6))
 
 The pipe's cells are then uneven around it: 8 per arc on top and bottom,
 4 at the sides.  `Straight`, `Bend`, `Reducer` and `Transition` take such
-a circle; the other fittings reject it by name (`arcs_unsupported`).
+a circle; the other [fittings](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") reject it by name (`arcs_unsupported`).
 
 ## Resolution and cell count
 
@@ -151,7 +151,7 @@ asm.cell_count()                    # total, without GMSH
 asm.cell_counts()                   # per fitting
 ```
 
-> **Refinement is cubic.** Doubling `n_arc`, every `n_radial` and every `n_layers`
+> **Refinement is cubic.** Doubling `n_arc`, every [`n_radial`](glossary.md#n_radial "Cells across one layer") and every [`n_layers`](glossary.md#n_layers "Cells along a fitting's axis")
 > doubles the nodes in each direction, which gives **8× the cells** in 3-D. If
 > you come from unstructured meshing, expect this rather than a linear increase.
 
@@ -198,7 +198,7 @@ run, branch = asm.add(Tee(branch_length=0.1, branch_radius=0.025,
 ```
 
 The branch run blends the wall cell linearly from the main's at the
-junction to `branch_first_cell` at the branch port.  An equal tee or a
+junction to `branch_first_cell` at the branch [port](glossary.md#port "A fitting's inlet or one of its outlets").  An equal tee or a
 duct tap rejects the field.  There, or for a change along a length, add
 a grading-only `Reducer` after the branch: the same radius, a spec with
 its own `first_cell`.  It moves the grading along its length, and
@@ -254,6 +254,50 @@ levels = [asm, asm.refined(2), asm.refined(4)]   # 1×, 8×, 64× the cells
 A spec built with `first_cell=` keeps its resolved progression, so the
 refined first cell is smaller.  With wall functions that changes the
 model at each level: see [From our validation](what-to-watch.md#from-our-validation-what-to-watch).
+
+## How hexmesh meshes
+
+Where the wall nodes come from, and what hexmesh changes in gmsh's mesh.
+
+**The worst cell's fitting:** group the quality report by fitting, with
+a shape metric:
+
+```python
+report = asm.check_quality("scaled_jacobian", threshold=0.6, by="fitting")
+print(report.worst_region.name)    # e.g. "#3 Tee"
+```
+
+Accuracy comes from placing nodes on exact curves, not from OCC surfaces:
+- bends, miter bends, reducers and spline pipes place one station per
+  axial layer, so every wall node lies on an exact station curve;
+- miter cuts are the exact ellipse where the two pipes meet;
+- tee and wye wall nodes are projected onto the analytic wall after
+  surface meshing ([decision 0029](../decisions/0029-wall-exactness-by-node-projection.md)).
+  The OCC surfaces underneath stay approximate, and the faces between
+  the nodes are chords: about 1 % of the radius at the wye's crotch
+  crease at `n_arc` 8 ([task 0051](../tasks/0051-exact-junction-walls.md));
+- the one known exception: a multi-layer `Straight`'s interior wall
+  nodes lie on a filled surface, up to 0.7 % of the radius off (an open
+  follow-up, [task 0012](../tasks/0012-miter-bend-and-elbow.md#outcome)).
+
+**What hexmesh changes in gmsh's mesh.**  gmsh creates every element
+and places every node.  hexmesh then moves wall nodes at junctions onto
+the exact pipe walls (at `order=2` it also places the high-order wall
+nodes there, and a bend's on its arcs), and reports each move.  After
+`mesh()`, `asm.corrections`, the quality report
+(`print(asm.check_quality())`) and the `hexmesh build` result list, per
+fitting, how many nodes moved and the largest move (in metres, wall
+radii and cell edge lengths), or "none":
+
+| Fitting | Typical moves |
+|---|---|
+| straight; bend at first order | none |
+| bend at `order=2` | its high-order nodes onto the arcs: up to 3 % of the radius (90° bend of radius 3 R, 6 cells along it) |
+| tee | wall nodes by a small fraction of a cell |
+| wye | the crotch by a few cells' worth |
+
+A move of more than one wall radius also warns
+([decision 0046](../decisions/0046-gmsh-meshes-hexmesh-corrects.md)).
 
 ---
 

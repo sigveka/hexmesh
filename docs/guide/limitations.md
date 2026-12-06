@@ -2,7 +2,7 @@
 
 What hexmesh doesn't do yet, and what to do instead.
 
-- **One density per network:** `n_arc` and every layer's `n_radial` are the
+- **One density per network:** [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") and every layer's [`n_radial`](glossary.md#n_radial "Cells across one layer") are the
   same in every pipe of a connected network; only radial grading may
   change ([One density per network](sections.md#one-density-per-network)).
 - **Metres, and not quite scale-free:** hexmesh gives its own geometry
@@ -18,20 +18,20 @@ What hexmesh doesn't do yet, and what to do instead.
   `angle=`, in the range of DESIGN §7.1), centred or offset (`offset=`,
   `|offset| + r < R` and `|offset| ≤ r`), branch radius at most
   `TEE_MAX_RATIO` (0.95) R, or equal to R (an equal tee: square, centred,
-  first order only); shells circular, and the branch's copy the main's (no separate
+  first order only); [shells](glossary.md#core-and-shell "The layers around the core, inner first: a pipe wall, insulation") circular, and the branch's copy the main's (no separate
   branch wall thickness).  Both are stated limits for 1.0 (DESIGN §7.1,
   decision 0051); either may be lifted in 1.x.
 - **Wye (prototype):** circular shells from 40°, total thickness up to
   0.65 R·tan(angle/2), at most 0.55 R (`API.md`), equal daughters with the inlet's
   spec, coplanar and symmetric, angle 30°–120°. Quality is measured, not
-  yet bounded: min scaled Jacobian about 0.1 (decision 0017). The wall
+  yet bounded: min [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded") about 0.1 (decision 0017). The wall
   nodes are exact, but the faces between them miss the wall by about 2 %
   of R at `n_arc` 8 at the inlet/daughter crease (60°–120°) and 2–3 % at
   the crotch of wyes under 45°, both first order in `n_arc`; a layout with
   the creases on block edges is planned (decision 0029, task 0056).
   Default wyes are reliable to about `n_radial` 6; at 120° with `n_radial` 12
   only `n_split` 3 is safe.  Every wye warns of a predicted
-  non-orthogonality of 72–82° at the crotch (task 0104).  `refined(k)` of a wye may fold beyond
+  [non-orthogonality](glossary.md#non-orthogonality "The angle between a face's normal and the line joining the two cell centres") of 72–82° at the crotch (task 0104).  `refined(k)` of a wye may fold beyond
   k = 2, and `mesh()` says so, naming the wye.  The wall error at the
   knee (3–6 % of R) doesn't converge with `n_arc`, so grid studies over
   wyes stop at k = 2.
@@ -49,9 +49,9 @@ What hexmesh doesn't do yet, and what to do instead.
   A stack with a rectangle and a circle needs equal counts per side, and
   so does a circle ↔ rectangle `Transition`: a circle carries one count.
   A stack of rectangles keeps the core's `n_width` × `n_height`.
-- **Layer changes:** insulation can't start or stop inside a fitting yet
+- **Layer changes:** insulation can't start or stop inside a [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") yet
   (decision 0006).
-- **OpenFOAM version:** buoyant and CHT solvers need v2406 or later on
+- **OpenFOAM version:** buoyant and [CHT](glossary.md#cht "Conjugate heat transfer: heat solved through fluid and solids together") solvers need v2406 or later on
   hexmesh meshes (see [OpenFOAM](solvers.md#openfoam)).
 
 Design decisions and planned work: [docs/decisions/](../decisions) and

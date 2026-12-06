@@ -49,6 +49,24 @@ validation result; rebuilt by <code>docs/gallery/hero_run.py</code>.</sub>
 | ✔ **Writes OpenFOAM cases** (patches, regions, CHT setup) | ✔ **Same connectivity across a parameter sweep** (studies, surrogates) |
 <!-- readme:features:end -->
 
+## Get started
+
+```bash
+pip install https://github.com/sigveka/hexmesh/releases/download/v0.8.0/hexmesh-0.8.0-py3-none-any.whl
+hexmesh estimate example      # the exact cell count of a shipped network, per fitting
+```
+
+| You want to | Start with |
+|---|---|
+| mesh a pipe network in Python | [Your first network](docs/guide/first-network.md) |
+| run a CFD simulation on the mesh | [Your first simulation](docs/guide/first-simulation.md) |
+| mesh a PCF isometric, without code | [From an isometric, without code](docs/guide/pcf-without-code.md) |
+| let an agent drive it | [With an agent](#with-an-agent) |
+| run a validation case, or volunteer one | [Validate or volunteer](#validate-or-volunteer) |
+| change hexmesh itself | [CONTRIBUTING](CONTRIBUTING.md) |
+
+A venv, Windows, and the other setups: [Install](#install).
+
 **See it first: [the gallery](docs/GALLERY.md).**  Every
 [feature](docs/gallery/FEATURES.md) by family (bends, reducers,
 junctions, ducts, layers, networks), [applications](docs/gallery/APPLICATIONS.md)
@@ -58,6 +76,7 @@ each with its mesh, its cell quality and the code that made it.
 
 ## Contents
 
+- [Get started](#get-started)
 - [Ten lines, one checked mesh](#ten-lines-one-checked-mesh)
 - [From plant data (PCF)](#from-plant-data-pcf)
 - [With an agent](#with-an-agent)
