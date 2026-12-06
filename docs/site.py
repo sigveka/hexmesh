@@ -61,15 +61,28 @@ STATIC = ("hexmesh.css", "oh-mark.svg")
 ESSENS_VERSION = (0, 1, 5)
 REPO_URL = "https://github.com/sigveka/hexmesh"
 
-#: the sidebar's top level, in this order, with short labels; every other
-#: page goes in a group named by its folder (GROUPS), by its own <h1>
-TOP = {"README.md": "Home", "docs/GUIDE.md": "User guide", "API.md": "API reference",
-       "docs/GALLERY.md": "Examples", "DESIGN.md": "Design", "docs/RESEARCH.md": "Research notes",
-       "validation/README.md": "Validation", "CHANGELOG.md": "Changes",
-       "CONTRIBUTING.md": "Contributing"}
-#: folder → sidebar group title, in this order; unlisted folders go under "More"
-GROUPS = {"docs/guide": "Guide chapters", "docs/gallery": "Gallery", "docs/decisions": "Decisions", "docs/tasks": "Tasks",
-          "docs/integrations": "Integrations", "validation": "Validation cases"}
+#: the sidebar, grouped by reader (decision 0070 point 2, task 0225): each
+#: group is (title, folded, entries).  An entry is (source, label): a page
+#: (label None: its <h1>), a page with an #anchor, "folder/" for a folder's
+#: pages in a folded list (label: its title; a page listed elsewhere is
+#: left out), "folder/*" for them unfolded, or "*" for every page not
+#: listed anywhere.  A folded group opens on its own pages.
+SIDEBAR = [
+    ("Start", False, [("README.md", "Home"), ("README.md#get-started", "Get started"),
+                      ("docs/WHY.md", "Why hexmesh"), ("docs/guide/concepts.md", "Concepts")]),
+    ("Use", False, [("docs/GUIDE.md", "User guide"), ("docs/guide/*", None),
+                    ("docs/GALLERY.md", "Gallery"), ("docs/gallery/APPLICATIONS.md", None),
+                    ("docs/gallery/FEATURES.md", None), ("API.md", "API reference")]),
+    ("Evidence", False, [("validation/README.md", "Validation"),
+                         ("docs/gallery/VALIDATION.md", "Validation in pictures"),
+                         ("validation/GLOSSARY.md", None), ("validation/VOLUNTEERS.md", None),
+                         ("validation/", "Validation cases")]),
+    ("Project", True, [("DESIGN.md", "Design"), ("docs/RESEARCH.md", "Research notes"),
+                       ("docs/decisions/", "Decisions"), ("docs/tasks/", "Tasks"),
+                       ("docs/integrations/", "Integrations"), ("CHANGELOG.md", "Changes"),
+                       ("CONTRIBUTING.md", "Contributing"), ("docs/RELEASING.md", None),
+                       ("*", "More")]),
+]
 #: tracked .md files that aren't pages
 SKIP = {"CLAUDE.md"}
 #: a group's pages in reading order, where alphabetical won't do (task 0205):
@@ -204,27 +217,69 @@ def ordered(folder: str, members: list[str]) -> list[str]:
 
 
 def nav_html(pages: dict[str, str], current: str) -> str:
-    """The sidebar for *current*: TOP, then a folded group per folder."""
+    """The sidebar for *current*: SIDEBAR's groups, by reader."""
     def link(src: str, label: str | None = None) -> str:
-        href = posixpath.relpath(page_of(src), posixpath.dirname(current) or ".")
-        here = ' aria-current="page"' if page_of(src) == current else ""
-        text = html.escape(label or pages[src])
-        return f'<li><a href="{html.escape(href)}"{here}>{text}</a></li>'
+        path, _, frag = src.partition("#")
+        href = posixpath.relpath(page_of(path), posixpath.dirname(current) or ".")
+        here = ' aria-current="page"' if page_of(path) == current and not frag else ""
+        text = html.escape(label or pages[path])
+        return f'<li><a href="{html.escape(href + ("#" + frag if frag else ""))}"{here}>{text}</a></li>'
 
-    out = ["<ul>"] + [link(s, label) for s, label in TOP.items() if s in pages] + ["</ul>"]
-    rest = [s for s in pages if s not in TOP]
-    groups: dict[str, list[str]] = {}
-    for s in rest:
-        folder = next((f for f in GROUPS if s.startswith(f + "/")), "")
-        groups.setdefault(folder, []).append(s)
-    for folder in [*GROUPS, ""]:
-        members = groups.get(folder)
-        if not members:
-            continue
-        title = GROUPS.get(folder, "More")
+    named = {e.partition("#")[0] for _, _, entries in SIDEBAR for e, _ in entries
+             if not e.endswith(("/", "/*")) and e != "*"}
+
+    def in_folder(folder: str) -> list[str]:
+        return [s for s in pages if s.startswith(folder) and s not in named]
+
+    def placed() -> set[str]:
+        out = set(named)
+        for _, _, entries in SIDEBAR:
+            for e, _ in entries:
+                if e.endswith("/*"):
+                    out |= set(in_folder(e[:-1]))
+                elif e.endswith("/"):
+                    out |= set(in_folder(e))
+        return out
+
+    def folded(title: str, members: list[str], folder: str) -> list[str]:
         is_open = " open" if any(page_of(s) == current for s in members) else ""
-        out += [f"<details{is_open}><summary>{title} ({len(members)})</summary><ul>",
-                *[link(s) for s in ordered(folder, members)], "</ul></details>"]
+        return [f"<li><details{is_open}><summary>{html.escape(title)} ({len(members)})</summary><ul>",
+                *[link(s) for s in ordered(folder, members)], "</ul></details></li>"]
+
+    out = []
+    for title, fold, entries in SIDEBAR:
+        items: list[str] = []
+        mine: list[str] = []
+        for e, label in entries:
+            if e == "*":
+                members = [s for s in pages if s not in placed()]
+                if members:
+                    items += folded(label or "More", members, "")
+                    mine += members
+            elif e.endswith("/*"):
+                members = in_folder(e[:-1])
+                nested = ["<ul>", *[link(s) for s in ordered(e[:-2], members)], "</ul>"]
+                if items and items[-1].endswith("</li>"):     # under the entry before it
+                    items[-1] = items[-1][:-len("</li>")] + "\n".join(nested) + "</li>"
+                else:
+                    items += nested
+                mine += members
+            elif e.endswith("/"):
+                members = in_folder(e)
+                if members:
+                    items += folded(label or e, members, e[:-1])
+                    mine += members
+            elif e.partition("#")[0] in pages:
+                items.append(link(e, label))
+                mine.append(e.partition("#")[0])
+        if not items:
+            continue
+        group = ['<ul class="nav-list">', *items, "</ul>"]
+        if fold:
+            is_open = " open" if any(page_of(s) == current for s in mine) else ""
+            out += [f'<details class="nav-group"{is_open}><summary>{title}</summary>', *group, "</details>"]
+        else:
+            out += [f'<p class="nav-group">{title}</p>', *group]
     return "\n".join(out)
 
 

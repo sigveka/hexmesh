@@ -119,3 +119,23 @@ figures need.
 ## Questions for design
 
 ## Outcome
+
+**Step 3, the sidebar by reader.**
+- `docs/site.py`: `TOP` and `GROUPS` become one `SIDEBAR`, four groups:
+  - **Start:** Home, Get started (the README's section), Why hexmesh,
+    Concepts (from step 4);
+  - **Use:** User guide with its chapters under it, Gallery,
+    Applications, Features, API reference;
+  - **Evidence:** Validation, Validation in pictures (the gallery's
+    page, relabelled: its title repeats the cases' group), the
+    validation glossary, Help wanted, and the cases, folded;
+  - **Project**, folded unless a page of it is open: Design, Research
+    notes, Decisions, Tasks, Integrations, Changes, Contributing,
+    Releasing, and any page not placed ("More").
+- The gallery's index is labelled *Gallery*, not *Examples*: the guide
+  has an *Examples* chapter.
+- A test (`test_the_sidebar_is_grouped_by_reader`): the four groups in
+  order, Project folded, every page once.
+- Phone layout: unchanged rules (task 0223 makes it).
+- Screenshots, headless Chrome, 1280 px wide, on *Cross-sections*:
+  [light](img/0225-sidebar-light.png), [dark](img/0225-sidebar-dark.png).

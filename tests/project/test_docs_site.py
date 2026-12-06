@@ -174,3 +174,22 @@ def test_an_older_essens_gets_a_message_naming_the_archive(reported, ok):
     assert (why is None) == ok
     if not ok:
         assert "0.1.5" in why and "CONTRIBUTING" in why
+
+
+def test_the_sidebar_is_grouped_by_reader():
+    # decision 0070 point 2, task 0225: Start, Use, Evidence, Project (folded)
+    site = _site()
+    pages = {s: s for s in site.sources()}
+    nav = site.nav_html(pages, "docs/guide/sections.html")
+    assert re.findall(r'class="nav-group"[^>]*>(?:<summary>)?(\w+)', nav) == \
+        ["Start", "Use", "Evidence", "Project"]
+    assert '<details class="nav-group"><summary>Project' in nav          # folded here
+    assert '<details class="nav-group" open><summary>Project' in site.nav_html(pages, "DESIGN.html")
+    # every page is in the sidebar once
+    for src in pages:
+        assert nav.count(f'"{posixpath_rel(site, src)}"') == 1, src
+
+
+def posixpath_rel(site, src):
+    import posixpath
+    return posixpath.relpath(site.page_of(src), "docs/guide")
