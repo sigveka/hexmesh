@@ -57,7 +57,7 @@ CENTRE-POINT, how far the junction needs them, or to thin the
 insulation.
 
 **Laterals:** a leaning branch is built as `Tee(angle=…)`, with the
-angle from the file (task 0103); within 1° of square it is a plain tee.
+angle from the file; within 1° of square it is a plain tee.
 The range is DESIGN §7.1's:
 
 | Angle | 90° | 60° | 45° | 35° | 30° |
@@ -82,7 +82,7 @@ nozzle (`V_101_N1`) and never extended by `extend_open_ends`.
 Without Python, the `hexmesh` command does the same:
 [From an isometric, without code](pcf-without-code.md).
 
-**A sample** ships with the package (task 0114):
+**A sample** ships with the package:
 `hexmesh.examples.applications.pcf_line.SAMPLE`, an insulated line from
 a vessel nozzle through a reducing tee, an elbow, a concentric reducer
 and a bare valve.  `python3 -m hexmesh.examples.applications.pcf_line`
@@ -91,6 +91,8 @@ does the same as `insulation=True` from the command line.
 
 Every component is checked against its PCF end points: a gap larger than
 the snap tolerance (next section) raises `AssemblyError` naming it.
+
+*Background:* [task 0103](../tasks/0103-network-angled-tees.md) · [task 0114](../tasks/0114-pcf-sample-and-cli-insulation.md)
 
 ## How ends are connected: the snap tolerance
 

@@ -111,7 +111,7 @@ of.would_invert("pipe.msh")      # how many hexes the test would flip; no gmsh n
 of.convert("case", "pipe.msh", keep_orientation=sj > 0)  # gmshToFoam -keepOrientation, then the roles
 ```
 
-The validation cases all convert this way (task 0108).
+The validation cases all convert this way.
 `convert(…, split_regions=True)` also runs the split, with
 `-cellZonesOnly`.  `set_runner`, `convert`, `check_mesh`, `foam` and
 `would_invert` are promised for 1.0
@@ -139,17 +139,20 @@ corners (20°–40°).
   wall converges at about first order, at any refinement.
 - **Measured on a reducer:** an order of 1.7–1.8 with an exact wall
   flux, but 1.3 down to 0.95 with a fixed value, falling as the wall
-  slopes more
-  ([RESEARCH §7.14](../RESEARCH.md#714-manufactured-solutions-what-limits-the-order-at-fittings-task-0074)).
+  slopes more.
 - **What helps:** gentler slopes.  Refinement alone lowers the error,
   but not its order.
+
+*Background:* [task 0108](../tasks/0108-gmshtofoam-inversion-audit.md) · [RESEARCH §7.14](../RESEARCH.md#714-manufactured-solutions-what-limits-the-order-at-fittings-task-0074)
 
 ### Second order
 
 Second-order elements (`mesh(order=2)`, `write(…, order=2)`, `hexmesh build --order 2`) are verified with
-FEniCSx (task 0077, [RESEARCH §7.15](../RESEARCH.md)) on straights, bends
+FEniCSx on straights, bends
 and tees, Hex27; not for wyes and equal tees (rejected), second-order
 OpenFOAM output, or flow.
+
+*Background:* [task 0077](../tasks/0077-validation-fenicsx-second-order.md) · [RESEARCH §7.15](../RESEARCH.md)
 
 ### Other solvers (experimental)
 
@@ -163,7 +166,7 @@ asm.write("pipe.cgns")    # CGNS, where gmsh has it (the pip wheel 4.15 does)
 ```
 
 These formats are **experimental**.  Each is checked by an export
-check (decision 0057):
+check:
 
 | Format | In CI | Locally |
 |---|---|---|
@@ -179,6 +182,8 @@ check (decision 0057):
 **Fluent's `.msh` is not gmsh's.**  Fluent's own mesh files use the
 same extension in a different format: a gmsh `.msh` does not open in
 Fluent.  Give Fluent the `.unv` (or `.cgns`) instead.
+
+*Background:* [decision 0057](../decisions/0057-two-kinds-validation-and-export-checks.md)
 
 ---
 

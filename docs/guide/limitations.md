@@ -16,7 +16,7 @@ What hexmesh doesn't do yet, and what to do instead.
   same in every pipe of a connected network; only radial grading may
   change ([One density per network](sections.md#one-density-per-network)).
 - **Metres, and not quite scale-free:** hexmesh gives its own geometry
-  tolerances relative to each face (task 0139), but the geometry
+  tolerances relative to each face, but the geometry
   kernel keeps a fixed one of its own.  The same network at another
   scale gives the same cells and the same minimum quality.  A tee on a
   0.1 m main builds down to 1:1000 (0.1 mm radius).  The nodes match
@@ -29,19 +29,18 @@ What hexmesh doesn't do yet, and what to do instead.
   `|offset| + r < R` and `|offset| ≤ r`), branch radius at most
   `TEE_MAX_RATIO` (0.95) R, or equal to R (an equal tee: square, centred,
   first order only); [shells](glossary.md#core-and-shell "The layers around the core, inner first: a pipe wall, insulation") circular, and the branch's copy the main's (no separate
-  branch wall thickness).  Both are stated limits for 1.0 (DESIGN §7.1,
-  decision 0051); either may be lifted in 1.x.
+  branch wall thickness).  Both are stated limits for 1.0 (DESIGN §7.1); either may be lifted in 1.x.
 - **Wye (prototype):** circular shells from 40°, total thickness up to
   0.65 R·tan(angle/2), at most 0.55 R (`API.md`), equal daughters with the inlet's
   spec, coplanar and symmetric, angle 30°–120°. Quality is measured, not
-  yet bounded: min [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded") about 0.1 (decision 0017). The wall
+  yet bounded: min [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded") about 0.1. The wall
   nodes are exact, but the faces between them miss the wall by about 2 %
   of R at `n_arc` 8 at the inlet/daughter crease (60°–120°) and 2–3 % at
   the crotch of wyes under 45°, both first order in `n_arc`; a layout with
-  the creases on block edges is planned (decision 0029, task 0056).
+  the creases on block edges is planned.
   Default wyes are reliable to about `n_radial` 6; at 120° with `n_radial` 12
   only `n_split` 3 is safe.  Every wye warns of a predicted
-  [non-orthogonality](glossary.md#non-orthogonality "The angle between a face's normal and the line joining the two cell centres") of 72–82° at the crotch (task 0104).  `refined(k)` of a wye may fold beyond
+  [non-orthogonality](glossary.md#non-orthogonality "The angle between a face's normal and the line joining the two cell centres") of 72–82° at the crotch.  `refined(k)` of a wye may fold beyond
   k = 2, and `mesh()` says so, naming the wye.  The wall error at the
   knee (3–6 % of R) doesn't converge with `n_arc`, so grid studies over
   wyes stop at k = 2.
@@ -53,7 +52,7 @@ What hexmesh doesn't do yet, and what to do instead.
   mesh poorly (min SJ about 0.13, non-orthogonality to 82°) and warn.
   `validate()` predicts every junction's non-orthogonality on the 70°/80°
   tiers, before GMSH, naming the block; small-ratio tees (r/R about 0.3)
-  and narrow-face taps warn (task 0104).  The prediction can be up to
+  and narrow-face taps warn.  The prediction can be up to
   3.7° optimistic at r/R ≥ 0.6, so `mesh()` checks the meshed value too.  A
   tap costs about 1.6–2.3× the cells of a plain run of the same length.
   A stack with a rectangle and a circle needs equal counts per side, and
@@ -61,12 +60,11 @@ What hexmesh doesn't do yet, and what to do instead.
   A stack of rectangles keeps the core's `n_width` × `n_height`.
 - **Layer changes:** outer layers start or stop inside a `Straight` or
   `Bend` only ([Insulation gaps](solvers.md#insulation-gaps)); in no other
-  [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") yet (decision 0006).
+  [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") yet.
 - **OpenFOAM version:** buoyant and [CHT](glossary.md#cht "Conjugate heat transfer: heat solved through fluid and solids together") solvers need v2406 or later on
   hexmesh meshes (see [OpenFOAM](solvers.md#openfoam)).
 
-Design decisions and planned work: [docs/decisions/](../decisions) and
-[docs/tasks/](../tasks).
+*Background:* [decision 0006](../decisions/0006-layer-stack-changes-in-sweeps.md) · [decision 0017](../decisions/0017-wye-junction-prototype.md) · [decision 0029](../decisions/0029-wall-exactness-by-node-projection.md) · [decision 0051](../decisions/0051-design-9-remaining-rows.md) · [task 0056](../tasks/0056-projection-limits-and-wye-axial-counts.md) · [task 0104](../tasks/0104-junction-nonorthogonality-prediction.md) · [task 0139](../tasks/0139-relative-plate-tolerance.md).  All design decisions and planned work: [decisions](../decisions), [tasks](../tasks).
 
 ---
 

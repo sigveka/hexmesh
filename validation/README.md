@@ -134,7 +134,7 @@ the one before.
 | [square_bend](square_bend/README.md) | laminar flow round a square-duct bend | experiment (V3) | Docker v2406 | 13 min* (matched inlet) | not recorded |
 | [helical_pipe](helical_pipe/README.md) | laminar flow in a coil | experiment (V3) | Docker v2406 | — | 5–6 h per Reynolds number on the finest mesh (`--np 4`); Re 3000 is [a volunteer run](VOLUNTEERS.md) |
 
-**Export checks** (decision 0057) ask a different question: does a mesh
+**Export checks** ask a different question: does a mesh
 arrive intact and usable in another code?  One consumer per export
 format, coarse meshes, exact answers; each passes or fails, with no
 V-category.  They live in `exports/<consumer>/`.
@@ -142,6 +142,8 @@ V-category.  They live in `exports/<consumer>/`.
 | Check | Format | Consumer | Quick | Everything |
 |---|---|---|---|---|
 | [fenicsx_second_order](exports/fenicsx/README.md) | `.msh` 4.1, Hex8 and Hex27 | FEniCSx (dolfinx v0.11.0) in Docker | 4 min* | not recorded |
+
+*Background:* [decision 0057](../docs/decisions/0057-two-kinds-validation-and-export-checks.md)
 
 ## Running a case
 
@@ -177,8 +179,7 @@ Docker it skips.
 
 ## How a case runs
 
-Every case runs each level as six stages (decision 0060, tasks 0198
-and 0213), each reading the files the stages before it wrote in the
+Every case runs each level as six stages, each reading the files the stages before it wrote in the
 level's directory:
 
 ```mermaid
@@ -233,6 +234,8 @@ A transient or slowly converging case runs its `run` stage in chunks
 before it deletes old time directories, so a run that stops resumes
 after its last chunk.
 
+*Background:* [decision 0060](../docs/decisions/0060-validation-readable-and-solver-neutral.md) · [task 0198](../docs/tasks/0198-validation-stage-pipeline.md) · [task 0213](../docs/tasks/0213-validation-driver-interface.md)
+
 ## Run a case in your own solver
 
 Two cases can be run in another solver and judged as ours are:
@@ -265,7 +268,7 @@ are missing.  A `mesh.json` beside your samples (the bundle's, or your
 own mesh's) gives the refinement ratios.
 
 The gates compare your values with the reference at the flow your run
-carried, measured from your samples (decision 0063).
+carried, measured from your samples.
 - **Why:** the same inlet condition carries different flows in different
   codes.  In a vertex-based code, the inlet's rim nodes belong to the
   no-slip wall.
@@ -273,6 +276,8 @@ carried, measured from your samples (decision 0063).
   flow and its Reynolds number are reported beside it.
 - **Where the reference depends on Re** (the bend), the realised Re must
   be within 1 % of the stated one.
+
+*Background:* [decision 0063](../docs/decisions/0063-gates-at-realised-conditions-compare-series.md)
 
 ## Adding a case
 

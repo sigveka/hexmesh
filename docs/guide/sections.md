@@ -61,7 +61,7 @@ hexmesh isn't quite scale-free.
   size, and scale it as it is written.
 - `write_openfoam(path, scale=1e-3)` writes the full-size mesh × 1e-3
   exactly.  Building it small would move junction nodes by up to 0.6 %
-  (task 0139; [Current limitations](limitations.md)).
+  ([Current limitations](limitations.md)).
 
 Each layer becomes its own physical volume.  Neighbouring layers meet at
 [conformal](glossary.md#conformal "Neighbouring cells share whole faces and nodes") material [interfaces](glossary.md#interface "The face two fittings share at a port, built once"), which is what conjugate heat transfer
@@ -82,6 +82,8 @@ square avoids the singular pole of a pure O-grid:
 into 8 corners.  It changes the blocks, not the resolution, and junctions
 need the default 4 ([API.md](../../API.md#cross-section-specification)).
 
+*Background:* [task 0139](../tasks/0139-relative-plate-tolerance.md)
+
 ### Rectangular ducts
 
 ```python
@@ -94,7 +96,7 @@ PipeSpec(n_width=16, n_height=8).core("air", half_w=0.1, half_h=0.05, first_cell
   `n_width` cells along the width and `n_height` along the height,
   graded toward the walls by `first_cell=` or `radial_grading=`.  The
   O-H face converges badly on a rectangle; a Cartesian grid of the same
-  cells converges at second order ([RESEARCH §7.11](../RESEARCH.md)).
+  cells converges at second order.
   `layout="oh"` with `n_radial=` keeps the O-H face.
 - **Fittings.**  Ducts run through the sweeps (`Straight`, `Bend`,
   `MiterBend`, `SplinePipe`, `Closure`, `Reducer`), with or without
@@ -125,7 +127,7 @@ and [`Tee`](../../API.md#fittings).
 
 **A round pipe into a duct with unequal counts.**  A circle with one
 count per arc, `arcs=[a, b, a, b]`, meets a duct with `n_width = a` and
-`n_height = b` (task 0147):
+`n_height = b`:
 
 ```python
 pipe = PipeSpec().core("air", shape=CircleShape(0.06, arcs=[8, 4, 8, 4]), n_radial=3)
@@ -139,6 +141,8 @@ asm.add(Straight(0.3, n_layers=6))
 The pipe's cells are then uneven around it: 8 per arc on top and bottom,
 4 at the sides.  `Straight`, `Bend`, `Reducer` and `Transition` take such
 a circle; the other [fittings](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") reject it by name (`arcs_unsupported`).
+
+*Background:* [task 0147](../tasks/0147-per-arc-counts-on-circles.md) · [RESEARCH §7.11](../RESEARCH.md)
 
 ## Resolution and cell count
 
@@ -193,13 +197,13 @@ The ratio is always the ratio of the radii.  What to do:
   in the solver (OpenFOAM's AMI, for example).
 
 A `Reducer` whose outlet asks for other counts is rejected, with this
-section as its hint.  Decision 0003 keeps density changes as a later,
+section as its hint.  Density changes are kept for later, as an
 additive feature.
 
 **A branch with its own wall cell.**  A tee's branch copies the main's
 `n_radial` and grading, so its wall cell scales with r/R: a `first_cell`
 on the main is about halved on a branch at r/R 0.5.  A pipe tee takes
-the branch's own (task 0131):
+the branch's own:
 
 ```python
 run, branch = asm.add(Tee(branch_length=0.1, branch_radius=0.025,
@@ -224,6 +228,8 @@ out = asm.add(branch, Reducer(small, length=0.1, n_layers=4))   # same radius: g
 asm.add(out, Straight(0.3, n_layers=6))
 asm.add(run, Straight(0.3, n_layers=6))
 ```
+
+*Background:* [decision 0003](../decisions/0003-drum-body-and-shell-nozzles.md) · [task 0131](../tasks/0131-branch-radial-grading.md)
 
 ### Along the axis
 
@@ -282,13 +288,13 @@ Accuracy comes from placing nodes on exact curves, not from OCC surfaces:
   axial layer, so every wall node lies on an exact station curve;
 - miter cuts are the exact ellipse where the two pipes meet;
 - tee and wye wall nodes are projected onto the analytic wall after
-  surface meshing ([decision 0029](../decisions/0029-wall-exactness-by-node-projection.md)).
+  surface meshing.
   The OCC surfaces underneath stay approximate, and the faces between
   the nodes are chords: about 1 % of the radius at the wye's crotch
-  crease at `n_arc` 8 ([task 0051](../tasks/0051-exact-junction-walls.md));
+  crease at `n_arc` 8;
 - the one known exception: a multi-layer `Straight`'s interior wall
   nodes lie on a filled surface, up to 0.7 % of the radius off (an open
-  follow-up, [task 0012](../tasks/0012-miter-bend-and-elbow.md#outcome)).
+  follow-up).
 
 **What hexmesh changes in gmsh's mesh.**  gmsh creates every element
 and places every node.  hexmesh then moves wall nodes at junctions onto
@@ -307,8 +313,9 @@ the largest move (in metres, wall radii and cell edge lengths), or
 | tee | wall nodes by a small fraction of a cell |
 | wye | the crotch by a few cells' worth |
 
-A move of more than one wall radius also warns
-([decision 0046](../decisions/0046-gmsh-meshes-hexmesh-corrects.md)).
+A move of more than one wall radius also warns.
+
+*Background:* [decision 0029](../decisions/0029-wall-exactness-by-node-projection.md) · [task 0051](../tasks/0051-exact-junction-walls.md) · [task 0012](../tasks/0012-miter-bend-and-elbow.md) · [decision 0046](../decisions/0046-gmsh-meshes-hexmesh-corrects.md)
 
 ---
 

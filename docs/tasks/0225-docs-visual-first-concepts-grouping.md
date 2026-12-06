@@ -228,3 +228,15 @@ figures need.
 - *What to watch*'s "split region" no longer links the glossary's
   *region* (a solver region): it meant the part of the wye.
 
+**Step 8, *Background:* lines.**
+- 26 decision, task and RESEARCH citations left the running text of the
+  guide's chapters and validation/README.  12 *Background:* lines now
+  sit at their sections' ends, linking each record: limitations (7
+  records, beside the links to all decisions and tasks), sections (4
+  lines), solvers (3), plant data (1), validation/README (3).
+- One sentence was rewritten so it doesn't lean on its citation: "Decision
+  0003 keeps density changes as a later, additive feature" became
+  "Density changes are kept for later, as an additive feature".
+- Not moved: the README's four (step 9).  WHY's link to RESEARCH.md
+  reads as a pointer to the mathematics, not a citation.
+
