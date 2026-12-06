@@ -1,6 +1,6 @@
 # 0219 — Diagrams in Mermaid and the annotated cross-section picture
 
-- **Status:** in progress
+- **Status:** done (2026-12-06)
 - **Decision:** [0067](../decisions/0067-docs-paths-to-first-use-and-diagrams.md)
   (points 6, 7); colours from [0065](../decisions/0065-docs-site-visual-profile.md)
 - **Depends on:** — (diagram 1 fits best after 0217's path table; any
@@ -156,7 +156,9 @@ rules, but none are required here).
   `PUPPETEER_SKIP_DOWNLOAD`, on the runner's Google Chrome with
   `--no-sandbox`.  **Added time:** the build step took 29 s before
   (run 47700357695); locally the diagrams add about 75 s (10 `mmdc`
-  calls).  The runner's figure: *to fill in after the push*.
+  calls).  **On the runner** (run 47707547034, 5837316): installing
+  `mmdc` 15 s, the build step 68 s (from 29 s): **about 54 s added**.
+  The image's Node is v24.22.3, its Chrome `/usr/bin/google-chrome`.
 - **Tests:** `tests/project/test_diagrams.py`: each fence's `accTitle`
   and `accDescr`, shape count and no colours (everywhere); the `mmdc`
   parse (skipped without it); `site.py` with and without `mmdc`; both
@@ -176,5 +178,10 @@ rules, but none are required here).
   the gate → `main` → the docs deploy.
 - The site draws all 9; links and anchors resolve.
 
-- **Still to check:** the five diagrams on GitHub in light and dark,
-  on the pushed commit.
+- **Checked on GitHub** (5837316, headless Chrome, logged out, the
+  scheme set by `prefers-color-scheme`): every fence renders on its page
+  with no error (GUIDE, first-network ×2, solvers, first-simulation,
+  cli, API.md, CONTRIBUTING ×2, validation/README), in light and dark
+  (GitHub's own themes: e.g. [first-network](https://github.com/sigveka/hexmesh/blob/5837316/docs/guide/first-network.md)).
+  The insulated tee's graph is wider than GitHub's column: GitHub's
+  viewer shows it with pan and zoom controls.

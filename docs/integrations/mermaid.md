@@ -59,4 +59,10 @@ for dark.  `flowchart.htmlLabels: false`.
 **Time.**  Each `mmdc` call starts a browser: about 6 s per drawing
 locally.  The site build went from about 30 s to about 110 s for 5
 diagrams in 2 schemes (10 calls).  A diagram used on two pages (mesh
-to simulation) is drawn once.
+to simulation) is drawn once.  On the runner (ubuntu-latest, Node
+v24.22.3, 2026-12-06): `npm install` 15 s; the build step 29 s → 68 s.
+
+**GitHub** (checked 2026-12-06 on a pushed commit, logged out, in
+headless Chrome): every fence renders, in its light and dark themes by
+`prefers-color-scheme`; a diagram wider than the column gets pan and
+zoom controls.
