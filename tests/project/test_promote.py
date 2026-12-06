@@ -135,7 +135,7 @@ RECORD_ONLY = [_job("changes", "success"), _job("lint (ruff)", "success"),
 def test_a_record_only_run_with_its_gate_is_promoted():
     fake = Fake(jobs=RECORD_ONLY)
     lines = promote.promote("aaaa", run=fake)
-    assert "green, 4 jobs, 3 skipped (record-only)" in lines[0]
+    assert "green, 4 jobs, 3 skipped" in lines[0] and "record-only" not in lines[0]
     assert fake.pushed
 
 

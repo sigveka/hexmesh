@@ -1,6 +1,6 @@
 # 0215 — A fast CI path for record-only pushes, behind one gate job
 
-- **Status:** in progress (2026-12-05): code done; waiting on the full run, the user's protection change, then a record-only push
+- **Status:** done (2026-12-06)
 - **Decision:** [0066](../decisions/0066-ci-fast-path-for-records-and-docs-deploy.md)
   (amends [0052](../decisions/0052-ci-gates-main.md))
 - **Depends on:** —
@@ -153,7 +153,7 @@ seven matrix jobs are required, and `lint` and `typecheck` are not.
 
 ## Outcome
 
-**Files** (in progress):
+**Files:**
 - `tools/ci_changes.py` (new): `RECORDS`, `RECORD_TESTS`, `classify`,
   `changes`, `gate`, and its CLI;
 - `.github/workflows/tests.yml`: the jobs `changes`, `records` and
@@ -177,3 +177,29 @@ skipped (record-only)": the label is wrong on a full run, whose one skip
 is the fast job.  Fixed in the next code push, which says only "1
 skipped".
 
+**Branch protection** (step 6): the user applied it on 2026-12-06 with
+the `gh api` command under *Steps for the user*.  GitHub's reply:
+`contexts: ["tests passed"]`, `enforce_admins: true`, force pushes and
+deletion off.  Before that, the seven matrix jobs were required (`lint`
+and `typecheck` were not).
+
+**The record-only push** (12d5884: the run IDs above, three task files):
+- tests run 47545288410, 59 s from start to end.  `changes` said
+  `record-only: 3 changed file(s)`, and `records` ran `test_readme`
+  (27 passed).  `typecheck` and the matrix were skipped: the matrix
+  shows as one skipped check under its unexpanded name, which is why
+  the seven job names couldn't stay required.  The gate said `tests
+  passed: yes (record-only)`;
+- docs run 47545288368 built the site on `next` without deploying;
+- after the protection change, `promote.py` moved `main` d73143a →
+  12d5884 ("4 jobs, 2 skipped").  So GitHub accepts the gate alone, with
+  the matrix skipped.  Before the change, `--dry-run` accepted the run,
+  but a push would have been refused, since the seven checks never came.
+
+**Tests:** `test_promote.py` (16) and `test_ci_changes.py` (50) cover it.
+`tests/project` passes.  `promote.py`'s label: it says "N skipped" with
+no "(record-only)", since a full run skips `records` too.
+
+**Told the design session** (2026-12-06): CLAUDE.md's *pushing*
+paragraph ("green on every job") becomes "its `tests passed` gate is
+green".

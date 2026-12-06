@@ -107,7 +107,7 @@ def promote(sha: str, dry_run: bool = False, run=_run) -> list[str]:
     main = fast_forward(full, run)
     lines = [f"{full[:7]}: run {green['databaseId']} ({green['headBranch']}, "
              f"{green['event']}) green, {green['jobs']} jobs"
-             + (f", {green['skipped']} skipped (record-only)" if green["skipped"] else ""),
+             + (f", {green['skipped']} skipped" if green["skipped"] else ""),
              f"origin/main {main[:7]} -> {full[:7]}: "
              + ("already there" if main == full else "a fast-forward")]
     if main == full:
