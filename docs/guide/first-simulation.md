@@ -6,6 +6,11 @@ The flow is water through the elbow at Re = 1000: laminar, steady, solved
 with `simpleFoam`.  It is small (4992 cells) and converges in seconds, so
 every step is quick to repeat.
 
+![The result: the speed on the plane the elbow turns in, from slow (dark) to fast (yellow).  The flow enters uniform at the left; past the bend the fastest fluid sits towards the outer wall and stays there up the outlet straight.](../gallery/img/first_simulation_result.png)
+
+*Where this page ends: the converged speed, drawn from a run of the page's
+own steps by `docs/gallery/guide_figures.py`.*
+
 **What you need:**
 - hexmesh, installed as in [Installation](install.md);
 - OpenFOAM, either installed or in Docker.  hexmesh runs its commands

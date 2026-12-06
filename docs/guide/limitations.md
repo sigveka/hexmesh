@@ -2,6 +2,16 @@
 
 What hexmesh doesn't do yet, and what to do instead.
 
+| Area | In short |
+|---|---|
+| Density | one `n_arc` and `n_radial` per connected network; grading may differ |
+| Scale | lengths in metres; build very small parts at a reference size, scale on output |
+| Tee | stated ranges of angle, offset and branch radius; circular shells |
+| Wye | a prototype: symmetric, coplanar, 30°–120°; grid studies stop at k = 2 |
+| Ducts | no duct elbow; duct tees on single-layer ducts; equal counts per side |
+| Layer changes | inside a `Straight` or `Bend` only |
+| OpenFOAM | buoyant and CHT solvers need v2406 or later |
+
 - **One density per network:** [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") and every layer's [`n_radial`](glossary.md#n_radial "Cells across one layer") are the
   same in every pipe of a connected network; only radial grading may
   change ([One density per network](sections.md#one-density-per-network)).
@@ -49,8 +59,9 @@ What hexmesh doesn't do yet, and what to do instead.
   A stack with a rectangle and a circle needs equal counts per side, and
   so does a circle ↔ rectangle `Transition`: a circle carries one count.
   A stack of rectangles keeps the core's `n_width` × `n_height`.
-- **Layer changes:** insulation can't start or stop inside a [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") yet
-  (decision 0006).
+- **Layer changes:** outer layers start or stop inside a `Straight` or
+  `Bend` only ([Insulation gaps](solvers.md#insulation-gaps)); in no other
+  [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") yet (decision 0006).
 - **OpenFOAM version:** buoyant and [CHT](glossary.md#cht "Conjugate heat transfer: heat solved through fluid and solids together") solvers need v2406 or later on
   hexmesh meshes (see [OpenFOAM](solvers.md#openfoam)).
 

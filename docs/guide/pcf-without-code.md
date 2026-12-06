@@ -2,6 +2,10 @@
 
 From a PCF isometric to a mesh and an OpenFOAM case with commands only: the spec file in full, what each command prints, and how to read an error.
 
+![The sample PCF line twice.  Left, drawn from the file as an isometric: from nozzle N1 on vessel V-101, a 100 mm pipe, a 100 by 50 mm tee with a 50 mm branch, a 100 mm pipe, an elbow, a reducer from 100 to 80 mm, an 80 mm pipe, a valve and a last 80 mm pipe.  Right, its hexahedral mesh, seen from the same direction.](../gallery/img/pcf_isometric_and_mesh.png)
+
+*Where this page starts and where it ends: the sample line, and its mesh.*
+
 PCF (the piping component file that Alias/Isogen and most plant-design
 tools export) describes a line component by component.  hexmesh reads
 it and builds the network; you only say what each pipe size's

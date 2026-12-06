@@ -2,6 +2,25 @@
 
 The `hexmesh` command: its start screen, each command, Markdown or `--json` output, and the old names that still work.
 
+## The loop
+
+An agent, or a person, chains them: check, count, advise a resolution,
+write it in, check again, build.
+
+```mermaid
+flowchart LR
+  accTitle: The hexmesh command's loop
+  accDescr: check a network description, estimate its cells, advise a resolution from inputs.json into table.json, apply the table into net-resolved.json, check that again, then build the mesh.
+  check[check net.json] --> estimate[estimate]
+  estimate --> advise[advise --inputs inputs.json]
+  advise -->|table.json| apply[apply --table]
+  apply -->|net-resolved.json| check2[check net-resolved.json]
+  check2 -->|errors: fix| apply
+  check2 --> build[build --out mesh.msh]
+```
+
+## The commands
+
 Installing hexmesh gives you the `hexmesh` command
 (`python3 -m hexmesh.agent.cli` in a checkout that isn't installed).
 With no arguments it says what it does and what to try first.  A
@@ -19,23 +38,6 @@ hexmesh build net.json --out mesh.msh    # the only command that runs gmsh
 hexmesh build net.json --out mesh.msh --openfoam   # MSH 2.2 and mesh.roles.json, for gmshToFoam
 hexmesh doctor                           # Python, gmsh, the extras, temp space
 hexmesh study run study.json             # a parameter study (studies.md)
-```
-
-## The loop
-
-An agent, or a person, chains them: check, count, advise a resolution,
-write it in, check again, build.
-
-```mermaid
-flowchart LR
-  accTitle: The hexmesh command's loop
-  accDescr: check a network description, estimate its cells, advise a resolution from inputs.json into table.json, apply the table into net-resolved.json, check that again, then build the mesh.
-  check[check net.json] --> estimate[estimate]
-  estimate --> advise[advise --inputs inputs.json]
-  advise -->|table.json| apply[apply --table]
-  apply -->|net-resolved.json| check2[check net-resolved.json]
-  check2 -->|errors: fix| apply
-  check2 --> build[build --out mesh.msh]
 ```
 
 Each prints Markdown: tables and lists that read in a terminal and

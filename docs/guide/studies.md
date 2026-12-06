@@ -6,6 +6,11 @@ Many variants of one network from one study file: preflight, mesh and run, then 
 all in seconds without GMSH, meshes them in parallel processes, and
 records everything in one manifest.
 
+![Nine meshes in a 3 by 3 grid: a straight, a bend and a straight, with bend radii 0.15, 0.2 and 0.3 m down the rows and angles 45, 60 and 90 degrees across the columns; 768 cells each.](../gallery/img/study_bend_sweep.png)
+
+*The study file below, meshed: one variant per cell of its grid
+(`docs/gallery/guide_figures.py`).*
+
 ```json
 {
   "template": {"python": "bends:build"},

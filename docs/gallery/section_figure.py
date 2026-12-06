@@ -38,6 +38,12 @@ INK = "#1B2330"
 MARK = "#b3202a"          # the arc and corners: decision 0065's sienna
 
 
+def shrink(path: Path) -> None:
+    """256 colours, optimized: a third of the size, no visible change."""
+    from PIL import Image
+    Image.open(path).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT).save(path, optimize=True)
+
+
 def _plane(scene):
     import numpy as np
     n = scene["normal"] / np.linalg.norm(scene["normal"])
@@ -155,6 +161,7 @@ def draw(scene: dict, path: Path = OUT) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, facecolor="white")
     plt.close(fig)
+    shrink(path)
 
 
 def _section_of(asm, tmp: str) -> dict:
@@ -202,6 +209,7 @@ def draw_densities(path: Path = DENSITIES) -> None:
     fig.subplots_adjust(0.01, 0.01, 0.99, 0.88, wspace=0.05)
     fig.savefig(path, facecolor="white")
     plt.close(fig)
+    shrink(path)
 
 
 def main() -> int:

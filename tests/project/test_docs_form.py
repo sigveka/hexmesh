@@ -73,25 +73,15 @@ LONG = {
     ('docs/guide/solvers.md', '**Buoyant and CHT solvers need'): "today's, to be cut in task 0225 step 7",
     ('docs/guide/solvers.md', "**Fixed-value walls that aren't square"): "today's, to be cut in task 0225 step 7",
     ('docs/guide/solvers.md', 'These formats are **experimental**. Each'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '**Wall functions and `refined(k)`.** *Symptom:*'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '**Keep the wall cell out'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '**A steady solver that stalls'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '**Different steady algorithms, different answers'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '**About order 1 next to'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '**A decomposed periodic precursor that'): "today's, to be cut in task 0225 step 7",
+    ('docs/guide/what-to-watch.md', '*Symptom:* a convergence study with'): "today's, to be cut in task 0225 step 7",
+    ('docs/guide/what-to-watch.md', "With Spalding's wall function and"): "today's, to be cut in task 0225 step 7",
+    ('docs/guide/what-to-watch.md', '*Symptom:* `simpleFoam` never meets `residualControl`;'): "today's, to be cut in task 0225 step 7",
+    ('docs/guide/what-to-watch.md', 'On one 59 k-cell bend'): "today's, to be cut in task 0225 step 7",
+    ('docs/guide/what-to-watch.md', '*Symptom:* a convergence study at'): "today's, to be cut in task 0225 step 7",
 }
 
 # chapter: reason
-NO_FIGURE = {
-    'docs/guide/cli.md': "today's, to get one in task 0225 step 6",
-    'docs/guide/first-simulation.md': "today's, to get one in task 0225 step 6",
-    'docs/guide/glossary.md': "today's, to get one in task 0225 step 6",
-    'docs/guide/limitations.md': "today's, to get one in task 0225 step 6",
-    'docs/guide/pcf-without-code.md': "today's, to get one in task 0225 step 6",
-    'docs/guide/plant-data.md': "today's, to get one in task 0225 step 6",
-    'docs/guide/studies.md': "today's, to get one in task 0225 step 6",
-    'docs/guide/what-to-watch.md': "today's, to get one in task 0225 step 6",
-}
+NO_FIGURE: dict[str, str] = {}
 
 _NOT_PROSE = re.compile(r"^(#|\||[-*+] |\d+\. |>|<|!\[|---|\*\*\*|```|~~~|\s)")
 

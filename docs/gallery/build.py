@@ -308,6 +308,15 @@ def render(scene: dict, path: Path, size, view: str, fit: bool = False) -> None:
     With *fit*, the image is rendered at twice the size and cropped to the
     mesh (plus a margin), then scaled to *size*'s width, so long, thin
     meshes fill the frame instead of a mostly empty one."""
+    ren = scene_renderer(scene, view)
+    snapshot(ren, path, (2 * size[0], 2 * size[1]) if fit else size)
+    if fit:
+        crop_to_content(path, size[0], 0.04)
+
+
+def scene_renderer(scene: dict, view: str):
+    """A VTK renderer of *scene*'s polygons, its camera set for *view*
+    (also docs/gallery/guide_figures.py's labelled render)."""
     import numpy as np
     import vtk
 
@@ -350,9 +359,7 @@ def render(scene: dict, path: Path, size, view: str, fit: bool = False) -> None:
     cam.SetViewUp(*up)
     ren.ResetCamera()
     cam.Zoom(1.15 if view == "overview" else 1.05)
-    snapshot(ren, path, (2 * size[0], 2 * size[1]) if fit else size)
-    if fit:
-        crop_to_content(path, size[0], 0.04)
+    return ren
 
 
 def cutaway_scene(asm, spec: dict, colours: dict | None = None) -> dict:

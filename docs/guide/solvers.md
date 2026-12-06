@@ -2,7 +2,22 @@
 
 The physical groups hexmesh writes and how they are named, gaps between layers, the OpenFOAM writer and the other solvers' formats.
 
+```mermaid
+flowchart LR
+  accTitle: From an assembly to a simulation
+  accDescr: write_openfoam writes the mesh as MSH 2.2 and its roles file. gmshToFoam converts the mesh into the case. For several materials, splitMeshRegions -cellZonesOnly splits it into one region per material. The roles retype the walls. Then the solver runs, and ParaView shows the result.
+  asm[Assembly] -->|write_openfoam| msh[.msh + .roles.json]
+  msh --> g2f[gmshToFoam]
+  g2f -->|several materials| split[splitMeshRegions -cellZonesOnly]
+  g2f --> roles[walls retyped from the roles]
+  split --> roles
+  roles --> solver[solver]
+  solver --> pv[ParaView]
+```
+
 ## Physical groups
+
+![The README's insulated tee with its patch names: at each of its three open ends, inlet, main_end and branch_end, one patch per layer (fluid_inlet, steel_inlet, insulation_inlet and so on), and insulation_wall on the outside.](../gallery/img/insulated_tee_patches.png)
 
 For a layer named `"fluid"`:
 
@@ -42,19 +57,6 @@ becomes the `insulation_end` patch.  The rules in full:
 [API.md, *Layer termination*](../../API.md#fittings).
 
 ### OpenFOAM
-
-```mermaid
-flowchart LR
-  accTitle: From an assembly to a simulation
-  accDescr: write_openfoam writes the mesh as MSH 2.2 and its roles file. gmshToFoam converts the mesh into the case. For several materials, splitMeshRegions -cellZonesOnly splits it into one region per material. The roles retype the walls. Then the solver runs, and ParaView shows the result.
-  asm[Assembly] -->|write_openfoam| msh[.msh + .roles.json]
-  msh --> g2f[gmshToFoam]
-  g2f -->|several materials| split[splitMeshRegions -cellZonesOnly]
-  g2f --> roles[walls retyped from the roles]
-  split --> roles
-  roles --> solver[solver]
-  solver --> pv[ParaView]
-```
 
 [Your first simulation](first-simulation.md) takes a mesh all the way
 to a converged run, with every case file shown.

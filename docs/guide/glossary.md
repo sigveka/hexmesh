@@ -5,7 +5,12 @@ The words the guide uses for meshes, sections and quality, each in a sentence or
 **Validation's words** (gate, level, GCI, y⁺ …) have their own
 glossary: [validation/GLOSSARY.md](../../validation/GLOSSARY.md).
 
-**Terms:** [Fitting](#fitting) · [Port](#port) · [Interface](#interface) · [Open end](#open-end) · [Fill](#fill) · [Conformal](#conformal) · [Core and shell](#core-and-shell) · [O-H face](#o-h-face) · [`n_arc`](#n_arc) · [`n_radial`](#n_radial) · [`n_layers`](#n_layers) · [First cell](#first-cell) · [Physical group and patch](#physical-group-and-patch) · [Roles file](#roles-file) · [Region](#region) · [CHT](#cht) · [SICN](#sicn) · [Scaled Jacobian](#scaled-jacobian) · [Non-orthogonality](#non-orthogonality)
+| Group | Terms |
+|---|---|
+| The network | [Fitting](#fitting) · [Port](#port) · [Interface](#interface) · [Open end](#open-end) · [Fill](#fill) · [Conformal](#conformal) |
+| The cross-section | [Core and shell](#core-and-shell) · [O-H face](#o-h-face) · [`n_arc`](#n_arc) · [`n_radial`](#n_radial) · [`n_layers`](#n_layers) · [First cell](#first-cell) |
+| Into a solver | [Physical group and patch](#physical-group-and-patch) · [Roles file](#roles-file) · [Region](#region) · [CHT](#cht) |
+| Quality | [SICN](#sicn) · [Scaled Jacobian](#scaled-jacobian) · [Non-orthogonality](#non-orthogonality) |
 
 ## The network
 

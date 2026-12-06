@@ -176,3 +176,39 @@ figures need.
 - *Your first simulation*'s **Next:** is *Building networks*, the path's
   next step.
 
+**Step 6, a figure or table in every chapter's first screen.**
+- New figures, each drawn from a run by `docs/gallery/guide_figures.py`
+  (new; `python3 docs/gallery/guide_figures.py [result|patches|pcf|sweep]`).
+  Each is one PNG on a white card, quantized to 256 colours (a third of
+  the size):
+  - **`first_simulation_result.png`**, in *Your first simulation*: the
+    page's own two Python blocks and seven files, run on OpenFOAM
+    v2406 in Docker (95 iterations, as the page says).  The converged
+    speed on the plane the elbow turns in is read with VTK's OpenFOAM
+    reader;
+  - **`insulated_tee_patches.png`**, in *Into a solver*: the gallery's
+    render with the patch names placed by VTK's projection.
+    `build.py`'s `render` is split so its renderer, `scene_renderer`,
+    is shared;
+  - **`pcf_isometric_and_mesh.png`**, in *Reading plant data* and *From
+    an isometric*: the sample PCF drawn as an isometric from its
+    components, beside its mesh through the same camera;
+  - **`study_bend_sweep.png`**, in *Running studies*: the page's
+    3 × 3 grid (radius × angle), each variant meshed, one view and scale.
+- Moved or added in place:
+  - *Into a solver* opens with the mesh-to-solver diagram (moved from its
+    *OpenFOAM* section);
+  - *The `hexmesh` command* opens with *The loop* (anchor kept);
+  - *What to watch*: each trap a `##` heading, and a table of traps and
+    what you see;
+  - *Current limitations*: an *In short* table;
+  - the glossary: its terms as a table by group;
+  - *Cross-sections*: the annotated section was already there (0219).
+- `networks.md` opens with the fittings table; the thumbnail grid comes
+  with the README's fittings table, in step 9.
+- **Fixed on the way:** *Current limitations* said insulation can't
+  start or stop inside a fitting, but `Straight` and `Bend` take
+  `stack_changes` (decision 0006, API.md).  It now says so, and that no
+  other fitting does.
+- The form test's first-screen exceptions are gone (8 → 0).
+
