@@ -94,6 +94,37 @@ the snap tolerance (next section) raises `AssemblyError` naming it.
 
 *Background:* [task 0103](../tasks/0103-network-angled-tees.md) · [task 0114](../tasks/0114-pcf-sample-and-cli-insulation.md)
 
+## The sample line, in Python
+
+```python
+from hexmesh import PipeSpec
+from hexmesh.examples.applications.pcf_line import SAMPLE   # a line shipped with hexmesh
+from hexmesh.interchange import read_pcf
+
+def pipe(bore):              # bore: each line's nominal size from the file, in metres
+    return (PipeSpec(n_arc=8)
+            .core("fluid", radius=bore / 2, n_radial=4)   # use your schedule's inside radius
+            .shell("steel", dR=0.004, n_radial=2))
+
+asm = read_pcf(SAMPLE).to_assembly(pipe, insulation=True)  # insulated where the file says
+print(asm.cell_count())                                    # 35712
+asm.write_openfoam("pcf_line.msh")
+```
+
+- Every component is checked against its end points.
+- Every error and warning names the component and its line in the file.
+  This is the sample with an equal tee: with its insulation, the forged tee's run is too short for the junction.
+
+```json
+{"code": "run_length_too_short",
+ "message": "component 1 (TEE TEE_1 at [1.1 0.  0. ], line.pcf:19): run_length must exceed the equal tee's stations 0.1315",
+ "where": {"field": "run_length", "part": "1", "source": {"file": "line.pcf", "line": 19, "record": "TEE"}}}
+```
+
+- **Not read yet:** crosses, `Y-PIECE-FITTING`s and asymmetric Y pieces,
+and tangential set-ons (`TTSO`, `TTRF`). Each is rejected by name; offset set-ons (`TOSO`,
+`TORF`) build.
+
 ## How ends are connected: the snap tolerance
 
 A network model is a set of parts with end points.  When it is built,

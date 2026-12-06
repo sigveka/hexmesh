@@ -14,7 +14,8 @@ What hexmesh doesn't do yet, and what to do instead.
 
 - **One density per network:** [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") and every layer's [`n_radial`](glossary.md#n_radial "Cells across one layer") are the
   same in every pipe of a connected network; only radial grading may
-  change ([One density per network](sections.md#one-density-per-network)).
+  change.  In a network whose radii span 10×, the large pipes' cells are
+  10× wider around than the small ones' ([One density per network](sections.md#one-density-per-network)).
 - **Metres, and not quite scale-free:** hexmesh gives its own geometry
   tolerances relative to each face, but the geometry
   kernel keeps a fixed one of its own.  The same network at another

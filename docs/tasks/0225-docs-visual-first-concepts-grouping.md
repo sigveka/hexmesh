@@ -1,6 +1,6 @@
 # 0225 — User docs, visual first: a *Concepts* page, the sidebar by reader, a figure for every chapter, a front-page README
 
-- **Status:** in progress
+- **Status:** done
 - **Decision:** [0070](../decisions/0070-docs-visual-first-reader-grouping.md)
 - **Depends on:** 0217 (glossary, *Get started*, the first chapter's
   moves), 0219 (diagrams, the annotated cross-section)
@@ -119,6 +119,64 @@ figures need.
 ## Questions for design
 
 ## Outcome
+
+**Summary, against the acceptance.**
+
+| Measure | Before | After |
+|---|---|---|
+| README length | 618 lines | 471 lines |
+| *Install*'s line in the README | 358 | 202 |
+| paragraphs over 60 words (the form test's pages) | 32 | 0; no exceptions left |
+| chapters without a figure or table in the first screen | listed at step 2 | 0 |
+| decision, task, RESEARCH citations in running text | 30 (guide, validation/README, README) | 0; 15 *Background:* lines |
+
+- **Figures added, each with its script:**
+  - `insulated_tee_section_annotated.png`, `insulated_section_densities.png`
+    (Concepts): `docs/gallery/section_figure.py`;
+  - `first_simulation_result.png`, `insulated_tee_patches.png`,
+    `pcf_isometric_and_mesh.png`, `study_bend_sweep.png`:
+    `docs/gallery/guide_figures.py`;
+  - the sidebar screenshots `docs/tasks/img/0225-sidebar-{light,dark}.png`.
+- **The site** builds with every link and anchor checked; the sidebar
+  has the four groups; 6 HtmlNotRead warnings, as before the task.
+- **Tests:** `tests/project` and `tests/validation_suite` 941 passed, 29
+  skipped (the gallery's examples, `test_examples.py` and
+  `test_h_examples.py`, left to CI); ruff and mypy clean.
+
+**Step 9, the README as a front page** (618 lines, Install at 358 → 471, Install at 202).
+- **Kept:** hero, features, *Get started*, the ten lines with their
+  metrics, validation (the generated table), Install, Stability,
+  Documentation, Licence, Citing.
+- **A gallery strip** replaces the gallery paragraph: a four-column
+  table (features, applications, validation, studies), one image each.
+- **PCF:** the isometric-and-mesh figure, three bullets, two links.  The
+  worked sample, the quoted error and *Not read yet* moved to *Reading
+  plant data* (new section *The sample line, in Python*).
+- **Agents:** a two-row table (manifest, `--json`) and links.  The
+  session moved to the CLI chapter (*An agent session*).
+- `test_readme`'s PCF and session tests read the chapters now; their
+  messages say "agent session:" instead of "README primer:".
+- **Fittings** grid moved to *Building networks*, as a Markdown table of
+  linked images (Essens renders those; it drops raw `<table>`), with
+  alt text.  Rectangular ducts and *Not yet* moved with it.  *Not yet*'s
+  "insulation starting inside a fitting" now reads "starting or stopping
+  inside a fitting other than a `Straight` or `Bend`", as limitations
+  says.
+- **One density per network:** one line with a link to limitations.
+  limitations gained the paragraph's one fact it lacked (radii 10×
+  apart give cells 10× wider around).
+- **Where it fits** moved to WHY as a table (point 7 doesn't keep it).
+- The gallery's generated export-checks line lost its "(decision 0057)"
+  (`docs/gallery/build.py`), as step 8 did elsewhere.
+- *Install*'s two long paragraphs became lists.
+- Found by the full project batch: step 6's `guide_figures.py` wrote a
+  file without `newline=` (decision 0039's test); fixed.
+
+**Proposed follow-up.**  The README's validation block is still 15 rows
+plus 3 export checks: a table, so it meets point 7, but not short.  A
+summary line (counts by status) with the table left to the gallery
+would need `build.py`'s generator and `test_gallery`'s `readme_facts`
+to change; a design question if wanted.
 
 **Step 3, the sidebar by reader.**
 - `docs/site.py`: `TOP` and `GROUPS` become one `SIDEBAR`, four groups:

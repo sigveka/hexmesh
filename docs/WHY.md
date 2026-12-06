@@ -43,6 +43,15 @@ What that gives you:
 | **Studies and surrogates** | Change a dimension and the node numbering stays: node *i* is the same point in every variant.  Fields map one-to-one, which reduced-order models and surrogates need.  `hexmesh.study` runs the sweep. |
 | **Quality you can check** | Corner scaled Jacobian per fitting, a check before meshing (limits in `API.md`), and `checkMesh` in every validation case. |
 
+## Where it fits
+
+| Field | What hexmesh gives it |
+|---|---|
+| **Process piping and heat loss** | Insulated lines with fluid, steel and insulation as conformal regions, ready for `chtMultiRegionFoam`; plant data read from PCF isometrics. |
+| **HVAC ducts** | Rectangular ducts, round-to-rectangle transitions, duct taps. |
+| **Biomedical flows** | Stenoses, bifurcation trees, pulsatile inlets; the stenosis is validated against DNS. |
+| **Studies and surrogates** | A sweep keeps the node numbering (above). |
+
 ## The evidence
 
 - **The [gallery](GALLERY.md):** every example with its mesh, its quality

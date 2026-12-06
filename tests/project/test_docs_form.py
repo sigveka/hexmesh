@@ -36,12 +36,7 @@ PAGES = ["README.md", "docs/WHY.md", "docs/GUIDE.md", "docs/GALLERY.md",
 FIRST_SCREEN_ONLY = {"CONTRIBUTING.md"}     # the rest of it is for contributors at work
 
 # (page, the paragraph's first five words): reason
-LONG = {
-    ('README.md', '**One density per network.** `n_arc`'): "the README's, rewritten as a front page in task 0225 step 9",
-    ('README.md', 'hexmesh can be driven by'): "the README's, rewritten as a front page in task 0225 step 9",
-    ('README.md', '**You get** the `hexmesh` package:'): "the README's, rewritten as a front page in task 0225 step 9",
-    ('README.md', 'The validation cases, and the'): "the README's, rewritten as a front page in task 0225 step 9",
-}
+LONG: dict[tuple[str, str], str] = {}
 
 # chapter: reason
 NO_FIGURE: dict[str, str] = {}

@@ -4,6 +4,21 @@ Every fitting, how fittings join into a network and branch, inlet and outlet run
 
 ## Fittings
 
+Click a picture for the example, its numbers and its code.
+
+| **`Bend` · `Elbow`** | **`MiterBend`** | **`SplinePipe`** | **`Reducer` (profiled)** |
+|---|---|---|---|
+| [![a smooth bend](../gallery/img/smooth_bend.png)](../gallery/FEATURES.md#smooth_bend) | [![a miter bend](../gallery/img/miter_bend.png)](../gallery/FEATURES.md#miter_bend) | [![a spline pipe](../gallery/img/spline_pipe.png)](../gallery/FEATURES.md#spline_pipe) | [![a profiled reducer (a stenosis)](../gallery/img/stenosis.png)](../gallery/FEATURES.md#stenosis) |
+| **`Tee`** | **`Wye`** | **`Transition` (circle ↔ rectangle)** | **`Closure` (loops)** |
+| [![a tee](../gallery/img/tee.png)](../gallery/FEATURES.md#tee) | [![a wye](../gallery/img/wye.png)](../gallery/FEATURES.md#wye) | [![a circle to rectangle transition](../gallery/img/duct_transition.png)](../gallery/FEATURES.md#duct_transition) | [![a closed loop](../gallery/img/loop.png)](../gallery/FEATURES.md#loop) |
+| **`Tee` (equal)** | **rectangular ducts** | **duct taps** | **layer outlines** |
+| [![an equal tee](../gallery/img/equal_tee.png)](../gallery/FEATURES.md#equal_tee) | [![a rectangular duct](../gallery/img/rect_duct.png)](../gallery/FEATURES.md#rect_duct) | [![duct taps](../gallery/img/hvac_branched.png)](../gallery/APPLICATIONS.md#hvac_branched) | [![layer outlines](../gallery/img/layer_outlines.png)](../gallery/FEATURES.md#layer_outlines) |
+
+Plus `Straight` and insulation that stops and starts along a run.  Tees
+take a reduced branch at any roll, leaning downstream (laterals) or off
+the main's axis (offset taps), or a branch as wide as the main (equal
+tees).
+
 | Fitting | Use |
 |---|---|
 | `Straight(length, n_layers)` | A straight run.  `stack_changes=` ends or starts outer layers inside it ([Insulation gaps](solvers.md#insulation-gaps)) |
@@ -20,6 +35,24 @@ Every fitting, how fittings join into a network and branch, inlet and outlet run
 
 Every parameter, range and error is in [API.md, *Fittings*](../../API.md#fittings).
 Every angle is in degrees, `PipeSpec(rot=…)` included.
+
+**Rectangular ducts** are one Cartesian patch with graded walls by
+default since 0.4.0, because the O-H face converges badly on a rectangle.
+`layout="oh"` with `n_radial=` keeps
+the O-H face ([CHANGELOG](../../CHANGELOG.md)).
+
+**Not yet:**
+- equal laterals (an equal tee is square only);
+- unequal wye daughters;
+- second order on wyes and equal tees, and second-order OpenFOAM output
+  (`gmshToFoam` reads first order; `mesh(order=2)` writes Hex27 for
+  the other fittings);
+- insulation starting or stopping inside a fitting other than a `Straight`
+  or `Bend`.
+
+The full list: [Current limitations](limitations.md).
+
+*Background:* [RESEARCH §7.11](../RESEARCH.md)
 
 ### Building a network
 

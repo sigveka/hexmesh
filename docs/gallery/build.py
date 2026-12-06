@@ -1503,7 +1503,7 @@ def readme_validation_md() -> str:
         lines.append(f"| {titles} | {kinds} | | {STATUS_ICON['planned']} planned |")
     checks = [case_meta(c) for c in export_dirs()]
     if checks:
-        lines += ["", "**Export checks** (decision 0057): does a mesh arrive intact in "
+        lines += ["", "**Export checks**: does a mesh arrive intact in "
                   "another code?  One consumer per format; each passes or fails.", "",
                   "| Check | Format | Consumer | Result | Status |", "|---|---|---|---|---|"]
         for m in checks:

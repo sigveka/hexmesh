@@ -67,12 +67,13 @@ hexmesh estimate example      # the exact cell count of a shipped network, per f
 
 A venv, Windows, and the other setups: [Install](#install).
 
-**See it first: [the gallery](docs/GALLERY.md).**  Every
-[feature](docs/gallery/FEATURES.md) by family (bends, reducers,
-junctions, ducts, layers, networks), [applications](docs/gallery/APPLICATIONS.md)
-built from them (an idealised aorta, ventilation runs, a plant line from
-a PCF file, cooling channels), and the [validation cases](docs/gallery/VALIDATION.md),
-each with its mesh, its cell quality and the code that made it.
+**See it first: [the gallery](docs/GALLERY.md).**  Every example with its mesh, its
+cell quality and the code that made it:
+
+| [Features](docs/gallery/FEATURES.md) | [Applications](docs/gallery/APPLICATIONS.md) | [Validation](docs/gallery/VALIDATION.md) | [Studies](docs/guide/studies.md) |
+|---|---|---|---|
+| [![A wye: a pipe splitting into two at 60 degrees, all hexahedra](docs/gallery/img/wye.png)](docs/gallery/FEATURES.md) | [![An idealised aorta: the arch with its three branches](docs/gallery/img/idealised_aorta.png)](docs/gallery/APPLICATIONS.md#idealised_aorta) | [![The stenosis case: reattachment length against the DNS](validation/stenosis/figure.png)](docs/gallery/VALIDATION.md) | [![Nine bends of a parameter sweep, with the same cells in each](docs/gallery/img/study_bend_sweep.png)](docs/guide/studies.md) |
+| bends, reducers, junctions, ducts, layers | an aorta, ventilation, a PCF line, cooling channels | each case's mesh, gates and result | one mesh topology, many variants |
 
 ## Contents
 
@@ -80,9 +81,7 @@ each with its mesh, its cell quality and the code that made it.
 - [Ten lines, one checked mesh](#ten-lines-one-checked-mesh)
 - [From plant data (PCF)](#from-plant-data-pcf)
 - [With an agent](#with-an-agent)
-- [Fittings](#fittings)
 - [Validated, with the numbers](#validated-with-the-numbers)
-- [Where it fits](#where-it-fits)
 - [Install](#install):
   [use hexmesh](#use-hexmesh) ·
   [validate or volunteer](#validate-or-volunteer) ·
@@ -129,173 +128,36 @@ What it gives (the gallery's `hexmesh.examples.sections.insulated_tee`):
 Doubling every density parameter doubles the nodes in each direction:
 **8× the cells**, as for any structured 3-D mesh.
 
-**One density per network.**  `n_arc` (cells around) and each layer's
-`n_radial` (cells across) are the same in every pipe of a connected network:
-a tee's branch, a reducer's outlet and every fitting downstream share
-them.  Radial *grading* can differ (`first_cell`, `radial_grading`).  So cells
-around a pipe are as wide as its radius makes them: in a network whose
-radii span 10×, the large pipes' cells are 10× wider around than the
-small ones'.  Choose `n_arc` for the smallest pipe that matters, grade the
-walls with `first_cell`, or mesh a much larger vessel separately and
-couple it in the solver.  hexmesh has no density change inside a network
-([GUIDE](docs/guide/sections.md#one-density-per-network)).
+**One density per network:** `n_arc` and `n_radial` are the same in every pipe of a
+connected network ([Current limitations](docs/guide/limitations.md)).
 
 ---
 
 ## From plant data (PCF)
 
-hexmesh reads PCF isometrics (Alias/Isogen's piping component file, which
-most plant-design tools export) and builds the network from them: no
-geometry to redraw.
+![The sample PCF line drawn as an isometric, beside the hexahedral mesh hexmesh builds from it.](docs/gallery/img/pcf_isometric_and_mesh.png)
 
-```python
-from hexmesh import PipeSpec
-from hexmesh.examples.applications.pcf_line import SAMPLE   # a line shipped with hexmesh
-from hexmesh.interchange import read_pcf
+- **Reads PCF isometrics** (the piping component file most plant-design
+  tools export) and builds the network: no geometry to redraw.
+- **Insulation** where the file says; **patches** named after its
+  components (`TEE_1`, `A_100_end3`), so a result traces back.
+- **Every error names** the component and its line in the file.
 
-def pipe(bore):              # bore: each line's nominal size from the file, in metres
-    return (PipeSpec(n_arc=8)
-            .core("fluid", radius=bore / 2, n_radial=4)   # use your schedule's inside radius
-            .shell("steel", dR=0.004, n_radial=2))
-
-asm = read_pcf(SAMPLE).to_assembly(pipe, insulation=True)  # insulated where the file says
-print(asm.cell_count())                                    # 35712
-asm.write_openfoam("pcf_line.msh")
-```
-
-- **Components become fittings.** Pipes, flanges and valves become
-  straights, elbows become bends, and concentric reducers become reducers.
-  Tees, set-ons and olets become tees, and Y pieces become wyes. Welds and
-  gaskets are absorbed rather than meshed as slivers.
-- **Several files and branched lines make one network.** Patches are named
-  after the file's components and open ends (`TEE_1`, `A_100_end3`, an
-  equipment nozzle `V_101_N1`), so a result traces back to the isometric.
-- **Insulation** comes from the file's `INSULATION ON` and thickness, and
-  stops where the file says (a bare valve or flange).
-- **Nothing moves silently.** Ends join only when they are closer than
-  the [snap tolerance](docs/guide/plant-data.md#how-ends-are-connected-the-snap-tolerance):
-  by default 0.11″ (2.79 mm, just above a 1/16″ weld gap), or 1e-4 of the
-  model's size if that is larger.  Each reader sets its own
-  (`read_pcf(snap_tolerance=…)`), and the build report says which was
-  used and where it came from.  Every component is checked against its end points, and
-  every error and warning names the component and its line in the file:
-
-  ```json
-  {"code": "run_length_too_short",
-   "message": "component 1 (TEE TEE_1 at [1.1 0.  0. ], line.pcf:19): run_length must exceed the equal tee's stations 0.1315",
-   "where": {"field": "run_length", "part": "1", "source": {"file": "line.pcf", "line": 19, "record": "TEE"}}}
-  ```
-  This is the sample with an equal tee: with its insulation, the forged tee's run is too short for the junction.
-- **Not read yet:** crosses, `Y-PIECE-FITTING`s and asymmetric Y pieces,
-  and tangential set-ons (`TTSO`, `TTRF`). Each is rejected by name; offset set-ons (`TOSO`,
-  `TORF`) build.
-
-The `hexmesh` commands take a PCF file directly, with a JSON file mapping
-each nominal size to its section: `hexmesh check line.pcf --spec
-sizes.json`. An agent can go from a plant isometric to a checked cell
-count without writing a line of Python.
+From Python: [Reading plant data](docs/guide/plant-data.md).  With
+commands only: [From an isometric, without code](docs/guide/pcf-without-code.md).
 
 ---
 
 ## With an agent
 
-hexmesh can be driven by an AI agent as well as by hand. With `--json`
-(or `HEXMESH_OUTPUT=json`), every command returns JSON in one envelope
-(`{command, ok, result, version}`), and every error carries a stable
-code; without it, the commands print Markdown for people. `hexmesh manifest` describes the whole
-tool in one document: the commands and how they chain, what each fitting
-supports, the limits, the error codes, and what has been validated. An
-agent reads it first.  The loop it follows, as a picture:
-[the `hexmesh` command](docs/guide/cli.md#the-loop).
+| An agent reads | What it gets |
+|---|---|
+| `hexmesh manifest` | the whole tool in one document: commands and how they chain, each fitting's support, the limits, the error codes, what is validated |
+| any command with `--json` | one envelope, `{command, ok, result, version}`; every error with a stable code |
 
-A session that builds the network at the top of this page, and then
-refines it:
-
-> **You:** Read `hexmesh manifest`. Build me a water header: 200 mm bore,
-> 6 mm steel, 25 mm insulation. A 0.4 m straight; a tee to a 120 mm
-> branch, 0.3 m long, then 0.4 m more that goes bare after its first
-> cell; 0.4 m more header; then a 60° wye with 0.15 m of run and two
-> 0.4 m legs, each followed by 0.3 m.
->
-> **Agent:** Writes `header.json` (to `hexmesh schema`), and runs
-> `hexmesh check` (no errors; one warning: the wye's predicted
-> non-orthogonality, 76°, at its crotch) and `hexmesh estimate`:
-> 18 012 cells, exact. `hexmesh preview` draws it.
->
-> **You:** Refine it for water at 1 cm/s, fine accuracy, but stay under
-> 200 000 cells.
->
-> **Agent:** `hexmesh advise` says fine accuracy needs 641 680 cells. To
-> fit the budget it first stretched the straights' cells (axial aspect 6
-> → 12, 536 432 cells), then fell back to medium: `n_arc` 12, `n_radial` 6,
-> 72 048 cells. It also notes that it was calibrated on developed flow in
-> straight runs, so the junctions may be less accurate. `hexmesh apply`
-> writes the counts in, `check` passes again, and `hexmesh build`
-> writes the mesh.
-
-Every number above is what the commands return for that network. Under
-the conversation, the agent runs:
-
-```bash
-export HEXMESH_OUTPUT=json                       # the envelope from every command
-hexmesh manifest                                 # the whole tool, as JSON: read first
-hexmesh check header.json                        # errors and warnings, each with a code
-hexmesh estimate header.json                     # the exact cell count, before meshing
-hexmesh advise header.json --inputs inputs.json  # counts for an accuracy class or a budget
-hexmesh apply header.json --table table.json     # write the counts in
-hexmesh build header.json --out header.msh       # the only step that runs gmsh
-```
-
-`python3 -m hexmesh.agent.cli <command>` works too, without installing.
-`validate`, the old name of `check`, keeps working.
-
----
-
-## Fittings
-
-Click a picture for the example, its numbers and its code; the
-[features page](docs/gallery/FEATURES.md) has them all, by family.
-
-<table>
-<tr>
-<td align="center"><a href="docs/gallery/FEATURES.md#smooth_bend"><img src="docs/gallery/img/smooth_bend.png" width="180"></a><br><code>Bend</code> · <code>Elbow</code></td>
-<td align="center"><a href="docs/gallery/FEATURES.md#miter_bend"><img src="docs/gallery/img/miter_bend.png" width="180"></a><br><code>MiterBend</code></td>
-<td align="center"><a href="docs/gallery/FEATURES.md#spline_pipe"><img src="docs/gallery/img/spline_pipe.png" width="180"></a><br><code>SplinePipe</code></td>
-<td align="center"><a href="docs/gallery/FEATURES.md#stenosis"><img src="docs/gallery/img/stenosis.png" width="180"></a><br><code>Reducer</code> (profiled)</td>
-</tr>
-<tr>
-<td align="center"><a href="docs/gallery/FEATURES.md#tee"><img src="docs/gallery/img/tee.png" width="180"></a><br><code>Tee</code></td>
-<td align="center"><a href="docs/gallery/FEATURES.md#wye"><img src="docs/gallery/img/wye.png" width="180"></a><br><code>Wye</code></td>
-<td align="center"><a href="docs/gallery/FEATURES.md#duct_transition"><img src="docs/gallery/img/duct_transition.png" width="180"></a><br><code>Transition</code> (circle ↔ rectangle)</td>
-<td align="center"><a href="docs/gallery/FEATURES.md#loop"><img src="docs/gallery/img/loop.png" width="180"></a><br><code>Closure</code> (loops)</td>
-</tr>
-<tr>
-<td align="center"><a href="docs/gallery/FEATURES.md#equal_tee"><img src="docs/gallery/img/equal_tee.png" width="180"></a><br><code>Tee</code> (equal)</td>
-<td align="center"><a href="docs/gallery/FEATURES.md#rect_duct"><img src="docs/gallery/img/rect_duct.png" width="180"></a><br>rectangular ducts</td>
-<td align="center"><a href="docs/gallery/APPLICATIONS.md#hvac_branched"><img src="docs/gallery/img/hvac_branched.png" width="180"></a><br>duct taps</td>
-<td align="center"><a href="docs/gallery/FEATURES.md#layer_outlines"><img src="docs/gallery/img/layer_outlines.png" width="180"></a><br>layer outlines</td>
-</tr>
-</table>
-
-Plus `Straight` and insulation that stops and starts along a run.  Tees
-take a reduced branch at any roll, leaning downstream (laterals) or off
-the main's axis (offset taps), or a branch as wide as the main (equal
-tees).
-
-**Rectangular ducts** are one Cartesian patch with graded walls by
-default since 0.4.0, because the O-H face converges badly on a rectangle
-([RESEARCH §7.11](docs/RESEARCH.md)).  `layout="oh"` with `n_radial=` keeps
-the O-H face ([CHANGELOG](CHANGELOG.md)).
-
-**Not yet:**
-- equal laterals (an equal tee is square only);
-- unequal wye daughters;
-- second order on wyes and equal tees, and second-order OpenFOAM output
-  (`gmshToFoam` reads first order; `mesh(order=2)` writes Hex27 for
-  the other fittings);
-- insulation starting inside a fitting.
-
-Full list in the [guide](docs/guide/limitations.md).
+It follows a loop: check, estimate, advise, apply, build
+([the picture](docs/guide/cli.md#the-loop)).  A whole session, every
+number as the commands return it: [An agent session](docs/guide/cli.md#an-agent-session).
 
 ---
 
@@ -323,7 +185,7 @@ convergence against gates set in advance.
 | Equal-diameter 90° tee: loss coefficients, k-ω SST | experiment (V3), Štigler et al. 2014 | ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), grid-converged at 0.596 (GCI 0.012): the gap is the model and set-up | ⚠️ missed |
 | A Taylor bubble rising in stagnant liquid (VOF); turbulent rectangular ducts against the KTH DNS, with a volunteer card | simulation (V2), experiment (V3) | | 📋 planned |
 
-**Export checks** (decision 0057): does a mesh arrive intact in another code?  One consumer per format; each passes or fails.
+**Export checks**: does a mesh arrive intact in another code?  One consumer per format; each passes or fails.
 
 | Check | Format | Consumer | Result | Status |
 |---|---|---|---|---|
@@ -334,24 +196,6 @@ convergence against gates set in advance.
 
 Categories, the coverage matrix (which features are validated and which
 aren't yet) and every case's mesh: [the gallery's Validation page](docs/gallery/VALIDATION.md).
-
----
-
-## Where it fits
-
-- **Process piping and heat loss.** Insulated lines with the fluid, steel
-  and insulation as conformal regions, ready for `chtMultiRegionFoam`.
-  Read plant data from PCF isometrics.
-- **HVAC ducts.** Rectangular ducts, round-to-rectangle transitions, duct
-  taps.
-- **Biomedical flows.** Stenoses, bifurcation trees, pulsatile inlets;
-  the stenosis is validated against DNS.
-- **Studies and surrogates.** A parameter sweep keeps the node numbering:
-  node *i* is the same point of the network in every variant, only moved.
-  Fields map one-to-one, which is what reduced-order and surrogate models
-  need.  See `hexmesh.study`.
-
-More in [Why hexmesh?](docs/WHY.md).
 
 ---
 
@@ -387,13 +231,16 @@ pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.8.0"   # or: th
 pip install hexmesh           # once it is on PyPI (not yet)
 ```
 
-**You get** the `hexmesh` package: the assembly API, the writers
-(`.msh` for gmsh and OpenFOAM), the importers (PCF, bathymetry),
-`hexmesh.study` for parameter studies, and the 35 gallery examples as
-`hexmesh.examples`, and the `hexmesh` command.  The package is typed
-(`py.typed`): `mypy` or Pyright checks your script's calls before a long
-meshing run ([API.md](API.md#types-hexmeshtypes)).  Run `hexmesh` with no
-arguments for where to start:
+**You get** the `hexmesh` package:
+- the assembly API, the writers (`.msh` for gmsh and OpenFOAM) and the
+  importers (PCF, bathymetry);
+- `hexmesh.study` for parameter studies;
+- the 35 gallery examples as `hexmesh.examples`;
+- the `hexmesh` command;
+- types (`py.typed`): `mypy` or Pyright checks your script's calls
+  before a long meshing run ([API.md](API.md#types-hexmeshtypes)).
+
+Run `hexmesh` with no arguments for where to start:
 
 ```bash
 hexmesh                                    # what it does, and the commands to try
@@ -454,12 +301,14 @@ or `pip install -e ".[study]"` from a clone):
 
 The validation cases, and the levels
 [open to volunteers](validation/VOLUNTEERS.md), are **not in the
-package**.  They are 12 MB of case drivers, reference data and results
-in the repository's `validation/` folder.  A volunteer's mesh is also
-checked against the exact code of a tag.  So this setup needs
-a clone, and every `validation` command runs **from the clone's top
-folder**.  After a plain `pip install`, `python3 -m validation…` fails
-with `ModuleNotFoundError: No module named 'validation'`.
+package**:
+- they are 12 MB of case drivers, reference data and results in the
+  repository's `validation/` folder;
+- a volunteer's mesh is also checked against the exact code of a tag.
+
+So this setup needs a clone, and every `validation` command runs **from
+the clone's top folder**.  After a plain `pip install`, `python3 -m
+validation…` fails with `ModuleNotFoundError: No module named 'validation'`.
 
 ```bash
 git clone https://github.com/sigveka/hexmesh && cd hexmesh
@@ -506,9 +355,11 @@ and `show <case>` its sheet.
   the solver.
 - **Fixed in 0.8.0:** with an older tag, `prepare` on native Windows
   fails with `FileNotFoundError` after meshing.  gmsh replaced the
-  process's `PATH`, so `docker` was no longer found (task 0173).  With
+  process's `PATH`, so `docker` was no longer found.  With
   such a tag, use WSL 2 with Docker Desktop's *WSL integration*, and
   follow the Linux commands there.
+
+*Background:* [task 0173](docs/tasks/0173-windows-volunteer-run.md)
 
 ### Develop
 
@@ -562,7 +413,7 @@ what to do.
   (`corner`, `ring_corner`, `extent`, `period`, …), the junctions'
   block-layout methods (`layout`, `skeleton`, `wall`), the constructors
   of `Interface` and `FillResult`, and any module or name starting with
-  `_`.  The network document (decision 0032) isn't in 1.0.
+  `_`.  The network document isn't in 1.0.
 - **Saved descriptions** (`Assembly.save`, `to_dict`) carry a format
   version.  An older one either loads, migrated on load (version 1's
   `rot` in radians is converted to degrees), or fails with
@@ -579,6 +430,8 @@ what to do.
   gmsh version and system give the same mesh, byte for byte; every
   gallery example is checked.  A change that moves nodes is noted in
   the CHANGELOG.
+
+*Background:* [decision 0032](docs/decisions/0032-network-interchange.md)
 
 ---
 

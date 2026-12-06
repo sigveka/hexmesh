@@ -183,18 +183,23 @@ def test_the_version_agrees_everywhere():
 
 # --- from plant data (task 0114) ----------------------------------------------
 
+PLANT = ROOT / "docs" / "guide" / "plant-data.md"
+CLI = ROOT / "docs" / "guide" / "cli.md"
+
+
 def pcf_section(text: str) -> str:
-    return text.split("\n## From plant data (PCF)\n")[1].split("\n---\n")[0]
+    """Reading plant data's worked sample (moved from the README, task 0225)."""
+    return text.split("\n## The sample line, in Python\n")[1].split("\n## ")[0]
 
 
 def test_the_pcf_block_counts_the_shipped_sample_s_cells(tmp_path, monkeypatch, capsys):
     """Everything but the write (which meshes): it prints the count its
     comment quotes, the example's."""
-    code = first_python_block(pcf_section(README.read_text(encoding="utf-8")))
+    code = first_python_block(pcf_section(PLANT.read_text(encoding="utf-8")))
     quoted = int(re.search(r"^print\(asm\.cell_count\(\)\) +# (\d+)$", code, re.M).group(1))
     code = "\n".join(l for l in code.splitlines() if "asm.write" not in l)
     monkeypatch.chdir(tmp_path)
-    exec(compile(code, "README.md", "exec"), {})              # noqa: S102
+    exec(compile(code, "plant-data.md", "exec"), {})          # noqa: S102
     assert int(capsys.readouterr().out) == quoted == pcf_line.build().cell_count()
 
 
@@ -209,8 +214,8 @@ def test_the_pcf_section_s_error_is_what_an_equal_tee_gives(tmp_path, monkeypatc
     """The quoted ``run_length_too_short``: the sample with its branch at
     the run's 100 mm, saved as ``line.pcf`` (an equal tee, task 0122).  Code and message exact; the
     ``where`` shown is part of the real one."""
-    quoted = json.loads(re.search(r"^  ```json\n(.*?)^  ```", pcf_section(
-        README.read_text(encoding="utf-8")), re.M | re.S).group(1))
+    quoted = json.loads(re.search(r"^```json\n(.*?)^```", pcf_section(
+        PLANT.read_text(encoding="utf-8")), re.M | re.S).group(1))
     text = pcf_line.SAMPLE.read_text(encoding="utf-8")
     equal = text.replace("1100 300 0 50", "1100 300 0 100").replace("1100 800 0 50",
                                                                     "1100 800 0 100")
@@ -232,9 +237,10 @@ def test_a_planted_wrong_where_is_not_a_subset():
 # --- the agent primer (task 0110) ----------------------------------------------
 
 def primer(text: str) -> str:
-    """The "With an agent" section as one line: blockquote marks dropped,
-    whitespace collapsed, so a regex can span the prose's line breaks."""
-    section = text.split("\n## With an agent\n")[1].split("\n---\n")[0]
+    """The CLI chapter's agent session (the README's until task 0225) as one
+    line: blockquote marks dropped, whitespace collapsed, so a regex can
+    span the prose's line breaks."""
+    section = text.split("\n## An agent session\n")[1].split("\n---\n")[0]
     return re.sub(r"\s+", " ", " ".join(re.sub(r"^> ?", "", l) for l in section.splitlines()))
 
 
@@ -261,7 +267,7 @@ def said(text: str) -> dict:
     out = {}
     for what, rx in CLAIMS.items():
         m = re.search(rx, text)
-        assert m, f"README primer: no longer says {what} (pattern {rx!r})"
+        assert m, f"agent session: no longer says {what} (pattern {rx!r})"
         v = m.group(1)
         out[what] = int(v.replace(" ", "")) if v[0].isdigit() else v
     return out
@@ -302,7 +308,7 @@ def _no_gmsh():
 
 
 def _session(tmp: Path) -> dict:
-    claims = said(primer(README.read_text(encoding="utf-8")))
+    claims = said(primer(CLI.read_text(encoding="utf-8")))
     net, inputs, table = tmp / "header.json", tmp / "inputs.json", tmp / "table.json"
     asm = insulated_network.build()
     asm.save(net)
@@ -342,7 +348,7 @@ def _session(tmp: Path) -> dict:
 
 
 def stale(claims: dict, values: dict) -> list[str]:
-    return [f"README primer: {what} is {claims[what]}; the commands give {values[what]}"
+    return [f"agent session: {what} is {claims[what]}; the commands give {values[what]}"
             for what in CLAIMS if claims[what] != values[what]]
 
 
@@ -354,7 +360,7 @@ def test_the_primer_quotes_what_the_commands_return(got):
 
 
 def test_the_primer_s_validations_and_note(got):
-    text = primer(README.read_text(encoding="utf-8"))
+    text = primer(CLI.read_text(encoding="utf-8"))
     assert ("`hexmesh check` (no errors; one warning: the wye's predicted "
             "non-orthogonality, 76°, at its crotch)") in text
     warned = got["validated"]["warnings"]                    # task 0104
@@ -366,14 +372,14 @@ def test_the_primer_s_validations_and_note(got):
 
 
 def test_a_planted_wrong_number_is_named(got):
-    text = primer(README.read_text(encoding="utf-8")).replace("72 048 cells", "72 049 cells")
+    text = primer(CLI.read_text(encoding="utf-8")).replace("72 048 cells", "72 049 cells")
     assert stale(said(text), got["values"]) == \
-        ["README primer: the cells advised is 72049; the commands give 72048"]
+        ["agent session: the cells advised is 72049; the commands give 72048"]
 
 
 def test_the_primer_describes_its_network(got):
     """Each dimension the prose gives, against the example (in metres)."""
-    text = primer(README.read_text(encoding="utf-8"))
+    text = primer(CLI.read_text(encoding="utf-8"))
     for phrase in ("200 mm bore, 6 mm steel, 25 mm insulation", "A 0.4 m straight;",
                    "a tee to a 120 mm branch, 0.3 m long, then 0.4 m more that goes bare "
                    "after its first cell", "0.4 m more header",

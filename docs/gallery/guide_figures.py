@@ -81,7 +81,7 @@ def result(path: Path = IMG / "first_simulation_result.png") -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         last = _run_page(Path(tmp))
-        (last.parent / "elbow.foam").write_text("", encoding="utf-8")
+        (last.parent / "elbow.foam").write_text("", encoding="utf-8", newline="\n")
         reader = vtk.vtkOpenFOAMReader()
         reader.SetFileName(str(last.parent / "elbow.foam"))
         reader.UpdateInformation()
