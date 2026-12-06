@@ -11,6 +11,23 @@ default, generated from the code (`tools/api_headings.py`; decision 0064).
 Run `mypy` or Pyright on a script to catch a wrong argument before a long
 meshing run.  The shared aliases are in `hexmesh.types` (below).
 
+**The main classes**, and how a network goes from a cross-section to a
+mesh:
+
+```mermaid
+flowchart LR
+  accTitle: The main classes and how they meet
+  accDescr: A PipeSpec describes the cross-section. Assembly(spec) starts a network at its inlet Interface. add(fitting) attaches a Fitting, such as a Straight, Bend or Tee, and returns the next Interface, or a Tee's two; add(interface, fitting) continues from one. In a Session, write and write_openfoam give a .msh file; to_mesh gives a Mesh value. check_quality, on either, gives a QualityReport.
+  spec[PipeSpec] -->|"Assembly(spec)"| asm[Assembly]
+  asm -->|"add(fitting)"| fit[Fitting: Straight, Bend, Tee …]
+  fit -->|returns| iface[Interface]
+  iface -->|"add(interface, fitting)"| fit
+  asm -->|"write, write_openfoam (in a Session)"| msh[.msh file]
+  asm -->|to_mesh| mesh[Mesh]
+  asm -->|check_quality| q[QualityReport]
+  mesh -->|check_quality| q
+```
+
 ---
 
 ## Length units (`hexmesh.units`)
