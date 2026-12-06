@@ -408,3 +408,7 @@ def test_the_site_orders_every_guide_chapter():
     entry = (ROOT / "docs" / "GUIDE.md").read_text(encoding="utf-8")
     assert all(f"(guide/{c}.md)" in entry for c in chapters)
     assert len(entry.splitlines()) <= 150
+    # GUIDE names them in the sidebar's order: the path, then the rest (task 0225)
+    named = list(dict.fromkeys(re.findall(r"\(guide/([\w-]+)\.md\)",
+                                          entry[entry.index("## Learning path"):])))
+    assert named == site.ORDER["docs/guide"]

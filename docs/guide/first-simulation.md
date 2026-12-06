@@ -251,4 +251,4 @@ formats.
 
 ---
 
-**Next:** [Parameter studies](studies.md) · [Back to the guide](../GUIDE.md)
+**Next:** [Building networks](networks.md) · [Parameter studies](studies.md) · [Back to the guide](../GUIDE.md)

@@ -158,3 +158,21 @@ figures need.
   *Installation*'s **Next:**.
 - A test keeps the 8× table and the 13 164 equal to `cell_count()`.
 
+**Step 5, the path and GUIDE.**
+- The path: Installation → Concepts → Your first network → Your first
+  simulation (step 4, was 6).  Then a table of the reference chapters
+  (networks, sections, solvers, plant data, PCF without code, studies,
+  the command), then a *To look up* line (what to watch, examples,
+  limitations, glossary).  `ORDER` follows it, and a test
+  (`test_the_site_orders_every_guide_chapter`) checks GUIDE names the
+  chapters in `ORDER`'s order.
+- GUIDE keeps *Who starts where*, the path and *I want to…*: the
+  chapter list, the cubic-refinement note (now in *Concepts* and
+  *Cross-sections*) and *Limitations, in short* (the chapter is linked)
+  are gone.  134 → 92 lines.
+- *Moved sections* is its 20 `<a id>` anchors and one line: old GitHub
+  links still land.  On the site they don't exist (Essens drops inline
+  anchors), and no site page links them: the build's link check passes.
+- *Your first simulation*'s **Next:** is *Building networks*, the path's
+  next step.
+
