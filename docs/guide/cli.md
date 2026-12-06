@@ -40,14 +40,17 @@ hexmesh doctor                           # Python, gmsh, the extras, temp space
 hexmesh study run study.json             # a parameter study (studies.md)
 ```
 
-Each prints Markdown: tables and lists that read in a terminal and
-paste into an editor, an issue or an email as they are; `> out.md`
-writes a clean file.  Colour appears only on a terminal, and never with
-`NO_COLOR` set.  Progress and errors go to stderr.  Each command ends
-with a **Next:** block, the commands that follow from its result.  An
-error says what went wrong and how to fix it; `--debug` adds the
-traceback.  `hexmesh <command> --help` gives a command's arguments and
-examples.
+Each prints Markdown: tables and lists that read in a terminal, and
+paste into an editor, an issue or an email as they are.
+
+| | |
+|---|---|
+| a clean file | `> out.md` |
+| colour | only on a terminal, never with `NO_COLOR` set |
+| progress and errors | on stderr |
+| what to run next | the **Next:** block that ends each command |
+| an error | what went wrong and how to fix it; `--debug` adds the traceback |
+| a command's arguments and examples | `hexmesh <command> --help` |
 
 For scripts and agents, `--json` (or `HEXMESH_OUTPUT=json` for a whole
 session) prints one JSON envelope instead, `{command, ok, result,

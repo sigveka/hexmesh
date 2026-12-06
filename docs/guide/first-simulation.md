@@ -204,14 +204,15 @@ With OpenFOAM installed, the same steps by hand are
 (`changeDictionary`, or edit `elbow/constant/polyMesh/boundary`), then
 `checkMesh -case elbow` and `simpleFoam -case elbow`.
 
-**What a converged run looks like.**  The last line printed is
-`SIMPLE solution converged in 95 iterations`: every residual fell below
-`residualControl`'s value, and the run stopped, writing its fields to
-`elbow/95/`.  The residuals are in `elbow/log.simpleFoam`, on each
-iteration's `Solving for Ux`, `Uy`, `Uz` and `p` lines (`Initial
-residual`).  A run that reaches `endTime` (2000) without that line
-hasn't converged: look at those residuals, and at
-[what to watch](what-to-watch.md).
+**What a converged run looks like.**
+- The last line printed is `SIMPLE solution converged in 95 iterations`:
+  every residual fell below `residualControl`'s value.  The run stopped
+  and wrote its fields to `elbow/95/`.
+- The residuals are in `elbow/log.simpleFoam`, on each iteration's
+  `Solving for Ux`, `Uy`, `Uz` and `p` lines (`Initial residual`).
+- A run that reaches `endTime` (2000) without that line hasn't
+  converged: look at those residuals, and at
+  [what to watch](what-to-watch.md).
 
 ## 4. Look at the result
 

@@ -74,15 +74,16 @@ gmshToFoam pipe.msh
 splitMeshRegions -cellZonesOnly -overwrite   # multi-material (CHT) only
 ```
 
-Each material becomes a cellZone, and after the split a [region](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions") with
-`mappedWall` [interfaces](glossary.md#interface "The face two fittings share at a port, built once") to its neighbours.  Use `-cellZonesOnly`, not
-`-cellZones`: where a material is in pieces, such as insulation stopped
-either side of a bare valve, `-cellZones` makes each piece its own
-region, named `domain2`, `domain3`… instead of after the material
-([details](../integrations/openfoam.md#a-material-in-pieces-splitmeshregions--cellzones-names-each-piece-v2406-2026-12-06-task-0218)).  `write_openfoam` leaves the
-`interface_*` groups out of the file by default, because the split
-rebuilds every interface as a `mappedWall` pair itself;
-`interfaces=True` keeps them as faceZones.
+Each material becomes a cellZone, and after the split a [region](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions")
+with `mappedWall` [interfaces](glossary.md#interface "The face two fittings share at a port, built once") to its neighbours.
+- **Use `-cellZonesOnly`, not `-cellZones`:** where a material is in
+  pieces, such as insulation stopped either side of a bare valve,
+  `-cellZones` makes each piece its own region, named `domain2`,
+  `domain3`… instead of after the material
+  ([details](../integrations/openfoam.md#a-material-in-pieces-splitmeshregions--cellzones-names-each-piece-v2406-2026-12-06-task-0218)).
+- **`write_openfoam` leaves the `interface_*` groups out** of the file by
+  default: the split rebuilds every interface as a `mappedWall` pair
+  itself.  `interfaces=True` keeps them as faceZones.
 
 `gmshToFoam` writes every patch as type `patch`.  `write_openfoam` also
 writes `pipe.roles.json`, the role of each group taken from the network
@@ -118,26 +119,30 @@ The validation cases all convert this way (task 0108).
 scaled Jacobian means the mesh itself has an inverted corner, which
 neither choice fixes: the mesh needs changing.
 
-**Buoyant and [CHT](glossary.md#cht "Conjugate heat transfer: heat solved through fluid and solids together") solvers need OpenFOAM v2406 or later.**  Every hexmesh
-mesh with an [O-H](glossary.md#o-h-face "The cross-section's layout: an O-grid ring round a Cartesian square") face is non-orthogonal at its corners (20°–40°).  The v1912 build's
-buoyant and compressible solvers (`buoyantSimpleFoam`,
-`chtMultiRegion*Foam`) diverge on any non-orthogonal mesh: even the
-shipped `buoyantCavity` tutorial with its box sheared by 1° fails.  v2406
-runs the same cases.  Incompressible solvers (`simpleFoam`, `pimpleFoam`)
-and solid conduction work on both.  `hexmesh.study.openfoam` can run
-OpenFOAM in a container (`set_runner("docker:opencfd/openfoam-default:2406")`
-or `HEXMESH_OPENFOAM`).
+**Buoyant and [CHT](glossary.md#cht "Conjugate heat transfer: heat solved through fluid and solids together") solvers need OpenFOAM v2406 or later.**
+Every hexmesh mesh with an [O-H](glossary.md#o-h-face "The cross-section's layout: an O-grid ring round a Cartesian square") face is non-orthogonal at its
+corners (20°–40°).
 
-**Fixed-value walls that aren't square to the grid are first order next
-to the wall.**  OpenFOAM's `fixedValue` boundary gradient has no
-non-orthogonal correction, so wherever the wall faces are non-orthogonal
-(reducers, transitions, junctions; O-H corners) the error next to the
-wall converges at about first order, at any refinement.  Measured on a
-reducer: an order of 1.7–1.8 with an exact wall flux, but 1.3 down to
-0.95 with a fixed value, falling as the wall slopes more
-([RESEARCH §7.14](../RESEARCH.md#714-manufactured-solutions-what-limits-the-order-at-fittings-task-0074)).
-Gentler slopes help; refinement alone lowers the error but not its
-order.
+| | v1912 | v2406 |
+|---|---|---|
+| buoyant and compressible solvers (`buoyantSimpleFoam`, `chtMultiRegion*Foam`) | diverge on any non-orthogonal mesh, even the shipped `buoyantCavity` tutorial with its box sheared by 1° | run |
+| incompressible solvers (`simpleFoam`, `pimpleFoam`) and solid conduction | work | work |
+
+`hexmesh.study.openfoam` can run OpenFOAM in a container
+(`set_runner("docker:opencfd/openfoam-default:2406")` or
+`HEXMESH_OPENFOAM`).
+
+**Fixed-value walls that aren't square to the grid are first order next to the wall.**
+- **Why:** OpenFOAM's `fixedValue` boundary gradient has no
+  non-orthogonal correction.  Wherever the wall faces are non-orthogonal
+  (reducers, transitions, junctions; O-H corners), the error next to the
+  wall converges at about first order, at any refinement.
+- **Measured on a reducer:** an order of 1.7–1.8 with an exact wall
+  flux, but 1.3 down to 0.95 with a fixed value, falling as the wall
+  slopes more
+  ([RESEARCH §7.14](../RESEARCH.md#714-manufactured-solutions-what-limits-the-order-at-fittings-task-0074)).
+- **What helps:** gentler slopes.  Refinement alone lowers the error,
+  but not its order.
 
 ### Second order
 
@@ -157,15 +162,19 @@ asm.write("pipe.su2")     # SU2
 asm.write("pipe.cgns")    # CGNS, where gmsh has it (the pip wheel 4.15 does)
 ```
 
-These formats are **experimental**.  Each is checked by an export check
-(decision 0057): a format test in CI parses the file and checks the
-group names, the hex cells and their count, and locally a consumer reads
-the file and solves on it: code_saturne for `.unv`
-(`validation/exports/code_saturne/`) and SU2 for `.su2`
-(`validation/exports/su2/`).  `.cgns` has only the format test, and
-only where gmsh is built with CGNS.  **Not checked:** Fluent, STAR-CCM+
-and other commercial tools (no licence here).  SU2 has no cell zones, so
-a layered mesh's materials arrive as one volume.
+These formats are **experimental**.  Each is checked by an export
+check (decision 0057):
+
+| Format | In CI | Locally |
+|---|---|---|
+| `.unv` | a format test: parses the file, checks the group names, the hex cells and their count | code_saturne reads it and solves (`validation/exports/code_saturne/`) |
+| `.su2` | the same | SU2 reads it and solves (`validation/exports/su2/`) |
+| `.cgns` | the format test, only where gmsh is built with CGNS | — |
+
+- **Not checked:** Fluent, STAR-CCM+ and other commercial tools (no
+  licence here).
+- SU2 has no cell zones, so a layered mesh's materials arrive as one
+  volume.
 
 **Fluent's `.msh` is not gmsh's.**  Fluent's own mesh files use the
 same extension in a different format: a gmsh `.msh` does not open in

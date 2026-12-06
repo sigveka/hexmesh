@@ -37,52 +37,16 @@ FIRST_SCREEN_ONLY = {"CONTRIBUTING.md"}     # the rest of it is for contributors
 
 # (page, the paragraph's first five words): reason
 LONG = {
-    ('README.md', '**One density per network.** `n_arc`'): "today's, to be cut in task 0225 step 7",
-    ('README.md', 'hexmesh can be driven by'): "today's, to be cut in task 0225 step 7",
-    ('README.md', '**You get** the `hexmesh` package:'): "today's, to be cut in task 0225 step 7",
-    ('README.md', 'The validation cases, and the'): "today's, to be cut in task 0225 step 7",
-    ('README.md', '**Windows:** - Write `py -m'): "today's, to be cut in task 0225 step 7",
-    ('README.md', "That licence covers hexmesh's own"): "today's, to be cut in task 0225 step 7",
-    ('docs/WHY.md', 'hexmesh is for **networks of'): "today's, to be cut in task 0225 step 7",
-    ('validation/README.md', 'Each case meshes a flow'): "today's, to be cut in task 0225 step 7",
-    ('validation/README.md', '**You need a clone of'): "today's, to be cut in task 0225 step 7",
-    ('validation/README.md', "Each case's verdict, how many"): "today's, to be cut in task 0225 step 7",
-    ('validation/README.md', '`problem.json` states the problem in'): "today's, to be cut in task 0225 step 7",
-    ('validation/README.md', 'The gates compare your values'): "today's, to be cut in task 0225 step 7",
-    ('validation/README.md', 'Shared code is loaded by'): "today's, to be cut in task 0225 step 7",
-    ('CONTRIBUTING.md', 'Thank you for looking. hexmesh'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/cli.md', 'Each prints Markdown: tables and'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/first-simulation.md', '**What a converged run looks'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/first-simulation.md', 'A mesh with walls and'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/networks.md', '**Equal tees.** A `Tee` whose'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/pcf-without-code.md', 'Each entry: - `nominal`: the'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/plant-data.md', '`to_assembly` maps the PCF components'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/plant-data.md', '**Branched files** are read as'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/plant-data.md', '**Equal tees** are a `Tee`'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/plant-data.md', '**What it does.** - Ends'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/plant-data.md', "**What it doesn't do.** -"): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/plant-data.md', '**The default:** 0.11" (2.79 mm,'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/plant-data.md', '**Why it is per reader.**'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/sections.md', "Don't work in a unit"): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/sections.md', "`n_arc` and each layer's `n_radial`"): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/sections.md', 'The ratio is always the'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/sections.md', 'The branch run blends the'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/sections.md', 'Accuracy comes from placing nodes'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/sections.md', "**What hexmesh changes in gmsh's"): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/solvers.md', 'Each material becomes a cellZone,'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/solvers.md', '**Buoyant and CHT solvers need'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/solvers.md', "**Fixed-value walls that aren't square"): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/solvers.md', 'These formats are **experimental**. Each'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '*Symptom:* a convergence study with'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', "With Spalding's wall function and"): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '*Symptom:* `simpleFoam` never meets `residualControl`;'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', 'On one 59 k-cell bend'): "today's, to be cut in task 0225 step 7",
-    ('docs/guide/what-to-watch.md', '*Symptom:* a convergence study at'): "today's, to be cut in task 0225 step 7",
+    ('README.md', '**One density per network.** `n_arc`'): "the README's, rewritten as a front page in task 0225 step 9",
+    ('README.md', 'hexmesh can be driven by'): "the README's, rewritten as a front page in task 0225 step 9",
+    ('README.md', '**You get** the `hexmesh` package:'): "the README's, rewritten as a front page in task 0225 step 9",
+    ('README.md', 'The validation cases, and the'): "the README's, rewritten as a front page in task 0225 step 9",
 }
 
 # chapter: reason
 NO_FIGURE: dict[str, str] = {}
 
+_LIST = re.compile(r"^\s*([-*+] |\d+\. |\|)")
 _NOT_PROSE = re.compile(r"^(#|\||[-*+] |\d+\. |>|<|!\[|---|\*\*\*|```|~~~|\s)")
 
 
@@ -110,6 +74,12 @@ def paragraphs(text: str) -> list[tuple[int, str]]:
             if block and not _NOT_PROSE.match(block[0]):
                 out.append((start + 1, " ".join(block)))
             block = []
+            continue
+        if block and _LIST.match(line):            # a list or table right after prose
+            if not _NOT_PROSE.match(block[0]):
+                out.append((start + 1, " ".join(block)))
+            block = [line]                           # the rest of the block isn't prose
+            start = i
             continue
         if not block:
             start = i
@@ -164,8 +134,10 @@ def test_every_exception_has_a_reason():
 
 
 def test_the_rule_counts_what_a_reader_sees():
-    text = "Intro [a link](x.md \"t\") here.\n\n- a list\n\n| a | table |\n\n```\ncode\n```\n\nLast one."
-    assert [(n, " ".join(words(p))) for n, p in paragraphs(text)] == [(1, "Intro a link here."), (11, "Last one.")]
+    text = ("Intro [a link](x.md \"t\") here.\n\n- a list\n\n| a | table |\n\n```\ncode\n```\n\n"
+            "Last one.\n\nThen:\n- an item\n- another")
+    assert [(n, " ".join(words(p))) for n, p in paragraphs(text)] == \
+        [(1, "Intro a link here."), (11, "Last one."), (13, "Then:")]
 
 
 def test_concepts_eight_times_table_is_the_tees_count():

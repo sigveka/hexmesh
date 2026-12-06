@@ -57,15 +57,16 @@ Validation runs before anything is built.  It rejects, naming the
 - an assembly over `validate(max_cells=...)`.
 
 **Equal tees.**  A `Tee` whose `branch_radius` equals the main's builds
-its junction around a cube square to all three pipes.  Leave
-`run_length` out and it resolves what the cube needs (1.27 R each side
-of the centre for a bare pipe).  It is square, centred and first order
-only.  Its quality falls as [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") rises: the min [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded") is
-0.511 at `n_arc` 8 and 0.305 at 48, still above the 0.3 warning tier;
-above 48 `validate()` warns before meshing
-([API.md, `Tee`](../../API.md#fittings), with the measured table).
-Equal laterals aren't built yet; a branch up to `TEE_MAX_RATIO`
-(0.95) R leans at any angle the tee allows.
+its junction around a cube square to all three pipes.
+- Leave `run_length` out and it resolves what the cube needs (1.27 R
+  each side of the centre for a bare pipe).
+- It is square, centred and first order only.
+- Its quality falls as [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") rises: the min [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded") is 0.511 at `n_arc` 8
+  and 0.305 at 48, still above the 0.3 warning tier.  Above 48,
+  `validate()` warns before meshing ([API.md, `Tee`](../../API.md#fittings),
+  with the measured table).
+- Equal laterals aren't built yet; a branch up to `TEE_MAX_RATIO` (0.95)
+  R leans at any angle the tee allows.
 
 ## Inlet and outlet runs
 

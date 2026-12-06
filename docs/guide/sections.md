@@ -56,11 +56,12 @@ PipeSpec(n_arc=6).core("fluid", radius=2 * inch, n_radial=4)
 ```
 
 Don't work in a unit of your own (millimetres written as metres):
-hexmesh isn't quite scale-free.  Build a small part (below about 1:30 of
-a 0.1 m pipe) at a reference size and scale it as it is written:
-`write_openfoam(path, scale=1e-3)` writes the full-size mesh × 1e-3
-exactly, where building it small would move junction nodes by up to
-0.6 % (task 0139; [Current limitations](limitations.md)).
+hexmesh isn't quite scale-free.
+- Build a small part (below about 1:30 of a 0.1 m pipe) at a reference
+  size, and scale it as it is written.
+- `write_openfoam(path, scale=1e-3)` writes the full-size mesh × 1e-3
+  exactly.  Building it small would move junction nodes by up to 0.6 %
+  (task 0139; [Current limitations](limitations.md)).
 
 Each layer becomes its own physical volume.  Neighbouring layers meet at
 [conformal](glossary.md#conformal "Neighbouring cells share whole faces and nodes") material [interfaces](glossary.md#interface "The face two fittings share at a port, built once"), which is what conjugate heat transfer
@@ -164,12 +165,14 @@ asm.cell_counts()                   # per fitting
 ### One density per network
 
 `n_arc` and each layer's `n_radial` are fixed for a whole connected
-network.  Every interface joins two faces with the same nodes, so a tee's
-branch, a reducer's outlet and every fitting downstream carry the inlet's
-counts.  (For rectangular ducts, `n_width` and `n_height` play the role
-of `n_arc`.)  What can differ is **radial grading**: a `Reducer` may
-change `radial_grading` or `first_cell` along its length, which is how a
-smaller pipe gets its own wall cell.
+network.  Every interface joins two faces with the same nodes, so a
+tee's branch, a reducer's outlet and every fitting downstream carry the
+inlet's counts.
+- For rectangular ducts, `n_width` and `n_height` play the role of
+  `n_arc`.
+- What can differ is **radial grading**: a `Reducer` may change
+  `radial_grading` or `first_cell` along its length.  That is how a
+  smaller pipe gets its own wall cell.
 
 The cost is cell size around the pipe.  A ring of `n_arc` cells per 90°
 on a pipe of radius R has cells about π R / (2 · n_arc) wide at the wall.
@@ -203,12 +206,13 @@ run, branch = asm.add(Tee(branch_length=0.1, branch_radius=0.025,
                           branch_first_cell=5e-4))
 ```
 
-The branch run blends the wall cell linearly from the main's at the
-junction to `branch_first_cell` at the branch [port](glossary.md#port "A fitting's inlet or one of its outlets").  An equal tee or a
-duct tap rejects the field.  There, or for a change along a length, add
-a grading-only `Reducer` after the branch: the same radius, a spec with
-its own `first_cell`.  It moves the grading along its length, and
-everything downstream uses the new spec:
+The branch run blends the wall cell linearly, from the main's at the
+junction to `branch_first_cell` at the branch [port](glossary.md#port "A fitting's inlet or one of its outlets").
+- An equal tee or a duct tap rejects the field.
+- There, or for a change along a length, add a grading-only `Reducer`
+  after the branch: the same radius, a spec with its own `first_cell`.
+  It moves the grading along its length, and everything downstream uses
+  the new spec:
 
 ```python
 main = PipeSpec(n_arc=8).core("fluid", radius=0.05, n_radial=10, first_cell=5e-4)
@@ -288,12 +292,13 @@ Accuracy comes from placing nodes on exact curves, not from OCC surfaces:
 
 **What hexmesh changes in gmsh's mesh.**  gmsh creates every element
 and places every node.  hexmesh then moves wall nodes at junctions onto
-the exact pipe walls (at `order=2` it also places the high-order wall
-nodes there, and a bend's on its arcs), and reports each move.  After
-`mesh()`, `asm.corrections`, the quality report
-(`print(asm.check_quality())`) and the `hexmesh build` result list, per
-fitting, how many nodes moved and the largest move (in metres, wall
-radii and cell edge lengths), or "none":
+the exact pipe walls, and reports each move.  At `order=2` it also
+places the high-order wall nodes there, and a bend's on its arcs.
+
+After `mesh()`, three places list, per fitting, how many nodes moved and
+the largest move (in metres, wall radii and cell edge lengths), or
+"none": `asm.corrections`, the quality report
+(`print(asm.check_quality())`) and the `hexmesh build` result:
 
 | Fitting | Typical moves |
 |---|---|

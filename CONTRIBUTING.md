@@ -3,8 +3,10 @@
 Thank you for looking.  hexmesh builds structured all-hex meshes of pipe
 and duct networks for CFD.  It is small and opinionated: everything it
 does follows the rules in [DESIGN.md](DESIGN.md), and a change to those
-rules is written down before it is coded.  This page says how to report a
-problem, how to ask for something, and how changes are made here.
+rules is written down before it is coded.
+
+This page says how to report a problem, how to ask for something, and
+how changes are made here.
 
 ## Where to start reading
 

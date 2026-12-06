@@ -212,3 +212,19 @@ figures need.
   other fitting does.
 - The form test's first-screen exceptions are gone (8 → 0).
 
+**Step 7, long paragraphs.**
+- **The count, corrected:** step 1's 42 counted prose that runs into a
+  list (no blank line between) as one paragraph.  Markdown renders that
+  as a paragraph and a list, and the form test now does too.  The same
+  pages, measured again at a0b2652: **32 paragraphs over 60 words**.
+- **Rewritten as lists, tables or two paragraphs** (meaning and numbers
+  unchanged): 28, in *What to watch* (5: tables of y⁺ and friction, of
+  K per algorithm), cli (an output table), first-simulation, networks,
+  plant data (4, one a table of equal-tee runs), sections (4), solvers
+  (4, two tables), validation/README (6) and CONTRIBUTING (1).
+- **The scorecard's paragraph** is written by `validation/tools/sheet.py`,
+  so its text changed there; the sheet regenerated.
+- **Left: 4, the README's,** rewritten with it in step 9.
+- *What to watch*'s "split region" no longer links the glossary's
+  *region* (a solver region): it meant the part of the wye.
+

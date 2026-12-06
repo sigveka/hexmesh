@@ -33,21 +33,28 @@ metres (4" → 0.1016 m), not an inside diameter.
   neighbouring straight runs instead of being meshed as slivers.
 
 **Branched files** are read as a tree, joined by end points across
-pipelines and files.  The root is the first [open end](glossary.md#open-end "A port no fitting continues from: an inlet or outlet of the network") (preferring a
-`FLOW` upstream end) from which every junction is entered through its
-inlet.  Labels trace patches back to the isometric: fittings from the
-file (`TEE_1`, `OLET_2`, or the `COMPONENT-IDENTIFIER`), open ends from
-the pipeline (`A_100_end3`).  Junctions the fittings can't build
-(crosses, offset or tangential tees, asymmetric Y pieces) are rejected,
-naming the component.
+pipelines and files.
+- **The root** is the first [open end](glossary.md#open-end "A port no fitting continues from: an inlet or outlet of the network") (preferring a `FLOW`
+  upstream end) from which every junction is entered through its inlet.
+- **Labels trace patches back to the isometric:** fittings from the file
+  (`TEE_1`, `OLET_2`, or the `COMPONENT-IDENTIFIER`), open ends from the
+  pipeline (`A_100_end3`).
+- **Junctions the fittings can't build** (crosses, offset or tangential
+  tees, asymmetric Y pieces) are rejected, naming the component.
 
 **Equal tees** are a `Tee` whose branch is as wide as the main.  It
-needs 1.27 R of run each side of the centre, so it fits a forged tee's
-run (ASME B16.9: about 1.84 R) bare or under insulation 0.25 R thick
-(1.58 R), but not under 0.5 R (1.90 R): the file's tee is then
-`run_length_too_short`, and the hint says, in the file's terms, how far
-the END-POINTs are from the CENTRE-POINT, how far the junction needs
-them, or to thin the insulation.
+needs 1.27 R of run each side of the centre, so against a forged tee's
+run (ASME B16.9: about 1.84 R) it fits:
+
+| The tee | Run it needs | Fits? |
+|---|---|---|
+| bare | 1.27 R | yes |
+| under insulation 0.25 R thick | 1.58 R | yes |
+| under insulation 0.5 R thick | 1.90 R | no: `run_length_too_short` |
+
+The hint says, in the file's terms, how far the END-POINTs are from the
+CENTRE-POINT, how far the junction needs them, or to thin the
+insulation.
 
 **Laterals:** a leaning branch is built as `Tee(angle=…)`, with the
 angle from the file (task 0103); within 1° of square it is a plain tee.
@@ -116,29 +123,39 @@ the only way parts are joined by position.
   part and its line in the file.
 
 **The default:** 0.11" (2.79 mm, `TOL_FLOOR` in
-`hexmesh.interchange.model`), or 1e-4 of the model's diagonal if that
-is larger.  It is the floor of pcf2iso, a PCF converter, just above the
-1/16" (1.6 mm) weld root gap that gap-coupling exports leave between
-components that belong together; why exactly 0.11" is undocumented
-([`docs/integrations/pcf.md`](../integrations/pcf.md), "Where hexmesh's
-0.11" comes from").  In plant data it is far below any pipe length or
-bore: ½" NPS is 0.84" outside.
+`hexmesh.interchange.model`), or 1e-4 of the model's diagonal if that is
+larger.
+- It is the floor of pcf2iso, a PCF converter.  That is just above the
+  1/16" (1.6 mm) weld root gap that gap-coupling exports leave between
+  components that belong together.
+- Why exactly 0.11" is undocumented
+  ([`docs/integrations/pcf.md`](../integrations/pcf.md), "Where hexmesh's
+  0.11" comes from").
+- In plant data it is far below any pipe length or bore: ½" NPS is
+  0.84" outside.
 
-**Why it is per reader.**  The value is a fact about PCF files, not about
-geometry.  In a lab rig of 4 mm tubing, or a network of 1 mm vessels,
-2.79 mm is as large as the pipes.  Distinct ends that close together
-would be **merged without an error**, and the mesh would follow a
-network that isn't the one you drew.  So each model carries its own
-tolerance, `NetworkModel.snap_tolerance` (metres).  The reader that
-made the model sets it: `read_pcf` and `read_bathymetry` use 0.11" by
-default, and a model built by hand has it too.  Merging two models
-keeps the larger of the two, so a PCF file's weld gaps still snap.  If
-the two differ, `merge` warns (`snap_tolerance_mismatch`): the model
-with the smaller one may now have ends joined that stayed apart before.
-Set `merged.snap_tolerance` to the value you want, or pass `tol=` to the
-build.  `merged.report["merge"]["snap_tolerance"]` records both values
-and the one kept.  A hand-set value isn't in the log, so `replay`
-merges, and warns, again.
+**Why it is per reader.**  The value is a fact about PCF files, not
+about geometry.
+
+In a lab rig of 4 mm tubing, or a network of 1 mm
+vessels, 2.79 mm is as large as the pipes.  Distinct ends that close
+together would be **merged without an error**, and the mesh would follow
+a network that isn't the one you drew.
+
+So each model carries its own tolerance, `NetworkModel.snap_tolerance`
+(metres):
+- **The reader that made the model sets it:** `read_pcf` and
+  `read_bathymetry` use 0.11" by default, and a model built by hand has
+  it too.
+- **Merging two models keeps the larger,** so a PCF file's weld gaps
+  still snap.  If the two differ, `merge` warns
+  (`snap_tolerance_mismatch`): the model with the smaller one may now
+  have ends joined that stayed apart before.
+- **To choose:** set `merged.snap_tolerance`, or pass `tol=` to the
+  build.
+- **The record:** `merged.report["merge"]["snap_tolerance"]` holds both
+  values and the one kept.  A hand-set value isn't in the log, so
+  `replay` merges, and warns, again.
 
 **When to set it.**
 - Small bores: below about ½", set it well under the smallest bore or
