@@ -153,6 +153,26 @@ def test_apply_writes_file_and_warns_once(tmp_path):
     assert not list(path.parent.glob(".boundary.*"))      # no temp file left
 
 
+def test_retyped_boundary_has_lf_line_endings_on_any_platform(tmp_path, monkeypatch):
+    """Decision 0039: OpenFOAM reads the boundary file hexmesh rewrites, so
+    it is written with ``newline="\\n"``.  Simulate Windows text mode
+    (``\\n`` → ``\\r\\n`` unless the caller passes *newline*) and check the
+    bytes.  (Moved here from ``write_openfoam_case``, deprecated by
+    decision 0068.)"""
+    import os
+    real = os.fdopen
+
+    def windows_fdopen(fd, mode="r", buffering=-1, encoding=None, errors=None, newline=None,
+                       *args, **kwargs):
+        return real(fd, mode, buffering, encoding, errors,
+                    "\r\n" if newline is None else newline, *args, **kwargs)
+
+    monkeypatch.setattr(os, "fdopen", windows_fdopen)
+    path = _case(tmp_path)
+    assert apply_boundary_roles(tmp_path, ROLES)
+    assert b"\r" not in path.read_bytes()
+
+
 def test_apply_from_manifest_file_and_regions(tmp_path):
     for region in ("fluid", "steel"):
         _case(tmp_path, region=region)

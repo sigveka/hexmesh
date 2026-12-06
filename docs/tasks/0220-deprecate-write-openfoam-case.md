@@ -1,6 +1,6 @@
 # 0220 — Deprecate `write_openfoam_case`, drop it from the 1.0 promise, remove it before 1.0
 
-- **Status:** ready
+- **Status:** in progress (steps 1–3 and 5 done 2026-12-06; step 4, the removal, goes in the last release before 1.0: `docs/RELEASING.md`'s checklist)
 - **Decision:** [0068](../decisions/0068-write-openfoam-case-out-of-1-0.md)
 - **Depends on:** — (the removal, step 4, goes in the last release
   before 1.0)
@@ -52,6 +52,38 @@ say which).
 
 ## Agent notes
 
+- **The 1.0 checklist** is a new last section of `docs/RELEASING.md`,
+  *Before 1.0: the last release before it*, with a tick box per removal.
+  Decision 0042 has exit criteria but no task list, and a decision
+  record isn't mine to edit.
+- **`hexmesh.io` still imports it** (`import write_openfoam_case as
+  write_openfoam_case`, the explicit re-export form ruff accepts), so
+  `hexmesh.io.write_openfoam_case` keeps working, with the warning, until
+  step 4.
+
 ## Questions for design
 
 ## Outcome
+
+**Steps 1–3 and 5 done (2026-12-06); step 4 waits for the last release
+before 1.0.**
+- **Warning:** `write_openfoam_case` raises a `DeprecationWarning` that
+  says it writes a skeleton no solver runs and goes before 1.0, and
+  names *Your first simulation*.  The docstring has a `deprecated` note.
+- **The promise:** `hexmesh.io.__all__` is `["read_recipe"]`;
+  `docs/api-1.0.json` regenerated, which drops only this function's
+  entry (55 lines).  `test_api_inventory.py` passes.
+- **The line-endings test moved** to the boundary file hexmesh rewrites
+  for OpenFOAM (`apply_boundary_roles`, `_atomic_write`):
+  `test_retyped_boundary_has_lf_line_endings_on_any_platform` in
+  `tests/io_formats/test_openfoam_boundary.py` simulates Windows text
+  mode through `os.fdopen`.  Checked against the bug: with `newline=`
+  removed from `_atomic_write` it fails; restored, it passes.  hexmesh
+  writes other OpenFOAM text too (`decomposeParDict` and the case
+  placeholders in `hexmesh.study.openfoam`, all with `newline="\n"`);
+  one test of the shared rule seemed enough.
+- **A warning test:** `test_write_openfoam_case_is_deprecated` (the
+  warning, its message, not in `__all__`, still writes).
+- **Checklist and CHANGELOG:** RELEASING's new last section lists the
+  removal with what to delete; the CHANGELOG has *Deprecated*.
+- Nothing else in the repository calls it.

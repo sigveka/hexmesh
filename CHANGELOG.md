@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**Deprecated: `hexmesh.io.write_openfoam_case`** (task 0220, decision
+0068).  It writes a case skeleton no OpenFOAM solver runs: no `0/`
+fields, no `constant/` properties, and the walls aren't retyped.  It
+now raises a `DeprecationWarning`, is no longer in `hexmesh.io.__all__`
+or the 1.0 promise (`docs/api-1.0.json`), and will be removed before
+1.0.  Write the case yourself, as the guide's *Your first simulation*
+shows; `write_openfoam` and the boundary roles stay.
+
 **Docs: your first simulation, and a PCF file without code** (task
 0218, decision 0067).  Two new guide pages.
 - *Your first simulation* takes the quick start's elbow to a converged

@@ -190,3 +190,17 @@ The version is X.Y.Z, imported from the venv, and the estimate is the
 sample's cell count.  Record it, then delete the venv (about 330 MB).
 
 PyPI is a later step.
+
+## Before 1.0: the last release before it
+
+Removals promised before 1.0, each by a decision.  Do them in the last
+release before 1.0 (a breaking change belongs there, not after), and
+tick them here:
+
+- [ ] **`write_openfoam_case` removed** (decision 0068, task 0220 step
+  4): the function and its helpers in `hexmesh/io/writers/openfoam.py`,
+  its re-exports in `hexmesh/io/__init__.py` and
+  `hexmesh/io/writers/__init__.py`, and its deprecation test in
+  `tests/io_formats/test_openfoam_output.py`.  The CHANGELOG notes it
+  under **Breaking**: write the case as *Your first simulation* shows.
+  Then `grep -rn write_openfoam_case hexmesh tests` finds nothing.

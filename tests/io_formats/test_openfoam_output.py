@@ -173,19 +173,11 @@ def test_openfoam_cht_split(gmsh_session, tmp_path, interfaces):
     assert kept == interfaces
 
 
-def test_case_files_have_lf_line_endings_on_any_platform(tmp_path, monkeypatch):
-    """Decision 0039: OpenFOAM and the shell read these files, so they're
-    written with ``newline="\\n"``.  Simulate Windows text mode (``\\n`` →
-    ``\\r\\n`` unless the caller passes *newline*) and check the bytes."""
-    from hexmesh.io import write_openfoam_case
-    real = pathlib.Path.write_text
-
-    def windows_write_text(self, data, encoding=None, errors=None, newline=None):
-        return real(self, data, encoding, errors, "\r\n" if newline is None else newline)
-
-    monkeypatch.setattr(pathlib.Path, "write_text", windows_write_text)
-    write_openfoam_case(tmp_path / "case", regions=["fluid", "steel"],
-                        fluid_regions=["fluid"], solid_regions=["steel"])
-    files = [p for p in (tmp_path / "case").rglob("*") if p.is_file()]
-    assert len(files) >= 7 and (tmp_path / "case" / "Allrun") in files
-    assert [p.relative_to(tmp_path) for p in files if b"\r" in p.read_bytes()] == []
+def test_write_openfoam_case_is_deprecated(tmp_path):
+    """Decision 0068: it writes a skeleton no solver runs, so it warns, names
+    the guide page that replaces it, and isn't promised for 1.0."""
+    import hexmesh.io
+    with pytest.warns(DeprecationWarning, match="removed before 1.0.*first-simulation"):
+        hexmesh.io.write_openfoam_case(tmp_path / "case", regions=["fluid"])
+    assert "write_openfoam_case" not in hexmesh.io.__all__
+    assert (tmp_path / "case" / "system" / "controlDict").exists()      # it still works

@@ -12393,61 +12393,6 @@
       "name": "path"
      }
     ]
-   },
-   "write_openfoam_case": {
-    "kind": "function",
-    "signature": [
-     {
-      "kind": "positional_or_keyword",
-      "name": "path"
-     },
-     {
-      "kind": "keyword_only",
-      "name": "regions"
-     },
-     {
-      "default": {
-       "value": "chtMultiRegionFoam"
-      },
-      "kind": "keyword_only",
-      "name": "solver"
-     },
-     {
-      "default": {
-       "value": 1.0
-      },
-      "kind": "keyword_only",
-      "name": "end_time"
-     },
-     {
-      "default": {
-       "value": 0.01
-      },
-      "kind": "keyword_only",
-      "name": "delta_t"
-     },
-     {
-      "default": {
-       "value": 10
-      },
-      "kind": "keyword_only",
-      "name": "write_interval"
-     },
-     {
-      "default": {
-       "value": null
-      },
-      "kind": "keyword_only",
-      "name": "fluid_regions"
-     },
-     {
-      "default": {
-       "value": null
-      },
-      "kind": "keyword_only",
-      "name": "solid_regions"
-     }
-    ]
    }
   },
   "hexmesh.study": {

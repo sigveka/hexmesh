@@ -34,6 +34,7 @@ For multi-region cases (``chtMultiRegionFoam``, ``multiRegionFoam``),
 from __future__ import annotations
 
 import textwrap
+import warnings
 from pathlib import Path
 from typing import Sequence
 
@@ -52,7 +53,14 @@ def write_openfoam_case(
     fluid_regions:  Sequence[str] | None = None,
     solid_regions:  Sequence[str] | None = None,
 ) -> None:
-    """Write an OpenFOAM case directory for a multi-region simulation.
+    """Write an OpenFOAM case directory skeleton for a multi-region simulation.
+
+    .. deprecated::
+        It writes a skeleton, not a runnable case: no ``0/`` fields, no
+        ``constant/`` properties, and the walls aren't retyped (task 0218).
+        It will be removed before 1.0 (decision 0068).  Write the case
+        yourself, as *Your first simulation* shows
+        (``docs/guide/first-simulation.md``).
 
     Parameters
     ----------
@@ -74,6 +82,11 @@ def write_openfoam_case(
     solid_regions : list[str], optional
         Subset of *regions* that are solid.  If None, empty list.
     """
+    warnings.warn("write_openfoam_case is deprecated and will be removed before 1.0: "
+                  "it writes a case skeleton no OpenFOAM solver runs (no 0/ fields, no "
+                  "constant/ properties); write the case yourself, as the guide's "
+                  "'Your first simulation' shows (docs/guide/first-simulation.md)",
+                  DeprecationWarning, stacklevel=2)
     root = Path(path)
     root.mkdir(parents=True, exist_ok=True)
 

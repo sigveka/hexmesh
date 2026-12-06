@@ -10,7 +10,7 @@
 #    '-..     |     ..-'
 #        '---------'
 #
-from .writers.openfoam        import write_openfoam_case
+from .writers.openfoam        import write_openfoam_case as write_openfoam_case  # deprecated, not promised (0068)
 from .writers.msh_comments    import read_recipe
 
-__all__ = ["write_openfoam_case", "read_recipe"]
+__all__ = ["read_recipe"]
