@@ -1,6 +1,7 @@
 # 0067 — The docs' paths to first use, and diagrams in Mermaid
 
-- **Status:** accepted (2026-12-05, the user, after the design session's
+- **Status:** accepted; point 7 amended 2026-12-06 (below)
+  (2026-12-05, the user, after the design session's
   assessment: "continue", taking its recommendations)
 - **Date:** 2026-12-05
 - **Tasks:** 0217, 0218, 0219
@@ -175,3 +176,32 @@ validation pages) on 2026-12-05.
     `themeVariables` in its fences: task 0219 checks on a pushed page;
   - that `write_openfoam_case` gives a runnable case with little added:
     task 0218 finds out, and reports what it lacks.
+
+## Amendment (2026-12-06): the site draws the diagrams itself, in CI
+
+The Essens user declined option (a) (`docs/integrations/essens.md`,
+2026-12-06).  In Essens a fenced block stays code whatever its language;
+a diagram is a `{ FIGURE cmd=mermaid }` in an `.ess` page, which
+hexmesh's Markdown can't carry (decision 0049).  The user chose (b):
+"site.py draws them in CI".
+
+Point 7 now reads:
+- **`docs/site.py` turns each ` ```mermaid ` fence into a static SVG at
+  build time,** with Mermaid's CLI (`mmdc`), in place of Essens's code
+  block.  No script and no outside request when a page is viewed
+  (decision 0049).
+- **The docs workflow installs the CLI.**  GitHub's Ubuntu runners
+  likely have Node and Chrome already, so `mmdc` can use the installed
+  browser and download none.  Task 0219 checks this and records the
+  build's added time.
+- **Colours** come from decision 0065's palette, through Mermaid's
+  config file (`themeVariables`).  Light and dark follow the site, if
+  the SVGs can (one SVG per scheme, or CSS variables in the SVG; the
+  task says which works).
+- **Where `mmdc` is missing** (a contributor's local build), `site.py`
+  leaves the code block with the one-line note linking GitHub, as
+  before, and says so in its output.  In CI a missing or failing `mmdc`
+  fails the build.
+- **The parse test** (point 6) runs where `mmdc` is installed.  In CI
+  the docs build is the check, since it renders every fence.
+

@@ -51,18 +51,25 @@ at the same time on this machine.
   exact path.  Before a run likely to write more than ~1 GB, check
   free space (`df -h .`) and say so in the task.
 
-**Both sessions, pushing** (decision 0052, task 0156): `main` only
-moves to a commit CI has passed.
+**Both sessions, pushing** (decisions 0052, 0066; tasks 0156, 0215):
+`main` only moves to a commit CI has passed.
 - Push to `next`, never to `main`: `git push origin HEAD:next`, with
   the user's OK as before.  The local tree stays on `main`.
-- When the run on that commit is green on every job (`gh run watch`),
-  `python3 tools/promote.py <sha>` fast-forwards `main` to it.  The
-  user's OK for the push covers this promotion; a fixed commit is a new
-  push and needs a new OK.
+- When the run's `tests passed` gate is green (`gh run watch`), `python3
+  tools/promote.py <sha>` fast-forwards `main` to it.  The gate is the
+  only required check.  The user's OK for the push covers this
+  promotion; a fixed commit is a new push and needs a new OK.
+- **Record-only pushes** (only `docs/decisions/*.md`, `docs/tasks/*.md`,
+  `docs/integrations/*.md`, `docs/RESEARCH.md`, `CHANGELOG.md`) run lint
+  and the record tests, about a minute.  Anything else runs the full
+  matrix, about 45 minutes.  `tools/ci_changes.py` decides which.
+- Every push to `next` also builds the docs site; each move of `main`
+  deploys it (task 0216).  The site build isn't required, but fix a
+  failure before the next promotion.
 - A tag (a release, a volunteer tag) goes only on a commit `main`
   carries.  `docs/RELEASING.md` has the commands.
 - A job that fails on a timing limit or a runner's network: rerun that
-  job only, and promote only when the whole run is green.
+  job only, and promote only when the gate is green.
 
 **Design session:** start by reading tasks that are `blocked` or newly
 `done`.  Move measurements into `RESEARCH.md` and answer questions.

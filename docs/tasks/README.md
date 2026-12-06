@@ -215,6 +215,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0218](0218-docs-first-simulation-and-pcf-without-code.md) | Two guide pages: *Your first simulation* (mesh to a converged OpenFOAM run and ParaView) and *From an isometric, without code* | done (2026-12-06) | 0067 |
 | [0219](0219-docs-diagrams-and-cross-section-picture.md) | Diagrams in Mermaid (paths, pipeline, network graph, mesh to solver, CLI loop) and the annotated cross-section picture | ready | 0067, 0065 |
 | [0220](0220-deprecate-write-openfoam-case.md) | Deprecate `write_openfoam_case`, drop it from the 1.0 promise; remove it before 1.0 | ready | 0068 |
+| [0221](0221-cli-openfoam-and-strict-specs.md) | `hexmesh build --openfoam`, strict spec files, and the CLI bugs from the PCF page (*Next:*, error text, warning text) | ready | 0069 |
+| [0222](0222-openfoam-helpers-promised-cellzonesonly.md) | Five OpenFOAM helpers the guide teaches enter the 1.0 promise; `split_regions` uses `-cellZonesOnly` | ready | 0069 |
 
 ### Validation
 

@@ -392,12 +392,33 @@ Built for 0.1.6, not yet pushed or released:
   sources.  The general form, a figure with a list of alternatives read
   from `<picture>`, is designed next and would cover the hero.  hexmesh
   keeps its hero as it is and waits for that form (the design
-  session's recommendation).  Check on the release.
+  session's recommendation).
+  **Then built the same day** (Essens commit 807d3b9, for 0.1.6):
+  - each `<source>` whose `srcset` names one file becomes one of the
+    figure's variants, in order, with its `media` as written;
+  - the page writes a `<picture>` with every source (media, srcset, a
+    type from the extension), then the `<img>`;
+  - each file is copied once into the shared `assets/`;
+  - a `srcset` with several files (1x/2x, widths) still warns;
+  - Essens's own form is `{ VARIANT media=… src=… }` under a
+    `{ FIGURE }`, with `dark=` kept as a shorthand.
+  So README's four-source hero should come through whole.  Check on the
+  0.1.6 release: light and dark, reduced motion, the files in
+  `assets/`.
 
-**Mermaid fences in Markdown** (hexmesh's request, decision 0067): not
-promised.  The likely shape is that a ` ```mermaid ` fence reads as `{ FIGURE
-cmd=mermaid output=svg }`, drawn by `essens exec` (never at render
-time), with a diagnostic until drawn, and the processor configured and
-approved in `essens.yaml`.  So the site's build would need `mmdc`, and
-in CI that means Node.  Decision 0067 point 7 (no Node in the docs
-workflow) is then revisited.
+**Mermaid fences in Markdown** (hexmesh's request, decision 0067):
+**declined by the Essens user (2026-12-06).**  This replaces the Essens
+session's earlier report (2026-12-05) that fences would be drawn by
+`essens exec`.
+- In Essens a fenced block stays code in every file, whatever its
+  language.
+- A diagram must be declared as `{ FIGURE cmd=mermaid output=svg }` over
+  its fence, in an `.ess` page, and drawn by `essens exec`.
+- The reasons: drawing ` ```mermaid ` by name would make one language
+  mean something no other does; letting a processor claim fence
+  languages would make the same fence mean different things in
+  different projects.
+- Recorded in Essens's `docs/CODE-PROJECTS.ess` (`::cp-mermaid`).
+- For hexmesh: Markdown can't carry `{ FIGURE }` (decision 0049), so the
+  site draws fences itself (`docs/site.py` with `mmdc`, task 0219), or
+  shows them as code.  Decision 0067 point 7 is reopened.

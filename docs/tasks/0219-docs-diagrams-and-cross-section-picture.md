@@ -68,14 +68,27 @@ beside `docs/gallery/build.py`, or in it.
    parses with `mmdc`.  The test skips when `mmdc` is missing (CI) and
    runs on the maintainer's machine.  Also check that each fence has
    `accTitle`.  That check needs no `mmdc`, so it runs everywhere.
-6. **The site, until Essens renders fences** (decision 0067 point 7):
-   - `docs/site.py` renders each fence to an inline SVG with `mmdc` when
-     it is installed;
-   - otherwise it leaves Essens's code block and adds a one-line note
-     linking the page on GitHub;
-   - the docs workflow doesn't install Node.  Record in
-     `docs/integrations/essens.md` how Essens 0.1.5 marks the fence
-     (`<code class="language-mermaid">`).
+6. **The site draws the diagrams** (decision 0067 point 7, amended
+   2026-12-06: Essens declined to draw fences):
+   - `docs/site.py` turns each fence into a static SVG with `mmdc` at
+     build time, in place of Essens's `<pre><code
+     class="language-mermaid">` block;
+   - **CI:** the docs workflow installs `@mermaid-js/mermaid-cli`.
+     First check whether the Ubuntu runner's Node and Chrome serve it
+     without a browser download (`PUPPETEER_SKIP_DOWNLOAD`, the
+     executable path in a puppeteer config).  Record the build's added
+     time under *Outcome*.  A missing or failing `mmdc` fails the CI
+     build;
+   - **colours:** a Mermaid config with `themeVariables` from decision
+     0065's palette.  For light and dark, try one SVG per scheme (a
+     `<picture>`, or two inline SVGs shown by `prefers-color-scheme`) or
+     CSS variables inside the SVG; say which works and why;
+   - **locally without `mmdc`:** leave the code block with a one-line
+     note linking the page on GitHub, and print that it did;
+   - record in `docs/integrations/essens.md` how Essens 0.1.5 marks the
+     fence (`<code class="language-mermaid">`), and in a
+     `docs/integrations/mermaid.md` the `mmdc` version, its config and
+     what renders differently from GitHub.
 
 **Accept.**
 - The five diagrams and the picture are on their pages, and render on
@@ -86,8 +99,7 @@ beside `docs/gallery/build.py`, or in it.
 - The site builds.  With `mmdc`, the diagrams are SVG; without it, code
   and the note.
 
-**Out of scope.**  Rendering Mermaid in CI (decision 0067 point 7);
-diagrams in decisions and tasks (they may use Mermaid, under the same
+**Out of scope.**  Diagrams in decisions and tasks (they may use Mermaid, under the same
 rules, but none are required here).
 
 ## Agent notes
