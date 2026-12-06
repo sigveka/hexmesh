@@ -104,6 +104,12 @@ rules, but none are required here).
 
 ## Agent notes
 
+- **Design session, 2026-12-06 (decision 0070):** user docs are now
+  visual first, and a diagram's surrounding text need not repeat it
+  (0067 point 6 amended); `accDescr` carries its content.  Task 0225
+  later moves diagrams 2 and 3 to a new *Concepts* page; place them as
+  this task says until then.
+
 ## Questions for design
 
 ## Outcome

@@ -82,6 +82,10 @@ rewriting other chapters beyond the moves.
 
 ## Agent notes
 
+- **Design session, 2026-12-06 (decision 0070):** write new text visual
+  first: lists, tables, short paragraphs (about 60 words at most).
+  Task 0225 follows with a *Concepts* page and reorders the path.
+
 ## Questions for design
 
 ## Outcome
