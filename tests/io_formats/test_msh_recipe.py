@@ -316,7 +316,7 @@ def test_gmshToFoam_ignores_the_block(runner, tmp_path, restore_runner):
             (of.header("dictionary", "controlDict", "system") +
              "application none;\nstartFrom startTime;\nstartTime 0;\nstopAt endTime;\n"
              "endTime 1;\ndeltaT 1;\nwriteControl timeStep;\nwriteInterval 1;\n").encode("utf-8"))
-        of.foam(f"gmshToFoam {tmp_path / (which + '.msh')}", case, "log.gmshToFoam",
+        of.foam(f"gmshToFoam {tmp_path / (which + '.msh')}", case, log="log.gmshToFoam",
                 mounts=[tmp_path])                  # Docker: the .msh is outside the case
         poly = case / "constant" / "polyMesh"
         meshes[which] = {f.name: f.read_bytes() for f in sorted(poly.iterdir()) if f.is_file()}

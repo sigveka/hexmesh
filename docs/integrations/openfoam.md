@@ -811,12 +811,14 @@ sides.
   cellZone, whatever its pieces: `fluid`, `insulation`, `steel`
   (checked the same way).
 - **Consequence for hexmesh:** `hexmesh.study.openfoam.convert(…,
-  split_regions=True)` runs `-cellZones`, and
+  split_regions=True)` ran `-cellZones`, and
   `apply_boundary_roles_to_regions` looks regions up by material name,
-  so an insulated line with a bare component gets misnamed regions.  The
-  guide's solvers chapter shows the same command.  No validation case
-  has a material in pieces, so none is affected.  A follow-up is
-  proposed in task 0218's *Outcome*.
+  so an insulated line with a bare component got misnamed regions.
+  **Fixed in task 0222** (2026-12-06): `convert` runs `-cellZonesOnly`,
+  and the guide's solvers chapter shows it.  The test
+  `test_a_material_in_pieces_keeps_its_name` (`-m openfoam`, v2406)
+  converts the PCF sample and fails with `-cellZones`.  No validation
+  case has a material in pieces, so none changes.
 
 ## Open questions
 

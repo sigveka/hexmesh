@@ -245,7 +245,7 @@ def setup_case(d: Path, bend: dict, pre: dict, root: Path, end_time: int = END_T
         c.mkdir(parents=True)
     write_precursor(pc, end_time)
     of.convert(pc, Path(root) / pre["msh"], keep_orientation=pre["min_sj"] > 0)   # task 0108
-    of.foam("createPatch -overwrite", pc, "log.createPatch")
+    of.foam("createPatch -overwrite", pc, log="log.createPatch")
     _common(bc, end_time)
     of.convert(bc, Path(root) / bend["msh"], keep_orientation=bend["min_sj"] > 0)
     check = of.check_mesh(bc)
@@ -311,7 +311,7 @@ def mapped_start(d: Path, k: int, src: Path) -> dict:
     write_bend(bend, END_TIME, inlet)
     own = {f: (bend / "0" / f).read_text(encoding="utf-8") for f in ("U", "k", "omega")}
     src = Path(src).resolve()
-    of.foam(f"mapFields {src} -consistent -sourceTime latestTime", bend, "log.mapFields",
+    of.foam(f"mapFields {src} -consistent -sourceTime latestTime", bend, log="log.mapFields",
             mounts=[src])
     for f, text in own.items():
         mapped = (bend / "0" / f).read_text(encoding="utf-8")

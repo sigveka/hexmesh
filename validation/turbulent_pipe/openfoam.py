@@ -221,7 +221,7 @@ def setup(d: Path, problem: dict, nu: float, wall: str, remove) -> None:
     # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
     of.convert(case, d / mesh["files"]["gmsh2"],
                keep_orientation=mesh["quality"]["min_scaled_jacobian"] > 0)
-    of.foam("createPatch -overwrite", case, "log.createPatch")
+    of.foam("createPatch -overwrite", case, log="log.createPatch")
     write_fields(case, wall)
     check = of.check_mesh(case)
     (d / "setup.json").write_text(json.dumps({f"check_{key}": v for key, v in check.items()},

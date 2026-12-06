@@ -265,9 +265,9 @@ def setup(d: Path, problem: dict, timing: dict, exact_u, remove) -> None:
                                                 encoding="utf-8", newline="\n")
         # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
         retyped = convert(case, msh, keep_orientation=sj > 0)
-        check = foam("checkMesh", case, "log.checkMesh")
+        check = foam("checkMesh", case, log="log.checkMesh")
         write_case(case, problem, timing, exact_u)
-        foam("topoSet", case, "log.topoSet")
+        foam("topoSet", case, log="log.topoSet")
         facts.update(cells_foam=int(re.search(r"cells:\s+(\d+)", check).group(1)),
                      mesh_ok="Mesh OK." in check, retyped=retyped,
                      max_non_orthogonality=float(re.search(

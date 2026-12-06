@@ -12796,6 +12796,93 @@
     ]
    }
   },
+  "hexmesh.study.openfoam": {
+   "check_mesh": {
+    "kind": "function",
+    "signature": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "case"
+     },
+     {
+      "default": {
+       "value": null
+      },
+      "kind": "positional_or_keyword",
+      "name": "region"
+     }
+    ]
+   },
+   "convert": {
+    "kind": "function",
+    "signature": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "case"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "msh"
+     },
+     {
+      "default": {
+       "value": false
+      },
+      "kind": "keyword_only",
+      "name": "split_regions"
+     },
+     {
+      "default": {
+       "value": false
+      },
+      "kind": "keyword_only",
+      "name": "keep_orientation"
+     }
+    ]
+   },
+   "foam": {
+    "kind": "function",
+    "signature": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "cmd"
+     },
+     {
+      "kind": "positional_or_keyword",
+      "name": "case"
+     },
+     {
+      "kind": "keyword_only",
+      "name": "log"
+     },
+     {
+      "default": {
+       "value": []
+      },
+      "kind": "keyword_only",
+      "name": "mounts"
+     }
+    ]
+   },
+   "set_runner": {
+    "kind": "function",
+    "signature": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "spec"
+     }
+    ]
+   },
+   "would_invert": {
+    "kind": "function",
+    "signature": [
+     {
+      "kind": "positional_or_keyword",
+      "name": "msh"
+     }
+    ]
+   }
+  },
   "hexmesh.types": {
    "JSONObject": {
     "kind": "type_alias"

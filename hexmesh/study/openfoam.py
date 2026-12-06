@@ -50,6 +50,11 @@ the one place a case is decomposed, run under ``mpirun`` and
 reconstructed.  ``n_proc`` is capped at the machine's physical cores
 (``physical_cores``).  It doesn't look for other sessions' runs: that is
 the caller's duty on a shared machine (CLAUDE.md).
+
+**Promised for 1.0** (``__all__``, decision 0069, task 0222): the five
+the guide teaches, ``set_runner``, ``convert``, ``check_mesh``, ``foam``
+and ``would_invert``.  The rest of the module is shared with the
+validation scripts and the study, importable but not promised.
 """
 
 from __future__ import annotations
@@ -61,11 +66,13 @@ import shutil
 import signal
 import subprocess
 import threading
+from collections.abc import Sequence
 from pathlib import Path, PurePath
 
 import numpy as np
 
 from ..errors import ReaderError
+from ..types import JSONObject
 from .definition import StudyError
 
 
@@ -82,13 +89,17 @@ V2406 = "docker:opencfd/openfoam-default:2406"
 
 _runner = os.environ.get("HEXMESH_OPENFOAM", "native")
 
+__all__ = ["set_runner", "convert", "check_mesh", "foam", "would_invert"]
+
 
 RUNNERS = ["native", "path", "docker:<image>", "apptainer:<image>"]
 
 
 def set_runner(spec: str) -> None:
-    """``"native"``, ``"path"``, ``"docker:<image>"`` or
-    ``"apptainer:<image>"``."""
+    """Choose where OpenFOAM commands run, for this process: ``"native"``,
+    ``"path"``, ``"docker:<image>"`` or ``"apptainer:<image>"`` (the
+    module's *Runner*).  The default is ``HEXMESH_OPENFOAM``, else
+    ``native``.  Anything else raises ``StudyError`` (``option_invalid``)."""
     global _runner
     kind, sep, image = spec.partition(":")
     if not (spec in ("native", "path") or (kind in ("docker", "apptainer") and sep and image)):
@@ -225,19 +236,23 @@ def have_openfoam() -> bool:
     return run.returncode == 0
 
 
-def foam(cmd: str, case: Path, log: str, mounts=()) -> str:
-    """Run *cmd* (a shell command) in *case* with the runner's OpenFOAM
-    environment; raise ``RuntimeError`` on failure; return its standard
-    output.  The output goes to ``case/log`` as it runs (standard error
-    appended at the end).  *mounts*: further directories a Docker runner
-    needs.
+def foam(cmd: str, case: str | Path, *, log: str, mounts: Sequence[str | Path] = ()) -> str:
+    """Run *cmd* (a shell command) in the existing directory *case* with the
+    runner's OpenFOAM environment, and return its standard output.  The
+    output goes to ``case/log`` as it runs (standard error appended at the
+    end).  *mounts*: further directories the command reads, which a
+    container runner must mount (host paths in *cmd* are rewritten).
+
+    A non-zero exit raises ``FoamCommandFailed`` (``openfoam_command_failed``),
+    a ``StudyError`` and a ``RuntimeError``, with the log's tail.
 
     If the caller is interrupted (``KeyboardInterrupt``, ``SystemExit``,
     or SIGTERM, e.g. from ``timeout``), the command is stopped too: a
     Docker container would otherwise outlive its client (task 0035).
     Other runners' commands are children, stopped with the process."""
     name = f"hexmesh-{os.getpid()}-{next(_names)}" if _runner.startswith("docker:") else None
-    path = Path(case) / log
+    case = Path(case)
+    path = case / log
     main = threading.current_thread() is threading.main_thread()
     if main:
         def _term(signum, frame):
@@ -422,30 +437,37 @@ def run_solver(case: Path, solver: str, *, n_proc: int = 1, log: str | None = No
                          code="cores_exceeded", where={"field": "n_proc"}, value=n_proc,
                          limit={"max": cores})
     if n_proc == 1:
-        return foam(solver, case, log)
+        return foam(solver, case, log=log)
     regions = tuple(regions)
     text = decompose_dict(n_proc, long_axis(case, regions) if axis is None else axis)
     for d in [case / "system"] + [case / "system" / r for r in regions]:
         d.mkdir(parents=True, exist_ok=True)
         (d / "decomposeParDict").write_text(text, encoding="utf-8", newline="\n")
     every = " -allRegions" if regions else ""
-    foam(f"decomposePar -force {start_time_option(case)}{every}", case, f"{log}.decomposePar")
-    out = foam(f"mpirun -np {n_proc} {solver} -parallel", case, log)
-    foam(f"reconstructPar -newTimes{every}", case, f"{log}.reconstructPar")
+    foam(f"decomposePar -force {start_time_option(case)}{every}", case, log=f"{log}.decomposePar")
+    out = foam(f"mpirun -np {n_proc} {solver} -parallel", case, log=log)
+    foam(f"reconstructPar -newTimes{every}", case, log=f"{log}.reconstructPar")
     if not keep and any(case.glob("processor*")):
         # in the runner: OpenFOAM links processor*/<time>/uniform, and a
         # Linux symlink on a Windows host's mount is a WSL reparse point
         # that Windows can't open, so shutil.rmtree fails (task 0173)
-        foam("rm -rf processor*", case, f"{log}.clean")
+        foam("rm -rf processor*", case, log=f"{log}.clean")
     return out
 
 
-def convert(case: Path, msh: Path, split_regions: bool = False,
+def convert(case: str | Path, msh: str | Path, *, split_regions: bool = False,
             keep_orientation: bool = False) -> list[str]:
-    """``gmshToFoam`` *msh* into *case*, then retype the patches from the
-    mesh's role manifest (decision 0013).  With *split_regions*, run
-    ``splitMeshRegions -cellZones -overwrite`` first and retype each
-    region.  Returns the retyped patch names.
+    """``gmshToFoam`` *msh* into *case* (an existing directory with a
+    ``system/``), then retype the patches from the mesh's role manifest,
+    ``<msh>.roles.json`` (decision 0013).  Returns the retyped patch names,
+    ``region/patch`` after a split.
+
+    *split_regions* runs ``splitMeshRegions -cellZonesOnly -overwrite``
+    first, one region per material named after it, and retypes each
+    region.  ``-cellZonesOnly``, not ``-cellZones``: the latter makes each
+    piece of a material in pieces (insulation stopped at a bare valve) its
+    own region, ``domainN`` (task 0222, docs/integrations/openfoam.md).
+    The split needs ``system/fvSchemes`` and ``system/fvSolution``.
 
     *keep_orientation* passes ``-keepOrientation``: gmshToFoam's own
     orientation test misjudges strongly warped hexes and turns valid ones
@@ -459,10 +481,10 @@ def convert(case: Path, msh: Path, split_regions: bool = False,
     )
     msh = Path(msh)
     keep = " -keepOrientation" if keep_orientation else ""
-    foam(f"gmshToFoam{keep} {msh.resolve()}", case, "log.gmshToFoam",
+    foam(f"gmshToFoam{keep} {msh.resolve()}", case, log="log.gmshToFoam",
          mounts=[msh.resolve().parent])
     if split_regions:
-        foam("splitMeshRegions -cellZones -overwrite", case, "log.splitMeshRegions")
+        foam("splitMeshRegions -cellZonesOnly -overwrite", case, log="log.splitMeshRegions")
         done = apply_boundary_roles_to_regions(case, roles_path(msh))
         return sorted(f"{region}/{p}" for region, ps in done.items() for p in ps)
     return apply_boundary_roles(case, roles_path(msh))
@@ -515,22 +537,28 @@ def msh_hexes(msh: Path) -> np.ndarray:
     return xyz[pos[ids], 1:]
 
 
-def would_invert(msh: Path) -> int:
-    """How many hexes of *msh* (MSH 2.2 ASCII) gmshToFoam's orientation
-    test would turn inside out (:func:`foam_would_invert`), counted in
-    chunks.  At zero the default conversion is safe.  Otherwise the mesh
+def would_invert(msh: str | Path) -> int:
+    """How many hexes of *msh* (MSH 2.2 ASCII, as ``write_openfoam`` writes)
+    gmshToFoam's orientation test would turn inside out
+    (:func:`foam_would_invert`), counted in chunks.  Needs no OpenFOAM or
+    GMSH.  At zero the default conversion is safe.  Otherwise the mesh
     needs ``convert(..., keep_orientation=True)``, which is right only when
-    every hex is right-handed (a positive worst scaled Jacobian)."""
-    p = msh_hexes(msh)
+    every hex is right-handed (a positive worst scaled Jacobian).  Another
+    format raises ``ReaderError`` (``msh_format_invalid``)."""
+    p = msh_hexes(Path(msh))
     return sum(int(foam_would_invert(p[i:i + 200_000]).sum())
                for i in range(0, len(p), 200_000))
 
 
-def check_mesh(case: Path, region: str | None = None) -> dict:
-    """``checkMesh`` (of *region*): Mesh OK, cells, max non-orthogonality,
-    skewness and aspect ratio."""
-    out = (foam(f"checkMesh -region {region}", case, f"log.checkMesh.{region}") if region
-           else foam("checkMesh", case, "log.checkMesh"))
+def check_mesh(case: str | Path, region: str | None = None) -> JSONObject:
+    """Run ``checkMesh`` on *case* (or its *region*, after a split) and
+    return ``mesh_ok`` (bool: "Mesh OK."), ``cells_foam`` (int),
+    ``max_non_orthogonality`` (degrees), ``max_skewness`` and
+    ``max_aspect_ratio`` (floats).  Failed mesh checks give ``mesh_ok``
+    False, not an error; a failed command raises ``FoamCommandFailed``.
+    The log is ``log.checkMesh`` (``log.checkMesh.<region>``)."""
+    out = (foam(f"checkMesh -region {region}", case, log=f"log.checkMesh.{region}") if region
+           else foam("checkMesh", case, log="log.checkMesh"))
     what = f"checkMesh in {case}"
     return {
         "mesh_ok": "Mesh OK." in out,

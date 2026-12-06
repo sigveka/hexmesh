@@ -248,7 +248,7 @@ def setup(d: Path, problem: dict, timing: dict, remove) -> None:
         # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
         retyped = of.convert(case, msh,
                              keep_orientation=mesh["quality"]["min_scaled_jacobian"] > 0)
-        check = of.foam("checkMesh", case, "log.checkMesh")
+        check = of.foam("checkMesh", case, log="log.checkMesh")
         facts = {"retyped": retyped,
                  "cells_foam": int(re.search(r"cells:\s+(\d+)", check).group(1)),
                  "mesh_ok": "Mesh OK." in check,

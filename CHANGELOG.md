@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+**Added: five OpenFOAM helpers promised for 1.0** (task 0222, decision
+0069).  `hexmesh.study.openfoam` now has an `__all__`: `set_runner`,
+`convert`, `check_mesh`, `foam` and `would_invert`, the five the guide
+teaches.  They are in `docs/api-1.0.json`; the rest of the module stays
+unpromised.  Before freezing them:
+- `convert`'s `split_regions` and `keep_orientation`, and `foam`'s
+  `log` and `mounts`, are keyword-only now: `foam(cmd, case,
+  log="log.x")`.  Pass them by name.  Decision 0053 allows two
+  positional arguments.
+- Paths may be strings.
+
+**Behaviour: `convert(split_regions=True)` keeps material names** (task
+0222).  It runs `splitMeshRegions -cellZonesOnly`.  `-cellZones` made
+each piece of a material in pieces its own region, `domain2`,
+`domain3`…: for example insulation stopped either side of a bare valve.
+The walls of such a region weren't retyped.  The guide shows
+`-cellZonesOnly` too.  No validation case's regions change.
+
 **Deprecated: `hexmesh.io.write_openfoam_case`** (task 0220, decision
 0068).  It writes a case skeleton no OpenFOAM solver runs: no `0/`
 fields, no `constant/` properties, and the walls aren't retyped.  It

@@ -709,10 +709,10 @@ def _recover(case: Path) -> None:
         return
     t = float(_times(case)[-1].name)
     if any(float(d.name) > t + 1e-9 for d in _times(procs[0])):
-        of.foam("reconstructPar -newTimes", case, "log.reconstructPar.recover")
+        of.foam("reconstructPar -newTimes", case, log="log.reconstructPar.recover")
         print(f"[{case.parent.name}] recovered the saves of a stopped run, to "
               f"t = {float(_times(case)[-1].name):g} s", flush=True)
-    of.foam("rm -rf processor*", case, "log.recover.clean")
+    of.foam("rm -rf processor*", case, log="log.recover.clean")
 
 
 def _chunk_logs(case: Path, n: int) -> list[Path]:
@@ -835,7 +835,7 @@ def write_slice(case: Path, out: Path) -> Path:
                                        encoding="utf-8", newline="\n")
     # -fields: postProcess loads no field by itself, and the slice would be geometry only
     of.foam("postProcess -latestTime -fields '(U p pMean)' -dict system/slice", case,
-            "log.slice")
+            log="log.slice")
     got = sorted((case / "postProcessing/slice").glob("*/midplane.vtp"))
     if not got:
         raise SystemExit(f"{case}: no slice written; see log.slice")
@@ -957,7 +957,7 @@ def setup(d: Path, args: dict) -> None:
         pc.mkdir(parents=True)
         write_precursor(pc, 4000, args["re"])
         of.convert(pc, d / pre["msh"], keep_orientation=pre["worst_sj"] > 0)
-        of.foam("createPatch -overwrite", pc, "log.createPatch")
+        of.foam("createPatch -overwrite", pc, log="log.createPatch")
     (d / "setup.json").write_text(json.dumps({"check": check, **check, "window": window},
                                              indent=1), encoding="utf-8", newline="\n")
 

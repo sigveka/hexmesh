@@ -80,7 +80,7 @@ def test_only_docker_names_containers(restore_runner, tmp_path, monkeypatch):
                         seen.append(name) or ["true"])
     for spec in ("path", "apptainer:x.sif", of.V2406):
         of.set_runner(spec)
-        of.foam("true", tmp_path, "log.x")
+        of.foam("true", tmp_path, log="log.x")
     assert seen[0] is None and seen[1] is None and seen[2].startswith("hexmesh-")
 
 

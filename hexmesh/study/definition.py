@@ -49,7 +49,7 @@ placeholder uses, is an error.
 OpenFOAM case directory without a mesh.  Each meshed variant gets a copy
 in ``variants/<hash>/case``: the mesh converted (``gmshToFoam``, with
 ``-keepOrientation`` when the mesh's worst scaled Jacobian is positive,
-task 0108; and ``splitMeshRegions -cellZones`` with ``split_regions``), its patches
+task 0108; and ``splitMeshRegions -cellZonesOnly`` with ``split_regions``), its patches
 retyped from the role manifest, and ``$name`` tokens in its dictionaries
 replaced by the variant's parameters
 (``hexmesh.study.openfoam.substitute_case``).

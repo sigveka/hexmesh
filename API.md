@@ -1750,11 +1750,30 @@ optional):
 
 **OpenFOAM helpers** (`hexmesh.study.openfoam`, shared with the
 validation scripts):
-- `header`, `foam(cmd, case, log)`, `convert(case, msh, split_regions,
-  keep_orientation)` and `check_mesh`.  `keep_orientation=True` runs
-  `gmshToFoam -keepOrientation`.  gmshToFoam's own orientation test
-  flips valid, strongly warped hexes inside out (wye junctions, task
-  0074), so pass it when the worst scaled Jacobian is positive;
+- **Promised for 1.0** (`__all__`, decision 0069): the five the guide
+  uses.
+  - `set_runner(spec)`: where commands run (the runners below).
+  - `foam(cmd, case, *, log, mounts=())`: run a command in the case's
+    directory, its output to `case/log`.  Returns its standard output;
+    a failure raises `FoamCommandFailed` (a `StudyError` and a
+    `RuntimeError`).
+  - `convert(case, msh, *, split_regions=False,
+    keep_orientation=False)`: `gmshToFoam`, then the walls retyped from
+    `<msh>.roles.json`.  Returns the retyped patches.
+    - `split_regions` runs `splitMeshRegions -cellZonesOnly`, one region
+      per material.  `-cellZones` would name each piece of a material in
+      pieces `domainN` (task 0222).
+    - `keep_orientation=True` runs `gmshToFoam -keepOrientation`.
+      gmshToFoam's own orientation test flips valid, strongly warped
+      hexes inside out (wye junctions, task 0074), so pass it when the
+      worst scaled Jacobian is positive.
+  - `check_mesh(case, region=None)`: `checkMesh`, as a dict with
+    `mesh_ok`, `cells_foam`, `max_non_orthogonality`, `max_skewness`
+    and `max_aspect_ratio`.
+  - `would_invert(msh)`: how many hexes of an MSH 2.2 file gmshToFoam's
+    test would flip.  Needs neither OpenFOAM nor gmsh.
+- **Not promised**, shared with the validation scripts and the study:
+  `header`, `run_solver`, `runner`, `have_openfoam`;
 - readers: `read_points`, `read_faces`, `read_labels`, `read_zone`,
   `read_internal`, `read_patch_faces`, `read_patch_values`;
 - `latest_time`, `face_geometry` / `cell_geometry` (OpenFOAM's own

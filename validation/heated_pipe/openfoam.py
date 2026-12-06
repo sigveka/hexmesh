@@ -317,7 +317,7 @@ def setup(d: Path, problem: dict, remove) -> None:
     regions = _regions(problem)
     checks = {r: of.check_mesh(case, r) for r in regions}
     write_fields(case, problem)
-    of.foam("topoSet -region fluid", case, "log.topoSet")
+    of.foam("topoSet -region fluid", case, log="log.topoSet")
     scale = parabolic_inlet(case, problem)
     (d / "setup.json").write_text(json.dumps({
         "cells_foam": sum(c["cells_foam"] for c in checks.values()),

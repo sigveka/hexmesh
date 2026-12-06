@@ -113,9 +113,9 @@ def setup(d: Path, problem: dict, exact_u, remove) -> None:
             H("dictionary", "blockMeshDict", "system")
             + (d / mesh["files"]["blockMeshDict"]).read_text(encoding="utf-8"),
             encoding="utf-8", newline="\n")
-        of.foam("blockMesh", case, "log.blockMesh")
+        of.foam("blockMesh", case, log="log.blockMesh")
     check = of.check_mesh(case)
-    of.foam("topoSet", case, "log.topoSet")
+    of.foam("topoSet", case, log="log.topoSet")
     facts["inlet_scale"] = exact_inlet(case, problem["boundaries"]["fluid_inlet"]["value"],
                                        exact_u)
     facts.update({f"check_{key}": v for key, v in check.items()})

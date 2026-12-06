@@ -56,11 +56,15 @@ reuses the mesh; meshing it with another `dim` or `order` needs a new
 
 ```bash
 gmshToFoam pipe.msh
-splitMeshRegions -cellZones -overwrite   # multi-material (CHT) only
+splitMeshRegions -cellZonesOnly -overwrite   # multi-material (CHT) only
 ```
 
 Each material becomes a cellZone, and after the split a region with
-`mappedWall` interfaces to its neighbours.  `write_openfoam` leaves the
+`mappedWall` interfaces to its neighbours.  Use `-cellZonesOnly`, not
+`-cellZones`: where a material is in pieces, such as insulation stopped
+either side of a bare valve, `-cellZones` makes each piece its own
+region, named `domain2`, `domain3`… instead of after the material
+([details](../integrations/openfoam.md#a-material-in-pieces-splitmeshregions--cellzones-names-each-piece-v2406-2026-12-06-task-0218)).  `write_openfoam` leaves the
 `interface_*` groups out of the file by default, because the split
 rebuilds every interface as a `mappedWall` pair itself;
 `interfaces=True` keeps them as faceZones.
@@ -91,7 +95,11 @@ of.would_invert("pipe.msh")      # how many hexes the test would flip; no gmsh n
 of.convert("case", "pipe.msh", keep_orientation=sj > 0)  # gmshToFoam -keepOrientation, then the roles
 ```
 
-The validation cases all convert this way (task 0108).  A non-positive
+The validation cases all convert this way (task 0108).
+`convert(…, split_regions=True)` also runs the split, with
+`-cellZonesOnly`.  `set_runner`, `convert`, `check_mesh`, `foam` and
+`would_invert` are promised for 1.0
+([API.md](../../API.md#study-runner-hexmeshstudy)).  A non-positive
 scaled Jacobian means the mesh itself has an inverted corner, which
 neither choice fixes: the mesh needs changing.
 

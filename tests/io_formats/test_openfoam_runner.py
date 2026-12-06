@@ -164,7 +164,7 @@ def _have_image() -> bool:
 def test_docker_runner_reports_v2406(restore_runner, tmp_path):
     of.set_runner(of.V2406)
     assert of.have_openfoam() and of.openfoam_version() == "v2406"
-    out = of.foam("touch made_here && echo ok", tmp_path, "log.touch")
+    out = of.foam("touch made_here && echo ok", tmp_path, log="log.touch")
     assert "ok" in out
     if hasattr(os, "getuid"):                          # POSIX hosts: files are the caller's
         assert (tmp_path / "made_here").stat().st_uid == os.getuid()
@@ -244,9 +244,9 @@ def test_run_solver_removes_processor_dirs_in_the_runner(monkeypatch, tmp_path):
 
 def _cavity(root: Path, name: str) -> Path:
     of.foam(f"cp -r $FOAM_TUTORIALS/incompressible/icoFoam/cavity/cavity {name}", root,
-            f"log.cp.{name}")
+            log=f"log.cp.{name}")
     case = root / name
-    of.foam("blockMesh", case, "log.blockMesh")
+    of.foam("blockMesh", case, log="log.blockMesh")
     return case
 
 
@@ -389,3 +389,54 @@ def test_convert_keep_orientation_flag(monkeypatch, tmp_path, keep, flag):
     argv = of.docker_argv(cmd, Path(case).resolve(), [Path(m).resolve() for m in mounts],
                           image="img")
     assert argv[-1].endswith(f"; gmshToFoam{flag} /work/0/mesh.msh"), (cmd, argv[-1])
+
+
+def test_convert_splits_by_cell_zone_only(tmp_path, monkeypatch):
+    """Task 0222: ``-cellZonesOnly``, one region per material, where
+    ``-cellZones`` names each piece of a material in pieces ``domainN``.
+    The flags are keyword-only (1.0's promise)."""
+    import inspect
+
+    import hexmesh.io.writers.openfoam_boundary as ob
+    commands = []
+    monkeypatch.setattr(of, "foam", lambda cmd, case, log, *, mounts=(): commands.append(cmd))
+    monkeypatch.setattr(ob, "apply_boundary_roles_to_regions", lambda case, roles: {})
+    of.convert(tmp_path, tmp_path / "m.msh", split_regions=True)
+    assert commands[1] == "splitMeshRegions -cellZonesOnly -overwrite"
+    kinds = {n: p.kind.name for n, p in inspect.signature(of.convert).parameters.items()}
+    assert kinds["split_regions"] == kinds["keep_orientation"] == "KEYWORD_ONLY"
+
+
+def _have_v2406() -> bool:
+    if shutil.which("docker") is None:
+        return False
+    return subprocess.run(["docker", "image", "inspect", "opencfd/openfoam-default:2406"],
+                          capture_output=True).returncode == 0
+
+
+@pytest.mark.openfoam
+@pytest.mark.skipif(not _have_v2406(), reason="no opencfd/openfoam-default:2406 image")
+@pytest.mark.usefixtures("gmsh_session")
+def test_a_material_in_pieces_keeps_its_name(tmp_path, restore_runner):
+    """The PCF sample's insulation stops either side of its bare valve: two
+    pieces of one cellZone.  ``convert(split_regions=True)`` gives the
+    three materials as regions (``-cellZones`` gave ``domain2`` and
+    ``domain3``, docs/integrations/openfoam.md), and retypes their walls."""
+    from test_openfoam_output import foam_case
+
+    from hexmesh.examples.applications import pcf_line
+    from hexmesh.io.writers.openfoam_boundary import read_roles, roles_path
+    msh = tmp_path / "line.msh"
+    pcf_line.build().write_openfoam(msh)
+    case = foam_case(tmp_path / "case")
+    of.set_runner(of.V2406)
+    retyped = of.convert(case, msh, split_regions=True, keep_orientation=True)
+
+    regions = sorted(d.name for d in (case / "constant").iterdir()
+                     if (d / "polyMesh" / "boundary").exists())
+    assert regions == ["fluid", "insulation", "steel"]
+    walls = {g for g, role in read_roles(roles_path(msh))["groups"].items() if role == "wall"}
+    assert {p.split("/")[1] for p in retyped} == walls
+    assert {p.split("/")[0] for p in retyped} == {"insulation", "steel"}
+    for region in ("fluid", "steel", "insulation"):
+        assert of.check_mesh(case, region)["mesh_ok"], region

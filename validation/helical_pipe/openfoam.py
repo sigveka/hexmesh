@@ -185,7 +185,7 @@ def setup(d: Path, problem: dict, re_: float, inlet, remove) -> None:
 
 def _map_fields(case: Path, init_from: Path) -> None:
     of.foam(f"mapFields {Path(init_from).resolve()} -consistent -sourceTime latestTime",
-            case, "log.mapFields", mounts=[Path(init_from).resolve()])
+            case, log="log.mapFields", mounts=[Path(init_from).resolve()])
 
 
 def solve(case: Path, problem: dict, n_proc: int, measure, tidy, march, say: str) -> dict:

@@ -172,7 +172,7 @@ from hexmesh.study import openfoam as of
 of.set_runner("docker:opencfd/openfoam-default:2406")
 of.convert("elbow", "elbow.msh", keep_orientation=True)  # gmshToFoam, then the wall's type
 print(of.check_mesh("elbow")["mesh_ok"])                 # True: checkMesh says "Mesh OK."
-log = of.foam("simpleFoam", "elbow", "log.simpleFoam")
+log = of.foam("simpleFoam", "elbow", log="log.simpleFoam")
 print([line for line in log.splitlines() if "converged in" in line])
 ```
 

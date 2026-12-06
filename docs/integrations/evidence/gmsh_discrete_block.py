@@ -269,8 +269,8 @@ def foam(outdir, variant):
         "interpolationSchemes {default linear;} snGradSchemes {default corrected;}\n"), encoding="utf-8", newline="\n")
     (case / "system/fvSolution").write_text(hdr % "fvSolution" + "solvers {}\n", encoding="utf-8", newline="\n")
     row = {"variant": variant, "would_invert": F.would_invert(msh)}
-    F.foam(f"gmshToFoam -keepOrientation {msh}", case, "log.gmshToFoam", mounts=[msh.parent])
-    out = F.foam("checkMesh", case, "log.checkMesh")
+    F.foam(f"gmshToFoam -keepOrientation {msh}", case, log="log.gmshToFoam", mounts=[msh.parent])
+    out = F.foam("checkMesh", case, log="log.checkMesh")
     row.update({
         "openfoam": (re.findall(r"Version:\s*(\S+)", out) or ["?"])[0],
         "mesh_ok": "Mesh OK." in out, "failed_checks": re.findall(r"\*\*\*.*", out),

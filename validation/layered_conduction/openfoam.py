@@ -191,7 +191,7 @@ def setup(d: Path, problem: dict, variant: str, k: int, remove) -> None:
 def run(d: Path) -> None:
     """chtMultiRegionSimpleFoam to the end time: minutes, so a stopped run
     starts again."""
-    of.foam("chtMultiRegionSimpleFoam", Path(d) / CASE, "log.chtMultiRegionSimpleFoam")
+    of.foam("chtMultiRegionSimpleFoam", Path(d) / CASE, log="log.chtMultiRegionSimpleFoam")
 
 
 def residual_history(log: str) -> list[tuple[int, float]]:

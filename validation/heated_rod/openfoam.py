@@ -119,8 +119,8 @@ def setup(d: Path, problem: dict, remove) -> None:
     msh = (d / mesh["files"]["gmsh2"]).resolve()
     # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
     keep = " -keepOrientation" if mesh["quality"]["min_scaled_jacobian"] > 0 else ""
-    foam(f"gmshToFoam{keep} {msh}", case, "log.gmshToFoam", mounts=[msh.parent])
-    check = foam("checkMesh", case, "log.checkMesh")
+    foam(f"gmshToFoam{keep} {msh}", case, log="log.gmshToFoam", mounts=[msh.parent])
+    check = foam("checkMesh", case, log="log.checkMesh")
     (d / "setup.json").write_text(json.dumps({
         "cells_foam": int(re.search(r"cells:\s+(\d+)", check).group(1)),
         "mesh_ok": "Mesh OK." in check,
@@ -132,7 +132,7 @@ def setup(d: Path, problem: dict, remove) -> None:
 
 def run(d: Path) -> None:
     """laplacianFoam: seconds, so a stopped run starts again."""
-    foam("laplacianFoam", Path(d) / CASE, "log.laplacianFoam")
+    foam("laplacianFoam", Path(d) / CASE, log="log.laplacianFoam")
 
 
 def extract(d: Path, problem: dict, write_samples) -> None:

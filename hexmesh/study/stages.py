@@ -351,7 +351,7 @@ def case_stage(study: Study, rows: list[JSONObject], *, jobs: int | None = None)
             out["substituted"] = substitute_case(case, row["params"])
             out["keep_orientation"] = keep_orientation(row)
             out["retyped"] = convert(case, d / study.mesh_name,
-                                     bool(_case(study).get("split_regions")),
+                                     split_regions=bool(_case(study).get("split_regions")),
                                      keep_orientation=out["keep_orientation"])
             out["status"] = "case_ready"
         except Exception as e:                               # recorded, not raised

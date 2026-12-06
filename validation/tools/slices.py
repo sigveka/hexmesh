@@ -235,7 +235,7 @@ def cut(case: Path, point, normal, fields: tuple[str, ...] = ("U", "p"),
         _DICT.format(fields=" ".join(fields), p=point, n=normal), encoding="utf-8", newline="\n")
     names = " ".join(fields)
     of.foam(f"postProcess -latestTime -fields '({names})' -dict system/sliceHexmesh", case,
-            "log.sliceHexmesh")
+            log="log.sliceHexmesh")
     got = sorted((case / "postProcessing/slice").glob("*/plane.vtp"),
                  key=lambda q: float(q.parent.name))
     if not got:

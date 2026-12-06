@@ -165,7 +165,7 @@ def setup(d: Path, problem: dict, k: int, remove) -> None:
     msh = (d / mesh["files"]["gmsh2"]).resolve()
     # every hex right-handed: skip gmshToFoam's orientation test (task 0108)
     retyped = of.convert(case, msh, keep_orientation=mesh["quality"]["min_scaled_jacobian"] > 0)
-    check = of.foam("checkMesh", case, "log.checkMesh")
+    check = of.foam("checkMesh", case, log="log.checkMesh")
     scale = parabolic_inlet(case, problem["boundaries"]["fluid_inlet"]["value"],
                             geo["diameter"] / 2)
     (d / "setup.json").write_text(json.dumps({

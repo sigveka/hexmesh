@@ -201,8 +201,8 @@ def nonorth_trend(work: Path, n_arcs=TREND_N_ARC, keep_work: bool = False) -> li
             sj = asm.check_quality("scaled_jacobian").worst
         write_case(case, 1)
         keep = " -keepOrientation" if sj > 0 else ""     # task 0108; checkMesh only, no roles
-        foam(f"gmshToFoam{keep} {msh.name}", case, "log.gmshToFoam")
-        check = foam("checkMesh", case, "log.checkMesh")
+        foam(f"gmshToFoam{keep} {msh.name}", case, log="log.gmshToFoam")
+        check = foam("checkMesh", case, log="log.checkMesh")
         rows.append({
             "n_arc": n_arc, "n_radial": n_arc // 2, "cells": cells, "mesh_ok": "Mesh OK." in check,
             "max_non_orthogonality": float(
