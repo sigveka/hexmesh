@@ -81,6 +81,8 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0064](0064-typed-public-api-and-reference.md) | The public API's types as a promise: complete, precise annotations (`hexmesh.types`), API.md's headings generated from them, users told; before 1.0 | accepted |
 | [0065](0065-docs-site-visual-profile.md) | The docs site's visual profile: Essens's stylesheet with hexmesh's material colours (fluid, steel, insulation), system faces, the O-H mark; simple.css goes (supersedes 0049 item 5) | accepted |
 | [0066](0066-ci-fast-path-for-records-and-docs-deploy.md) | Record-only pushes (decisions, tasks, integration notes, RESEARCH, CHANGELOG) get one fast CI job behind a `tests passed` gate; the docs site is checked on `next` and deployed from `main` (amends 0052) | accepted |
+| [0067](0067-docs-paths-to-first-use-and-diagrams.md) | Every kind of reader gets a path that ends with something running (a first simulation and a no-code PCF page added), one install story, a user glossary; diagrams as Mermaid fences, pictures for geometry | accepted |
+| [0068](0068-write-openfoam-case-out-of-1-0.md) | `write_openfoam_case` writes no runnable case: deprecated, out of the 1.0 promise, removed before 1.0; *Your first simulation* shows the case files instead | accepted |
 
 ## Future expansions
 

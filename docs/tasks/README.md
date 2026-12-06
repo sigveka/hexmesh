@@ -211,6 +211,10 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0214](0214-typed-public-api.md) | The public API typed precisely (`hexmesh.types`, a test), API.md's headings generated from the signatures, users told | done (2026-12-03; the last quarter of the suite left to CI) | 0064 |
 | [0215](0215-ci-fast-path-for-records.md) | A fast CI path for record-only pushes behind one `tests passed` gate; `promote.py` and branch protection follow | in progress | 0066, 0052 |
 | [0216](0216-docs-site-triggers.md) | The docs site checked on every push to `next`, deployed when `main` moves; the README links it (finishes 0137) | done (2026-12-05) | 0066, 0049 |
+| [0217](0217-docs-paths-install-first-chapter.md) | Paths to first use: one install story, the README's *Get started*, a slimmer *Your first network*, a user glossary | ready | 0067 |
+| [0218](0218-docs-first-simulation-and-pcf-without-code.md) | Two guide pages: *Your first simulation* (mesh to a converged OpenFOAM run and ParaView) and *From an isometric, without code* | done (2026-12-06) | 0067 |
+| [0219](0219-docs-diagrams-and-cross-section-picture.md) | Diagrams in Mermaid (paths, pipeline, network graph, mesh to solver, CLI loop) and the annotated cross-section picture | ready | 0067, 0065 |
+| [0220](0220-deprecate-write-openfoam-case.md) | Deprecate `write_openfoam_case`, drop it from the 1.0 promise; remove it before 1.0 | ready | 0068 |
 
 ### Validation
 
@@ -269,7 +273,11 @@ waits on a long run or on the user.
    workflow on `next` and `main`, the first deploy, the README link),
    which finishes **0137**; **0215** (the fast path for record-only
    pushes; the user changes branch protection).
-6. **After 1.0:** **0201** (the other cases on stages), **0133**.
+6. **Docs that lead to first use (decision 0067):** **0218** (the first
+   simulation, PCF without code) first, as it closes the main audience's
+   gap; **0217** (paths, install, first chapter, glossary); **0219**
+   (diagrams and the cross-section picture).
+7. **After 1.0:** **0201** (the other cases on stages), **0133**.
 
 Runs that write more than ~1 GB follow CLAUDE.md's disk rule.  Long
 OpenFOAM runs follow its shared-machine rule (`pgrep -af pytest` first).

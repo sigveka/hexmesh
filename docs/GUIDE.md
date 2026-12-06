@@ -16,8 +16,10 @@ other finite-volume solver.  The project overview is the
 | 3 | [Building networks](guide/networks.md) | use every fitting, branch, and save a network |
 | 4 | [Cross-sections and resolution](guide/sections.md) | add walls and insulation, ducts, and choose the cell count |
 | 5 | [Into a solver](guide/solvers.md) | name the patches and write for OpenFOAM or another solver |
+| 6 | [Your first simulation](guide/first-simulation.md) | run the elbow in OpenFOAM to a converged result and look at it in ParaView |
 
-Then, as you need them: [plant data](guide/plant-data.md),
+Then, as you need them: [plant data](guide/plant-data.md) (or [from an
+isometric, without code](guide/pcf-without-code.md)),
 [parameter studies](guide/studies.md), the [`hexmesh` command](guide/cli.md),
 and [what to watch](guide/what-to-watch.md) before a validation-grade run.
 
@@ -40,8 +42,10 @@ and [what to watch](guide/what-to-watch.md) before a validation-grade run.
 | save a network and load it again | [Saving a network](guide/networks.md#saving-a-network) |
 | know which patch is which | [Physical groups](guide/solvers.md#physical-groups) |
 | write an OpenFOAM case | [OpenFOAM](guide/solvers.md#openfoam) |
+| run my first simulation | [Your first simulation](guide/first-simulation.md) |
 | use another solver | [Other solvers](guide/solvers.md#other-solvers-experimental) |
 | read a PCF piping file | [Reading plant data](guide/plant-data.md) |
+| mesh a PCF file without writing code | [From an isometric, without code](guide/pcf-without-code.md) |
 | understand why two ends did or didn't join | [The snap tolerance](guide/plant-data.md#how-ends-are-connected-the-snap-tolerance) |
 | cut, join or merge networks | [Cutting, joining and merging](guide/plant-data.md#cutting-joining-and-merging-networks) |
 | mesh many variants | [Running studies](guide/studies.md) |
@@ -54,7 +58,9 @@ and [what to watch](guide/what-to-watch.md) before a validation-grade run.
 - [Building networks](guide/networks.md): every fitting, branching, inlet runs, nozzles, saving.
 - [Cross-sections and resolution](guide/sections.md): cores and shells, ducts, cell counts.
 - [Into a solver](guide/solvers.md): physical groups, insulation gaps, OpenFOAM, other solvers.
+- [Your first simulation](guide/first-simulation.md): the elbow from mesh to a converged OpenFOAM run and ParaView.
 - [Reading plant data](guide/plant-data.md): PCF and bathymetry, the snap tolerance, cutting and merging.
+- [From an isometric, without code](guide/pcf-without-code.md): a PCF file to a mesh and a case with commands only.
 - [Parameter studies](guide/studies.md): `hexmesh study`, preflight, mesh, export.
 - [The `hexmesh` command](guide/cli.md): the commands, Markdown or `--json`.
 - [What to watch](guide/what-to-watch.md): what the validation cases taught.

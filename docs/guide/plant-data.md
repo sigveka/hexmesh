@@ -67,6 +67,9 @@ cell into its first straight.
 **Equipment ends** (`END-CONNECTION-EQUIPMENT`) are named after the
 nozzle (`V_101_N1`) and never extended by `extend_open_ends`.
 
+Without Python, the `hexmesh` command does the same:
+[From an isometric, without code](pcf-without-code.md).
+
 **A sample** ships with the package (task 0114):
 `hexmesh.examples.applications.pcf_line.SAMPLE`, an insulated line from
 a vessel nozzle through a reducing tee, an elbow, a concentric reducer

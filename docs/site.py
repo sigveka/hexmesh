@@ -68,7 +68,8 @@ SKIP = {"CLAUDE.md"}
 #: a group's pages in reading order, where alphabetical won't do (task 0205):
 #: the guide's chapters follow its learning path
 ORDER = {"docs/guide": ["install", "first-network", "networks", "sections", "solvers",
-                        "plant-data", "studies", "cli", "what-to-watch", "examples",
+                        "first-simulation", "plant-data", "pcf-without-code", "studies", "cli",
+                        "what-to-watch", "examples",
                         "limitations"]}
 
 

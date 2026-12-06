@@ -43,6 +43,9 @@ becomes the `insulation_end` patch.  The rules in full:
 
 ### OpenFOAM
 
+[Your first simulation](first-simulation.md) takes a mesh all the way
+to a converged run, with every case file shown.
+
 ```python
 asm.write_openfoam("pipe.msh")    # MSH 2.2 ASCII, for gmshToFoam
 ```

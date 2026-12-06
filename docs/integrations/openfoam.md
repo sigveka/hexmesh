@@ -792,6 +792,32 @@ XML PolyData, inline base64 with UInt64 headers, uncompressed
   Task 0020 records what a single-region case needs.  A follow-up task
   should come from that outcome.
 
+## A material in pieces: `splitMeshRegions -cellZones` names each piece (v2406, 2026-12-06, task 0218)
+
+`splitMeshRegions -cellZones` splits by connected pieces, then matches
+each piece to a cellZone.  A material whose cells fall into separate
+pieces gets one region per piece, named `domain<N>` instead of after the
+material.  An example is insulation stopped at a bare valve on both
+sides.
+- **Evidence:** the shipped PCF sample line (`pcf_line.pcf`, three sizes,
+  `insulation=True`; 35,712 cells), `gmshToFoam -keepOrientation` then
+  `splitMeshRegions -cellZones -overwrite`, OpenFOAM v2406 in Docker
+  (`opencfd/openfoam-default:2406`).  This gives four regions: `fluid`,
+  `steel`, `domain2` and `domain3` (`steel_to_domain2`,
+  `steel_to_domain3`).  The `insulation` cellZone is one zone, but in two
+  pieces.  The mesh's MSH version doesn't matter: the same from
+  `write_openfoam`'s MSH 2.2 and `hexmesh build`'s MSH 4.1.
+- **`splitMeshRegions -cellZonesOnly -overwrite`** gives one region per
+  cellZone, whatever its pieces: `fluid`, `insulation`, `steel`
+  (checked the same way).
+- **Consequence for hexmesh:** `hexmesh.study.openfoam.convert(…,
+  split_regions=True)` runs `-cellZones`, and
+  `apply_boundary_roles_to_regions` looks regions up by material name,
+  so an insulated line with a bare component gets misnamed regions.  The
+  guide's solvers chapter shows the same command.  No validation case
+  has a material in pieces, so none is affected.  A follow-up is
+  proposed in task 0218's *Outcome*.
+
 ## Open questions
 
 Settled in task 0005 (2026-10-25): the MSH version (2.2 and 4.1 both

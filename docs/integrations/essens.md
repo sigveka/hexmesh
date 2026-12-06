@@ -368,3 +368,36 @@ these are the project's (decision 0049 item 3), with `docs/site.py` as
 the evidence.  If they land, `site.py` gets shorter.  Record that when
 it happens.  Recorded on the Essens side in its `docs/CODE-PROJECTS.ess`
 (`::cp-hexmesh-advice`).
+
+## Essens 0.1.6 as built, and Mermaid (2026-12-05, from the Essens session; *planned, not verified*)
+
+Built for 0.1.6, not yet pushed or released:
+- `--linked --output-dir` writes **one `assets/`** at the output's top,
+  linked from every page by a relative path;
+- `render.html.fonts: none` leaves Essens's faces out (hexmesh uses
+  system faces, decision 0065);
+- **`<picture>`:** a `<source media="(prefers-color-scheme: dark)">` with
+  a single `srcset` is kept as the figure's dark picture (the page writes
+  a `<picture>`).  Any other `<source>` gets `HtmlNotRead`.  README's
+  hero has four sources (dark with reduced motion, reduced motion, dark
+  WebP, light WebP), so by that rule its animation is still lost and
+  three sources warn.  Told to the Essens session the same day, which
+  confirmed it: the dark WebP is kept (the media matches exactly; `type`
+  is ignored), and the light animation and reduced-motion stills are
+  lost on the site.  Essens passes no HTML through: it reads GitHub's
+  HTML into its own forms.  So the likely widening is a figure holding a
+  list of alternatives (media, type, file).  **Decided (the Essens
+  user, 2026-12-05):** 0.1.6 ships the narrow rule as built, keeping
+  the dark WebP and the `<img>`'s PNG and warning on the other three
+  sources.  The general form, a figure with a list of alternatives read
+  from `<picture>`, is designed next and would cover the hero.  hexmesh
+  keeps its hero as it is and waits for that form (the design
+  session's recommendation).  Check on the release.
+
+**Mermaid fences in Markdown** (hexmesh's request, decision 0067): not
+promised.  The likely shape is that a ` ```mermaid ` fence reads as `{ FIGURE
+cmd=mermaid output=svg }`, drawn by `essens exec` (never at render
+time), with a diagnostic until drawn, and the processor configured and
+approved in `essens.yaml`.  So the site's build would need `mmdc`, and
+in CI that means Node.  Decision 0067 point 7 (no Node in the docs
+workflow) is then revisited.

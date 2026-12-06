@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Docs: your first simulation, and a PCF file without code** (task
+0218, decision 0067).  Two new guide pages.
+- *Your first simulation* takes the quick start's elbow to a converged
+  OpenFOAM run and a picture in ParaView, with all seven case files
+  shown in full.
+- *From an isometric, without code* takes a PCF file to a mesh and a
+  converted case with `hexmesh` commands only.  It shows the spec file
+  in full, what each command prints, and how to read an error.
+Both are tested from their own text.  For a material in pieces, such as
+insulation stopped at a bare valve, the conversion uses
+`splitMeshRegions -cellZonesOnly`: `-cellZones` would name each piece
+its own region.
+
 **Development: a fast CI run for record-only pushes** (task 0215,
 decision 0066).  A push that changes only records (decisions, tasks,
 integration notes, `docs/RESEARCH.md`, `CHANGELOG.md`) runs lint and one
