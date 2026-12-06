@@ -106,6 +106,8 @@ VALIDATION = HERE / "VALIDATION.md"
 API = ROOT / "API.md"
 
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(HERE))
+import section_figure  # noqa: E402  (beside this file; the guide's annotated section)
 
 _spec = importlib.util.spec_from_file_location("cases", ROOT / "validation/tools/cases.py")
 where = importlib.util.module_from_spec(_spec)       # where each case lives (task 0182)
@@ -446,6 +448,9 @@ def worker(qualname: str, out: Path) -> None:
         captured["overview"], captured["section"] = faces(asm)
         for scene in (captured["overview"], captured["section"]):
             scene["colours"] = getattr(module, "GALLERY_COLOURS", None)
+        if qualname == section_figure.EXAMPLE:       # the guide's annotated section
+            captured["annotated"] = dict(captured["section"],
+                                         square=section_figure.square_cells(asm, captured["section"]))
         if hasattr(module, "gallery_cutaway"):
             captured["cutaway"] = cutaway_scene(asm, module.gallery_cutaway(),
                                                 getattr(module, "GALLERY_COLOURS", None))
@@ -459,6 +464,8 @@ def worker(qualname: str, out: Path) -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     render(captured["overview"], IMG / f"{name}.png", (1000, 560), "overview")
     render(captured["section"], IMG / f"{name}_section.png", (420, 420), "section")
+    if "annotated" in captured:
+        section_figure.draw(captured["annotated"])
     m = captured["metrics"]
     if "cutaway" in captured:
         render_cutaway(captured["cutaway"], IMG / f"{name}_cutaway.png")

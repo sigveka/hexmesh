@@ -1,6 +1,6 @@
 # 0219 — Diagrams in Mermaid and the annotated cross-section picture
 
-- **Status:** ready
+- **Status:** in progress
 - **Decision:** [0067](../decisions/0067-docs-paths-to-first-use-and-diagrams.md)
   (points 6, 7); colours from [0065](../decisions/0065-docs-site-visual-profile.md)
 - **Depends on:** — (diagram 1 fits best after 0217's path table; any
@@ -110,6 +110,59 @@ rules, but none are required here).
   later moves diagrams 2 and 3 to a new *Concepts* page; place them as
   this task says until then.
 
+- **Coding session, 2026-12-06:**
+  - **The fences set no colours,** not even `themeVariables`: GitHub
+    draws them in its own light and dark themes, and an `%%{init}` would
+    be the same colours in both.  The site's two SVGs carry the palette
+    (step 6).  The test forbids `style`, `classDef` and `%%{init}`.
+  - **Diagram 5 needs an anchor:** `cli.md` gains a *The loop* heading,
+    which the README's agent section links.  An `<a id>` before the
+    paragraph didn't work on the site (Essens drops inline anchors).
+  - **The picture is one PNG on a white card,** like the gallery's section
+    images, so it reads on both schemes.  A `<picture>` pair would need
+    raw HTML in the Markdown, which Essens doesn't read.
+  - **Its counts are read from the mesh,** not typed: the H square is
+    the core's centre surface; each ring's `n_radial` is its cells over
+    4 × `n_arc`.  An axis-line node count first gave the core 4 instead
+    of 5.
+
 ## Questions for design
 
 ## Outcome
+
+**First set (commit after b5c60b8).**
+- **Diagrams** (` ```mermaid `, `accTitle` and `accDescr`, ≤ 12 shapes):
+  1. *Which page to start with*: `docs/GUIDE.md`, above the reader
+     table;
+  2. *the pipeline*, two subgraphs: `first-network.md` *How it works*;
+  3. *the insulated tee as a graph*: `first-network.md`, in place of
+     the ASCII sketch;
+  4. *from an assembly to a simulation*: `solvers.md` *OpenFOAM* and
+     `first-simulation.md` step 3;
+  5. *the command's loop*: `cli.md` *The loop*, linked from the README's
+     *With an agent*.
+- **The picture:** `docs/gallery/img/insulated_tee_section_annotated.png`
+  (188 kB), in `sections.md` under *Cross-section specification*, alt
+  text giving every label.  Drawn by `docs/gallery/section_figure.py`
+  (matplotlib, from the mesh); `docs/gallery/build.py` calls it when it
+  renders `sections.insulated_tee`.
+- **The site** (`docs/site.py`): each fence becomes `<key>-light.svg` and
+  `<key>-dark.svg` in `_static/diagrams/`, shown by a `<picture>` on
+  `prefers-color-scheme`; the alt text is `accTitle` and `accDescr`.
+  `--require-mmdc` (CI) fails without `mmdc`; locally without it, the
+  code stays with a note.  Checked in headless Chrome: both schemes read.
+  Why two files and not CSS variables: [mermaid.md](../integrations/mermaid.md).
+- **CI:** `docs.yml` installs `@mermaid-js/mermaid-cli@11.12.0` with
+  `PUPPETEER_SKIP_DOWNLOAD`, on the runner's Google Chrome with
+  `--no-sandbox`.  **Added time:** the build step took 29 s before
+  (run 47700357695); locally the diagrams add about 75 s (10 `mmdc`
+  calls).  The runner's figure: *to fill in after the push*.
+- **Tests:** `tests/project/test_diagrams.py`: each fence's `accTitle`
+  and `accDescr`, shape count and no colours (everywhere); the `mmdc`
+  parse (skipped without it); `site.py` with and without `mmdc`; both
+  schemes' colours in the site's palette.  With the docs tests: 95
+  passed.
+- **Notes:** `docs/integrations/mermaid.md` (new, in the index) and
+  `essens.md` (how 0.1.5 marks the fence; inline `<a id>` dropped).
+- **Still to check:** the five diagrams on GitHub in light and dark,
+  on the pushed commit.

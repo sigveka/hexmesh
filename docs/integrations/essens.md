@@ -431,7 +431,16 @@ session's earlier report (2026-12-05) that fences would be drawn by
   `no anchor #sicn` and so on.
 - **What works:** a heading per term (`### SICN`); its slug is the anchor,
   as in `validation/GLOSSARY.md`.
-- **Not checked:** whether an `<a id>` outside a table works, or whether
-  the cause is the cell or the inline HTML.  GUIDE's *Moved sections*
-  table uses the same form; the build reports no broken link into it,
-  but nothing on the site may link those anchors.
+- **Outside a table too (task 0219):** `<a id="the-loop"></a>` at the
+  start of a paragraph in `cli.md` gave the same `no anchor #the-loop`.
+  So Essens 0.1.5 drops an inline `<a id>` wherever it is; give an
+  anchor a heading.
+
+## A ` ```mermaid ` fence is code (0.1.5, 2026-12-06, task 0219)
+
+- **How 0.1.5 marks it:** `<pre><code class="language-mermaid">…</code></pre>`,
+  the source HTML-escaped (`--&gt;`, `&#39;`), and no diagnostic.
+- `docs/site.py` finds that block and puts the drawn SVGs in its place
+  ([mermaid.md](mermaid.md)).  A change in that markup would leave the
+  code on the site; `tests/project/test_diagrams.py` feeds `site.py` the
+  block as 0.1.5 writes it.

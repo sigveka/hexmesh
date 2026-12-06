@@ -34,6 +34,7 @@ concurrency:
 
 env:
   ESSENS_VERSION: "0.1.5"           # docs/integrations/essens.md; docs/site.py checks it
+  MERMAID_CLI_VERSION: "11.12.0"    # docs/integrations/mermaid.md
 
 jobs:
   build:
@@ -65,9 +66,25 @@ jobs:
           tar xzf "$RUNNER_TEMP/essens-v${ESSENS_VERSION}-linux-x64.tar.gz" -C "$HOME/.local/bin" essens
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/essens" --version
+      - name: Install Mermaid's CLI
+        # the diagrams (decision 0067 point 7, task 0219): the image's own
+        # Node and Google Chrome, no browser download; Chrome's sandbox
+        # needs user namespaces the runner's AppArmor withholds
+        if: steps.token.outputs.present == 'true'
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+        run: |
+          node --version
+          npm install -g "@mermaid-js/mermaid-cli@${MERMAID_CLI_VERSION}"
+          printf '{"executablePath": "%s", "args": ["--no-sandbox"]}\n' "$(command -v google-chrome)" \
+            > "$RUNNER_TEMP/puppeteer.json"
+          cat "$RUNNER_TEMP/puppeteer.json"
+          mmdc --version
       - name: Build and check
         if: steps.token.outputs.present == 'true'
-        run: python docs/site.py --out build/site
+        run: |
+          python docs/site.py --out build/site --require-mmdc \
+            --puppeteer-config "$RUNNER_TEMP/puppeteer.json"
       - uses: actions/upload-pages-artifact@v3
         if: steps.token.outputs.present == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

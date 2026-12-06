@@ -143,3 +143,9 @@ body { background: var(--c-parchment); }
 .site-main :is(h1, h2, h3, h4, h5, h6)[id]::before { position: absolute; right: 100%; padding-right: 0.3em; }
 .site-title, .site-title:visited, .site-title:hover { color: var(--header-text); }
 .site-nav, .site-toc { scrollbar-width: thin; scrollbar-color: var(--c-parchment-dark) transparent; }
+
+/* Diagrams: Mermaid fences drawn as SVG by docs/site.py, one per colour
+   scheme (decision 0067 point 7, task 0219). */
+figure.diagram { margin: 1.25rem 0; overflow-x: auto; }
+figure.diagram img { display: block; max-width: 100%; height: auto; }
+p.diagram-note { font-size: 0.875em; color: var(--c-comment-lt); }

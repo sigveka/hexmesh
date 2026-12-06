@@ -7,6 +7,20 @@ it in hexahedra only, conformal by construction, for OpenFOAM or any
 other finite-volume solver.  The project overview is the
 [README](../README.md); every signature is in [API.md](../API.md).
 
+```mermaid
+flowchart LR
+  accTitle: Which page to start with
+  accDescr: From what you want to do to your setup and your first page. With the wheel: mesh in Python starts at Your first network, simulate at Your first simulation, a PCF file without code at From an isometric, an agent at With an agent. With a clone: validate or volunteer starts at validation/README, changing hexmesh at CONTRIBUTING.
+  want([I want to…]) --> wheel[pip install the wheel]
+  want --> clone[git clone]
+  wheel -->|mesh in Python| p1[Your first network]
+  wheel -->|simulate| p2[Your first simulation]
+  wheel -->|PCF, no code| p3[From an isometric]
+  wheel -->|an agent| p4[With an agent]
+  clone -->|validate, volunteer| p5[validation/README]
+  clone -->|change hexmesh| p6[CONTRIBUTING]
+```
+
 | You want to | Start with |
 |---|---|
 | mesh a pipe network in Python | [Your first network](guide/first-network.md) |

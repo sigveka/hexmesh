@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Docs: diagrams, and an annotated cross-section** (task 0219, decision 0067).
+- Five diagrams in the guide: which page to start with, the pipeline, a
+  network as a graph, mesh to simulation, and the command's loop.
+  GitHub draws them; the docs site draws each as SVG in its own light
+  and dark colours.
+- *Cross-sections* opens with the insulated tee's section, its counts
+  labelled: the H square, the O ring, each shell's `n_radial`, one arc's
+  `n_arc` cells, the four corners.
+
 **Docs: paths to first use, and a glossary** (task 0217, decision 0067).
 - The README has *Get started*: the install line, a first command, and
   each kind of reader's first page.  The guide opens with the same table.

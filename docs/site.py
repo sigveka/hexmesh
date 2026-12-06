@@ -29,13 +29,19 @@ Decision 0049, task 0137.  Run from anywhere::
    ``oh-mark.svg``; decision 0065) to ``_static/`` and the README's page
    to ``index.html``.
 7. Checks every relative link and anchor; a broken one fails the build.
+8. Draws each ``mermaid`` fence (Essens leaves it as code) as two static
+   SVGs with Mermaid's CLI, ``mmdc``: one in the palette's light colours,
+   one in its dark, chosen by ``prefers-color-scheme`` (decision 0067
+   point 7, task 0219).  Without ``mmdc`` the code stays, with a note
+   linking the page on GitHub; ``--require-mmdc`` (CI) fails instead.
 
-Pure Python and Essens (ESSENS_VERSION or later); no other dependency.
+Pure Python and Essens (ESSENS_VERSION or later); ``mmdc`` for diagrams.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import posixpath
@@ -43,6 +49,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -224,6 +231,85 @@ def nav_html(pages: dict[str, str], current: str) -> str:
 _HREF = re.compile(r'(\b(?:href|src)=")([^"]*)(")')
 
 
+# --- Diagrams --------------------------------------------------------------
+
+_MERMAID = re.compile(r'<pre><code class="language-mermaid">(.*?)</code></pre>', re.S)
+
+# decision 0065's palette (docs/site/hexmesh.css), light and dark
+_THEMES = {
+    "light": {"background": "#FFFFFF", "primaryColor": "#E3EEFB",
+              "primaryBorderColor": "#1F63B8", "primaryTextColor": "#1B2330",
+              "lineColor": "#2B3440", "textColor": "#1B2330",
+              "secondaryColor": "#E2F1E6", "tertiaryColor": "#EDF1F5",
+              "edgeLabelBackground": "#FFFFFF", "clusterBkg": "#F3F6F9",
+              "clusterBorder": "#DDE3EA"},
+    "dark": {"background": "#0D1117", "primaryColor": "#15243A",
+             "primaryBorderColor": "#6CA6EE", "primaryTextColor": "#E6EDF3",
+             "lineColor": "#C9D1D9", "textColor": "#E6EDF3",
+             "secondaryColor": "#15261B", "tertiaryColor": "#1A2029",
+             "edgeLabelBackground": "#0D1117", "clusterBkg": "#161B22",
+             "clusterBorder": "#30363D"},
+}
+_FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+
+
+def mermaid_config(scheme: str) -> dict:
+    # labels as SVG text, not HTML in a foreignObject: an <img> draws them
+    return {"theme": "base", "flowchart": {"htmlLabels": False},
+            "themeVariables": {**_THEMES[scheme], "fontFamily": _FONT}}
+
+
+def alt_text(source: str) -> str:
+    """accTitle and accDescr, the diagram's own description of itself."""
+    found = dict(re.findall(r"^\s*(accTitle|accDescr)\s*:\s*(.+)$", source, re.M))
+    return ". ".join(v.strip().rstrip(".") for v in (found.get("accTitle"), found.get("accDescr")) if v) + "."
+
+
+class Diagrams:
+    """Each fence drawn once per scheme into _static/diagrams/."""
+
+    def __init__(self, out: Path, mmdc: str | None, puppeteer: Path | None):
+        self.out, self.mmdc, self.puppeteer = out / "_static" / "diagrams", mmdc, puppeteer
+        self.drawn: set[str] = set()
+        self.left = 0                         # fences left as code (no mmdc)
+        self.tmp = Path(tempfile.mkdtemp(prefix="hexmesh-site-"))
+        for scheme in _THEMES:
+            (self.tmp / f"{scheme}.json").write_text(json.dumps(mermaid_config(scheme)), encoding="utf-8")
+
+    def draw(self, source: str) -> str:
+        key = hashlib.sha256(source.encode("utf-8")).hexdigest()[:12]
+        if key in self.drawn:
+            return key
+        self.out.mkdir(parents=True, exist_ok=True)
+        src = self.tmp / f"{key}.mmd"
+        src.write_text(source, encoding="utf-8")
+        for scheme in _THEMES:
+            cmd = [self.mmdc, "-q", "-i", str(src), "-o", str(self.out / f"{key}-{scheme}.svg"),
+                   "-c", str(self.tmp / f"{scheme}.json"), "-b", "transparent"]
+            if self.puppeteer:
+                cmd += ["-p", str(self.puppeteer)]
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode:
+                sys.exit(f"site: mmdc failed on a diagram:\n{source}\n{(r.stderr or r.stdout)[-2000:]}")
+        self.drawn.add(key)
+        return key
+
+    def apply(self, text: str, root: str, source_url: str) -> str:
+        def one(m):
+            source = html.unescape(m.group(1))
+            if not self.mmdc:
+                self.left += 1
+                return (m.group(0) + '<p class="diagram-note"><em>A diagram: drawn on '
+                        f'<a href="{source_url}">GitHub</a>, or in a site built with mmdc.</em></p>')
+            key = self.draw(source)
+            base = f"{root}_static/diagrams/{key}"
+            return ('<figure class="diagram"><picture>'
+                    f'<source media="(prefers-color-scheme: dark)" srcset="{base}-dark.svg">'
+                    f'<img src="{base}-light.svg" alt="{html.escape(alt_text(source))}">'
+                    '</picture></figure>')
+        return _MERMAID.sub(one, text)
+
+
 def rewrite_links(text: str, page: str, out: Path, blob: str) -> str:
     """Relative links to files that aren't pages go to GitHub at *blob*."""
     def fix(m):
@@ -274,6 +360,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "site")
     ap.add_argument("--repo-url", default=REPO_URL)
+    ap.add_argument("--require-mmdc", action="store_true",
+                    help="fail if mmdc (Mermaid's CLI) is missing (CI)")
+    ap.add_argument("--puppeteer-config", type=Path,
+                    help="passed to mmdc -p (a browser path, --no-sandbox)")
     args = ap.parse_args(argv)
     out = args.out.resolve()
 
@@ -284,10 +374,14 @@ def main(argv=None) -> int:
     print(f"site: {len(files)} pages, commit {commit[:10]}")
 
     check_version()
+    mmdc = shutil.which("mmdc")
+    if not mmdc and args.require_mmdc:
+        sys.exit("site: mmdc is not on PATH (npm install -g @mermaid-js/mermaid-cli; docs/integrations/mermaid.md)")
     lint(files)
     if out.exists():
         shutil.rmtree(out)
     render(files, out)
+    diagrams = Diagrams(out, mmdc, args.puppeteer_config)
 
     titles = {}
     for src in files:
@@ -306,6 +400,7 @@ def main(argv=None) -> int:
                     .replace("@@SOURCE@@", html.escape(f"{blob}/{src}"))
                     .replace("@@SOURCE_PATH@@", html.escape(src))
                     .replace("@@COMMIT@@", commit[:10]))
+        text = diagrams.apply(text, root, html.escape(f"{blob}/{src}"))
         f.write_text(rewrite_links(text, page, out, blob), encoding="utf-8")
 
     (out / "_static").mkdir(exist_ok=True)
@@ -314,6 +409,11 @@ def main(argv=None) -> int:
     shutil.copy2(out / "README.html", out / "index.html")
     (out / ".nojekyll").write_text("", encoding="utf-8")    # serve _static/ as is
 
+    shutil.rmtree(diagrams.tmp, ignore_errors=True)
+    if diagrams.left:
+        print(f"site: mmdc is not on PATH: {diagrams.left} diagram(s) left as code, with a note")
+    else:
+        print(f"site: {len(diagrams.drawn)} diagram(s) drawn, light and dark")
     bad = check_links(out, [page_of(s) for s in files])
     for b in bad[:50]:
         print(f"  broken: {b}", file=sys.stderr)

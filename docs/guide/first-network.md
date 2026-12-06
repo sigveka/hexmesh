@@ -2,9 +2,17 @@
 
 A first network from the cross-section to the `.msh` file in one script, then what happens inside, and why hexmesh meshes in hexahedra only.  Read it first.
 
-```
-Straight → Bend → Straight → Tee → Straight
-                              └──→ Elbow → Straight
+```mermaid
+flowchart LR
+  accTitle: The README's insulated tee as a graph
+  accDescr: Five fittings joined at interfaces. The open end inlet feeds a Straight, then the Tee. The Tee's run goes on through a Straight to the open end main_end; its branch through a Bend and a Straight to the open end branch_end. Each open end becomes a patch per layer, such as fluid_main_end.
+  inlet((inlet)) --- s0[Straight]
+  s0 ---|interface| tee[Tee]
+  tee ---|run| s2[Straight]
+  s2 --- main((main_end))
+  tee ---|branch| bend[Bend]
+  bend ---|interface| s4[Straight]
+  s4 --- branch((branch_end))
 ```
 
 - **A network is a graph of [fittings](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …"):** straights, bends, elbows, miter
@@ -65,6 +73,21 @@ with asm.to_mesh() as mesh:            # no Session
 ## How it works
 
 A fixed pipeline; the rules are in [DESIGN.md](../../DESIGN.md).
+
+```mermaid
+flowchart LR
+  accTitle: hexmesh's pipeline
+  accDescr: Seven steps in a fixed order. Intent, Place and Validate run in pure Python, with no geometry. Faces, Fill, Groups and Mesh run in gmsh: every interface face is built once, each fitting fills between its faces, the physical groups come from the graph, and transfinite meshing merges nothing.
+  subgraph py [pure Python]
+    direction LR
+    intent[Intent] --> place[Place] --> validate[Validate]
+  end
+  subgraph g [gmsh]
+    direction LR
+    faces[Faces] --> fill[Fill] --> groups[Groups] --> mesh[Mesh]
+  end
+  validate --> faces
+```
 
 | Step | What | GMSH? |
 |---|---|---|

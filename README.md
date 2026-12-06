@@ -205,7 +205,8 @@ hexmesh can be driven by an AI agent as well as by hand. With `--json`
 code; without it, the commands print Markdown for people. `hexmesh manifest` describes the whole
 tool in one document: the commands and how they chain, what each fitting
 supports, the limits, the error codes, and what has been validated. An
-agent reads it first.
+agent reads it first.  The loop it follows, as a picture:
+[the `hexmesh` command](docs/guide/cli.md#the-loop).
 
 A session that builds the network at the top of this page, and then
 refines it:

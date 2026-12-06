@@ -16,6 +16,7 @@ files here, and the installed tool itself, are the source of truth.
 | Linux, macOS, Windows | **Platforms** the suite and the Docker runner run on (decision 0039) | [platforms.md](platforms.md) | GitHub Actions `*-latest`, Python 3.11 and 3.x |
 | GitHub (Actions, branch protection) | **Host and CI**: runs the tests; keeps `main` to commits CI passed (decision 0052) | [github.md](github.md) | github.com, 2026-11-13 |
 | Essens | **Docs tool**: renders the docs site from the Markdown (decision 0049, `docs/site.py`); `.ess` sources not used | [essens.md](essens.md) | 0.1.4 |
+| Mermaid CLI (`mmdc`) | **Docs tool**: draws the guide's ` ```mermaid ` diagrams as SVG on the docs site (decision 0067, task 0219) | [mermaid.md](mermaid.md) | 11.12.0 |
 | Cubit | **none: abandoned** (decision 0007, option A rejected) | — | — |
 
 Roles:

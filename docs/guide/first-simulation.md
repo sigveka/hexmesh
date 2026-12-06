@@ -162,6 +162,19 @@ boundaryField
 
 ## 3. Convert the mesh and run
 
+```mermaid
+flowchart LR
+  accTitle: From an assembly to a simulation
+  accDescr: write_openfoam writes the mesh as MSH 2.2 and its roles file. gmshToFoam converts the mesh into the case. For several materials, splitMeshRegions -cellZonesOnly splits it into one region per material. The roles retype the walls. Then the solver runs, and ParaView shows the result.
+  asm[Assembly] -->|write_openfoam| msh[.msh + .roles.json]
+  msh --> g2f[gmshToFoam]
+  g2f -->|several materials| split[splitMeshRegions -cellZonesOnly]
+  g2f --> roles[walls retyped from the roles]
+  split --> roles
+  roles --> solver[solver]
+  solver --> pv[ParaView]
+```
+
 `hexmesh.study.openfoam` runs OpenFOAM's commands for you: in Docker, or
 from an installed OpenFOAM with `set_runner("native")` (details in
 [API.md, *OpenFOAM helpers*](../../API.md#study-runner-hexmeshstudy)).
