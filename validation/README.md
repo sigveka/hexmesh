@@ -175,6 +175,22 @@ Every case runs each level as six stages (decision 0060, tasks 0198
 and 0213), each reading the files the stages before it wrote in the
 level's directory:
 
+```mermaid
+flowchart LR
+  accTitle: A validation case's stages and their files
+  accDescr: Each level runs six stages in order, each reading what the ones before it wrote. mesh writes the mesh files and mesh.json. setup reads them and problem.json and writes the solver's case directory. run writes the raw output. extract writes samples/*.csv and solver.json. evaluate writes level.json, judged against case.json's gates. plot draws plots/. setup, run and extract are the solver-specific stages.
+  problem[problem.json] --> setup
+  mesh[mesh] -->|"mesh files, mesh.json"| setup
+  subgraph solver [solver-specific]
+    direction LR
+    setup[setup] -->|case directory| run[run]
+    run -->|raw output| extract[extract]
+  end
+  extract -->|"samples/*.csv, solver.json"| evaluate[evaluate]
+  evaluate -->|level.json| plot[plot]
+  evaluate -->|"vs case.json's gates"| verdict[verdict]
+```
+
 | Stage | Does | Writes | Solver-specific |
 |---|---|---|---|
 | `mesh` | hexmesh builds the level's mesh | the mesh files, `mesh.json` (cells, groups, quality) | no |
