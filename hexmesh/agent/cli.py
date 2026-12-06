@@ -59,6 +59,7 @@ import warnings
 from pathlib import Path
 
 from hexmesh import Assembly, HexmeshError, HexmeshWarning, PipeSpec, __version__
+from hexmesh.errors import SpecError
 
 from . import output as out
 from ._commands import ALIASES, COMMANDS, EXAMPLE, EXIT_FAILURE, EXIT_INVALID, EXIT_OK  # noqa: F401
@@ -106,7 +107,7 @@ def _network(args) -> Assembly:
             raise HexmeshError(f"{path}: a PCF network needs --spec SPEC.json (a PipeSpec "
                                "description, or one per nominal size)",
                                code="cli_input_unreadable", where={"field": "spec"},
-                               hint=f"hexmesh <command> {path} --spec SPEC.json")
+                               hint=f"hexmesh {args.command} {path} --spec SPEC.json")
         return read_pcf(path).to_assembly(_spec(_read_json(args.spec, "spec"), args.spec),
                                           insulation=args.insulation)
     if args.insulation:
@@ -121,14 +122,35 @@ def _network(args) -> Assembly:
 def _spec(d, path: str):
     """``--spec``: a ``PipeSpec`` description, or ``[{"nominal", "spec"}, …]``
     as a callable of the nominal bore (metres, to 1e-6 relative)."""
+    def read(spec, entry: str) -> PipeSpec:
+        try:
+            return PipeSpec.from_dict(spec)
+        except SpecError as e:           # name the file and the entry (task 0221)
+            raise SpecError.wrap(e, f"spec {path}, {entry}: {e}", code="spec_key_invalid",
+                                 source={"file": str(path)}, entry=entry) from None
+
     if isinstance(d, dict):
-        return PipeSpec.from_dict(d)
-    try:
-        sizes = [(float(e["nominal"]), PipeSpec.from_dict(e["spec"])) for e in d]
-    except (TypeError, KeyError, ValueError) as e:
+        return read(d, "the section")
+    if not isinstance(d, list):
         raise HexmeshError(f"spec {path}: a PipeSpec description or a list of "
-                           f'{{"nominal", "spec"}}: {e}', code="cli_input_unreadable",
-                           where={"source": {"file": str(path)}}) from None
+                           f'{{"nominal", "spec"}}', code="cli_input_unreadable",
+                           where={"source": {"file": str(path)}})
+    sizes = []
+    for i, e in enumerate(d):
+        if not isinstance(e, dict) or set(e) != {"nominal", "spec"}:
+            raise HexmeshError(f"spec {path}, entry {i}: each entry is "
+                               f'{{"nominal": metres, "spec": {{…}}}}, '
+                               f"got keys {sorted(e) if isinstance(e, dict) else type(e).__name__}",
+                               code="cli_input_unreadable",
+                               where={"source": {"file": str(path)}, "entry": f"entry {i}"})
+        try:
+            nominal = float(e["nominal"])
+        except (TypeError, ValueError):
+            raise HexmeshError(f"spec {path}, entry {i}: nominal {e['nominal']!r} is not a "
+                               "number (metres)", code="cli_input_unreadable",
+                               where={"source": {"file": str(path)}, "entry": f"entry {i}"},
+                               value=e["nominal"]) from None
+        sizes.append((nominal, read(e["spec"], f"entry {i} (nominal {nominal:g} m)")))
 
     def by_bore(bore: float) -> PipeSpec:
         for nominal, spec in sizes:
@@ -188,14 +210,14 @@ def _run(args) -> tuple[bool, object]:
         if not args.out:
             raise HexmeshError("preview needs --out PATH.png", code="cli_input_unreadable",
                                where={"field": "out"},
-                               hint=f"hexmesh preview {args.network} --out view.png")
+                               hint=f"hexmesh preview {_rerun(args)} --out view.png")
         agent.preview(asm, args.out)
         return True, {"path": str(args.out)}
     if command == "advise":
         if not args.inputs:
             raise HexmeshError("advise needs --inputs inputs.json", code="cli_input_unreadable",
                                where={"field": "inputs"},
-                               hint=f"hexmesh advise {args.network} --inputs inputs.json")
+                               hint=f"hexmesh advise {_rerun(args)} --inputs inputs.json")
         report = agent.advise(asm, _read_json(args.inputs, "inputs"))
         if report["error"] is not None:
             raise _Failure({**report["error"], "report": report})
@@ -207,7 +229,7 @@ def _run(args) -> tuple[bool, object]:
         if not args.table:
             raise HexmeshError("apply needs --table table.json", code="cli_input_unreadable",
                                where={"field": "table"},
-                               hint=f"hexmesh apply {args.network} --table table.json")
+                               hint=f"hexmesh apply {_rerun(args)} --table table.json")
         result = agent.apply(asm.to_dict(), _read_json(args.table, "table"))
         if args.out:
             Path(args.out).write_text(json.dumps(result, indent=1, sort_keys=True) + "\n",
@@ -217,17 +239,23 @@ def _run(args) -> tuple[bool, object]:
         if not args.out:
             raise HexmeshError("build needs --out PATH.msh", code="cli_input_unreadable",
                                where={"field": "out"},
-                               hint=f"hexmesh build {args.network} --out mesh.msh")
+                               hint=f"hexmesh build {_rerun(args)} --out mesh.msh")
         from hexmesh import Session
         out.progress(f"meshing {asm.cell_count():,} cells …".replace(",", " "))
+        roles = None
         with Session("hexmesh-cli"):
-            asm.write(str(args.out), order=args.order)
+            if args.openfoam:
+                asm.write_openfoam(str(args.out), order=args.order)
+                out_path = Path(args.out)            # beside it, as write_openfoam names it
+                roles = str(out_path.with_name(out_path.stem + ".roles.json"))
+            else:
+                asm.write(str(args.out), order=args.order)
             if not args.as_json:              # for people only: the envelope stays as it was
                 q = asm.check_quality()
                 args.quality = {"name": q.quality_name, "worst": q.worst, "bad": q.total_bad,
                                 "region": q.worst_region.name if q.worst_region else None}
         return True, {"path": str(args.out), "cells": asm.cell_count(), "order": args.order,
-                      "corrections": asm.corrections}
+                      "corrections": asm.corrections, "roles": roles}
     raise AssertionError(args.command)                       # pragma: no cover
 
 
@@ -342,6 +370,17 @@ def _fitting_types(asm: Assembly) -> dict[int, str]:
     return {i: e["fitting"]["type"] for i, e in enumerate(asm.to_dict()["edges"])}
 
 
+def _rerun(args) -> str:
+    """The network and the options it needs, for a *Next:* command: a PCF
+    file's ``--spec`` and ``--insulation`` (task 0221)."""
+    words = [str(args.network)]
+    if getattr(args, "spec", None):
+        words += ["--spec", str(args.spec)]
+    if getattr(args, "insulation", False):
+        words.append("--insulation")
+    return " ".join(words)
+
+
 def _fmt_m(x) -> str:
     return f"{x:.4g} m"
 
@@ -349,6 +388,7 @@ def _fmt_m(x) -> str:
 def _render(args, result, color) -> out.Doc:
     command = ALIASES.get(args.command, args.command)
     net = args.network if hasattr(args, "network") else None
+    run = _rerun(args) if net else None
     doc = out.Doc()
     if command == "estimate":
         types = _fitting_types(_network(args))
@@ -357,8 +397,8 @@ def _render(args, result, color) -> out.Doc:
         rows.append(["", "**total**", result["cells"]])
         doc.table(["fitting", "type", "cells"], rows, align="rlr")
         doc.p("Exact, before meshing.  Doubling every density parameter gives 8× the cells.")
-        return doc.next([(f"hexmesh preview {net} --out view.png", "see it"),
-                         (f"hexmesh build {net} --out mesh.msh", "mesh it")])
+        return doc.next([(f"hexmesh preview {run} --out view.png", "see it"),
+                         (f"hexmesh build {run} --out mesh.msh", "mesh it")])
     if command == "check":
         verdict = "passes" if result["ok"] else "fails"
         doc.h(f"Check: {net} {verdict}", 2)
@@ -374,9 +414,9 @@ def _render(args, result, color) -> out.Doc:
         elif result["ok"] and not result["warnings"]:
             doc.p("No errors or warnings.")
         if result["ok"]:
-            return doc.next([(f"hexmesh estimate {net}", "count its cells"),
-                             (f"hexmesh build {net} --out mesh.msh", "mesh it")])
-        return doc.next([(f"hexmesh check {net}", "after the fix, check again")])
+            return doc.next([(f"hexmesh estimate {run}", "count its cells"),
+                             (f"hexmesh build {run} --out mesh.msh", "mesh it")])
+        return doc.next([(f"hexmesh check {run}", "after the fix, check again")])
     if command == "describe":
         t = result["totals"]
         doc.h(f"Network: {net}", 2)
@@ -404,11 +444,11 @@ def _render(args, result, color) -> out.Doc:
         if result["warnings"]:
             doc.h("Warnings", 3)
             doc.bullets(_issue(w) for w in result["warnings"])
-        return doc.next([(f"hexmesh preview {net} --out view.png", "draw it"),
-                         (f"hexmesh estimate {net}", "count its cells")])
+        return doc.next([(f"hexmesh preview {run} --out view.png", "draw it"),
+                         (f"hexmesh estimate {run}", "count its cells")])
     if command == "preview":
         doc.h("Preview written", 2).p(f"`{result['path']}`")
-        return doc.next([(f"hexmesh build {net} --out mesh.msh", "mesh it")])
+        return doc.next([(f"hexmesh build {run} --out mesh.msh", "mesh it")])
     if command == "advise":
         doc.h(f"Advice: {net} ({result['inputs']['accuracy'] or 'budget'})", 2)
         doc.table(["fitting", "port", "Re", "regime", "first cell (m)", "class"],
@@ -426,9 +466,9 @@ def _render(args, result, color) -> out.Doc:
                                       for n in result["notes"])
         if args.out:
             doc.p(f"Wrote the resolution table to `{args.out}`.")
-            return doc.next([(f"hexmesh apply {net} --table {args.out} --out net-resolved.json",
+            return doc.next([(f"hexmesh apply {run} --table {args.out} --out net-resolved.json",
                               "write it into the description")])
-        return doc.next([(f"hexmesh advise {net} --inputs {args.inputs} --out table.json",
+        return doc.next([(f"hexmesh advise {run} --inputs {args.inputs} --out table.json",
                           "keep the table, for apply")])
     if command == "apply":
         doc.h("Resolution applied", 2)
@@ -437,7 +477,7 @@ def _render(args, result, color) -> out.Doc:
             return doc.next([(f"hexmesh check {args.out}", "check it"),
                              (f"hexmesh estimate {args.out}", "count its cells")])
         doc.code_block(json.dumps(result, indent=1, sort_keys=True), "json")
-        return doc.next([(f"hexmesh apply {net} --table {args.table} --out net-resolved.json",
+        return doc.next([(f"hexmesh apply {run} --table {args.table} --out net-resolved.json",
                           "write it to a file")])
     if command == "build":
         doc.h("Mesh written", 2)
@@ -448,9 +488,18 @@ def _render(args, result, color) -> out.Doc:
                      f"element order: {result['order']}",
                      f"corrections to gmsh's mesh: {n_corr}" if n_corr else
                      "corrections to gmsh's mesh: none"]
+                    + ([f"boundary roles: `{result['roles']}`"] if result.get("roles") else [])
                     + ([_quality_line(args.quality)] if getattr(args, "quality", None) else []))
-        steps = [(f"gmsh {result['path']}", "open it"),
-                 (f"gmshToFoam {result['path']}", "convert it for OpenFOAM")]
+        q = getattr(args, "quality", None)
+        keep = " -keepOrientation" if q and not q["bad"] else ""   # every hex right-handed
+        if result.get("roles"):
+            steps = [(f"gmshToFoam{keep} {result['path']}",
+                      "convert it for OpenFOAM (in the case directory)"),
+                     (f"gmsh {result['path']}", "open it")]
+        else:
+            steps = [(f"gmsh {result['path']}", "open it"),
+                     (f"hexmesh build {run} --out {result['path']} --openfoam",
+                      "write it for OpenFOAM, with the boundary roles")]
         if net == EXAMPLE:
             steps.append(("hexmesh", "how to mesh your own network"))
         return doc.next(steps)

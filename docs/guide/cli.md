@@ -16,6 +16,7 @@ hexmesh describe net.json                # fittings, open ends, junctions, size
 hexmesh advise net.json --inputs inputs.json --out table.json
 hexmesh apply net.json --table table.json --out net-resolved.json
 hexmesh build net.json --out mesh.msh    # the only command that runs gmsh
+hexmesh build net.json --out mesh.msh --openfoam   # MSH 2.2 and mesh.roles.json, for gmshToFoam
 hexmesh doctor                           # Python, gmsh, the extras, temp space
 hexmesh study run study.json             # a parameter study (studies.md)
 ```
@@ -38,6 +39,13 @@ exit codes are listed in [API.md](../../API.md#resolution-advice-hexmeshagentadv
 
 The validation cases aren't part of the command: in a checkout, see
 `python3 -m validation`.
+
+**A PCF file** needs `--spec` (each nominal size's section) on every
+command, and `--insulation` for the file's insulation:
+[From an isometric, without code](pcf-without-code.md).  A spec file is
+read strictly: a key that isn't known, or a required one missing, is an
+error (`spec_key_invalid`) naming the entry, the key and the keys
+allowed there.
 
 ---
 

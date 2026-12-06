@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+**Added: `hexmesh build --openfoam`** (task 0221, decision 0069).  It
+writes what `Assembly.write_openfoam` writes: MSH 2.2 and
+`NAME.roles.json` beside it.  The result names both files (`roles`).
+Without the option `build` is unchanged.  The PCF page uses it.
+
+**Behaviour: spec files are read strictly** (task 0221).
+`PipeSpec.from_dict`, and so `--spec`, takes every keyword of `core()`
+and `shell()`: `first_cell` in a core used to be dropped without a word,
+and now grades it.  A key that isn't known, or a required one missing,
+is an error with the new code `spec_key_invalid`.  It names the key,
+where it is (`core.first_cel`) and the keys allowed there; `--spec` adds
+the file and the entry (`entry 2 (nominal 0.05 m)`).  A misspelt key in
+a saved description now fails where it was ignored.
+
+**Fixed: the CLI's *Next:* steps and the fitting in messages** (task
+0221).
+- *Next:* commands and error hints keep `--spec` and `--insulation` for
+  a PCF file; before, they failed as written.
+- A message names a fitting by its label, else `#n Type` (`fitting
+  TEE_1 (#1 Tee), line.pcf:19`), instead of the fitting's whole repr.
+
 **Added: five OpenFOAM helpers promised for 1.0** (task 0222, decision
 0069).  `hexmesh.study.openfoam` now has an `__all__`: `set_runner`,
 `convert`, `check_mesh`, `foam` and `would_invert`, the five the guide

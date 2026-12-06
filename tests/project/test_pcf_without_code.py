@@ -125,9 +125,11 @@ def test_estimate_prints_what_the_page_shows(line):
 
 
 def test_build_writes_the_mesh_the_page_shows(line):
-    r = hexmesh(line, "build", "line.pcf", "--spec", "sizes.json", "--insulation",
-                "--out", "line.msh")
+    build = next(c for c in blocks("bash")[1].splitlines() if c.startswith("hexmesh build "))
+    r = hexmesh(line, *build.split()[1:])
     assert r.returncode == 0, r.stderr
+    roles = json.loads((line / "line.roles.json").read_text(encoding="utf-8"))["groups"]
+    assert roles["steel_wall"] == roles["insulation_wall"] == "wall"
     shows(r.stdout, quoted()[2])
     msh = (line / "line.msh").read_text(encoding="utf-8", errors="replace")
     names = set(re.findall(r'^\d+ \d+ "(\w+)"$', msh.split("$EndPhysicalNames")[0], re.M))
@@ -149,3 +151,15 @@ def test_the_errors_are_what_the_page_quotes(line):
     (line / "gap.pcf").write_text("\n".join(text), encoding="utf-8")
     r = hexmesh(line, "check", "gap.pcf", "--spec", "sizes.json")
     shows(r.stdout, quoted()[4])
+
+
+def test_the_wall_step_is_the_function_it_names():
+    """The page's one Python line calls the roles function as it is."""
+    import inspect
+
+    from hexmesh.io.writers import openfoam_boundary
+    line = next(t for t in page().splitlines() if t.strip().startswith('python3 -c "'))
+    code = line.strip()[len('python3 -c "'):-1]
+    compile(code, "page", "exec")
+    params = list(inspect.signature(openfoam_boundary.apply_boundary_roles_to_regions).parameters)
+    assert params == ["case_dir", "roles"] and "apply_boundary_roles_to_regions('.', " in code

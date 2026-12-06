@@ -71,6 +71,13 @@ class Edge:
         return {"fitting": self.index, "label": self.name,
                 **({"source": dict(self.origin)} if self.origin else {})}
 
+    def __str__(self) -> str:
+        """In messages: ``fitting #1 Tee``, or with a label ``fitting TEE_1
+        (#1 Tee)``, then the file and line it came from (task 0221).  The
+        fitting's parameters are in ``repr``."""
+        kind = f"#{self.index} {type(self.fitting).__name__}"
+        return (f"fitting {self.label} ({kind})" if self.label else f"fitting {kind}") + self.at
+
     def __repr__(self) -> str:
         return f"fitting #{self.index} {self.fitting!r}{self.at}"
 

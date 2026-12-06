@@ -89,8 +89,10 @@ round shape's radius is its ``max_extent``.
 """
 
 from __future__ import annotations
+import inspect
 import functools
 import math
+from collections.abc import Sequence
 from dataclasses import KW_ONLY, dataclass
 from typing import Protocol, runtime_checkable
 
@@ -438,13 +440,38 @@ def longest_radial(inner, inner_corners, outer, outer_corners, samples: int = 65
         for k in range(n))
 
 
+def check_keys(d: object, where: str, *, allowed: list[str], required: Sequence[str] = (),
+               strict: bool = True) -> None:
+    """Raise ``SpecError`` (``spec_key_invalid``) for a key of the
+    description *d* (at *where*) not in *allowed* (unless not *strict*), or
+    a *required* one missing; the error names the key and the allowed ones."""
+    if not isinstance(d, dict):
+        raise SpecError(f"{where}: a JSON object expected, got {type(d).__name__}",
+                        code="spec_key_invalid", where={"field": where}, value=d,
+                        limit=list(allowed))
+    for key in required:
+        if key not in d:
+            raise SpecError(f"{where}: {key!r} is missing (keys here: {', '.join(allowed)})",
+                            code="spec_key_invalid", where={"field": f"{where}.{key}"},
+                            value=key, limit=list(allowed), hint=f"add {key!r} to {where}")
+    unknown = [k for k in d if k not in allowed] if strict else []
+    if unknown:
+        raise SpecError(f"{where}: unknown key {unknown[0]!r} (keys here: {', '.join(allowed)})",
+                        code="spec_key_invalid", where={"field": f"{where}.{unknown[0]}"},
+                        value=unknown[0], limit=list(allowed),
+                        hint=f"remove {unknown[0]!r}, or correct its spelling")
+
+
 def shape_from_dict(d: dict) -> Shape:
     """Read back ``Shape.to_dict()``."""
+    check_keys(d, "shape", allowed=["type"], required=["type"], strict=False)
     d = dict(d)
     kind = d.pop("type")
     if kind not in SHAPES:
         raise SpecError(f"unknown shape type {kind!r}; known: {', '.join(SHAPES)}",
                         code="shape_type_unknown", value=kind, limit=sorted(SHAPES))
+    params = [n for n in inspect.signature(SHAPES[kind]).parameters if n != "self"]
+    check_keys(d, f"shape ({kind})", allowed=params)
     return SHAPES[kind](**d)
 
 # ---------------------------------------------------------------------------

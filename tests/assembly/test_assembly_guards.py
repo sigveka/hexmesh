@@ -39,7 +39,7 @@ def test_second_fitting_on_inlet_rejected_at_add():
     msg = str(exc.value)
     assert "inlet" in msg and "#0" in msg
     assert "fitting #0 Straight" in msg            # the fitting already there
-    assert msg.count("Straight(") == 2             # and the new one
+    assert msg.count("Straight(") == 1             # the new one, not yet placed, in full
     assert len(a.edges) == 1 and len(a.interfaces) == 2   # nothing recorded
 
 

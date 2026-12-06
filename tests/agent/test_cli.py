@@ -181,7 +181,50 @@ def test_build_markdown(run, tmp_path, monkeypatch):
     assert code == 0 and Path("mesh.msh").is_file()
     assert "meshing 2 448 cells" in err                 # progress on stderr
     assert "- cells: 2 448 hexahedra" in out and "- quality: worst minSICN" in out
-    assert "`gmshToFoam mesh.msh`" in out
+    assert "`hexmesh build example --out mesh.msh --openfoam`" in out    # for OpenFOAM
+
+
+def _pcf_sample(where):
+    """The shipped PCF sample and a ``sizes.json`` for its three sizes."""
+    from hexmesh.examples.applications import pcf_line
+    sizes = [{"nominal": b, "spec": pcf_line.pipe(b).to_dict()} for b in (0.1, 0.08, 0.05)]
+    (where / "sizes.json").write_text(json.dumps(sizes), encoding="utf-8")
+    return pcf_line
+
+
+def test_build_openfoam_writes_msh22_and_the_roles(run, tmp_path, monkeypatch):
+    """Task 0221: ``--openfoam`` gives ``Assembly.write_openfoam``'s files:
+    MSH 2.2 and the same roles, named in the result."""
+    pytest.importorskip("gmsh")
+    from hexmesh import Session
+    monkeypatch.chdir(tmp_path)
+    pcf_line = _pcf_sample(tmp_path)
+    code, out, _ = run("build", str(pcf_line.SAMPLE), "--spec", "sizes.json", "--insulation",
+                       "--out", "line.msh", "--openfoam", "--json")
+    assert code == 0, out
+    result = json.loads(out)["result"]
+    assert result["path"] == "line.msh" and result["roles"] == "line.roles.json"
+    assert Path("line.msh").read_text(encoding="utf-8").split("\n")[1].startswith("2.2 0 ")
+    with Session("reference"):
+        pcf_line.build().write_openfoam(str(tmp_path / "ref.msh"))
+    assert (json.loads(Path("line.roles.json").read_text(encoding="utf-8"))
+            == json.loads((tmp_path / "ref.roles.json").read_text(encoding="utf-8")))
+    code, out, _ = run("build", "example", "--out", "m.msh", "--openfoam")
+    assert "- boundary roles: `m.roles.json`" in out and "gmshToFoam" in out
+
+
+def test_next_keeps_the_pcf_options(run, tmp_path, monkeypatch):
+    """Task 0221: a PCF file's *Next:* commands and hints keep ``--spec`` and
+    ``--insulation``; without them they would fail."""
+    monkeypatch.chdir(tmp_path)
+    pcf = str(_pcf_sample(tmp_path).SAMPLE)
+    opts = f"{pcf} --spec sizes.json --insulation"
+    _, out, _ = run("check", pcf, "--spec", "sizes.json", "--insulation")
+    assert f"`hexmesh estimate {opts}`" in out and f"`hexmesh build {opts} --out mesh.msh`" in out
+    _, out, _ = run("estimate", pcf, "--spec", "sizes.json", "--insulation")
+    assert f"`hexmesh preview {opts} --out view.png`" in out
+    code, out, _ = run("preview", pcf, "--spec", "sizes.json", "--json")
+    assert json.loads(out)["error"]["hint"] == f"hexmesh preview {pcf} --spec sizes.json --out view.png"
 
 
 def test_preview_markdown(run, tmp_path, monkeypatch):
@@ -321,3 +364,15 @@ def test_a_missing_dependency_points_to_doctor(run, monkeypatch, tmp_path):
     code, out, err = run("build", "example", "--out", tmp_path / "m.msh")
     assert code == 1 and out == ""
     assert "fix: pip install gmsh" in err and "- `hexmesh doctor`" in err
+
+
+def test_a_fitting_is_named_short_in_messages():
+    """Task 0221: a message names a fitting by its label, else ``#n Type``
+    (as ``check_quality(by="fitting")``), not by its whole repr."""
+    from hexmesh.assembly._graph import Edge
+    from hexmesh.assembly import Tee
+    tee = Tee(run_length=0.1, branch_length=0.1, branch_radius=0.05)
+    assert str(Edge(1, tee, [])) == "fitting #1 Tee"
+    labelled = Edge(1, tee, [], label="TEE_1", origin={"file": "line.pcf", "line": 19})
+    assert str(labelled) == "fitting TEE_1 (#1 Tee), line.pcf:19"
+    assert "run_length=" in repr(labelled)                       # the parameters stay in repr

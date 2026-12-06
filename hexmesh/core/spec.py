@@ -49,7 +49,7 @@ from .grading import bump_for_first_cell, bump_for_ratio, progression_for_first_
 from .params import describe
 from .shape import (LAYOUTS, CircleShape, RectShape, Shape, as_circle, as_outline, as_rect,
                     longest_radial, core_wall_span,
-                    ring_corners, shape_from_dict)
+                    check_keys, ring_corners, shape_from_dict)
 from .region import MaterialGraph
 from ..types import JSONObject
 
@@ -957,7 +957,12 @@ class PipeSpec:
 
     @classmethod
     def from_dict(cls, d: JSONObject) -> "PipeSpec":
-        """Rebuild a spec from :meth:`to_dict` output."""
+        """Rebuild a spec from :meth:`to_dict` output, or from a description
+        written by hand: the core takes every keyword of :meth:`core`
+        (``first_cell``, ``radius`` …) and a shell every keyword of
+        :meth:`shell`.  A key that isn't known, or a required one missing,
+        raises ``SpecError`` (``spec_key_invalid``) naming it (task 0221)."""
+        check_keys(d, "spec", allowed=_SPEC_KEYS, required=["core"])
         kind = d.get("kind", SECTION_KIND)      # saved before decision 0053: concentric
         if kind != SECTION_KIND:
             raise SpecError(f"section kind {kind!r} is not supported; hexmesh meshes "
@@ -968,19 +973,28 @@ class PipeSpec:
         spec = cls(n_arc=d.get("n_arc"), n_width=d.get("n_width"), n_height=d.get("n_height"),
                    arc_bump=d.get("arc_bump", 1.0), rot=d.get("rot", 0.0),
                    n_outer=d.get("n_outer", 4))
-        core = d["core"]
-        shape = shape_from_dict(core["shape"])
-        layout = core.get("layout", "oh")       # saved before task 0084: O-H
+        core = dict(d["core"])
+        check_keys(core, "core", allowed=_CORE_KEYS, required=["name"])
+        name = core.pop("name")
+        shape = shape_from_dict(core.pop("shape")) if "shape" in core else None
+        layout = core.pop("layout", "oh")       # saved before task 0084: O-H
         if layout == "h":
-            wb = core.get("wall_bump")
+            wb = core.pop("wall_bump", None)
+            core.pop("n_radial", None)          # an H core's counts are its shape's
+            grading = core.pop("radial_grading", 1.0)
             # an H ratio saved as radial_grading (e0e88dc) resolves to wall_bump here
-            spec = spec.core(core["name"], shape=shape, layout="h",
+            spec = spec.core(name, shape=shape, layout="h",
                              wall_bump=None if wb is None else tuple(wb),
-                             radial_grading=None if wb is not None else core.get("radial_grading", 1.0))
+                             radial_grading=None if wb is not None or "first_cell" in core
+                             else grading, **core)
         else:
-            spec = spec.core(core["name"], shape=shape, n_radial=core["n_radial"],
-                             radial_grading=core.get("radial_grading", 1.0), layout="oh")
-        for sh in d.get("shells", []):
+            check_keys(core, "core", allowed=_CORE_KEYS, required=["n_radial"])
+            if "first_cell" not in core:
+                core.setdefault("radial_grading", 1.0)
+            spec = spec.core(name, shape=shape, layout=layout, **core)
+        for i, sh in enumerate(d.get("shells", [])):
+            check_keys(sh, f"shells[{i}]", allowed=_SHELL_KEYS + ["half_w", "half_h"],
+                       required=["type", "name"])
             sh = dict(sh)
             kind = sh.pop("type")
             if kind == "square_shell":          # removed (decision 0026): same ring
@@ -991,6 +1005,8 @@ class PipeSpec:
             elif kind != "shell":
                 raise SpecError(f"unknown shell type {kind!r}",
                                 code="shell_type_unknown", value=kind)
+            else:
+                check_keys(sh, f"shells[{i}]", allowed=_SHELL_KEYS)
             if "outer" in sh:
                 sh["outer"] = shape_from_dict(sh["outer"])
             spec = spec.shell(**sh)
@@ -1002,6 +1018,16 @@ class PipeSpec:
             f"PipeSpec(core={self._core[0] if self._core else None!r}, "
             f"layers={self.layer_names})"
         )
+
+
+
+#: The keys a ``PipeSpec`` description takes (``from_dict``, task 0221):
+#: the constructor's, and ``core()``'s and ``shell()``'s keywords.
+_SPEC_KEYS = ["kind", "n_arc", "n_width", "n_height", "arc_bump", "rot", "n_outer", "core",
+              "shells"]
+_CORE_KEYS = ["name", "shape", "layout", "n_radial", "radial_grading", "wall_bump", "first_cell",
+              "radius", "half_w", "half_h"]
+_SHELL_KEYS = ["type", "name", "dR", "n_radial", "radial_grading", "outer", "first_cell"]
 
 
 @dataclass

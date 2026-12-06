@@ -39,8 +39,10 @@ RESULTS = {
     "preview": "{path}: the PNG written (--out)",
     "advise": "the advisor's report: {ok, table, error, notes, …}; the table goes to apply",
     "apply": "the description with the resolution table written in",
-    "build": "{path, cells, order, corrections}: the .msh written, with its recipe block; "
-             "corrections, per fitting, what hexmesh changed in gmsh's mesh (decision 0046)",
+    "build": "{path, cells, order, corrections, roles}: the .msh written, with its recipe "
+             "block; corrections, per fitting, what hexmesh changed in gmsh's mesh (decision "
+             "0046); roles, with --openfoam, the boundary-role file written beside it "
+             "(null without)",
     "doctor": "{ok, checks}: each check {name, ok, required, detail, fix}; ok when every "
               "required check passes",
 }
@@ -71,7 +73,8 @@ HELP = {
               ["hexmesh apply net.json --table table.json --out net-resolved.json"]),
     "build": ("Mesh a network to a .msh file (needs gmsh).",
               ["hexmesh build example --out mesh.msh",
-               "hexmesh build net.json --out mesh.msh --order 2"]),
+               "hexmesh build net.json --out mesh.msh --order 2",
+               "hexmesh build net.json --out mesh.msh --openfoam"]),
     "doctor": ("Check this installation: Python, gmsh, the optional extras, temp space.",
                ["hexmesh doctor"]),
 }
@@ -126,6 +129,9 @@ def parser(description: str = "") -> argparse.ArgumentParser:
         if name == "build":
             p.add_argument("--order", type=int, default=1, choices=(1, 2),
                            help="element order: 1 (linear, the default) or 2")
+            p.add_argument("--openfoam", action="store_true",
+                           help="write for OpenFOAM's gmshToFoam: MSH 2.2, linear, and "
+                                "the boundary roles beside it (NAME.roles.json)")
     st = sub.add_parser("study", help="Run a parameter study: run, status, export "
                                       "(hexmesh study --help).", add_help=False)
     st.add_argument("rest", nargs=argparse.REMAINDER)

@@ -185,10 +185,18 @@
       "name": "--order",
       "positional": false,
       "required": false
+     },
+     {
+      "choices": null,
+      "default": false,
+      "help": "write for OpenFOAM's gmshToFoam: MSH 2.2, linear, and the boundary roles beside it (NAME.roles.json)",
+      "name": "--openfoam",
+      "positional": false,
+      "required": false
      }
     ],
     "needs_gmsh": true,
-    "result": "{path, cells, order, corrections}: the .msh written, with its recipe block; corrections, per fitting, what hexmesh changed in gmsh's mesh (decision 0046)"
+    "result": "{path, cells, order, corrections, roles}: the .msh written, with its recipe block; corrections, per fitting, what hexmesh changed in gmsh's mesh (decision 0046); roles, with --openfoam, the boundary-role file written beside it (null without)"
    },
    "check": {
     "arguments": [
@@ -779,6 +787,7 @@
   "snap_tolerance_mismatch",
   "source_not_interface",
   "spec_core_twice",
+  "spec_key_invalid",
   "spec_no_core",
   "spec_shell_before_core",
   "spline_points_coincide",
@@ -9822,6 +9831,7 @@
      "snap_tolerance_mismatch",
      "source_not_interface",
      "spec_core_twice",
+     "spec_key_invalid",
      "spec_no_core",
      "spec_shell_before_core",
      "spline_points_coincide",

@@ -187,7 +187,7 @@ such as `{"file": "plant.pcf", "line": 7, "record": "ELBOW", "record_id":
 assembly raises about that fitting carries it in `where["source"]`.  So
 does an error the fitting raises itself while meshing.  Each message
 names `<file name>:<line>`
-(`fitting #1 Bend(…), plant.pcf:7: path bends with radius 0.05, …`).
+(`fitting BEND_1 (#1 Bend), plant.pcf:7: path bends with radius 0.05, …`).
 It is never saved (`to_dict`, the `.msh` recipe), so a reloaded assembly
 has none.  The network builder sets it from each part's provenance.
 
@@ -263,7 +263,8 @@ An unknown type or field raises `ValueError`.
 ### `AssemblyError`
 
 A subclass of `ValueError`, raised by validation and graph operations. The
-message names the fitting (`fitting #3 Bend(...)`) or interface.
+message names the fitting, by its label if it has one
+(`fitting #3 Bend`, `fitting BEND_1 (#3 Bend)`), or the interface.
 
 ### `Interface`
 
@@ -568,6 +569,14 @@ section.
 stored as resolved, so a spec built with `first_cell=` reloads with the
 same grading.  The core's `layout` is written; a description without it
 (written before 0.4.0) loads as `"oh"` and reproduces its mesh.
+`from_dict` also reads a description written by hand: the core takes
+every keyword of `core()` (`first_cell`, `radius`, `half_w`, `half_h`
+…) and a shell every keyword of `shell()`.  It is strict (task 0221): a
+key that isn't known, or a required one missing (`core`, a core's
+`name`, a shell's `type` and `name`, a shape's `type`), raises
+`SpecError` with code `spec_key_invalid`.  The error gives the key in
+`value`, where it is in `where["field"]` (`core.first_cel`), and the
+keys allowed there in `limit`.
 
 `spec.with_radii(radii, radial_gradings=None)` gives the same circular stack
 with core radius `radii[0]` and shell thicknesses `radii[1:]` (and,
@@ -2149,6 +2158,7 @@ Checks of hexmesh's own invariants, which no input should reach, stay plain
 | `snap_tolerance_mismatch` | merged models with different snap tolerances: the larger is kept (warning) | `HexmeshWarning` |
 | `source_not_interface` | a source that is not an Interface | `AssemblyTypeError` |
 | `spec_core_twice` | PipeSpec.core() called a second time | `SpecUsageError` |
+| `spec_key_invalid` | a key in a PipeSpec description that isn't known, or a required one missing: the key, where, and the keys allowed there | `SpecError` |
 | `spec_no_core` | a PipeSpec used before core() defined its core | `SpecUsageError` |
 | `spec_shell_before_core` | PipeSpec.shell() called before core() | `SpecUsageError` |
 | `spline_points_coincide` | consecutive spline points coincide | `AssemblyError` |
@@ -2500,7 +2510,7 @@ and examples (decision 0061, task 0204):
 | `hexmesh preview NET --out P.png` | `{path}` |
 | `hexmesh advise NET --inputs I.json [--out T.json]` | the report; `--out` also writes its resolution table, for `apply --table` |
 | `hexmesh apply NET --table T.json [--out N.json]` | the description with the table applied; `--out` also writes it |
-| `hexmesh build NET --out M.msh [--order 2]` | `{path, cells, order, corrections}`; the only command that needs GMSH; the `.msh` carries its recipe block |
+| `hexmesh build NET --out M.msh [--order 2] [--openfoam]` | `{path, cells, order, corrections, roles}`; the only command that needs GMSH; the `.msh` carries its recipe block.  `--openfoam` writes as `Assembly.write_openfoam`: MSH 2.2 and `M.roles.json` (`roles`; null without it) |
 | `hexmesh doctor` | `{ok, checks}`, each check `{name, ok, required, detail, fix}`: Python, gmsh (imported in a child process), the optional extras, `gmshToFoam`, temp space |
 | `hexmesh study run\|status\|export S.json` | the study runner (the guide's [*Running studies*](docs/guide/studies.md)); prints text, not the envelope. `hexmesh-study`, its old name, keeps working and says so |
 

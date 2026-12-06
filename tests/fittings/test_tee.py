@@ -246,7 +246,7 @@ def test_warning_names_the_run_that_reaches_it():
     asm = _shelled_tee(0.7, 0.02, 0.095)           # SJ 0.215
     with pytest.warns(UserWarning, match=r"below PREDICTED_SJ_WARN 0\.3; a run of "):
         asm.validate()
-    assert len(asm.warnings) == 1 and asm.warnings[0].startswith("fitting #0 Tee(")
+    assert len(asm.warnings) == 1 and asm.warnings[0].startswith("fitting #0 Tee: ")
     need = _hint(asm.warnings[0])
     ok = _shelled_tee(0.7, 0.02, need)
     ok.validate()

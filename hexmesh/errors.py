@@ -503,6 +503,8 @@ CODES: dict[str, str] = {
                                "kept (warning)",
     "source_not_interface": "a source that is not an Interface",
     "spec_core_twice": "PipeSpec.core() called a second time",
+    "spec_key_invalid": "a key in a PipeSpec description that isn't known, or a required one "
+                        "missing: the key, where, and the keys allowed there",
     "spec_no_core": "a PipeSpec used before core() defined its core",
     "spec_shell_before_core": "PipeSpec.shell() called before core()",
     "spline_points_coincide": "consecutive spline points coincide",

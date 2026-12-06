@@ -75,12 +75,13 @@ size is a single object instead of the list.  The full form:
 hexmesh check line.pcf --spec sizes.json --insulation
 hexmesh estimate line.pcf --spec sizes.json --insulation
 hexmesh preview line.pcf --spec sizes.json --insulation --out view.png
-hexmesh build line.pcf --spec sizes.json --insulation --out line.msh
+hexmesh build line.pcf --spec sizes.json --insulation --out line.msh --openfoam
 ```
 
 `--insulation` adds the file's insulation (`INSULATION ON`, of the
 pipeline's `INSULATION-THICKNESS`) as a third layer.  Leave it out for
-bare pipe.  Every command needs `--spec`.
+bare pipe.  Every command needs `--spec`.  `--openfoam` writes the mesh
+for OpenFOAM (step 4); leave it out for any other solver.
 
 **`check`** builds the network in pure Python, without meshing, and
 reports errors and warnings, each with its fix.  The sample passes, with
@@ -91,7 +92,7 @@ one warning:
 
 ### Warnings
 
-- `fitting_quality_warning`: fitting #1 Tee(…), line.pcf:19: predicted corner
+- `fitting_quality_warning`: fitting TEE_1 (#1 Tee), line.pcf:19: predicted corner
   scaled Jacobian 0.258 is below PREDICTED_SJ_WARN 0.3; …the branch ratio r/R 0.5
   limits the junction core
 ```
@@ -120,8 +121,13 @@ valid ([what to watch](what-to-watch.md)).
 
 - file: `line.msh`
 - cells: 35 712 hexahedra
+- boundary roles: `line.roles.json`
 - quality: worst minSICN 0.062 (worst in fluid), no bad elements
 ```
+
+With `--openfoam` the mesh is MSH 2.2, the format `gmshToFoam` reads
+best, and `line.roles.json` beside it says what each boundary is: wall,
+open end or interface.
 
 `gmsh line.msh` opens it.  The boundaries are named by the file:
 `fluid_V_101_N1` at the vessel nozzle, `fluid_A_100_end2` and
@@ -132,8 +138,12 @@ the bare valve.
 
 ## 4. Convert for OpenFOAM
 
+In your case directory, with its `system/` files (`controlDict`,
+`fvSchemes`, `fvSolution`: [Your first simulation](first-simulation.md)
+shows them):
+
 ```bash
-gmshToFoam -keepOrientation line.msh
+gmshToFoam -keepOrientation ../line.msh
 splitMeshRegions -cellZonesOnly -overwrite   # several materials only
 ```
 
@@ -146,9 +156,17 @@ splitMeshRegions -cellZonesOnly -overwrite   # several materials only
   region per material: `fluid`, `steel`, `insulation`
   (`docs/integrations/openfoam.md`).
 - **Wall types:** every boundary is a plain `patch` after `gmshToFoam`.
-  Set the walls' `type wall;` in `constant/<region>/polyMesh/boundary` (or
-  with `changeDictionary`) where your solver's wall functions need it.
-  The interfaces between materials are already coupled (`mappedWall`).
+  The interfaces between materials are already coupled (`mappedWall`),
+  but the walls need `type wall;` for wall functions.  **This step needs
+  Python** (one line; hexmesh has no command for it yet).  It reads
+  `line.roles.json` and retypes the walls of every region:
+
+  ```bash
+  python3 -c "from hexmesh.io.writers.openfoam_boundary import apply_boundary_roles_to_regions; apply_boundary_roles_to_regions('.', '../line.roles.json')"
+  ```
+
+  Or set `type wall;` by hand in `constant/<region>/polyMesh/boundary`
+  for the patches the roles file calls `wall`.
 
 From here the case needs its fields and properties per region; [Your
 first simulation](first-simulation.md) shows a complete case, and the

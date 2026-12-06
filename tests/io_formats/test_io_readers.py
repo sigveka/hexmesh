@@ -318,7 +318,7 @@ def test_assembly_error_names_the_file_and_line(tmp_path):
     """The assembly's own check (a bend of radius 50 mm, tighter than the
     110 mm pipe) names the PCF line of the ELBOW (task 0096, design Q1 (a))."""
     asm = _pcf(tmp_path, TIGHT).to_assembly(_spec())
-    with pytest.raises(AssemblyError, match=r"fitting #1 Bend\(.*\), line\.pcf:7: path bends "
+    with pytest.raises(AssemblyError, match=r"fitting ELBOW_1 \(#1 Bend\), line\.pcf:7: path bends "
                                              r"with radius 0\.05") as info:
         asm.validate()
     e = info.value
