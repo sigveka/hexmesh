@@ -1,6 +1,6 @@
 # 0225 — User docs, visual first: a *Concepts* page, the sidebar by reader, a figure for every chapter, a front-page README
 
-- **Status:** ready (after 0217 and 0219)
+- **Status:** in progress
 - **Decision:** [0070](../decisions/0070-docs-visual-first-reader-grouping.md)
 - **Depends on:** 0217 (glossary, *Get started*, the first chapter's
   moves), 0219 (diagrams, the annotated cross-section)
@@ -79,6 +79,42 @@ second set gives it a diagram); new content beyond what the moves and
 figures need.
 
 ## Agent notes
+
+- **Step 1, measured 2026-12-06** (before any 0225 change; after 0217
+  and 0219).  A paragraph is a block of prose lines: not a heading,
+  list, table, quote, fence, picture or HTML, and not indented.  Words
+  are counted with links reduced to their text.  "First screen" is the
+  first 25 lines (guide chapters only).  `CONTRIBUTING.md`: its first
+  screen only.
+
+  | Page | Lines | Paragraphs > 60 words | Figure or table in first screen | Where (line, words) |
+  |---|---|---|---|---|
+  | `README.md` | 618 | 6 | - | 132 (108), 202 (87), 390 (61), 455 (74), 495 (156), 603 (98) |
+  | `docs/WHY.md` | 82 | 1 | - | 62 (100) |
+  | `docs/GUIDE.md` | 134 | 0 | - |  |
+  | `docs/GALLERY.md` | 51 | 0 | - |  |
+  | `validation/README.md` | 385 | 6 | - | 3 (69), 14 (63), 79 (61), 203 (98), 260 (85), 301 (89) |
+  | `CONTRIBUTING.md` | 25 | 1 | - | 3 (61) |
+  | `docs/guide/cli.md` | 69 | 1 | False | 41 (84) |
+  | `docs/guide/examples.md` | 33 | 0 | True |  |
+  | `docs/guide/first-network.md` | 124 | 0 | True |  |
+  | `docs/guide/first-simulation.md` | 254 | 2 | False | 202 (70), 232 (70) |
+  | `docs/guide/glossary.md` | 96 | 0 | False |  |
+  | `docs/guide/install.md` | 113 | 0 | True |  |
+  | `docs/guide/limitations.md` | 62 | 0 | False |  |
+  | `docs/guide/networks.md` | 117 | 1 | True | 59 (105) |
+  | `docs/guide/pcf-without-code.md` | 209 | 1 | False | 53 (123) |
+  | `docs/guide/plant-data.md` | 205 | 7 | False | 20 (79), 30 (76), 39 (85), 89 (112), 102 (97), 113 (73), 122 (169) |
+  | `docs/guide/sections.md` | 310 | 6 | True | 58 (65), 166 (74), 183 (76), 206 (68), 276 (124), 289 (79) |
+  | `docs/guide/solvers.md` | 174 | 4 | True | 75 (80), 119 (73), 129 (91), 158 (91) |
+  | `docs/guide/studies.md` | 83 | 0 | False |  |
+  | `docs/guide/what-to-watch.md` | 87 | 6 | False | 8 (111), 31 (82), 39 (107), 50 (87), 59 (74), 78 (66) |
+
+  **42 paragraphs over 60 words** in 20 pages; **8 chapters without a
+  figure or table** in the first screen (cli, first-simulation, glossary,
+  limitations, pcf-without-code, plant-data, studies, what-to-watch).
+  60 words doesn't look like it forces awkward cuts: the long ones are
+  lists written as prose.
 
 ## Questions for design
 

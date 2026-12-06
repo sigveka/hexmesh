@@ -219,7 +219,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0222](0222-openfoam-helpers-promised-cellzonesonly.md) | Five OpenFOAM helpers the guide teaches enter the 1.0 promise; `split_regions` uses `-cellZonesOnly` | done (2026-12-06) | 0069 |
 | [0223](0223-site-local-badges-phone-nav.md) | The docs site: local badge files (no request leaves the site, with a build check), and the sidebar folded on phones | ready | 0049, 0065 |
 | [0224](0224-essens-0-1-6-pin.md) | The docs site on Essens 0.1.6: one shared `assets/`, no faces, the full `<picture>` hero, print links; the integration note verified | ready (after Essens 0.1.6 is released) | 0049, 0065 |
-| [0225](0225-docs-visual-first-concepts-grouping.md) | User docs visual first: a *Concepts* page, the sidebar by reader, a figure for every chapter, a front-page README, the form test | ready (after 0217, 0219) | 0070 |
+| [0225](0225-docs-visual-first-concepts-grouping.md) | User docs visual first: a *Concepts* page, the sidebar by reader, a figure for every chapter, a front-page README, the form test | in progress | 0070 |
 
 ### Validation
 
