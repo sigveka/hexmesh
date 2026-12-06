@@ -164,5 +164,17 @@ rules, but none are required here).
   passed.
 - **Notes:** `docs/integrations/mermaid.md` (new, in the index) and
   `essens.md` (how 0.1.5 marks the fence; inline `<a id>` dropped).
+**Second set** (step 4), one commit each:
+- `API.md`, at the top: the main classes (`PipeSpec`, `Assembly`,
+  `Fitting`, `Interface`, `Mesh`, `QualityReport`) and the calls
+  between them;
+- `CONTRIBUTING.md` *Where to start reading*: the package layers (DESIGN
+  §3.1), with `io.writers` and the shared leaves;
+- `validation/README.md` *How a case runs*: the six stages and their
+  files, the solver-specific three grouped;
+- `CONTRIBUTING.md` *How changes are made*: decision → task → `next` →
+  the gate → `main` → the docs deploy.
+- The site draws all 9; links and anchors resolve.
+
 - **Still to check:** the five diagrams on GitHub in light and dark,
   on the pushed commit.
