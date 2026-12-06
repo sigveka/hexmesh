@@ -110,4 +110,4 @@ in `hexmesh.types`: [API.md](../../API.md#types-hexmeshtypes).
 
 ---
 
-**Next:** [Your first network](first-network.md) · [Back to the guide](../GUIDE.md)
+**Next:** [Concepts](concepts.md) · [Your first network](first-network.md) · [Back to the guide](../GUIDE.md)

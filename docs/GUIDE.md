@@ -37,11 +37,12 @@ A word you don't know: the [glossary](guide/glossary.md).
 | Step | Read | You will |
 |---:|---|---|
 | 1 | [Installation](guide/install.md) | install hexmesh and check it with `hexmesh doctor` |
-| 2 | [Your first network](guide/first-network.md) | mesh a pipe, a tee and a bend in one script, and see how it works |
-| 3 | [Building networks](guide/networks.md) | use every fitting, branch, and save a network |
-| 4 | [Cross-sections and resolution](guide/sections.md) | add walls and insulation, ducts, and choose the cell count |
-| 5 | [Into a solver](guide/solvers.md) | name the patches and write for OpenFOAM or another solver |
-| 6 | [Your first simulation](guide/first-simulation.md) | run the elbow in OpenFOAM to a converged result and look at it in ParaView |
+| 2 | [Concepts](guide/concepts.md) | see what you describe, what you get, and what you tune, in figures |
+| 3 | [Your first network](guide/first-network.md) | mesh a pipe, a tee and a bend in one script, and see how it works |
+| 4 | [Building networks](guide/networks.md) | use every fitting, branch, and save a network |
+| 5 | [Cross-sections and resolution](guide/sections.md) | add walls and insulation, ducts, and choose the cell count |
+| 6 | [Into a solver](guide/solvers.md) | name the patches and write for OpenFOAM or another solver |
+| 7 | [Your first simulation](guide/first-simulation.md) | run the elbow in OpenFOAM to a converged result and look at it in ParaView |
 
 Then, as you need them: [plant data](guide/plant-data.md) (or [from an
 isometric, without code](guide/pcf-without-code.md)),
@@ -79,6 +80,7 @@ and [what to watch](guide/what-to-watch.md) before a validation-grade run.
 ## Chapters
 
 - [Installation](guide/install.md): pip, the optional extras, `hexmesh doctor`.
+- [Concepts](guide/concepts.md): hexmesh in one picture: what you describe, what you get, what you tune.
 - [Your first network](guide/first-network.md): the quick start, how it works, why structured hex.
 - [Building networks](guide/networks.md): every fitting, branching, inlet runs, nozzles, saving.
 - [Cross-sections and resolution](guide/sections.md): cores and shells, ducts, cell counts.

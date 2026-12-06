@@ -6,7 +6,9 @@ when the example does.  The gallery (``docs/gallery/build.py``) calls
 
     python3 docs/gallery/section_figure.py
 
-writes ``docs/gallery/img/insulated_tee_section_annotated.png``.  One
+writes ``docs/gallery/img/insulated_tee_section_annotated.png`` and
+``insulated_section_densities.png`` (the same section at ``refined(1)``
+and ``refined(2)``, side by side; task 0225, for *Concepts*).  One
 image on its own white card, so it reads on a light page and a dark one.
 
 The labels: the core's H square and its O ring, the two shells, one
@@ -25,6 +27,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "img" / "insulated_tee_section_annotated.png"
+DENSITIES = HERE / "img" / "insulated_section_densities.png"
 EXAMPLE = "sections.insulated_tee"
 
 # the gallery's material colours (build.py PALETTE), the core square lighter
@@ -154,6 +157,53 @@ def draw(scene: dict, path: Path = OUT) -> None:
     plt.close(fig)
 
 
+def _section_of(asm, tmp: str) -> dict:
+    """Mesh *asm* in a session of its own; its inlet section's scene."""
+    import build
+
+    from hexmesh import Session
+    with Session("section"):
+        asm.write(os.path.join(tmp, "s.msh"))
+        return build.faces(asm)[1]
+
+
+def draw_densities(path: Path = DENSITIES) -> None:
+    """The README tee's section, as built, and refined(2): side by side."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Polygon
+
+    from hexmesh import Assembly, PipeSpec, Straight
+    pipe = (PipeSpec(n_arc=6).core("fluid", radius=0.1, n_radial=5, first_cell=0.01)
+            .shell("steel", dR=0.008, n_radial=2).shell("insulation", dR=0.04, n_radial=3))
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4.8), dpi=150)
+    fig.patch.set_facecolor("white")
+    with tempfile.TemporaryDirectory() as tmp:
+        for ax, k in zip(axes, (1, 2)):
+            asm = Assembly(pipe, direction=[1, 0, 0], up=[0, 0, 1])
+            asm.add(Straight(0.1, n_layers=1))
+            asm = asm.refined(k)
+            scene = _section_of(asm, tmp)
+            uv = _plane(scene)
+            n = 0
+            for name, ps in scene["polys"].items():
+                for q in ps:
+                    ax.add_patch(Polygon(uv[q], closed=True, facecolor=FILL.get(name, "#cccccc"),
+                                         edgecolor=EDGE, linewidth=0.4))
+                n += len(ps)
+            r = 0.148 * 1.04
+            ax.set_xlim(-r, r)
+            ax.set_ylim(-r, r)
+            ax.set_aspect("equal")
+            ax.axis("off")
+            title = "as written" if k == 1 else f"refined({k}): every count × {k}"
+            ax.set_title(f"{title}\n{n} cells in the section", fontsize=11, color=INK)
+    fig.subplots_adjust(0.01, 0.01, 0.99, 0.88, wspace=0.05)
+    fig.savefig(path, facecolor="white")
+    plt.close(fig)
+
+
 def main() -> int:
     import importlib
     sys.path.insert(0, str(HERE))
@@ -170,6 +220,8 @@ def main() -> int:
         module.main(os.path.join(tmp, "insulated_tee.msh"), inspect=inspect)
     draw(scene)
     print(f"wrote {OUT.relative_to(HERE.parents[1])}")
+    draw_densities()
+    print(f"wrote {DENSITIES.relative_to(HERE.parents[1])}")
     return 0
 
 

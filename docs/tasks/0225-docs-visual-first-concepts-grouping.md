@@ -139,3 +139,22 @@ figures need.
 - Phone layout: unchanged rules (task 0223 makes it).
 - Screenshots, headless Chrome, 1280 px wide, on *Cross-sections*:
   [light](img/0225-sidebar-light.png), [dark](img/0225-sidebar-dark.png).
+
+**Step 4, *Concepts*.**
+- `docs/guide/concepts.md`, from figures: the insulated tee as a graph
+  and the pipeline (moved from *Your first network*), the annotated
+  cross-section, the same section at `refined(1)` and `refined(2)`, and
+  the 8× rule as a table of the README tee's counts (13 164 → 842 496).
+  Bullets and tables between them; glossary links with hover text.
+- The new figure, `docs/gallery/img/insulated_section_densities.png`
+  (276 and 1104 cells per section), is drawn by
+  `docs/gallery/section_figure.py`'s `draw_densities`: the figure
+  scripts live beside the gallery's build, which calls both when it
+  renders `sections.insulated_tee`.
+- *Your first network* opens with the gallery's `smooth_bend` render
+  (the quick start's own elbow) and links *Concepts*; its *How it works*
+  keeps the step table and links the diagram.
+- The learning path's step 2, `ORDER`, GUIDE's chapter list, and
+  *Installation*'s **Next:**.
+- A test keeps the 8× table and the 13 164 equal to `cell_count()`.
+

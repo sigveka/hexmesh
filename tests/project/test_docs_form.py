@@ -176,3 +176,23 @@ def test_every_exception_has_a_reason():
 def test_the_rule_counts_what_a_reader_sees():
     text = "Intro [a link](x.md \"t\") here.\n\n- a list\n\n| a | table |\n\n```\ncode\n```\n\nLast one."
     assert [(n, " ".join(words(p))) for n, p in paragraphs(text)] == [(1, "Intro a link here."), (11, "Last one.")]
+
+
+def test_concepts_eight_times_table_is_the_tees_count():
+    # task 0225 step 4: the table's numbers are the README tee's refined(k).cell_count()
+    from hexmesh import Assembly, Bend, PipeSpec, Straight, Tee
+    pipe = (PipeSpec(n_arc=6).core("fluid", radius=0.1, n_radial=5, first_cell=0.01)
+            .shell("steel", dR=0.008, n_radial=2).shell("insulation", dR=0.04, n_radial=3))
+    asm = Assembly(pipe, direction=[1, 0, 0], up=[0, 0, 1])
+    asm.add(Straight(0.5, n_layers=8))
+    main, branch = asm.add(Tee(branch_length=0.3, branch_radius=0.06))
+    asm.add(main, Straight(0.5, n_layers=8), names=["main_end"])
+    bend = asm.add(branch, Bend(radius=0.3, angle=90, n_layers=10))
+    asm.add(bend, Straight(0.3, n_layers=6), names=["branch_end"])
+    text = (ROOT / "docs" / "guide" / "concepts.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| (\d) \| ([\d ]+) \| (\d+) \|$", text, re.M)
+    assert [int(k) for k, _, _ in rows] == [1, 2, 3, 4]
+    for k, cells, times in rows:
+        assert int(cells.replace(" ", "")) == asm.refined(int(k)).cell_count()
+        assert int(times) == int(k) ** 3
+    assert f"| {asm.cell_count():,} |".replace(",", " ") in text     # What you get

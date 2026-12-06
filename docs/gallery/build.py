@@ -466,6 +466,7 @@ def worker(qualname: str, out: Path) -> None:
     render(captured["section"], IMG / f"{name}_section.png", (420, 420), "section")
     if "annotated" in captured:
         section_figure.draw(captured["annotated"])
+        section_figure.draw_densities()          # Concepts' two densities (task 0225)
     m = captured["metrics"]
     if "cutaway" in captured:
         render_cutaway(captured["cutaway"], IMG / f"{name}_cutaway.png")

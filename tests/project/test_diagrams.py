@@ -63,7 +63,7 @@ IDS = [f"{f}:{n}" for f, n, _ in FENCES]
 
 def test_the_guide_has_its_diagrams():
     pages = {f for f, _, _ in FENCES}
-    for page in ["docs/GUIDE.md", "docs/guide/first-network.md", "docs/guide/solvers.md",
+    for page in ["docs/GUIDE.md", "docs/guide/concepts.md", "docs/guide/solvers.md",
                  "docs/guide/first-simulation.md", "docs/guide/cli.md"]:
         assert page in pages, page
 
