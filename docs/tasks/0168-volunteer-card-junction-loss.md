@@ -81,6 +81,11 @@ levels here beyond the dry run; opening GitHub issues for volunteers
 
 ## Agent notes
 
+- **Design session, 2026-12-06:** task 0213 ported the tee
+  (`junction_loss`) to the stage interface, so this card's level can
+  use the stage hooks (prepare, run, collect) as the other cards do,
+  with no tee-specific volunteer code.
+
 ## Questions for design
 
 ## Outcome

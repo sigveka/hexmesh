@@ -536,4 +536,24 @@ other 19 points of 0162's sweep (both in task 0168's card).
      cap the user sets, keep the last save and report the window
      reached with its uncertainty; ξ_MGb is judged on that.
 
+- **Q7 (2026-12-06, the design session, from task 0213's *Outcome*).  A
+  `--max-hours` the user sets for the rerun (Q6) could stop before
+  averaging starts (2 flow-throughs).  Then extract fails and nothing is
+  stored.**
+
+  **Answer (the design session, within Q5's rule; no new decision).**
+  Before the rerun, make extract report a stopped run's state instead of
+  failing:
+  - the flow-throughs reached, the clock time, and why it stopped
+    (`max_hours`);
+  - whether averaging had begun, and if so the window and the running
+    means with their batch uncertainty, `converged: false`;
+  - nothing stored as a level unless averaging began.  Q5's "report the
+    window reached" then holds for any cap, and a cap below 2
+    flow-throughs is reported, not lost.
+  - Test it with the stand-in solver from `tests/test_tee_resume.py`: a
+    stop before 2 flow-throughs, and one after.
+  - Under Q6 step 3, the projection tells the user the cap below which
+    nothing would be stored.
+
 ## Outcome
