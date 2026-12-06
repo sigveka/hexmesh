@@ -109,6 +109,22 @@ written rules:
 - **Validation gates are fixed before the runs.**  A case that misses is
   reported as a miss; nothing is tuned to pass.
 
+How a change reaches `main` (decisions 0052, 0066):
+
+```mermaid
+flowchart LR
+  accTitle: How a change reaches main
+  accDescr: A decision record sets the design; a task turns it into work; its commits are pushed to the next branch. CI runs there, and the docs site is built and checked. When the tests passed gate is green, tools/promote.py moves main to that commit, and the docs site is deployed from main. When it is red, the fix is a new commit and a new push.
+  decision[decision record] --> task[task]
+  task --> commits[commits]
+  commits -->|push| next[next]
+  next --> gate{tests passed}
+  gate -->|"green: tools/promote.py"| main[main]
+  gate -->|"red: fix"| commits
+  next --> built[docs site built, checked]
+  main --> deploy[docs site deployed]
+```
+
 For a contribution, this means:
 - **Small fixes** (a bug, a wrong message, a broken link, a docs error):
   a pull request is welcome directly.
