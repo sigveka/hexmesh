@@ -27,7 +27,20 @@ open one when a commit or a page names it, not front to back.
 RESEARCH.md is reference, by section.  CLAUDE.md is for the AI coding
 sessions.
 
-**The code**, one package per line, with the module to open first:
+**The code** is six packages in a fixed order ([DESIGN
+§3.1](DESIGN.md#31-capabilities)); `tests/test_architecture.py` keeps it:
+
+```mermaid
+flowchart LR
+  accTitle: The packages, and which may import which
+  accDescr: Six capabilities in a row, core, sections, assembly, interchange, study and agent. An arrow points from a package to one that may import it; each imports only those to its left, by their public names, and nothing in hexmesh imports agent. io.writers is a leaf that assembly and study use. errors, version and _gmsh are shared leaves every package may import.
+  core --> sections --> assembly --> interchange --> study --> agent
+  writers[io.writers] --> assembly
+  writers --> study
+  shared[errors, version, _gmsh] -.->|every package| core
+```
+
+One package per line, with the module to open first:
 
 | Package | Open first | What it holds |
 |---|---|---|
