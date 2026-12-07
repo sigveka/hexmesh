@@ -59,13 +59,20 @@ at the same time on this machine.
   tools/promote.py <sha>` fast-forwards `main` to it.  The gate is the
   only required check.  The user's OK for the push covers this
   promotion; a fixed commit is a new push and needs a new OK.
-- **Record-only pushes** (only `docs/decisions/*.md`, `docs/tasks/*.md`,
-  `docs/integrations/*.md`, `docs/RESEARCH.md`, `CHANGELOG.md`) run lint
-  and the record tests, about a minute.  Anything else runs the full
-  matrix, about 45 minutes.  `tools/ci_changes.py` decides which.
+- Three kinds of push (decision 0071); `tools/ci_changes.py` decides
+  which:
+  - **record-only** (only `docs/decisions/*.md`, `docs/tasks/*.md`,
+    `docs/integrations/*.md`, `docs/RESEARCH.md`, `CHANGELOG.md`): lint
+    and the record tests, about a minute;
+  - **docs** (records and user pages only: README, `docs/*.md`, the
+    guide and gallery pages, validation READMEs, CONTRIBUTING, images
+    under `docs/`): lint, the docs tests and the site build, which the
+    gate waits for, about 2.5 minutes;
+  - **full** (anything else, any `.py`, test or workflow): the whole
+    matrix, about 45 minutes.
 - Every push to `next` also builds the docs site; each move of `main`
-  deploys it (task 0216).  The site build isn't required, but fix a
-  failure before the next promotion.
+  deploys it (task 0216).  Outside docs pushes the site build isn't
+  required, but fix a failure before the next promotion.
 - A tag (a release, a volunteer tag) goes only on a commit `main`
   carries.  `docs/RELEASING.md` has the commands.
 - A job that fails on a timing limit or a runner's network: rerun that

@@ -70,3 +70,11 @@ changes?"):
   the tests' 30 s locally, by the coding session).
 - **Assumed:** a docs run reaches the gate in about 3 minutes.  Task
   0227 measures it.
+
+## Note (2026-12-07, after task 0227)
+
+Point 5 assumed `promote.py` already named the record-only kind; it
+didn't.  Task 0227 made it name all three (its *Agent notes*).  The
+docs tier's trial push (685e16b) reached the gate in 2 min 28 s.
+CLAUDE.md's *Pushing* now lists the three kinds.
+
