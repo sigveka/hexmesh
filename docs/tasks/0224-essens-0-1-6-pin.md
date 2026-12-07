@@ -51,6 +51,11 @@ Essens features.
 
 ## Agent notes
 
+- **From task 0226 (2026-12-07):** `docs/site.py`'s `restore_hero` puts
+  the README's `<picture>` back on 0.1.5.  With the pin at 0.1.6, delete
+  it, its call in `main` (marked `# until Essens 0.1.6 (task 0224)`) and
+  its two tests in `test_docs_site.py`, then check the hero as 0226 did.
+
 ## Questions for design
 
 ## Outcome

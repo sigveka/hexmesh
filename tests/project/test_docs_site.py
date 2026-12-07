@@ -217,6 +217,48 @@ def test_a_planted_outside_request_fails_and_links_pass(tmp_path):
         "a.html: http://example.org/d.svg", "s.css: https://fonts.example/f.css"]
 
 
+# --- the hero's <picture>, until Essens 0.1.6 (task 0226) ------------------------
+
+def _readme_picture():
+    return re.search(r"<picture>\n.*?\n</picture>", (ROOT / "README.md").read_text(
+        encoding="utf-8"), re.S).group(0)
+
+
+def _built_home(tmp_path, alt):
+    (tmp_path / "README.html").write_text(
+        f'<p>\n<img src="assets/0123456789abcdef.png" alt="{alt}">\n'
+        '<img src="assets/fedcba9876543210.png" alt="Cross-section">\n</p>', encoding="utf-8")
+
+
+def test_the_hero_s_picture_replaces_essens_s_still(tmp_path):
+    site = _site()
+    block = _readme_picture()
+    alt = re.search(r'<img [^>]*alt="([^"]+)"', block).group(1)
+    _built_home(tmp_path, alt)
+    built = site.restore_hero(tmp_path, (ROOT / "README.md").read_text(encoding="utf-8"))
+    page = (tmp_path / "README.html").read_text(encoding="utf-8")
+    assert built in page and "0123456789abcdef" not in page and "fedcba9876543210" in page
+    named = re.findall(r'(?:src|srcset)="([^"]+)"', block)
+    copied = re.findall(r'(?:src|srcset)="assets/([^"]+)"', built)
+    assert len(named) == len(copied) == 5               # 4 sources and the <img>
+    assert len(set(copied)) == 4                        # the <img> is the light still
+    for path, name in zip(named, copied):
+        assert (tmp_path / "assets" / name).read_bytes() == (ROOT / path).read_bytes()
+    assert re.sub(r'(src|srcset)="[^"]+"', "", built) == re.sub(r'(src|srcset)="[^"]+"', "", block)
+
+
+@pytest.mark.parametrize("readme, alt, says", [
+    ("no picture here", "x", "0 <picture> blocks"),
+    (None, "a different alt", "found 0 times"),
+])
+def test_a_missing_hero_fails_the_build(tmp_path, readme, alt, says):
+    site = _site()
+    text = readme if readme is not None else (ROOT / "README.md").read_text(encoding="utf-8")
+    _built_home(tmp_path, alt)
+    with pytest.raises(SystemExit, match=says):
+        site.restore_hero(tmp_path, text)
+
+
 def posixpath_rel(site, src):
     import posixpath
     return posixpath.relpath(site.page_of(src), "docs/guide")
