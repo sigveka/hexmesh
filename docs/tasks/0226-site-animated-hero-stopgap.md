@@ -78,7 +78,11 @@ removes this code).
   Screenshots: [light](img/0226-hero-light.png),
   [dark](img/0226-hero-dark.png), [reduced motion](img/0226-hero-reduced.png).
 - **Cost:** the site grows by 4.5 MB (the two WebPs, 2.2 and 2.0 MB).
-- **The live site:** checked after promotion (below).
+- **The live site** (after promotion to d9a5e8e and its deploy,
+  2026-12-07): `https://sigveka.github.io/hexmesh/index.html` has the
+  `<picture>` with its four sources, and headless Chrome picks the same
+  files as on the local build: light and dark animate, both
+  reduced-motion schemes show their still.
 - **Task 0224** removes `restore_hero`, its call and its tests when the
   pin moves to 0.1.6.
 - **Tests:** test_docs_site, test_readme, test_docs_form,
