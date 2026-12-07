@@ -29,7 +29,7 @@ paths it rewrites), `docs/integrations/essens.md`.
 3. **One `assets/`:** the build writes one at the output's top.  Record
    the site's size before and after (0.1.5: about 72 MB), and the number
    of asset folders (expect 1).
-4. **The hero:** the README's four-source `<picture>` on the site: light
+4. **The hero:** remove task 0226's stopgap in `site.py` first, then check the README's four-source `<picture>` on the site: light
    and dark, animated, and still frames with reduced motion.  Check in a
    browser (forcing the schemes as task 0172 did).  Lint shows no
    `HtmlNotRead` for it.
