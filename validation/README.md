@@ -68,9 +68,10 @@ maintainers' tools.
    the large cases need several GB of memory and disk.
 5. **On Windows (PowerShell):** write `py` (or `python`) for `python3`;
    activate the venv with `.\.venv\Scripts\Activate.ps1`; set a runner
-   with `$env:HEXMESH_OPENFOAM = "…"` for `export HEXMESH_OPENFOAM=…`; and
-   run a prepared volunteer level with `py -m validation.volunteer run
-   run/` for `bash run/job.sh`.  Start the Docker engine first.  Keep run
+   with `$env:HEXMESH_OPENFOAM = "…"` for `export HEXMESH_OPENFOAM=…`.
+   A volunteer level runs with the same command as on Linux, `py -m
+   validation run <case> --level <level> --contribute`, and rerunning it
+   continues a stopped run.  Start the Docker engine first.  Keep run
    folders (`--dir`) outside OneDrive, which can lock a folder `prepare`
    deletes and remakes, and keep the machine from sleeping during a run:
    sleep pauses Docker and the solver.
