@@ -14,11 +14,11 @@
        '---------'
 ```
 
-![Python ≥ 3.11](https://img.shields.io/badge/python-%E2%89%A5%203.11-3776ab)
-![gmsh 4.12](https://img.shields.io/badge/gmsh-4.12-555)
-![OpenFOAM v1912 · v2406](https://img.shields.io/badge/OpenFOAM-v1912%20%C2%B7%20v2406-2a6ebb)
-![version 0.8.0](https://img.shields.io/badge/version-0.8.0-888)
-![BSD 3-Clause](https://img.shields.io/badge/licence-BSD--3--Clause-2e7d32)
+![Python ≥ 3.11](docs/badges/python.svg)
+![gmsh 4.12](docs/badges/gmsh.svg)
+![OpenFOAM v1912 · v2406](docs/badges/openfoam.svg)
+![version 0.8.0](docs/badges/version.svg)
+![BSD 3-Clause](docs/badges/licence.svg)
 
 **Structured all-hex meshes for pipe and duct networks, junctions included.**
 No tetrahedra, no pyramids, no hanging nodes: conformal by construction,

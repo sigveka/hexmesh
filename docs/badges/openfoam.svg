@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="20" role="img" aria-label="OpenFOAM v1912 · v2406">
+<title>OpenFOAM v1912 · v2406</title>
+<rect width="71" height="20" rx="3" fill="#555"/>
+<rect x="68" width="96" height="20" rx="3" fill="#2a6ebb"/>
+<rect x="68" width="3" height="20" fill="#2a6ebb"/>
+<g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+<text x="35.5" y="14" textLength="59" lengthAdjust="spacingAndGlyphs">OpenFOAM</text>
+<text x="117.5" y="14" textLength="81" lengthAdjust="spacingAndGlyphs">v1912 · v2406</text>
+</g>
+</svg>

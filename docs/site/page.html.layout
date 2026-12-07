@@ -15,7 +15,11 @@
 </header>
 <div class="site-body">
 <nav class="site-nav" aria-label="Documentation">
+<details class="nav-fold" id="nav-fold" open>
+<summary>Contents <span class="nav-here">@@TITLE@@</span></summary>
 @@NAV@@
+</details>
+<script>if (matchMedia("(max-width: 50rem)").matches) document.getElementById("nav-fold").open = false;</script>
 </nav>
 <main class="site-main">
 &[textus]

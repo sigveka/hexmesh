@@ -190,6 +190,33 @@ def test_the_sidebar_is_grouped_by_reader():
         assert nav.count(f'"{posixpath_rel(site, src)}"') == 1, src
 
 
+def test_the_sidebar_folds_into_contents_on_phones():
+    # task 0223: one <details>, open as written; a one-line script closes it
+    # under the CSS's phone width; the summary names the page
+    layout = LAYOUT.read_text(encoding="utf-8")
+    nav = layout[layout.index('<nav class="site-nav"'):layout.index("</nav>")]
+    assert re.search(r'<details class="nav-fold" id="nav-fold" open>\s*<summary>Contents '
+                     r'<span class="nav-here">@@TITLE@@</span></summary>\s*@@NAV@@\s*</details>', nav)
+    phone = re.search(r'matchMedia\("\((max-width: [\d.]+rem)\)"\)', nav).group(1)
+    css = (SITE / "hexmesh.css").read_text(encoding="utf-8")
+    assert f"@media ({phone})" in css
+    assert ".nav-fold[open] > summary { display: none; }" in css     # wide: no toggle
+
+
+def test_a_planted_outside_request_fails_and_links_pass(tmp_path):
+    site = _site()
+    (tmp_path / "a.html").write_text(
+        '<a href="https://example.org/">a link</a><img src="b.svg">'
+        '<img src="https://img.shields.io/x.svg"><link rel="stylesheet" href="//cdn.example/x.css">'
+        '<picture><source srcset="c.svg 1x, http://example.org/d.svg 2x"></picture>',
+        encoding="utf-8")
+    (tmp_path / "s.css").write_text('@import "https://fonts.example/f.css"; a { b: url(e.svg) }',
+                                    encoding="utf-8")
+    assert site.check_outside(tmp_path) == [
+        "a.html: https://img.shields.io/x.svg", "a.html: //cdn.example/x.css",
+        "a.html: http://example.org/d.svg", "s.css: https://fonts.example/f.css"]
+
+
 def posixpath_rel(site, src):
     import posixpath
     return posixpath.relpath(site.page_of(src), "docs/guide")

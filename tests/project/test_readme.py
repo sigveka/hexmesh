@@ -21,6 +21,7 @@ the "With an agent" primer quotes is what the commands return for its
 network (task 0110).
 """
 
+import importlib.util
 import io
 import json
 import re
@@ -172,13 +173,44 @@ def test_the_version_agrees_everywhere():
         package = tomllib.load(f)["project"]["version"]
     citation = re.search(r"^version: *(\S+)", (ROOT / "CITATION.cff").read_text(
         encoding="utf-8"), re.M).group(1).strip("'\"")
-    badge = re.search(r"badge/version-([^-]+)-", README.read_text(encoding="utf-8")).group(1)
+    alt = re.search(r"!\[version ([^\]]+)\]\(docs/badges/version\.svg\)",
+                    README.read_text(encoding="utf-8")).group(1)
+    drawn = re.search(r'aria-label="version ([^"]+)"', (ROOT / "docs" / "badges" / "version.svg")
+                      .read_text(encoding="utf-8")).group(1)
+    badge = alt if alt == drawn else f"{alt} (alt) / {drawn} (file)"
     released = re.search(r"^## (\d+\.\d+\.\d+) \(", (ROOT / "CHANGELOG.md").read_text(
         encoding="utf-8"), re.M).group(1)
     assert {"__version__": hexmesh.__version__, "CITATION.cff": citation, "badge": badge,
             "CHANGELOG": released} == dict.fromkeys(
         ["__version__", "CITATION.cff", "badge", "CHANGELOG"], package), \
-        "bump them all with pyproject.toml's version"
+        "bump them all with pyproject.toml's version (the badge: python3 tools/badges.py)"
+
+
+# --- the badges (task 0223) -------------------------------------------------------
+
+_spec = importlib.util.spec_from_file_location("badges", ROOT / "tools" / "badges.py")
+badges = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(badges)
+
+
+def test_every_badge_file_is_current():
+    """Regenerated from pyproject.toml and ``__version__``, each file is
+    unchanged: a bump that forgets the badges fails here."""
+    assert badges.stale() == [], "run python3 tools/badges.py"
+
+
+def test_the_readme_shows_each_badge_file_and_nothing_from_outside():
+    text = README.read_text(encoding="utf-8")
+    shown = re.findall(r"!\[[^\]]+\]\(docs/badges/([a-z]+)\.svg\)", text)
+    assert shown == list(badges.values())
+    assert not re.findall(r"(?:src=\"|!\[[^\]]*\]\()https?://", text)
+
+
+def test_a_planted_old_version_is_stale(tmp_path, monkeypatch):
+    monkeypatch.setattr(badges, "OUT", tmp_path)
+    for path, text in badges.files().items():
+        path.write_text(text.replace(badges.values()["version"][1], "0.0.1"), encoding="utf-8")
+    assert [p.rsplit("/", 1)[-1] for p in badges.stale()] == ["version.svg"]
 
 
 # --- from plant data (task 0114) ----------------------------------------------

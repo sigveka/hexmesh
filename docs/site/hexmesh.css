@@ -109,6 +109,12 @@ body { background: var(--c-parchment); }
 .site-nav details.nav-group > ul { text-transform: none; letter-spacing: normal;
   font-size: 0.9rem; font-weight: 400; }
 .site-nav summary { cursor: pointer; color: var(--c-comment-lt); font-weight: 600; }
+/* the whole sidebar in one fold (task 0223): open, with no toggle, on wide
+   screens; the layout's one-line script closes it on phones */
+.nav-fold { margin: 0; }
+.nav-fold[open] > summary { display: none; }
+.nav-fold > summary { color: var(--c-ink); font-size: 0.95rem; padding: 0.2rem 0; }
+.nav-fold > summary .nav-here { color: var(--c-comment-lt); font-weight: 400; margin-left: 0.5rem; }
 .site-toc { overflow-wrap: anywhere; }
 .site-toc::before {
   content: "On this page"; display: block; font-weight: 650; margin-bottom: 0.4rem;
@@ -133,11 +139,10 @@ body { background: var(--c-parchment); }
 }
 @media (max-width: 50rem) {
   .site-body { display: block; padding: 0 1rem; }
-  .site-nav { position: static; max-height: none; border-right: none;
+  .site-nav { position: static; max-height: none; border-right: none; padding: 0.6rem 0;
               border-bottom: 1px solid var(--c-parchment-dark); }
-  .site-nav > ul { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; }
-  .site-nav > details { display: inline-block; margin: 0.2rem 1rem 0.2rem 0; }
-  .site-nav > details[open] { display: block; }
+  .nav-fold[open] > summary { display: list-item; margin-bottom: 0.4rem; }
+  .nav-fold > ul { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; }
 }
 @media print {
   .site-header, .site-nav, .site-toc, .site-footer { display: none; }

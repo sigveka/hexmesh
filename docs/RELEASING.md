@@ -75,7 +75,11 @@ One version, in five places.  `tests/project/test_readme.py`
 (`test_the_version_agrees_everywhere`) fails until they agree:
 - `pyproject.toml`: `version` (`hexmesh.__version__` reads it);
 - `CITATION.cff`: `version` and `date-released`;
-- `README.md`: the version badge and the install lines (in *Get started*
+- the badges: `python3 tools/badges.py` rewrites `docs/badges/` from
+  `pyproject.toml` (`test_every_badge_file_is_current` fails until it
+  runs);
+- `README.md`: the version badge's alt text (`version X.Y.Z`) and the
+  install lines (in *Get started*
   and *Use hexmesh*): the wheel's URL
   (`pip install https://github.com/sigveka/hexmesh/releases/download/vX.Y.Z/hexmesh-X.Y.Z-py3-none-any.whl`),
   then git (`pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@vX.Y.Z"`);

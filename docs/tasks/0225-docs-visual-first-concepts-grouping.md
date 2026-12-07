@@ -157,8 +157,8 @@ figures need.
 - `test_readme`'s PCF and session tests read the chapters now; their
   messages say "agent session:" instead of "README primer:".
 - **Fittings** grid moved to *Building networks*, as a Markdown table of
-  linked images (Essens renders those; it drops raw `<table>`), with
-  alt text.  Rectangular ducts and *Not yet* moved with it.  *Not yet*'s
+  linked images with alt text (Essens keeps a raw `<table>` but drops its
+  `align` and `width`; corrected in task 0223, which tested it).  Rectangular ducts and *Not yet* moved with it.  *Not yet*'s
   "insulation starting inside a fitting" now reads "starting or stopping
   inside a fitting other than a `Straight` or `Bend`", as limitations
   says.

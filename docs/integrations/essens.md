@@ -444,3 +444,16 @@ session's earlier report (2026-12-05) that fences would be drawn by
   ([mermaid.md](mermaid.md)).  A change in that markup would leave the
   code on the site; `tests/project/test_diagrams.py` feeds `site.py` the
   block as 0.1.5 writes it.
+
+## Raw HTML tables keep their cells, not their attributes (0.1.5, 2026-12-07, task 0223)
+
+- **Evidence:** a page holding `<table><tr><td align="center"><a href="x.md"><img
+  src="tee.png" width="180"></a><br><code>Tee</code></td></tr></table>`,
+  rendered with `essens render --scratch --to html`: 0 diagnostics; the
+  output has `<table><tbody><tr><td><a href="x.md"><img src="data:…">`.
+  `align` and `width` are gone, with no `HtmlNotRead`.
+- **So:** a grid of pictures as a Markdown table of `[![alt](img)](link)`
+  cells looks the same on GitHub and the site; a raw table loses its
+  centring and image sizes on the site.  `docs/guide/networks.md`'s
+  fittings grid uses the Markdown form.
+

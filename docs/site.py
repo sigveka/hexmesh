@@ -176,6 +176,7 @@ class _Scan(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids: set[str] = set()
         self.links: list[str] = []
+        self.fetches: list[str] = []          # what the browser loads: src, srcset, <link>
         self.h1: str | None = None
         self._in_h1 = False
         self._h1_text: list[str] = []
@@ -189,6 +190,14 @@ class _Scan(HTMLParser):
         for k in ("href", "src"):
             if a.get(k):
                 self.links.append(a[k])
+        if a.get("src"):
+            self.fetches.append(a["src"])
+        if a.get("srcset"):
+            self.fetches += [c.split()[0] for c in a["srcset"].split(",") if c.strip()]
+        if tag == "link" and a.get("href"):
+            self.fetches.append(a["href"])
+        if tag == "object" and a.get("data"):
+            self.fetches.append(a["data"])
         if tag == "h1" and self.h1 is None:
             self._in_h1 = True
 
@@ -409,6 +418,27 @@ def check_links(out: Path, pages: list[str]) -> list[str]:
     return bad
 
 
+_OUTSIDE = re.compile(r"^(?:https?:)?//", re.I)
+_CSS_URL = re.compile(r"""(?:url\(\s*['"]?|@import\s+['"])((?:https?:)?//[^'")\s]+)""", re.I)
+
+
+def check_outside(out: Path) -> list[str]:
+    """Requests that would leave the site (decision 0049, task 0223): an
+    outside ``src``, ``srcset``, ``<link href>`` or ``<object data>`` in a
+    page, or an outside ``url()`` or ``@import`` in a stylesheet or SVG, as
+    "file: URL" lines.  Links (``<a href>``) may go anywhere."""
+    bad = []
+    for f in sorted(out.rglob("*")):
+        rel = f.relative_to(out).as_posix()
+        if f.suffix == ".html":
+            bad += [f"{rel}: {u}" for u in scan(f.read_text(encoding="utf-8")).fetches
+                    if _OUTSIDE.match(html.unescape(u))]
+        elif f.suffix in (".css", ".svg"):
+            bad += [f"{rel}: {u}" for u in _CSS_URL.findall(
+                f.read_text(encoding="utf-8", errors="replace"))]
+    return bad
+
+
 # ---------------------------------------------------------------------------
 
 def main(argv=None) -> int:
@@ -474,8 +504,14 @@ def main(argv=None) -> int:
         print(f"  broken: {b}", file=sys.stderr)
     if bad:
         sys.exit(f"site: {len(bad)} broken relative link(s) or anchor(s)")
+    outside = check_outside(out)
+    for b in outside[:50]:
+        print(f"  outside request: {b}", file=sys.stderr)
+    if outside:
+        sys.exit(f"site: {len(outside)} request(s) to outside the site (decision 0049)")
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-    print(f"site: wrote {out} ({size / 1e6:.1f} MB); links and anchors checked")
+    print(f"site: wrote {out} ({size / 1e6:.1f} MB); links and anchors checked; "
+          "no request leaves the site")
     return 0
 
 

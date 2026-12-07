@@ -1,6 +1,6 @@
 # 0223 — The docs site: local badges (no request leaves the site), and the sidebar folded on phones
 
-- **Status:** ready
+- **Status:** done
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md)
   (no request at view time); [0065](../decisions/0065-docs-site-visual-profile.md)
   (the site's frame).  The user, 2026-12-06: "Local badge files", "Fold
@@ -62,6 +62,54 @@ Ground rules for all tasks: [README](README.md#ground-rules).
 
 ## Agent notes
 
+- **Where the badges live:** `docs/badges/`, beside the site's other
+  sources.  The README links them by relative path, so GitHub shows the
+  file and Essens copies it into the site's `assets/` (checked: five SVGs,
+  alt text kept).
+- **The phone fold uses a one-line script.**  `<details>` can't be open on
+  one width and closed on another in CSS alone.  CSS can force a closed
+  `<details>` open with `::details-content`, but where a browser lacks
+  that, a wide screen would get a closed sidebar.  So the layout writes
+  the fold `open` and a one-line inline script closes it under the
+  phone width.  Without the script (or on an old browser), phones see
+  the sidebar as before.  On wide screens the toggle is hidden only while
+  open, so a window narrowed and widened again still has a way back.
+
 ## Questions for design
 
 ## Outcome
+
+- **Badges:** `tools/badges.py` writes `docs/badges/{python,gmsh,openfoam,version,licence}.svg`
+  from `pyproject.toml` (Python floor, gmsh pin, licence),
+  `hexmesh.__version__`, and its `OPENFOAM` constant (v1912 native, v2406
+  in Docker: no single constant in the package holds both).  Shields'
+  flat look kept, plainer (no gradient or shadow), with each text sized
+  by `textLength`.  `--check` lists stale files.  The README uses them
+  with the same alt text.
+- **Tests** (`tests/project/test_readme.py`): the version check reads
+  the badge's alt text and its file (a mismatch shows both);
+  `test_every_badge_file_is_current` regenerates and compares; a planted
+  old version is reported; the README shows each badge file and no
+  outside image.
+- **No outside requests:** `site.check_outside` lists every `src`,
+  `srcset`, `<link href>` and `<object data>` in a page, and every
+  `url()` and `@import` in a CSS or SVG file, that starts `http(s)://`
+  or `//`; the build fails with file and URL.  Links stay allowed.  A
+  planted page tests it (`test_docs_site.py`).  The full build, with
+  mmdc's 9 diagrams: "no request leaves the site".
+- **Phone nav:** the layout's `<details class="nav-fold">`, summary
+  "Contents" and the page's title, around the whole sidebar.
+  Measured in headless Chrome at 420 × 900 on the stenosis case page:
+  - closed, the article's title starts 178 px down, the first screen
+    shows the question, the verdict table and the case diagram
+    ([0223-phone-closed.png](img/0223-phone-closed.png));
+  - opened, the whole sidebar as before ([0223-phone-open.png](img/0223-phone-open.png));
+  - at 1400 × 900, the fold is open with no toggle, the page as before
+    ([0223-wide.png](img/0223-wide.png)).
+- **RELEASING.md** step 2 names `python3 tools/badges.py`.
+- **Found:** 0225's Outcome said Essens drops a raw `<table>`.  Tested
+  here, it keeps the cells and drops `align` and `width`; corrected
+  there, recorded in `docs/integrations/essens.md`.
+- **Tests:** test_readme, test_docs_site, test_docs_form, test_architecture,
+  test_ci_changes, test_check_dist 269 passed; ruff and mypy clean.
+

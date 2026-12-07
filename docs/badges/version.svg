@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="95" height="20" role="img" aria-label="version 0.8.0">
+<title>version 0.8.0</title>
+<rect width="54" height="20" rx="3" fill="#555"/>
+<rect x="51" width="44" height="20" rx="3" fill="#888"/>
+<rect x="51" width="3" height="20" fill="#888"/>
+<g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+<text x="27" y="14" textLength="42" lengthAdjust="spacingAndGlyphs">version</text>
+<text x="74.5" y="14" textLength="29" lengthAdjust="spacingAndGlyphs">0.8.0</text>
+</g>
+</svg>
