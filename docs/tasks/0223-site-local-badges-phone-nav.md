@@ -77,6 +77,53 @@ Ground rules for all tasks: [README](README.md#ground-rules).
 
 ## Questions for design
 
+**Q1. A docs tier in CI, between record-only and full?**  (The user,
+2026-12-07: "why the 45min CI for documentation changes?"; "write it
+up for design".)
+
+- **Today** (decision 0066, `tools/ci_changes.py`): a push is
+  *record-only* when every file matches `RECORDS` (decisions, tasks,
+  integrations, RESEARCH, CHANGELOG), and runs lint and
+  `test_readme.py`.  Anything else is *full*.  So a prose edit to a
+  guide chapter, the README, GUIDE or WHY gets the full matrix.
+- **What full costs** (run 47707547385, 5837316): lint, mypy and the
+  changes job under a minute each; the seven suite jobs 23–33 minutes,
+  so about 35 minutes to the gate with queueing.  The docs workflow's
+  build takes 71 s.
+- **Why user docs can't simply be records:** tests execute them.
+  - The README's first block is run and its count checked against
+    `cell_count()` and the metrics table; the validation table against
+    each `case.json`.
+  - Reading plant data's PCF block runs on the shipped sample; its
+    quoted error is compared with the real one.
+  - The CLI chapter's agent session is compared with what the commands
+    return; Concepts' 8× table with `cell_count()`.
+  - The form test (paragraph length, first screen) and the site's link
+    and anchor check read every page.
+  
+  All of these are in `tests/project/` and run locally in about 30 s:
+  `test_readme.py`, `test_docs_form.py`, `test_docs_site.py`,
+  `test_docs_checkout.py`, `test_gallery.py`, `test_diagrams.py`.
+- **A possible rule:** a third kind, *docs*, when every changed file is
+  a record or a user page (`README.md`, `docs/*.md`, `docs/guide/*.md`,
+  `validation/**/README.md`, `CONTRIBUTING.md`, `docs/gallery/*.md`,
+  images under `docs/`).  It runs lint, those docs tests on one
+  runner, and needs the docs workflow's site build green.  Any `.py`,
+  workflow, `pyproject.toml`, `docs/site/*` or test file makes it full.
+- **Points for design:**
+  - does the docs tier's gate include the site build (today a separate,
+    non-required workflow, CLAUDE.md "Pushing")?
+  - the docs tests import hexmesh and mesh (the README's network): one
+    Ubuntu runner only means a README example that breaks on Windows or
+    macOS isn't caught until the next full run;
+  - a `DOCS_TESTS` list beside `RECORD_TESTS`, kept complete by a test as
+    `RECORD_TESTS` is (decision 0066 point 2);
+  - `tools/ci_changes.py`'s `--gate` must accept the new kind's jobs.
+- **Would it have helped here?**  Not for 0225 or 0223: both change code
+  (`sheet.py`, the gallery scripts, `site.py`, `tools/badges.py`) and
+  tests.  It helps the later prose-only edits, which decision 0070's
+  rewrite makes more likely.
+
 ## Outcome
 
 - **Badges:** `tools/badges.py` writes `docs/badges/{python,gmsh,openfoam,version,licence}.svg`
