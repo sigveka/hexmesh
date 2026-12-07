@@ -64,7 +64,7 @@ def test_a_green_fast_forward_is_pushed_to_main():
     fake = Fake()
     lines = promote.promote("aaaa", run=fake)
     assert fake.pushed == [["git", "push", "origin", f"{SHA}:refs/heads/main"]]
-    assert "run 7 (next, push) green, 2 jobs" in lines[0] and lines[-1] == "pushed: main is aaaaaaa"
+    assert "run 7 (next, push) green, a full run, 2 jobs" in lines[0] and lines[-1] == "pushed: main is aaaaaaa"
 
 
 def test_dry_run_checks_but_does_not_push():
@@ -135,7 +135,20 @@ RECORD_ONLY = [_job("changes", "success"), _job("lint (ruff)", "success"),
 def test_a_record_only_run_with_its_gate_is_promoted():
     fake = Fake(jobs=RECORD_ONLY)
     lines = promote.promote("aaaa", run=fake)
-    assert "green, 4 jobs, 3 skipped" in lines[0] and "record-only" not in lines[0]
+    assert "green, a record-only run, 4 jobs, 3 skipped" in lines[0]
+    assert fake.pushed
+
+
+DOCS = [_job("changes", "success"), _job("lint (ruff)", "success"),
+        _job("typecheck (mypy)", "skipped"), *[_job(n, "skipped") for n in MATRIX],
+        _job("records (Ubuntu, Python 3.x)", "skipped"), _job("docs (Ubuntu, Python 3.x)", "success"),
+        _job("site build / build", "success"), _job("tests passed", "success")]
+
+
+def test_a_docs_run_is_promoted_and_named():
+    """Decision 0071 point 5: promote says which kind it promoted."""
+    fake = Fake(jobs=DOCS)
+    assert "green, a docs run, 5 jobs, 4 skipped" in promote.promote("aaaa", run=fake)[0]
     assert fake.pushed
 
 
@@ -143,7 +156,7 @@ def test_a_full_run_with_its_gate_is_promoted():
     full = [_job(j["name"], "success" if j["name"] != "records (Ubuntu, Python 3.x)" else "skipped")
             for j in RECORD_ONLY]
     fake = Fake(jobs=full)
-    assert "green, 6 jobs, 1 skipped" in promote.promote("aaaa", run=fake)[0]
+    assert "green, a full run, 6 jobs, 1 skipped" in promote.promote("aaaa", run=fake)[0]
     assert fake.pushed
 
 

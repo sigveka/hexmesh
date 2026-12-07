@@ -1,6 +1,6 @@
 # 0227 — CI: the *docs* tier, gated on the site build
 
-- **Status:** ready
+- **Status:** in progress
 - **Decision:** [0071](../decisions/0071-ci-docs-tier.md)
 - **Depends on:** —
 
@@ -43,6 +43,46 @@ full matrix, though only the docs tests read it (task 0223, *Q1*).
 build required for full runs.
 
 ## Agent notes
+
+- **The build is defined once, as asked** (step 3): a new
+  `.github/workflows/site-build.yml` (`on: workflow_call`, one input,
+  `upload`) holds the steps and both pins (`ESSENS_VERSION`,
+  `MERMAID_CLI_VERSION`).  `docs.yml` keeps its triggers, concurrency and
+  deploy, and its `build` job calls it with `upload` true on a push to
+  `main`.  `tests.yml`'s `site` job calls it on a docs push.  Both pass
+  `secrets: inherit`, so a fork's pull request still skips with the
+  notice.  The pages that named `docs.yml` for the pins
+  (`CONTRIBUTING.md`, `essens.md`, `mermaid.md`) and the pin test
+  (`test_docs_site.py`) now name `site-build.yml`.
+- **User pages** are matched with `**` (any depth), a small matcher in
+  `ci_changes.py`: `RECORDS` patterns stay one folder deep.  So
+  `validation/**/README.md` takes `validation/README.md` too, and images
+  anywhere under `docs/`, task screenshots included.  `docs/site/**` is
+  excluded (`NEVER_PAGES`).  `docs/guide/deeper/x.md` isn't a user page:
+  the decision lists `docs/guide/*.md`.
+- **A deletion is still full**, as for records: a removed page may be
+  linked from code or tests the docs tier doesn't run.
+- **`DOCS_TESTS` may name one test** (`file::test`) where the file is
+  mostly unrelated and slow: `test_examples.py` (it meshes every
+  example) and `test_volunteer.py`.  It includes `RECORD_TESTS`: a docs
+  push may change records too.  Locally the list runs in about 65 s.
+- **How the completeness test finds page readers** (step 2): the
+  records' reader with the user pages' names.  A string in a test's code
+  (not a docstring) matching `README.md`, `CONTRIBUTING.md`, a
+  `docs/*.md` page by name (`GUIDE`, `WHY`, `GALLERY`, `FEATURES`,
+  `APPLICATIONS`, `VALIDATION`) or `docs/guide`/`docs/gallery`; or the
+  strings `"docs"` and `"guide"`/`"gallery"` in one file.  A file named
+  in `DOCS_TESTS` by one test counts as covered.  `PAGE_EXEMPT` gives
+  the reason for each flagged file that reads no page: `test_install`
+  (README is in the sdist list), `test_local_check` (fake staged
+  names), `test_validation_cli` (a README path in output; the bundle's
+  own README), `test_architecture` and `test_validation_meta`
+  (`docs/gallery` as Python).
+- **`promote.py` didn't say "record-only"** before, though decision 0071
+  point 5 says "as it says": task 0215's test asserted it didn't, since
+  a full run skips `records` too.  It now tells the kinds apart by which
+  tier's job succeeded (`records (…` or `docs (…`, else full) and says
+  "a record-only run", "a docs run" or "a full run".
 
 ## Questions for design
 

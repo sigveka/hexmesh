@@ -11,7 +11,8 @@ the page; the docs site draws them at build time with `mmdc`
 **Setup.**
 - Local: `@mermaid-js/mermaid-cli` 11.12.0 from npm, on Node 18.19.1.
   It runs with the Chrome puppeteer downloaded at install; no config.
-- CI (`.github/workflows/docs.yml`): the same version, pinned in
+- CI (`.github/workflows/site-build.yml`, which `docs.yml` and a docs
+  push's `tests.yml` call; task 0227, 2026-12-07): the same version, pinned in
   `MERMAID_CLI_VERSION`, on the runner image's own Node and Google
   Chrome:
   - `PUPPETEER_SKIP_DOWNLOAD=true` at install, so no browser download;

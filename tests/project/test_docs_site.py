@@ -161,7 +161,7 @@ def test_the_site_copies_its_profile_and_nothing_vendored():
 
 def test_the_site_pins_the_workflows_essens():
     site = _site()
-    workflow = (ROOT / ".github" / "workflows" / "docs.yml").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "site-build.yml").read_text(encoding="utf-8")
     pin = re.search(r'ESSENS_VERSION: "([\d.]+)"', workflow).group(1)
     assert pin == ".".join(map(str, site.ESSENS_VERSION))
 

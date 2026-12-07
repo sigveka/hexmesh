@@ -13,8 +13,8 @@
 #   ESSENS_TOKEN: the build is skipped with a notice, not failed;
 # - by hand (workflow_dispatch): deploys only when run on main.
 #
-# Essens's repository is private: the runner fetches the pinned release
-# archive with the ESSENS_TOKEN secret (a token with read access to it).
+# The build itself, and the Essens and Mermaid pins, are in
+# site-build.yml (task 0227): tests.yml calls it too, for a docs push.
 name: docs
 
 on:
@@ -32,63 +32,14 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  ESSENS_VERSION: "0.1.5"           # docs/integrations/essens.md; docs/site.py checks it
-  MERMAID_CLI_VERSION: "11.12.0"    # docs/integrations/mermaid.md
-
 jobs:
   build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4     # one commit is enough: no Essens history features
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-      - name: Is the token there?
-        id: token
-        env:
-          ESSENS_TOKEN: ${{ secrets.ESSENS_TOKEN }}
-        run: |
-          if [ -n "$ESSENS_TOKEN" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=docs site not built::no ESSENS_TOKEN here (a fork's pull request): Essens's private release can't be fetched, so the build is skipped"
-          fi
-      - name: Install Essens
-        if: steps.token.outputs.present == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.ESSENS_TOKEN }}
-        run: |
-          gh release download "v${ESSENS_VERSION}" --repo Essens-lang/essens \
-            --pattern "essens-v${ESSENS_VERSION}-linux-x64.tar.gz" --dir "$RUNNER_TEMP"
-          mkdir -p "$HOME/.local/bin"
-          tar xzf "$RUNNER_TEMP/essens-v${ESSENS_VERSION}-linux-x64.tar.gz" -C "$HOME/.local/bin" essens
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/essens" --version
-      - name: Install Mermaid's CLI
-        # the diagrams (decision 0067 point 7, task 0219): the image's own
-        # Node and Google Chrome, no browser download; Chrome's sandbox
-        # needs user namespaces the runner's AppArmor withholds
-        if: steps.token.outputs.present == 'true'
-        env:
-          PUPPETEER_SKIP_DOWNLOAD: "true"
-        run: |
-          node --version
-          npm install -g "@mermaid-js/mermaid-cli@${MERMAID_CLI_VERSION}"
-          printf '{"executablePath": "%s", "args": ["--no-sandbox"]}\n' "$(command -v google-chrome)" \
-            > "$RUNNER_TEMP/puppeteer.json"
-          cat "$RUNNER_TEMP/puppeteer.json"
-          mmdc --version
-      - name: Build and check
-        if: steps.token.outputs.present == 'true'
-        run: |
-          python docs/site.py --out build/site --require-mmdc \
-            --puppeteer-config "$RUNNER_TEMP/puppeteer.json"
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.token.outputs.present == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          path: build/site
+    # the build, defined once in site-build.yml (task 0227); its artifact
+    # only for the deploy from main
+    uses: ./.github/workflows/site-build.yml
+    with:
+      upload: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    secrets: inherit
 
   deploy:
     # main only: a push to next or a pull request builds and checks

@@ -1,0 +1,80 @@
+# The docs site's build, defined once (decision 0071, task 0227): Essens
+# renders the Markdown, docs/site.py adds the navigation and diagrams and
+# checks links, anchors and that no request leaves the site.  Called by
+# docs.yml (every push, and the deploy from main) and by tests.yml (a
+# docs push, whose `tests passed` gate waits for it).
+#
+# Essens's repository is private: the runner fetches the pinned release
+# archive with the ESSENS_TOKEN secret (a token with read access to it),
+# which the callers pass with `secrets: inherit`.  Without it (a fork's
+# pull request) the build is skipped with a notice, not failed.
+name: site build
+
+on:
+  workflow_call:
+    inputs:
+      upload:
+        description: "upload the built site as the Pages artifact (the deploy from main)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  ESSENS_VERSION: "0.1.5"           # docs/integrations/essens.md; docs/site.py checks it
+  MERMAID_CLI_VERSION: "11.12.0"    # docs/integrations/mermaid.md
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4     # one commit is enough: no Essens history features
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Is the token there?
+        id: token
+        env:
+          ESSENS_TOKEN: ${{ secrets.ESSENS_TOKEN }}
+        run: |
+          if [ -n "$ESSENS_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=docs site not built::no ESSENS_TOKEN here (a fork's pull request): Essens's private release can't be fetched, so the build is skipped"
+          fi
+      - name: Install Essens
+        if: steps.token.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.ESSENS_TOKEN }}
+        run: |
+          gh release download "v${ESSENS_VERSION}" --repo Essens-lang/essens \
+            --pattern "essens-v${ESSENS_VERSION}-linux-x64.tar.gz" --dir "$RUNNER_TEMP"
+          mkdir -p "$HOME/.local/bin"
+          tar xzf "$RUNNER_TEMP/essens-v${ESSENS_VERSION}-linux-x64.tar.gz" -C "$HOME/.local/bin" essens
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/essens" --version
+      - name: Install Mermaid's CLI
+        # the diagrams (decision 0067 point 7, task 0219): the image's own
+        # Node and Google Chrome, no browser download; Chrome's sandbox
+        # needs user namespaces the runner's AppArmor withholds
+        if: steps.token.outputs.present == 'true'
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+        run: |
+          node --version
+          npm install -g "@mermaid-js/mermaid-cli@${MERMAID_CLI_VERSION}"
+          printf '{"executablePath": "%s", "args": ["--no-sandbox"]}\n' "$(command -v google-chrome)" \
+            > "$RUNNER_TEMP/puppeteer.json"
+          cat "$RUNNER_TEMP/puppeteer.json"
+          mmdc --version
+      - name: Build and check
+        if: steps.token.outputs.present == 'true'
+        run: |
+          python docs/site.py --out build/site --require-mmdc \
+            --puppeteer-config "$RUNNER_TEMP/puppeteer.json"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.token.outputs.present == 'true' && inputs.upload
+        with:
+          path: build/site

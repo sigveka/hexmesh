@@ -25,8 +25,11 @@ python3 tools/promote.py <sha>           # main moves to <sha>, if green
 the commit is completed with every job green and the commit is a
 fast-forward of `origin/main`; `--dry-run` checks only.  A record-only
 push (only decisions, tasks, integration notes, RESEARCH, CHANGELOG;
-decision 0066) runs lint and one Linux job and skips the rest; its
-skipped jobs count only when the run's `tests passed` gate succeeded.  Then tag the
+decision 0066) runs lint and one Linux job and skips the rest; a docs
+push (records and user pages; decision 0071) runs lint, one Linux job
+and the site build.  Skipped jobs count only when the run's `tests
+passed` gate succeeded, and `promote.py` says which kind of run it
+promoted.  Then tag the
 promoted commit (step 6).
 
 ### Branch protection on `main` (the maintainer; once)
@@ -34,9 +37,10 @@ promoted commit (step 6).
 Set on 2026-12-04 with the seven test jobs as checks.  Since then
 `tests.yml` doesn't run on pushes to `main` (task 0161): the run on
 `next` is the one.  Since task 0215 (decision 0066) the required check is
-the one gate job, `tests passed`, which passes a full run or a
-record-only run with the right jobs skipped.  On a record-only push the
-seven matrix jobs don't run, so requiring them would keep `main` waiting.
+the one gate job, `tests passed`, which passes a full, record-only or
+docs run (decision 0071) with the right jobs skipped.  On a record-only
+or docs push the seven matrix jobs don't run, so requiring them would
+keep `main` waiting.
 
 Protection makes the rule GitHub's, not only a habit.  An admin sets it:
 Settings → Branches → the rule for `main`:

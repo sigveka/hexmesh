@@ -11,10 +11,11 @@
 #        '---------'
 #
 """
-The fast CI path for record-only pushes (decision 0066; task 0215):
-``tools/ci_changes.py`` says which pushes are record-only, the ``tests
-passed`` gate judges a run's skips, and every test that opens a record
-is in the fast job's list.  ``tests.yml`` is read as text: no GitHub.
+The fast CI paths for record-only and docs pushes (decisions 0066, 0071;
+tasks 0215, 0227): ``tools/ci_changes.py`` says which kind a push is, the
+``tests passed`` gate judges a run's skips, every test that opens a
+record is in the fast job's list, and every test that reads a user page
+in the docs job's.  ``tests.yml`` is read as text: no GitHub.
 """
 
 import ast
@@ -68,9 +69,12 @@ def test_each_kind_of_record_alone_is_record_only(path):
     "validation/stenosis/README.md", "hexmesh/__init__.py",
     "docs/tasks/sub/x.md", "docs/tasks/notes.txt", "docs/CHANGELOG.md",
     "docs/RESEARCH.md.orig"])
-def test_one_non_record_makes_it_full(path):
+def test_one_non_record_makes_it_more_than_record_only(path):
+    """Docs for a user page (decision 0071), full for the rest."""
     assert not cc.is_record(path)
-    assert cc.classify([("M", "docs/tasks/README.md"), ("M", path)]) == cc.FULL
+    kind = cc.classify([("M", "docs/tasks/README.md"), ("M", path)])
+    assert kind == (cc.DOCS if cc.is_user_page(path) else cc.FULL)
+    assert kind != cc.RECORD_ONLY
 
 
 @pytest.mark.parametrize("changes", [
@@ -112,6 +116,33 @@ def test_changes_reads_git_from_the_merge_base(tmp_path):
     assert cc.classify(found) == cc.RECORD_ONLY
 
 
+# --- which pushes are docs (decision 0071 point 1) -----------------------------
+
+@pytest.mark.parametrize("path", [
+    "README.md", "CONTRIBUTING.md", "docs/WHY.md", "docs/guide/networks.md",
+    "docs/gallery/tee.md", "validation/README.md", "validation/stenosis/README.md",
+    "docs/gallery/img/tee.png", "docs/badges/version.svg", "docs/tasks/img/0226-hero-dark.png",
+    "docs/guide/img/x.webp"])
+def test_a_user_page_makes_it_docs(path):
+    assert cc.is_user_page(path) and not cc.is_record(path)
+    assert cc.classify([("M", path)]) == cc.DOCS
+    assert cc.classify([("M", path), ("A", "docs/tasks/0227-ci-docs-tier.md")]) == cc.DOCS
+
+
+@pytest.mark.parametrize("path", [
+    "docs/site/oh-mark.svg", "docs/site/hexmesh.css", "docs/site.py", "docs/gallery/build.py",
+    "API.md", "validation/stenosis/RESULTS.md", "validation/VOLUNTEERS.md",
+    "validation/stenosis/results.json", "docs/guide/deeper/x.md", "tests/project/test_readme.py",
+    ".github/workflows/site-build.yml", "pyproject.toml", "essens.yaml"])
+def test_beside_a_user_page_these_make_it_full(path):
+    assert not cc.is_user_page(path)
+    assert cc.classify([("M", "README.md"), ("M", path)]) == cc.FULL
+
+
+def test_a_deleted_user_page_is_full():
+    assert cc.classify([("D", "docs/guide/networks.md")]) == cc.FULL
+
+
 # --- the gate ------------------------------------------------------------------
 
 def needs(kind, **results):
@@ -120,13 +151,15 @@ def needs(kind, **results):
            "lint": {"result": "success", "outputs": {}},
            "typecheck": {"result": "success" if full else "skipped", "outputs": {}},
            "suite": {"result": "success" if full else "skipped", "outputs": {}},
-           "records": {"result": "skipped" if full else "success", "outputs": {}}}
+           "records": {"result": "success" if kind == cc.RECORD_ONLY else "skipped", "outputs": {}},
+           "docs-tests": {"result": "success" if kind == cc.DOCS else "skipped", "outputs": {}},
+           "site": {"result": "success" if kind == cc.DOCS else "skipped", "outputs": {}}}
     for job, result in results.items():
         out[job]["result"] = result
     return out
 
 
-@pytest.mark.parametrize("kind", [cc.FULL, cc.RECORD_ONLY])
+@pytest.mark.parametrize("kind", [cc.FULL, cc.RECORD_ONLY, cc.DOCS])
 def test_the_gate_passes_the_right_jobs(kind):
     assert cc.gate(kind, needs(kind)) == []
 
@@ -139,6 +172,9 @@ def test_the_gate_passes_the_right_jobs(kind):
     (cc.RECORD_ONLY, "records", "failure"), (cc.RECORD_ONLY, "records", "skipped"),
     (cc.RECORD_ONLY, "lint", "cancelled"),
     (cc.RECORD_ONLY, "suite", "success"),     # ran when it shouldn't: the kinds disagree
+    (cc.DOCS, "site", "failure"), (cc.DOCS, "site", "skipped"),   # the gate waits for the site
+    (cc.DOCS, "docs-tests", "failure"), (cc.DOCS, "records", "success"),
+    (cc.RECORD_ONLY, "site", "success"), (cc.FULL, "docs-tests", "success"),
 ])
 def test_the_gate_fails_anything_else(kind, job, result):
     assert any(line.startswith(f"{job}: {result}") for line in cc.gate(kind, needs(kind, **{job: result})))
@@ -163,9 +199,11 @@ def test_the_gate_cli_reads_the_needs_json(monkeypatch, capsys):
 
 def test_the_workflow_wires_the_kinds():
     jobs = workflow_jobs()
-    assert set(jobs) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS, "gate"}
+    assert set(jobs) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS, *cc.DOCS_JOBS, "gate"}
     assert jobs["gate"]["name"] == "tests passed" and jobs["gate"]["if"] == "always()"
-    assert set(jobs["gate"]["needs"]) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS}
+    assert set(jobs["gate"]["needs"]) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS, *cc.DOCS_JOBS}
+    for job in cc.DOCS_JOBS:
+        assert jobs[job]["if"] == "needs.changes.outputs.kind == 'docs'", job
     for job in cc.FULL_JOBS:
         assert jobs[job]["if"].startswith("needs.changes.outputs.kind == 'full'"), job
     for job in cc.FAST_JOBS:
@@ -173,6 +211,7 @@ def test_the_workflow_wires_the_kinds():
     assert "if" not in jobs["lint"] and "if" not in jobs["changes"]
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "tools/ci_changes.py --record-tests" in text
+    assert "tools/ci_changes.py --docs-tests" in text
     assert text.count("tools/ci_changes.py --base") == 2          # the changes job, the gate
 
 
@@ -252,3 +291,89 @@ def test_the_check_finds_a_planted_reader(tmp_path):
     quiet = tmp_path / "quiet.py"
     quiet.write_text('"""See docs/tasks/0215 and CHANGELOG."""\n# CHANGELOG\nx = 1\n', encoding="utf-8")
     assert not opens_a_record(quiet)
+
+
+# --- the site is built in one place (task 0227) -----------------------------------
+
+def test_the_site_build_is_defined_once():
+    """``site-build.yml`` holds the build; ``docs.yml`` and a docs push in
+    ``tests.yml`` call it, with the secret, and neither builds itself."""
+    flows = ROOT / ".github" / "workflows"
+    build = (flows / "site-build.yml").read_text(encoding="utf-8")
+    assert "workflow_call:" in build and "python docs/site.py" in build
+    for name in ("docs.yml", "tests.yml"):
+        text = (flows / name).read_text(encoding="utf-8")
+        assert "uses: ./.github/workflows/site-build.yml" in text, name
+        assert "secrets: inherit" in text, name
+        code = "\n".join(line.split("#", 1)[0] for line in text.splitlines())   # comments out
+        assert "docs/site.py" not in code and "ESSENS_VERSION:" not in code, name
+
+
+# --- every test that reads a user page runs on a docs push ------------------------
+
+#: How a test file is judged to read a user page: a string in its code (not a
+#: docstring) naming one (README, CONTRIBUTING, a docs/*.md page by name, a
+#: page under docs/guide or docs/gallery), or "docs" and "guide" or "gallery"
+#: in one file (a path built with /).  The same reader as the records', with
+#: the user pages' names.
+PAGE = re.compile(r"(?:^|/)(?:README|CONTRIBUTING|GUIDE|WHY|GALLERY|FEATURES|APPLICATIONS"
+                  r"|VALIDATION)\.md\b|docs/(?:guide|gallery)\b")
+PAGE_FOLDERS = {"guide", "gallery"}
+#: flagged, but reads no user page: why
+PAGE_EXEMPT = {
+    "tests/project/test_ci_changes.py": "page paths as data for the classification",
+    "tests/project/test_local_check.py": "README.md is a fake staged file name, never opened",
+    "tests/project/test_install.py": "checks README.md is in the sdist; doesn't read it",
+    "tests/validation_suite/test_validation_cli.py": "names a README in show's output, and reads "
+                                                     "the README the bundle writes",
+    "tests/project/test_architecture.py": "docs/gallery as a tree of Python whose writes it checks",
+    "tests/validation_suite/test_validation_meta.py": "runs docs/gallery's Python, reads no page",
+}
+
+
+def reads_a_user_page(path: Path) -> bool:
+    strings = _strings(ast.parse(path.read_text(encoding="utf-8")))
+    return (any(PAGE.search(s) for s in strings)
+            or ("docs" in strings and bool(PAGE_FOLDERS & set(strings))))
+
+
+def page_flagged() -> set[str]:
+    return {p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "tests").rglob("*.py"))
+            if reads_a_user_page(p)}
+
+
+def _docs_files() -> set[str]:
+    """``DOCS_TESTS``'s files; an entry naming one test (``file::test``)
+    counts for its file: it was picked because the rest of the file reads
+    no page."""
+    return {t.split("::")[0] for t in cc.DOCS_TESTS}
+
+
+def test_every_test_that_reads_a_user_page_is_in_the_docs_job():
+    missing = page_flagged() - _docs_files() - set(PAGE_EXEMPT)
+    assert not missing, ("these tests read a user page: add them to tools/ci_changes.py's "
+                         "DOCS_TESTS, or to PAGE_EXEMPT here with the reason")
+
+
+def test_the_docs_lists_are_not_stale():
+    found = page_flagged()
+    assert set(PAGE_EXEMPT) <= found, "an exemption no longer needed"
+    assert set(cc.RECORD_TESTS) <= set(cc.DOCS_TESTS), "a docs push may change records too"
+    assert _docs_files() & set(PAGE_EXEMPT) == set()
+    for t in cc.DOCS_TESTS:
+        file, _, test = t.partition("::")
+        assert (ROOT / file).is_file(), t
+        assert not test or re.search(rf"^def {test}\(", (ROOT / file).read_text(encoding="utf-8"),
+                                     re.M), t
+
+
+def test_the_page_check_finds_a_planted_reader(tmp_path):
+    for i, code in enumerate(['(ROOT / "README.md").read_text()',
+                              'ROOT / "docs" / "guide" / "networks.md"',
+                              '(ROOT / "docs/WHY.md").read_text()']):
+        f = tmp_path / f"t{i}.py"
+        f.write_text(f'"""Reads README.md in the docstring only."""\nx = {code}\n', encoding="utf-8")
+        assert reads_a_user_page(f), code
+    quiet = tmp_path / "quiet.py"
+    quiet.write_text('"""About README.md and docs/guide."""\nx = 1\n', encoding="utf-8")
+    assert not reads_a_user_page(quiet)

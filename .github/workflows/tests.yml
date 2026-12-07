@@ -20,6 +20,13 @@
 # skipped.  Anything else runs everything.  The gate, `tests passed`,
 # recomputes the kind and passes only when the right jobs ran and
 # succeeded and the right ones were skipped.
+#
+# A docs push (decision 0071; task 0227): when every changed file is a
+# record or a user page (README, docs/*.md, the guide and gallery pages,
+# validation READMEs, CONTRIBUTING, images under docs/), lint, one Ubuntu
+# job with the tests that read a user page, and the site build
+# (site-build.yml, the same build docs.yml runs) run, and the gate waits
+# for all three.
 name: tests
 
 on:
@@ -29,7 +36,7 @@ on:
 
 jobs:
   changes:
-    # record-only or full: every file changed since the merge base with
+    # record-only, docs or full: every file changed since the merge base with
     # main (a pull request: with its base branch)
     name: changes
     runs-on: ubuntu-latest
@@ -127,10 +134,36 @@ jobs:
       - name: Test
         run: python -m pytest -q $(python tools/ci_changes.py --record-tests)
 
+  docs-tests:
+    # a docs push: the tests that read a user page, once (decision 0071)
+    name: docs (Ubuntu, Python 3.x)
+    needs: changes
+    if: needs.changes.outputs.kind == 'docs'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: gmsh's system libraries
+        run: sudo apt-get update && sudo apt-get install -y libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1
+      - name: Install
+        run: python -m pip install -e ".[dev,study]"
+      - name: Test
+        run: python -m pytest -q $(python tools/ci_changes.py --docs-tests)
+
+  site:
+    # a docs push: the site build, in the gate (decision 0071 point 2)
+    name: site build
+    needs: changes
+    if: needs.changes.outputs.kind == 'docs'
+    uses: ./.github/workflows/site-build.yml
+    secrets: inherit
+
   gate:
     # the one check branch protection requires (decision 0066 point 3)
     name: tests passed
-    needs: [changes, lint, typecheck, suite, records]
+    needs: [changes, lint, typecheck, suite, records, docs-tests, site]
     if: always()
     runs-on: ubuntu-latest
     steps:

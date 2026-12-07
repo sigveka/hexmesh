@@ -11,14 +11,20 @@
 #        '---------'
 #
 """
-Which CI a push gets (decision 0066; task 0215): ``record-only`` when
-every changed file is a record (:data:`RECORDS`), else ``full``.  One
-place for the rule: ``tests.yml``'s ``changes`` job and its ``tests
+Which CI a push gets (decisions 0066, 0071; tasks 0215, 0227):
+
+- ``record-only`` when every changed file is a record (:data:`RECORDS`);
+- ``docs`` when every changed file is a record or a user page
+  (:data:`USER_PAGES`), and at least one is a user page;
+- ``full`` otherwise.
+
+One place for the rule: ``tests.yml``'s ``changes`` job and its ``tests
 passed`` gate both run this script, and the tests read it.
 
     python3 tools/ci_changes.py --base origin/main      # prints the kind
     python3 tools/ci_changes.py --base origin/main --github-output
     python3 tools/ci_changes.py --record-tests           # the fast job's tests
+    python3 tools/ci_changes.py --docs-tests             # the docs job's tests
     python3 tools/ci_changes.py --base origin/main --gate NEEDS_JSON
 
 *base* is compared with ``HEAD`` from their merge base, so a push to
@@ -35,6 +41,7 @@ import fnmatch
 import json
 import os
 import posixpath
+import re
 import subprocess
 import sys
 
@@ -45,11 +52,32 @@ RECORDS = ("docs/decisions/*.md", "docs/tasks/*.md", "docs/integrations/*.md",
 #: every test file that opens a record (decision 0066 point 2): the fast
 #: job runs these.  tests/project/test_ci_changes.py keeps it complete.
 RECORD_TESTS = ("tests/project/test_readme.py",)
-RECORD_ONLY, FULL = "record-only", "full"
+#: decision 0071 point 1: the user pages.  ``**`` is any depth of folders.
+#: Always full, even under these: ``docs/site/`` (the site's own layout and
+#: style), and anything a decision doesn't list.
+USER_PAGES = ("README.md", "CONTRIBUTING.md", "docs/*.md", "docs/guide/*.md",
+              "docs/gallery/*.md", "validation/**/README.md",
+              "docs/**/*.png", "docs/**/*.webp", "docs/**/*.svg")
+NEVER_PAGES = ("docs/site/**",)
+#: every test that reads a user page (decision 0071 point 4), as a file or
+#: one test of a file that mostly doesn't (``file::test``): the docs job
+#: runs these.  tests/project/test_ci_changes.py keeps it complete.  The
+#: record tests are among them: a docs push may change records too.
+DOCS_TESTS = (*RECORD_TESTS,
+              "tests/project/test_diagrams.py", "tests/project/test_docs_checkout.py",
+              "tests/project/test_docs_form.py", "tests/project/test_docs_site.py",
+              "tests/project/test_first_simulation.py", "tests/project/test_gallery.py",
+              "tests/project/test_pcf_without_code.py",
+              "tests/project/test_examples.py::test_guide_examples_table_matches_the_families",
+              "tests/validation_suite/test_validation_sheet.py",
+              "tests/validation_suite/test_volunteer.py::"
+              "test_the_page_teaches_only_the_validation_command")
+RECORD_ONLY, DOCS, FULL = "record-only", "docs", "full"
 #: the jobs of tests.yml, by what a kind needs of them
 ALWAYS = ("changes", "lint")
 FULL_JOBS = ("typecheck", "suite")
 FAST_JOBS = ("records",)
+DOCS_JOBS = ("docs-tests", "site")
 
 
 def is_record(path: str) -> bool:
@@ -59,14 +87,41 @@ def is_record(path: str) -> bool:
                for p in RECORDS)
 
 
+def _matches(path: str, pattern: str) -> bool:
+    """*path* matches *pattern*, where ``*`` stays inside one folder and
+    ``**/`` is any number of folders (none included)."""
+    rx, i = "", 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            rx, i = rx + "(?:[^/]+/)*", i + 3
+        elif pattern.startswith("**", i):
+            rx, i = rx + ".*", i + 2
+        elif pattern[i] == "*":
+            rx, i = rx + "[^/]*", i + 1
+        else:
+            rx, i = rx + re.escape(pattern[i]), i + 1
+    return re.fullmatch(rx, path) is not None
+
+
+def is_user_page(path: str) -> bool:
+    """*path* is a user page (decision 0071 point 1), and not under
+    ``docs/site/``."""
+    return (any(_matches(path, p) for p in USER_PAGES)
+            and not any(_matches(path, p) for p in NEVER_PAGES))
+
+
 def classify(changes: list[tuple[str, str]]) -> str:
     """The kind of a push from its ``(status, path)`` changes (``git diff
-    --name-status --no-renames``): record-only when every path is a record
-    and none is deleted.  No changes is full: nothing to be sure of."""
-    if not changes:
+    --name-status --no-renames``): record-only when every path is a record,
+    docs when every path is a record or a user page, and none is deleted.
+    No changes is full: nothing to be sure of."""
+    if not changes or any(status[:1] not in "AM" for status, _ in changes):
         return FULL
-    ok = all(status[:1] in "AM" and is_record(path) for status, path in changes)
-    return RECORD_ONLY if ok else FULL
+    if all(is_record(path) for _, path in changes):
+        return RECORD_ONLY
+    if all(is_record(path) or is_user_page(path) for _, path in changes):
+        return DOCS
+    return FULL
 
 
 def changes(base: str, run=subprocess.run) -> list[tuple[str, str]]:
@@ -84,7 +139,8 @@ def gate(kind: str, needs: dict) -> list[str]:
     push of *kind*; empty when the gate passes."""
     want = dict.fromkeys(ALWAYS, "success")
     want.update(dict.fromkeys(FULL_JOBS, "success" if kind == FULL else "skipped"))
-    want.update(dict.fromkeys(FAST_JOBS, "skipped" if kind == FULL else "success"))
+    want.update(dict.fromkeys(FAST_JOBS, "success" if kind == RECORD_ONLY else "skipped"))
+    want.update(dict.fromkeys(DOCS_JOBS, "success" if kind == DOCS else "skipped"))
     bad = [f"{job}: {needs.get(job, {}).get('result', 'missing')}, wanted {result}"
            for job, result in want.items() if needs.get(job, {}).get("result") != result]
     said = needs.get("changes", {}).get("outputs", {}).get("kind")
@@ -95,7 +151,8 @@ def gate(kind: str, needs: dict) -> list[str]:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python3 tools/ci_changes.py",
-                                 description="record-only or full CI for HEAD (decision 0066)")
+                                 description="record-only, docs or full CI for HEAD "
+                                             "(decisions 0066, 0071)")
     ap.add_argument("--base", help="the ref HEAD is compared with, e.g. origin/main")
     ap.add_argument("--github-output", action="store_true",
                     help="also write kind=… to $GITHUB_OUTPUT")
@@ -103,9 +160,14 @@ def main(argv=None) -> int:
                     help="check the workflow's needs context for the kind")
     ap.add_argument("--record-tests", action="store_true",
                     help="print the tests the fast job runs, one per line")
+    ap.add_argument("--docs-tests", action="store_true",
+                    help="print the tests the docs job runs, one per line")
     args = ap.parse_args(argv)
     if args.record_tests:
         print("\n".join(RECORD_TESTS))
+        return 0
+    if args.docs_tests:
+        print("\n".join(DOCS_TESTS))
         return 0
     if not args.base:
         ap.error("--base is needed")
@@ -113,7 +175,9 @@ def main(argv=None) -> int:
     kind = classify(found)
     print(f"{kind}: {len(found)} changed file(s) since the merge base with {args.base}")
     for status, path in found[:50]:
-        print(f"  {status} {path}{'' if is_record(path) else '   (not a record)'}")
+        what = ("" if is_record(path) else "   (a user page)" if is_user_page(path)
+                else "   (neither a record nor a user page)")
+        print(f"  {status} {path}{what}")
     if args.github_output:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as f:
             f.write(f"kind={kind}\n")

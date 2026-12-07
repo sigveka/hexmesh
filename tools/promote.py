@@ -22,7 +22,7 @@ From the repository root::
 It refuses, and says why, unless:
 - the newest ``tests`` run on *sha* is completed, and every one of its
   jobs succeeded, or was skipped in a run whose ``tests passed`` gate
-  succeeded (a record-only push, decision 0066);
+  succeeded (a record-only or docs push, decisions 0066, 0071);
 - *sha* is ``origin/main`` or a descendant of it (a fast-forward).
 
 Then it runs ``git push origin <sha>:refs/heads/main``.  It needs ``git``
@@ -39,6 +39,9 @@ import sys
 WORKFLOW = "tests.yml"
 #: the job that judges a run's skips (decision 0066; tools/ci_changes.py)
 GATE = "tests passed"
+#: the job that only one kind of push runs, by the start of its name
+#: (tests.yml; tools/ci_changes.py); a run with neither is full
+KIND_JOBS = {"records (": "record-only", "docs (": "docs"}
 
 
 class Refused(Exception):
@@ -86,7 +89,9 @@ def newest_run(sha: str, run=_run) -> dict:
         raise Refused(f"run {rid} on {sha[:7]} isn't green ({latest['conclusion']}): "
                       + ("; ".join(bad) or "no jobs") + f".  See gh run view {rid}")
     ran = sum(j["conclusion"] == "success" for j in jobs)
-    return {**latest, "jobs": ran, "skipped": len(jobs) - ran}
+    kind = next((k for start, k in KIND_JOBS.items() for j in jobs
+                 if j["name"].startswith(start) and j["conclusion"] == "success"), "full")
+    return {**latest, "jobs": ran, "skipped": len(jobs) - ran, "kind": kind}
 
 
 def fast_forward(sha: str, run=_run) -> str:
@@ -106,7 +111,7 @@ def promote(sha: str, dry_run: bool = False, run=_run) -> list[str]:
     green = newest_run(full, run)
     main = fast_forward(full, run)
     lines = [f"{full[:7]}: run {green['databaseId']} ({green['headBranch']}, "
-             f"{green['event']}) green, {green['jobs']} jobs"
+             f"{green['event']}) green, a {green['kind']} run, {green['jobs']} jobs"
              + (f", {green['skipped']} skipped" if green["skipped"] else ""),
              f"origin/main {main[:7]} -> {full[:7]}: "
              + ("already there" if main == full else "a fast-forward")]

@@ -285,7 +285,8 @@ the session's scratchpad, deleted after).
 
 ## Essens 0.1.5, the release (2026-12-05, task 0172)
 
-The site's pin (`ESSENS_VERSION` in `.github/workflows/docs.yml`).
+The site's pin (`ESSENS_VERSION`, in `.github/workflows/site-build.yml`
+since task 0227, 2026-12-07; `docs.yml` before).
 Checked on the release archive itself, `essens-v0.1.5-linux-x64.tar.gz`
 (published 2026-12-05 09:31 UTC; `essens --version` says `essens
 0.1.5`), not on a local build.  Evidence: `essens describe`, `describe

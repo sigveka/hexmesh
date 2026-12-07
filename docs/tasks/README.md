@@ -221,7 +221,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0224](0224-essens-0-1-6-pin.md) | The docs site on Essens 0.1.6: one shared `assets/`, no faces, the full `<picture>` hero, print links; the integration note verified | ready (after Essens 0.1.6 is released) | 0049, 0065 |
 | [0225](0225-docs-visual-first-concepts-grouping.md) | User docs visual first: a *Concepts* page, the sidebar by reader, a figure for every chapter, a front-page README, the form test | done | 0070 |
 | [0226](0226-site-animated-hero-stopgap.md) | The docs site's animated hero restored (`site.py` puts the README's `<picture>` back) until Essens 0.1.6 | done | 0049, 0065 |
-| [0227](0227-ci-docs-tier.md) | CI: the *docs* tier, gated on the site build | ready | 0071 |
+| [0227](0227-ci-docs-tier.md) | CI: the *docs* tier, gated on the site build | in progress | 0071 |
 
 ### Validation
 

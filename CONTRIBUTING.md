@@ -237,8 +237,11 @@ runs the suite on Linux, macOS and Windows, and on Linux with gmsh
 4.12.1.  A push that changes only records (decisions, tasks, integration
 notes, `docs/RESEARCH.md`, `CHANGELOG.md`) runs lint and one Linux job
 with the tests that read them, a few minutes instead of about 45
-(decision 0066).  Anything else, the README and the guide included, runs
-everything.  `python3 tools/ci_changes.py --base origin/main` says which
+(decision 0066).  A push that changes only records and user pages (the
+README, `CONTRIBUTING.md`, `docs/*.md`, the guide and gallery pages, the
+validation READMEs, images under `docs/`) runs lint, one Linux job with
+the tests that read a page, and the docs site's build (decision 0071).
+Anything else, `docs/site/` included, runs everything.  `python3 tools/ci_changes.py --base origin/main` says which
 your branch gets.  One check, `tests passed`, says whether the run is
 good.  CI doesn't run OpenFOAM (decision 0055).  OpenFOAM runs in the
 **local check**, about 5 minutes with Docker:
@@ -277,7 +280,7 @@ website is built from them (decision 0049).  Write plain Markdown; the
 site needs nothing else.  To build and preview it you need Essens
 0.1.5 or later on your `PATH`: the `essens-v0.1.5-linux-x64.tar.gz`
 release archive (the `essens` binary at its root), the version the docs
-workflow pins (`.github/workflows/docs.yml`).  `docs/site.py` stops with
+workflow pins (`.github/workflows/site-build.yml`).  `docs/site.py` stops with
 a message if your `essens` reports an older version.  A source build of
 Essens may also report an older version, though it isn't; its
 behaviour isn't the release's, so build with the archive
