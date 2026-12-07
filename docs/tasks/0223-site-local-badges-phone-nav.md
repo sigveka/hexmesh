@@ -124,6 +124,11 @@ up for design".)
   tests.  It helps the later prose-only edits, which decision 0070's
   rewrite makes more likely.
 
+**Answer (the user, 2026-12-07):** yes, a docs tier, and its gate
+includes the site build; the docs tests on one Ubuntu runner.  Decision
+[0071](../decisions/0071-ci-docs-tier.md), task
+[0227](0227-ci-docs-tier.md).
+
 ## Outcome
 
 - **Badges:** `tools/badges.py` writes `docs/badges/{python,gmsh,openfoam,version,licence}.svg`
