@@ -1,6 +1,6 @@
 # 0227 — CI: the *docs* tier, gated on the site build
 
-- **Status:** in progress
+- **Status:** done
 - **Decision:** [0071](../decisions/0071-ci-docs-tier.md)
 - **Depends on:** —
 
@@ -87,3 +87,43 @@ build required for full runs.
 ## Questions for design
 
 ## Outcome
+
+Done 2026-12-07.  ae1569a (the tier) and 685e16b (the trial push) are on
+`main`.
+
+- **Files:** `tools/ci_changes.py` (`USER_PAGES`, `NEVER_PAGES`,
+  `DOCS_TESTS`, `is_user_page`, the `docs` kind, `--docs-tests`),
+  `tools/promote.py` (names the kind), `.github/workflows/site-build.yml`
+  (new: the build, `workflow_call`), `docs.yml` (calls it; triggers,
+  concurrency and deploy unchanged), `tests.yml` (`docs-tests`, `site`,
+  the gate needs both), `tests/project/test_ci_changes.py` (the docs
+  kind, its gate, the workflow wiring, the build defined once, and the
+  completeness test), `test_promote.py`, `test_docs_site.py` (the pin
+  read from `site-build.yml`); `CONTRIBUTING.md`, `docs/RELEASING.md`,
+  `essens.md`, `mermaid.md`.
+- **Tests:** test_ci_changes and test_promote 103 passed; the whole
+  fast suite passed on ae1569a locally (in batches, in a worktree);
+  ruff and mypy clean.
+- **The full push** (ae1569a, run 47903846851): `changes` said full;
+  typecheck and the seven suite jobs ran, `docs`, `site build` and
+  `records` were skipped; gate green; promote said "a full run, 11
+  jobs, 3 skipped".  The deploy from `main` (run 47913229018) built
+  through `site-build.yml` with `upload` and deployed.
+- **The docs push** (685e16b, run 47915416171; one user page, a real
+  fix: `validation/README.md` still taught `validation.volunteer run
+  run/` for Windows):
+  - `changes`: "docs: 1 changed file(s)"; lint 11 s; the docs tests
+    252 passed, 32 skipped in 11 s (52 s with the install); the site
+    build 2 min 05 s;
+  - the gate started after the site build (20:49:33 → 20:49:37) and
+    said "tests passed: yes (docs)";
+  - **2 min 28 s from the run's start to the gate**, against about
+    35–45 min for a full run; promote said "a docs run, 5 jobs, 3
+    skipped".
+- **Surprise (cosmetic):** a skipped matrix job is listed with its
+  name template unexpanded (`${{ matrix.os }}, Python …`), as GitHub
+  does for a matrix that never expanded.  `promote.py` counts it as a
+  skip behind the gate, which is right.
+- **Proposed follow-up (design):** CLAUDE.md's *Pushing* names two
+  kinds (record-only, full); it could name the docs kind and its time
+  (about 2.5 min).
