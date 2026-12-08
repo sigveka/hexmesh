@@ -39,6 +39,13 @@ centres, volume-weighted L2 overall and in the fitting under test; its
 order over k = 1, 2, 4 beside OpenFOAM's on the same meshes.
 
     python3 validation/exports/code_saturne/run.py --mms tee --mms-levels 1 2
+
+**Samples for compare** (task 0200): ``--samples DIR`` also writes each
+Poiseuille level's sample sets (``problem.json``'s planes, inlet and
+outlet) from the run's ``faces.csv`` into ``DIR/k<k>/``, with the mesh's
+``mesh.json``, for ``python3 -m validation compare poiseuille``.
+
+    python3 validation/exports/code_saturne/run.py --mms --json out.json --samples s/
 """
 
 from __future__ import annotations
@@ -87,6 +94,10 @@ PHYSICAL_TIME = 400.0            # [s]: four diffusive times R²/ν
 SOURCE = HERE / "src" / "cs_user_poiseuille.cpp"
 GROUPS = ("fluid", "fluid_inlet", "fluid_outlet", "fluid_wall")
 MMS_SOURCE = HERE / "src" / "cs_user_mms.cpp"
+#: Poiseuille's problem: its sample sets (the planes' x go into the user source)
+PROBLEM = json.loads((ROOT / "validation/poiseuille/problem.json").read_text(encoding="utf-8"))
+PLANES = [(name, spec["point"][0]) for name, spec in PROBLEM["samples"].items()
+          if spec["kind"] == "plane"]
 MMS_CASES = tuple(n for n in mms.CASES if n not in mms.DIAGNOSTIC)   # all 16: cheap
 MMS_LEVELS = (1, 2, 4)                               # as the OpenFOAM MMS case
 MMS_STEPS = 5          # steady scalar (istat 0): each step solves it whole; the rest check it
@@ -150,8 +161,10 @@ def write_case(d: Path, k: int) -> dict:
     dt = 1.0 / k
     src = SOURCE.read_text(encoding="utf-8")
     for name, value in (("HEXMESH_NU", NU), ("HEXMESH_DT", dt), ("HEXMESH_U", U_IN),
-                        ("HEXMESH_NT_MAX", round(PHYSICAL_TIME / dt))):
+                        ("HEXMESH_NT_MAX", round(PHYSICAL_TIME / dt)),
+                        ("HEXMESH_PLANE_TOL", 1e-6 * D)):
         src = src.replace(name, repr(value))
+    src = src.replace("HEXMESH_PLANES", "{" + ", ".join(repr(x) for _, x in PLANES) + "}")
     (d / "pipe/SRC" / SOURCE.name).write_text(src, encoding="utf-8", newline="\n")
     meta = {"cells": asm.cell_count(), **stored.counts(asm), "dt": dt,
             "steps": round(PHYSICAL_TIME / dt)}
@@ -188,6 +201,42 @@ def results(res: Path, k: int) -> dict:
     return {"u_b": u_b, "massflow_in": q["inlet"], "massflow_out": q["outlet"],
             "dpdx": grad, "dpdx_exact_at_u_b": exact, "dp_err": grad / exact - 1,
             "dp_err_at_u_in": grad / (32 * NU * U_IN / D ** 2) - 1}
+
+
+# --- samples for compare (task 0200): Poiseuille's, from code_saturne's faces -----------
+
+def compare_samples(res: Path, out: Path, write_samples) -> None:
+    """Poiseuille's samples (``problem.json``'s sets) from the run's
+    ``faces.csv`` into *out*: each plane's faces, their values interpolated
+    from the two cells by code_saturne's own face weight; the inlet's and
+    outlet's faces with their volume flux along +x."""
+    rows = np.genfromtxt(res / "faces.csv", delimiter=",", names=True, dtype=None,
+                         encoding="utf-8")
+    sets = {f"plane{i}": name for i, (name, _) in enumerate(PLANES)}
+    sets.update({"inlet": "inlet", "outlet": "outlet"})
+    out = Path(out)
+    for key, name in sets.items():
+        r = rows[rows["set"] == key]
+        if not len(r):
+            raise RuntimeError(f"faces.csv has no faces for {name} (set {key})")
+        cols = {"x": r["x"], "y": r["y"], "z": r["z"], "area": r["area"], "p": r["p"],
+                "Ux": r["u"], "Uy": r["v"], "Uz": r["w"], "flux": r["flux"]}
+        spec = PROBLEM["samples"][name]
+        write_samples(out / f"{name}.csv", spec["columns"],
+                      list(zip(*(cols[c] for c in spec["columns"]))))
+
+
+def mesh_record(k: int, out: Path) -> None:
+    """``mesh.json`` for level *k*'s samples in *out*, so ``compare`` takes
+    the refinement ratios from the meshes (decision 0063); the mesh file
+    written on the way is deleted (as the SU2 check's)."""
+    mesh_ = _load("poiseuille_mesh", "validation/poiseuille/mesh.py")
+    record = mesh_.mesh(out, k)
+    for f in record["files"].values():
+        (Path(out) / f).unlink(missing_ok=True)
+        parent = (Path(out) / f).parent
+        if parent != Path(out) and parent.is_dir() and not any(parent.iterdir()):
+            parent.rmdir()
 
 
 def tee_import(work: Path) -> dict:
@@ -456,6 +505,10 @@ def main(argv=None) -> dict:
     ap.add_argument("--work", type=Path, default=HERE / "work",
                     help="folder for the studies (default: validation/exports/code_saturne/"
                          "work/, not committed); deleted once stored, unless --keep-work")
+    ap.add_argument("--samples", type=Path,
+                    help="also write each Poiseuille level's samples for `python3 -m validation "
+                         "compare poiseuille` into SAMPLES/k<k>/, with each mesh's mesh.json "
+                         "(k = 1 is Poiseuille's coarse level)")
     stored.add_arguments(ap, HERE)
     args = ap.parse_args(argv)
     store = stored.Store(args.json, "code_saturne_poiseuille")
@@ -482,6 +535,10 @@ def main(argv=None) -> dict:
         write_case(d, k)
         r = solve(d, k)
         store.put(name, r, env=_environment(store), cores=1)
+        if args.samples:
+            st = _load("stages", "validation/tools/stages.py")
+            compare_samples(d / "pipe/RESU/run", args.samples / name, st.write_samples)
+            mesh_record(k, args.samples / name)
         print(f"[k={k}] {r['import']['cells']} cells of {r['cells']}, U_b/U_in "
               f"{r['u_b'] / U_IN:.4f}, Δp {r['dp_err']:+.4f}", flush=True)
         if not args.keep_work:

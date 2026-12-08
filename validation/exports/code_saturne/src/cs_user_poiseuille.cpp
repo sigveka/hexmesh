@@ -1,11 +1,13 @@
 /*
  * hexmesh export check (validation/exports/code_saturne/run.py, task 0181):
  * laminar Poiseuille on a hexmesh .unv.  The zones are the mesh's groups
- * by name; the run writes the cell values to cells.csv at its end.
- * HEXMESH_U, HEXMESH_NU, HEXMESH_DT and HEXMESH_NT_MAX: the driver writes
- * them in (run.py, write_case).
+ * by name; the run writes the cell values to cells.csv at its end, and
+ * the faces of Poiseuille's sample sets to faces.csv (task 0200).
+ * HEXMESH_U, HEXMESH_NU, HEXMESH_DT, HEXMESH_NT_MAX, HEXMESH_PLANES and
+ * HEXMESH_PLANE_TOL: the driver writes them in (run.py, write_case).
  */
 #include "base/cs_defs.h"
+#include <math.h>
 #include <stdio.h>
 #include "cs_headers.h"
 
@@ -93,6 +95,39 @@ cs_user_extra_operations([[maybe_unused]] cs_domain_t *domain)
     for (cs_lnum_t j = 0; j < z->n_elts; j++)
       q += bflux[z->elt_ids[j]];
     fprintf(f, "%s,%.16e\n", names[k], q);
+  }
+  fclose(f);
+  /* the sample sets (task 0200): each interior face on a plane x = x0, its
+     values interpolated between its two cells with the solver's own weight
+     (alpha for the first cell); each inlet and outlet face with its volume
+     flux along +x (rho = 1; the boundary mass flux is outward) */
+  const cs_real_t planes[] = HEXMESH_PLANES;
+  const int n_planes = sizeof(planes) / sizeof(planes[0]);
+  const cs_lnum_2_t *ic = (const cs_lnum_2_t *)m->i_face_cells;
+  f = fopen("faces.csv", "w");
+  fprintf(f, "set,x,y,z,area,p,u,v,w,flux\n");
+  for (cs_lnum_t j = 0; j < m->n_i_faces; j++) {
+    const cs_real_t *c = mq->i_face_cog[j];
+    for (int k = 0; k < n_planes; k++) {
+      if (fabs(c[0] - planes[k]) > HEXMESH_PLANE_TOL)
+        continue;
+      const cs_lnum_t a = ic[j][0], b = ic[j][1];
+      const cs_real_t w = mq->weight[j];
+      fprintf(f, "plane%d,%.16e,%.16e,%.16e,%.16e,%.16e,%.16e,%.16e,%.16e,0\n", k,
+              c[0], c[1], c[2], mq->i_face_surf[j], w * p[a] + (1 - w) * p[b],
+              w * v[a][0] + (1 - w) * v[b][0], w * v[a][1] + (1 - w) * v[b][1],
+              w * v[a][2] + (1 - w) * v[b][2]);
+    }
+  }
+  for (int k = 0; k < 2; k++) {
+    const cs_zone_t *z = cs_boundary_zone_by_name(names[k]);
+    const cs_real_t sign = (k == 0) ? -1.0 : 1.0;         /* inlet: inward is +x */
+    for (cs_lnum_t j = 0; j < z->n_elts; j++) {
+      const cs_lnum_t b = z->elt_ids[j];
+      const cs_real_t *c = mq->b_face_cog[b];
+      fprintf(f, "%s,%.16e,%.16e,%.16e,%.16e,0,0,0,0,%.16e\n", names[k], c[0], c[1], c[2],
+              mq->b_face_surf[b], sign * bflux[b]);
+    }
   }
   fclose(f);
 }

@@ -204,8 +204,43 @@ and get the same verdict.
   converges at second order.  One level alone gives "incomplete" (exit
   0).  The per-level rows beside ours say when a mesh differs from our
   level's (k = 3 against our k = 4).
-- **Not done:** Poiseuille from code_saturne (its image isn't on this
-  machine, as before), and the tee (after 0186 and 0187).
+- **Not done:** the tee (after 0186 and 0187).  Poiseuille from
+  code_saturne is done (below, 2026-12-08).
+- **Poiseuille from code_saturne through `compare`** (2026-12-08; the
+  image was on this machine for task 0229):
+  - `src/cs_user_poiseuille.cpp` also writes `faces.csv`: each interior
+    face on a plane of `problem.json` (x = 0.3, 0.4, 0.5; the driver
+    writes them in as `HEXMESH_PLANES`), its p and U interpolated
+    between its two cells with the solver's own face weight
+    (`mq->weight`), and each inlet and outlet face with its volume flux
+    along +x (the outward boundary mass flux, ρ = 1, inlet's negated).
+  - `run.py --samples DIR`: `compare_samples` turns `faces.csv` into the
+    sets' `.csv` files with their columns, and `mesh_record` writes each
+    level's `mesh.json`, as the SU2 check's.  Two tests without the
+    solver (`test_export_drivers.py`).
+  - **Run** (code_saturne 9.2.0, 1 process, k = 1, 2, 3: 5 184, 41 472,
+    139 968 cells): the stored Δp errors reproduced (+1.65 / +0.41 /
+    +0.18 % at U_b, order 2.04); each set has one face per section
+    cell; the inlet and outlet fluxes sum to the solver's mass flow to
+    1e-9.
+  - **`compare poiseuille --level coarse k1 --level medium k2 --level
+    fine k3`: pass, every gate.**
+
+    | k | Q − Q_stated | Re | Δp at the realised flow | u_max at the realised flow |
+    |---|---|---|---|---|
+    | 1 | −1.138 % | 98.86 | +1.654 % | +0.328 % |
+    | 2 | −0.285 % | 99.71 | +0.405 % | +0.075 % |
+    | 3 | −0.127 % | 99.87 | +0.180 % | +0.033 % |
+
+    Δp extrapolated +0.005 %; u_max extrapolated +0.002 %, observed
+    order 2.15.  Its flow errors are ours at k = 1 and 2: a cell-centred
+    code carries the meshed section's flow, as OpenFOAM does, where
+    vertex-based SU2 lost 15 % at k = 1.  Against our same-named levels
+    the values differ by 1e-3 or less (different solvers), and k = 3
+    is not our fine mesh (`compare` says so).
+  - **What `problem.json` lacked:** nothing for code_saturne.  The
+    planes' x, the sets' columns and the flux's sign along +x were
+    enough to write the samples from a cell-centred code.
 - **Step 9:** the bundle README's "What the gates judge", from
   `problem.json`'s `flow`: the realised flow, why (a vertex-based code's
   inlet rim nodes), and whether Re is gated.

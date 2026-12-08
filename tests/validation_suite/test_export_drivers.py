@@ -100,3 +100,38 @@ def test_the_guard_finds_a_planted_missing_name(tmp_path):
                  'mms = _load("mms_run", "validation/mms/run.py")\n'
                  'x = mms.CASES, mms.mesh_.centroids_gone, mms.no_such_name\n', encoding="utf-8")
     assert missing(f) == ["mms.mesh_.centroids_gone", "mms.no_such_name"]
+
+
+# --- code_saturne's samples for compare (task 0200) ------------------------------------
+
+def _cs():
+    return _module("cs_run", "validation/exports/code_saturne/run.py")
+
+
+def test_code_saturne_s_source_gets_every_value_and_the_planes(tmp_path):
+    cs = _cs()
+    cs.write_case(tmp_path / "k1", 1)
+    src = (tmp_path / "k1" / "pipe/SRC" / cs.SOURCE.name).read_text(encoding="utf-8")
+    assert "HEXMESH_" not in src
+    xs = [x for _, x in cs.PLANES]
+    assert sorted(xs) == [0.3, 0.4, 0.5]
+    assert "{" + ", ".join(repr(x) for x in xs) + "}" in src
+
+
+def test_code_saturne_s_faces_become_the_problem_s_sample_sets(tmp_path):
+    cs = _cs()
+    st = _module("stages", "validation/tools/stages.py")
+    head = "set,x,y,z,area,p,u,v,w,flux\n"
+    rows = [f"plane{i},{x},0.001,0.002,1e-6,{i + 1}e-5,0.01,0,0,0" for i, (_, x) in
+            enumerate(cs.PLANES)]
+    rows += ["inlet,0,0.001,0,1e-6,0,0,0,0,2e-9", "outlet,1,0.001,0,1e-6,0,0,0,0,2e-9"]
+    (tmp_path / "faces.csv").write_text(head + "\n".join(rows) + "\n", encoding="utf-8")
+    cs.compare_samples(tmp_path, tmp_path / "out", st.write_samples)
+    for name, spec in cs.PROBLEM["samples"].items():
+        lines = (tmp_path / "out" / f"{name}.csv").read_text(encoding="utf-8").splitlines()
+        assert lines[1] == ",".join(spec["columns"]), name
+        assert len(lines) == 3, name                      # the header, the columns, one face
+    assert (tmp_path / "out" / "inlet.csv").read_text(encoding="utf-8").rstrip().endswith("2e-09")
+    (tmp_path / "faces.csv").write_text(head + rows[0] + "\n", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="no faces for"):
+        cs.compare_samples(tmp_path, tmp_path / "out2", st.write_samples)
