@@ -254,7 +254,7 @@ def wave_numbers(lo: np.ndarray, hi: np.ndarray, d: float) -> np.ndarray:
 
 # --- one level ----------------------------------------------------------------
 
-def _centroids(asm: Assembly) -> tuple[np.ndarray, np.ndarray, int, np.ndarray, float]:
+def centroids(asm: Assembly) -> tuple[np.ndarray, np.ndarray, int, np.ndarray, float]:
     """Every hex's vertex centroid and its fitting index, from the mesh in
     the current gmsh session; how many hexes gmshToFoam's orientation test
     would flip; each hex's gmsh volume (its block); and the largest ratio of
@@ -296,7 +296,7 @@ def mesh(d: Path, case: str, k: int) -> dict:
         print(f"[{case} k={k}] predicted cells: {cells}", flush=True)
         asm.write_openfoam(str(msh))
         sj = asm.check_quality("scaled_jacobian").worst
-        cents, owners, flips, blocks, edge_ratio = _centroids(asm)
+        cents, owners, flips, blocks, edge_ratio = centroids(asm)
         lo, hi = cents.min(axis=0), cents.max(axis=0)
     names = {e.index: e.name for e in asm.edges}
     # the wave numbers come from the k = 1 mesh, so every level solves the same problem
@@ -304,7 +304,7 @@ def mesh(d: Path, case: str, k: int) -> dict:
     if k != 1:
         with Session(f"mms-{case}-box"):
             a1.mesh()
-            c1 = _centroids(a1)[0]
+            c1 = centroids(a1)[0]
             lo, hi = c1.min(axis=0), c1.max(axis=0)
     w = wave_numbers(lo, hi, 2 * R)
     st.write_samples(d / HEXES, HEX_COLUMNS,

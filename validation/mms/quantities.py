@@ -27,7 +27,10 @@ def exact(x: np.ndarray, w: np.ndarray) -> np.ndarray:
     return np.prod([np.sin(w[i] * x[:, i] + PHASES[i]) for i in range(3)], axis=0)
 
 
-def _errors(err, vol, mask) -> dict | None:
+def error_norms(err, vol, mask) -> dict | None:
+    """The volume-weighted L2 norm, the largest magnitude and the count of
+    *err* over the cells in *mask* (*vol* their volumes); None for no cell.
+    The MMS case and the code_saturne export both use it (task 0229)."""
     if not mask.any():
         return None
     v = vol[mask]
@@ -68,9 +71,9 @@ def results(d: Path, w: np.ndarray, focus: list[int], names: dict[int, str],
     wall = {"focus_wall_nonorth": {"median": float(np.median(angle)),
                                    "p90": float(np.percentile(angle, 90)),
                                    "max": float(angle.max()), "faces": int(len(angle))},
-            "focus_wall_cells": _errors(err, vol, in_focus & at_wall),
-            "focus_off_wall_cells": _errors(err, vol, in_focus & ~at_wall)} if len(angle) else {}
-    per = {names[i]: _errors(err, vol, fit == i) for i in sorted(set(fit.tolist()))}
+            "focus_wall_cells": error_norms(err, vol, in_focus & at_wall),
+            "focus_off_wall_cells": error_norms(err, vol, in_focus & ~at_wall)} if len(angle) else {}
+    per = {names[i]: error_norms(err, vol, fit == i) for i in sorted(set(fit.tolist()))}
     # cells with a face on a block interface: a face between two gmsh
     # volumes, where grid lines may kink (task 0074, Q1 check 2)
     blk = blocks[near]
@@ -80,17 +83,17 @@ def results(d: Path, w: np.ndarray, focus: list[int], names: dict[int, str],
     at[own[cut]] = at[nb[cut]] = True
     return {
         "volume": float(vol.sum()),
-        "all": _errors(err, vol, np.ones(len(T), bool)),
-        "focus": _errors(err, vol, in_focus),
-        "rest": _errors(err, vol, ~in_focus) if (~in_focus).any() else None,
+        "all": error_norms(err, vol, np.ones(len(T), bool)),
+        "focus": error_norms(err, vol, in_focus),
+        "rest": error_norms(err, vol, ~in_focus) if (~in_focus).any() else None,
         "per_fitting": per,
-        "boundary_cells": _errors(err, vol, boundary),
-        "interior_cells": _errors(err, vol, ~boundary),
+        "boundary_cells": error_norms(err, vol, boundary),
+        "interior_cells": error_norms(err, vol, ~boundary),
         "max_at": {"fitting": names[int(fit[worst])], "boundary_cell": bool(boundary[worst]),
                    "position": cc[worst].tolist()},
         "match_distance_max": float(dist.max()),
-        "focus_block_interface": _errors(err, vol, in_focus & at),
-        "focus_block_interior": _errors(err, vol, in_focus & ~at),
+        "focus_block_interface": error_norms(err, vol, in_focus & at),
+        "focus_block_interior": error_norms(err, vol, in_focus & ~at),
         "max_at_block_interface": bool(at[worst]),
         **wall,
     }

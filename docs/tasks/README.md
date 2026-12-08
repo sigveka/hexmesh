@@ -223,7 +223,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0226](0226-site-animated-hero-stopgap.md) | The docs site's animated hero restored (`site.py` puts the README's `<picture>` back) until Essens 0.1.6 | done | 0049, 0065 |
 | [0227](0227-ci-docs-tier.md) | CI: the *docs* tier, gated on the site build | done | 0071 |
 | [0228](0228-site-code-highlighting.md) | The docs site colours code blocks with Pygments at build time (Essens colours only Essens code), in the palette at 4.5:1 | done | 0049, 0065 |
-| [0229](0229-code-saturne-export-after-mms-split.md) | The code_saturne export check, broken by the MMS split (`_centroids`, `_errors` moved), and a guard test for every export driver | ready | — |
+| [0229](0229-code-saturne-export-after-mms-split.md) | The code_saturne export check, broken by the MMS split (`_centroids`, `_errors` moved), and a guard test for every export driver | done | — |
 
 ### Validation
 

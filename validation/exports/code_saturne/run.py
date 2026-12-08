@@ -212,7 +212,7 @@ def _import_ok(imp: dict, cells: int, groups: dict | None = None) -> bool:
 
 def write_mms(d: Path, case: str, k: int) -> dict:
     """The MMS study of *case* at level *k* in *d*, with the hexes'
-    centroids and fittings (``mms._centroids``) for the error by fitting."""
+    centroids and fittings (``mms.mesh_.centroids``) for the error by fitting."""
     if d.exists():
         shutil.rmtree(d)
     for sub in ("MESH", "pipe/DATA", "pipe/SRC", "pipe/RESU"):
@@ -220,14 +220,14 @@ def write_mms(d: Path, case: str, k: int) -> dict:
     asm, focus = mms.assembly(case, k)
     with Session(f"cs-mms-{case}-{k}"):
         asm.write(str(d / "MESH" / "mesh.unv"))
-        cents, owners = mms._centroids(asm)[:2]
+        cents, owners = mms.mesh_.centroids(asm)[:2]
         groups = group_sizes()
     # the wave numbers from the k = 1 mesh, as the OpenFOAM case: every level
     # solves the same problem
     with Session(f"cs-mms-{case}-box"):
         a1 = mms.assembly(case, 1)[0]
         a1.mesh()
-        c1 = mms._centroids(a1)[0]
+        c1 = mms.mesh_.centroids(a1)[0]
     w = mms.wave_numbers(c1.min(axis=0), c1.max(axis=0), 2 * mms.R)
     np.savez(d / "fittings.npz", cents=cents, owners=owners)
     (d / "pipe/DATA/setup.xml").write_text(SETUP, encoding="utf-8", newline="\n")
@@ -288,9 +288,9 @@ def mms_errors(res: Path, d: Path, meta: dict) -> dict:
     names = {int(i): n for i, n in meta["names"].items()}
     focus = [i for i, n in names.items() if n in meta["focus"]]
     every = np.ones(len(err), bool)
-    return {"volume": float(vol.sum()), "all": mms._errors(err, vol, every),
-            "focus_errors": mms._errors(err, vol, np.isin(owner, focus)),
-            "per_fitting": {names[i]: mms._errors(err, vol, owner == i)
+    return {"volume": float(vol.sum()), "all": mms.qty.error_norms(err, vol, every),
+            "focus_errors": mms.qty.error_norms(err, vol, np.isin(owner, focus)),
+            "per_fitting": {names[i]: mms.qty.error_norms(err, vol, owner == i)
                             for i in sorted(set(owner.tolist()))},
             "match_distance_max": float(dist.max())}
 
