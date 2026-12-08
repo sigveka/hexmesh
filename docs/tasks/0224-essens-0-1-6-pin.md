@@ -1,6 +1,6 @@
 # 0224 — The docs site on Essens 0.1.6: one shared `assets/`, no faces, the full hero, print links
 
-- **Status:** ready (after Essens 0.1.6 is released: `gh release list --repo Essens-lang/essens`)
+- **Status:** ready (Essens 0.1.6 released 2026-12-06)
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md),
   [0065](../decisions/0065-docs-site-visual-profile.md)
 - **Depends on:** an Essens 0.1.6 release.
