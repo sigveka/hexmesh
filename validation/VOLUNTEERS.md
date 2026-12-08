@@ -12,8 +12,6 @@ Each validation case has levels: most run here, and some need more computer than
 
 Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-4`.  Each level's section below has its card in full.
 
-> **The tag `volunteer-4` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
-
 | case | level | cores | wall time | memory | disk | cells |
 |---|---|--:|--:|--:|--:|--:|
 | `stenosis` | `k5` | 4 | ~20 h | 2.4 GB | ~1.2 GB | 1,917,000 |
@@ -30,8 +28,6 @@ Started from an older tag (`volunteer-3`, `volunteer-bend-2`, `volunteer-helical
 ### 1. Get the code (once)
 
 In a folder of your choice.  **Keep run folders outside OneDrive, Dropbox or iCloud:** syncing slows a run, uploads gigabytes and can lock files (`doctor` warns).  On Windows, a folder such as `C:\hexmesh-runs` will do.
-
-> **The tag `volunteer-4` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
 
 Linux and macOS:
 
@@ -253,7 +249,7 @@ python3 -m validation run stenosis_pulsatile --level k4 --contribute --name "You
 Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by hexmesh, with k-ω SST and wall functions, against laser-Doppler measurements at six planes after the bend.  Two mesh levels are done (60 k and 450 k cells): the velocity profiles pass at the second, and the bend's loss coefficient is 0.262, against 0.263 from Ito's correlation.  The steady solvers stall on these meshes, so each level runs time-accurately until the flow stops changing; the third level (1.5 M cells) needs days on 4 cores, which our one desktop can't spare.  It decides whether the loss coefficient and the profiles have converged.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
-- **hexmesh:** the tag `volunteer-4` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run directory left by volunteer-bend-2 resumes on this tag); mesh fingerprint format 2
+- **hexmesh:** the tag `volunteer-4` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run started from an older tag is best finished on that tag: check accepts its contribution); mesh fingerprint format 2
 - **gmsh:** 4.12.1 (the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1)
 
 ### Level `transient_fixed_k3`: the third mesh level (1.5 million cells), time-accurate to a steady flow

@@ -1045,9 +1045,9 @@ def cmd_info(args) -> int:
 #: the one tag every open level is run from (task 0206); the cards name it
 #: too.  Older tags' own instructions still work, and check accepts them
 OLD_TAGS = ("volunteer-3", "volunteer-bend-2", "volunteer-helical-*")
-#: False until the cards' tag exists (volunteer-4: the stenosis levels,
-#: task 0197), and the page says what to do meanwhile
-TAG_READY = False
+#: False until the cards' tag exists, and the page says what to do
+#: meanwhile (volunteer-4, on main 2026-12-08: task 0197)
+TAG_READY = True
 
 
 def _tag_pending(tag: str) -> list[str]:

@@ -1,6 +1,6 @@
 # 0197 — Volunteer cards for the two stenosis cases: the level each study lacks
 
-- **Status:** in progress (2026-11-27)
+- **Status:** done
 - **Decision:** [0044](../decisions/0044-volunteer-runs.md) (volunteer
   runs); [0055](../decisions/0055-cards-for-every-case-ci-without-openfoam.md)
   (the card format)
@@ -185,8 +185,13 @@ The other cards are covered elsewhere:
 
 ## Outcome
 
-Everything but the tag (step 7), which waits for the user's OK on a
-`main` commit; the task stays in progress until then.
+Done 2026-12-08.  The tag `volunteer-4` is on 7912bbb (`main`, CI's
+full run 48004866254 green), pushed with the user's OK; then
+`TAG_READY = True` and `VOLUNTEERS.md` regenerated.  The bend card's
+note no longer says a `volunteer-bend-2` run directory resumes on the
+tag: the bend driver was restructured since (task 0213) and nothing
+tests that; it says to finish such a run on its own tag, whose
+contribution `check` accepts.
 
 - **Files:** `validation/stenosis/{mesh,run,openfoam}.py` (k5, k6; the
   hooks; the steady march resumes from `chunks.json`),
@@ -209,6 +214,4 @@ Everything but the tag (step 7), which waits for the user's OK on a
 - **Tests:** tests/validation_suite and the page tests 749 passed, 20
   skipped.
 - **The v1912 question:** answered in step 0 (no gate changed).
-- **Next:** push; after promotion, with the user's OK, tag `main`
-  `volunteer-4` (docs/RELEASING.md), set `TAG_READY = True` and
-  regenerate `VOLUNTEERS.md`; then this task is done.
+- **Tag:** `volunteer-4` on 7912bbb, 2026-12-08.
