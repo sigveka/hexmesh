@@ -284,7 +284,9 @@ workflow pins (`.github/workflows/site-build.yml`).  `docs/site.py` stops with
 a message if your `essens` reports an older version.  A source build of
 Essens may also report an older version, though it isn't; its
 behaviour isn't the release's, so build with the archive
-([docs/integrations/essens.md](docs/integrations/essens.md)).
+([docs/integrations/essens.md](docs/integrations/essens.md)).  The code
+blocks are coloured with Pygments (`pip install pygments`; pytest
+brings it too); without it they stay plain and the build says so.
 
 ```bash
 python3 docs/site.py                        # builds build/site/ (about 20 s)

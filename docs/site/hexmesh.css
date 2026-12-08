@@ -161,3 +161,23 @@ body { background: var(--c-parchment); }
 figure.diagram { margin: 1.25rem 0; overflow-x: auto; }
 figure.diagram img { display: block; max-width: 100%; height: auto; }
 p.diagram-note { font-size: 0.875em; color: var(--c-comment-lt); }
+
+/* Code colours (task 0228): docs/site.py runs Pygments over each Python,
+   shell, C++ and JSON fence at build time (Essens colours only Essens
+   code); its short classes carry the hl- prefix.  Six roles from the
+   palette, each at least 5.3:1 on the code ground in both schemes:
+   keyword 5.5/6.9, string 6.0/8.8, comment 5.4/5.8, number 5.3/8.5,
+   name 6.3/7.4, operator 6.1/7.2 (light/dark, on #F3F6F9 and #161B22).
+   Everything else is the ink. */
+.site-main pre :is(.hl-k, .hl-kc, .hl-kd, .hl-kn, .hl-kp, .hl-kr, .hl-kt) { color: var(--c-cerulean); }
+.site-main pre :is(.hl-s, .hl-s1, .hl-s2, .hl-sa, .hl-sb, .hl-sc, .hl-sd, .hl-se,
+                   .hl-sh, .hl-si, .hl-sx, .hl-sr, .hl-ss, .hl-dl) { color: var(--c-verdigris-text); }
+.site-main pre :is(.hl-c, .hl-c1, .hl-cm, .hl-ch, .hl-cs, .hl-cp, .hl-cpf) {
+  color: var(--c-comment-lt); font-style: italic;
+}
+.site-main pre :is(.hl-m, .hl-mi, .hl-mf, .hl-mh, .hl-mo, .hl-mb, .hl-il) { color: var(--c-gold-text); }
+.site-main pre :is(.hl-nf, .hl-nc, .hl-fm, .hl-nd, .hl-nb, .hl-bp) { color: var(--c-violet); }
+.site-main pre :is(.hl-o, .hl-ow) { color: var(--c-sienna); }
+@media print {
+  .site-main pre [class^="hl-"] { color: var(--c-ink); font-style: normal; }
+}

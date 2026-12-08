@@ -458,3 +458,19 @@ session's earlier report (2026-12-05) that fences would be drawn by
   centring and image sizes on the site.  `docs/guide/networks.md`'s
   fittings grid uses the Markdown form.
 
+## Code fences other than Essens are left uncoloured (0.1.5, 2026-12-08, task 0228)
+
+- **Found:** a ` ```python `, ` ```bash `, ` ```cpp ` or ` ```json `
+  fence becomes `<pre><code class="language-X">`, its text escaped
+  (`&`, `<`, `>`, `"` and `'` as `&#39;`) and ending in a newline, with
+  no spans: Essens colours only Essens code (`.essens-hl-*`).  The
+  design session saw the same in 0.1.6+dev (`essens describe
+  text-types`: `lang` is a label), 2026-12-08.
+- **Evidence:** a scratch page rendered with 0.1.5 (`essens render`);
+  the site's 180 such blocks before this task.
+- **What hexmesh does:** `docs/site.py` colours them itself at build
+  time with Pygments (`colour_code`; pinned in `site-build.yml`),
+  keeping the wrapper and the exact text, and `hexmesh.css` colours
+  six roles from the palette.  If Essens colours other languages, this
+  pass can go; the Essens session is told through the user.
+

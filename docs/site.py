@@ -34,8 +34,15 @@ Decision 0049, task 0137.  Run from anywhere::
    one in its dark, chosen by ``prefers-color-scheme`` (decision 0067
    point 7, task 0219).  Without ``mmdc`` the code stays, with a note
    linking the page on GitHub; ``--require-mmdc`` (CI) fails instead.
+9. Colours each Python, shell, C++ and JSON fence with Pygments (Essens
+   colours only Essens code; task 0228): the inside of ``<pre><code
+   class="language-X">`` becomes Pygments' short-class spans, which
+   ``hexmesh.css`` colours from the palette.  The text a reader copies
+   is unchanged.  Without Pygments the code stays plain, with a note;
+   ``--require-pygments`` (CI) fails instead.
 
-Pure Python and Essens (ESSENS_VERSION or later); ``mmdc`` for diagrams.
+Pure Python and Essens (ESSENS_VERSION or later); ``mmdc`` for diagrams,
+Pygments for code colours.
 """
 
 from __future__ import annotations
@@ -486,6 +493,55 @@ def check_outside(out: Path) -> list[str]:
 
 # ---------------------------------------------------------------------------
 
+_CODE = re.compile(r'<pre><code class="language-([\w+#.-]+)">(.*?)</code></pre>', re.S)
+#: the fence languages coloured, and Pygments' lexer for each (task 0228);
+#: any other (``text``, ``mermaid``, none) stays as Essens wrote it
+LEXERS = {"python": "python", "py": "python", "pycon": "pycon",
+          "bash": "bash", "sh": "bash", "shell": "bash", "console": "console",
+          "powershell": "powershell", "ps1": "powershell",
+          "cpp": "cpp", "c++": "cpp", "c": "c", "json": "json", "yaml": "yaml", "toml": "toml"}
+#: the class prefix of Pygments' spans (``hl-k``, ``hl-s2``, …): hexmesh.css
+CODE_CLASS = "hl-"
+
+
+def pygments_or_none():
+    """Pygments' ``highlight``, its lexer lookup and an HTML formatter, or
+    None when Pygments isn't installed."""
+    try:
+        from pygments import highlight
+        from pygments.formatters import HtmlFormatter
+        from pygments.lexers import get_lexer_by_name
+    except ImportError:
+        return None
+    return highlight, get_lexer_by_name, HtmlFormatter(nowrap=True, classprefix=CODE_CLASS)
+
+
+def colour_code(text: str, pyg) -> tuple[str, int]:
+    """*text* with each known fence's code as Pygments' spans, and the
+    number coloured.  The wrapper stays; the code is unescaped and escaped
+    again, so the text a reader copies is the same (``stripnl`` and
+    ``ensurenl`` off, and a final newline a lexer adds anyway taken back:
+    no newline added or dropped)."""
+    if pyg is None:
+        return text, 0
+    highlight, lexer_for, formatter = pyg
+    done = 0
+
+    def one(m: re.Match) -> str:
+        nonlocal done
+        lang = m.group(1)
+        if lang not in LEXERS:
+            return m.group(0)
+        code = html.unescape(m.group(2))
+        lexer = lexer_for(LEXERS[lang], stripnl=False, ensurenl=False)
+        body = highlight(code, lexer, formatter)
+        if body.endswith("\n") and not code.endswith("\n"):
+            body = body[:-1]                      # some lexers add one regardless
+        done += 1
+        return f'<pre><code class="language-{lang}">{body}</code></pre>'
+    return _CODE.sub(one, text), done
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "site")
@@ -494,6 +550,8 @@ def main(argv=None) -> int:
                     help="fail if mmdc (Mermaid's CLI) is missing (CI)")
     ap.add_argument("--puppeteer-config", type=Path,
                     help="passed to mmdc -p (a browser path, --no-sandbox)")
+    ap.add_argument("--require-pygments", action="store_true",
+                    help="fail if Pygments (code colours) is missing (CI)")
     args = ap.parse_args(argv)
     out = args.out.resolve()
 
@@ -507,6 +565,9 @@ def main(argv=None) -> int:
     mmdc = shutil.which("mmdc")
     if not mmdc and args.require_mmdc:
         sys.exit("site: mmdc is not on PATH (npm install -g @mermaid-js/mermaid-cli; docs/integrations/mermaid.md)")
+    pyg = pygments_or_none()
+    if pyg is None and args.require_pygments:
+        sys.exit("site: Pygments isn't installed (pip install pygments; the docs workflow pins it)")
     lint(files)
     if out.exists():
         shutil.rmtree(out)
@@ -518,6 +579,7 @@ def main(argv=None) -> int:
         s = scan((out / page_of(src)).read_text(encoding="utf-8"))
         titles[src] = s.h1 or Path(src).stem
 
+    coloured = 0
     for src in files:
         page = page_of(src)
         f = out / page
@@ -531,6 +593,8 @@ def main(argv=None) -> int:
                     .replace("@@SOURCE_PATH@@", html.escape(src))
                     .replace("@@COMMIT@@", commit[:10]))
         text = diagrams.apply(text, root, html.escape(f"{blob}/{src}"))
+        text, n = colour_code(text, pyg)
+        coloured += n
         f.write_text(rewrite_links(text, page, out, blob), encoding="utf-8")
 
     restore_hero(out, (ROOT / "README.md").read_text(encoding="utf-8"))  # until Essens 0.1.6 (task 0224)
@@ -545,6 +609,10 @@ def main(argv=None) -> int:
         print(f"site: mmdc is not on PATH: {diagrams.left} diagram(s) left as code, with a note")
     else:
         print(f"site: {len(diagrams.drawn)} diagram(s) drawn, light and dark")
+    if pyg is None:
+        print("site: Pygments isn't installed: code blocks left plain")
+    else:
+        print(f"site: {coloured} code block(s) coloured")
     bad = check_links(out, [page_of(s) for s in files])
     for b in bad[:50]:
         print(f"  broken: {b}", file=sys.stderr)

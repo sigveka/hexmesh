@@ -24,6 +24,7 @@ permissions:
 env:
   ESSENS_VERSION: "0.1.5"           # docs/integrations/essens.md; docs/site.py checks it
   MERMAID_CLI_VERSION: "11.12.0"    # docs/integrations/mermaid.md
+  PYGMENTS_VERSION: "2.21.0"        # the code colours (task 0228); docs/site.py
 
 jobs:
   build:
@@ -69,10 +70,14 @@ jobs:
             > "$RUNNER_TEMP/puppeteer.json"
           cat "$RUNNER_TEMP/puppeteer.json"
           mmdc --version
+      - name: Install Pygments
+        # the code blocks' colours (task 0228): Essens colours only Essens code
+        if: steps.token.outputs.present == 'true'
+        run: python -m pip install "pygments==${PYGMENTS_VERSION}"
       - name: Build and check
         if: steps.token.outputs.present == 'true'
         run: |
-          python docs/site.py --out build/site --require-mmdc \
+          python docs/site.py --out build/site --require-mmdc --require-pygments \
             --puppeteer-config "$RUNNER_TEMP/puppeteer.json"
       - uses: actions/upload-pages-artifact@v3
         if: steps.token.outputs.present == 'true' && inputs.upload

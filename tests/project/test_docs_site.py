@@ -262,3 +262,94 @@ def test_a_missing_hero_fails_the_build(tmp_path, readme, alt, says):
 def posixpath_rel(site, src):
     import posixpath
     return posixpath.relpath(site.page_of(src), "docs/guide")
+
+
+# --- code colours (task 0228) --------------------------------------------------------
+
+pygments = pytest.importorskip("pygments")      # pytest brings it; the site pins it in CI
+
+#: fences with every character HTML escapes, blank lines, tabs and no final
+#: newline, by language (a dict: a ("bash", …) tuple reads as an argv to
+#: test_architecture's POSIX check, and nothing here runs)
+FENCES = {
+    "python": 'def f(a, b="<&>"):\n\t"""doc \'q\'"""\n\n\n    return a < b & 0x1F  # "c" \'d\'\n',
+    "bash": 'echo "$HOME" > /tmp/x && cat <<EOF\n<&"\'>\nEOF\n',
+    "sh": "for i in 1 2; do echo $i; done",
+    "cpp": '#include <vector>\nint main() { return 1 < 2 && "x"[0]; }\n',
+    "json": '{"a": [1, 2.5e-3, true, null], "b": "<&\\"\'>"}\n',
+    "powershell": 'python -m validation run poiseuille  # "x" & <y>\n',
+}
+
+
+def _block(lang: str, code: str) -> str:
+    """A fence as Essens writes it: every <, >, &, " and ' escaped."""
+    esc = code.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") \
+        .replace('"', "&quot;").replace("'", "&#39;")
+    return f'<pre><code class="language-{lang}">{esc}</code></pre>'
+
+
+def _copied(block: str) -> str:
+    """The text a reader selects and copies from a block."""
+    import html
+    inner = re.fullmatch(r'<pre><code class="[^"]*">(.*)</code></pre>', block, re.S).group(1)
+    return html.unescape(re.sub(r"<[^>]+>", "", inner))
+
+
+@pytest.mark.parametrize("lang, code", FENCES.items(), ids=list(FENCES))
+def test_a_coloured_block_copies_as_its_source(lang, code):
+    site = _site()
+    block = _block(lang, code)
+    out, n = site.colour_code(block, site.pygments_or_none())
+    assert n == 1 and 'class="hl-' in out
+    assert out.startswith(f'<pre><code class="language-{lang}">') and out.endswith("</code></pre>")
+    assert _copied(out) == code                        # byte for byte, newlines included
+
+
+@pytest.mark.parametrize("block", [
+    _block("text", "a < b\n"), _block("mermaid", "flowchart LR\n  a --> b\n"),
+    '<pre><code>plain &lt;\n</code></pre>', _block("fortran", "x = 1\n")])
+def test_other_blocks_are_left_as_essens_wrote_them(block):
+    site = _site()
+    assert site.colour_code(block, site.pygments_or_none()) == (block, 0)
+
+
+def test_without_pygments_the_code_stays_plain():
+    site = _site()
+    page = _block("python", "x = 1\n")
+    assert site.colour_code(page, None) == (page, 0)
+
+
+def _code_rules() -> dict[str, list[str]]:
+    """hexmesh.css's code colours: each palette variable, the hl- classes it colours."""
+    css = PROFILE.read_text(encoding="utf-8")
+    return {var: re.findall(r"\.hl-([\w-]+)", classes) for classes, var in re.findall(
+        r"\.site-main pre :is\(([^)]*)\)\s*\{\s*color:\s*var\((--c-[\w-]+)\)", css)}
+
+
+@pytest.mark.parametrize("scheme", [0, 1], ids=["light", "dark"])
+def test_every_code_colour_reads_on_the_code_ground(scheme):
+    colours, rules = _profile(), _code_rules()
+    assert len(rules) == 6, "keyword, string, comment, number, name, operator"
+    ground = colours["--c-code-ground"][scheme]
+    low = {var: round(contrast(colours[var][scheme], ground), 2) for var in rules
+           if contrast(colours[var][scheme], ground) < AA}
+    assert not low, f"under {AA}:1 on the code ground"
+
+
+def test_the_roles_catch_the_tokens_of_real_code():
+    """A Python and a shell block: the keyword, string, comment, number,
+    name and operator spans each meet a rule."""
+    site = _site()
+    styled = {c for cs in _code_rules().values() for c in cs}
+    code = 'import os\n\ndef run(n=2):\n    """Doc."""\n    return os.sep * n  # twice\n'
+    out, _ = site.colour_code(_block("python", code), site.pygments_or_none())
+    used = set(re.findall(r'class="hl-([\w-]+)"', out))
+    for role in ({"kn", "k"}, {"s2", "sd", "s1"}, {"c1"}, {"mi"}, {"nf"}, {"o"}):
+        assert role & used & styled, role
+
+
+def test_the_workflow_pins_pygments_and_requires_it():
+    flow = (ROOT / ".github" / "workflows" / "site-build.yml").read_text(encoding="utf-8")
+    assert re.search(r'PYGMENTS_VERSION: "\d+\.\d+\.\d+"', flow)
+    assert 'pip install "pygments==${PYGMENTS_VERSION}"' in flow
+    assert "--require-pygments" in flow
