@@ -1,0 +1,36 @@
+{
+  "format": "hexmesh.validation.problem",
+  "version": 1,
+  "case": "kth_duct",
+  "title": "Fully developed turbulent flow in rectangular ducts, aspect ratios 1 and 3 at Re_tau 180, Reynolds-stress RANS (EBRSM) against the KTH DNS",
+  "units": "SI; pressure is kinematic, p/ρ (m²/s²)",
+  "geometry": {
+    "half_height": 0.05, "length": 0.05, "axis": [1, 0, 0],
+    "note": "a streamwise-periodic duct, 2h high and 2 AR h wide (y up, z across, centred on the axis), one half-height long; ν = U_b h / Re_b, Re_b per aspect ratio (mesh.py's CASES)"
+  },
+  "fluid": {},
+  "boundaries": {
+    "fluid_inlet": {"type": "periodic", "with": {"partner": "fluid_outlet", "bulk_velocity": 1.0},
+                    "note": "a translational cyclic pair with the outlet; a uniform axial force (meanVelocityForce) holds the bulk velocity at U_b"},
+    "fluid_outlet": {"type": "periodic", "with": {"partner": "fluid_inlet"}},
+    "fluid_wall": {"type": "no-slip", "note": "resolved to the wall (y⁺ < 1 at k = 1)"}
+  },
+  "initial": {"velocity": [1.0, 0, 0], "pressure": 0,
+              "turbulence": "5 % intensity, a mixing length of 0.07 × 2h"},
+  "time": {
+    "kind": "steady",
+    "stop": {"residuals": {"pressure": 1e-06, "velocity": 1e-08, "turbulence": 1e-07},
+             "max_iterations": 30000},
+    "averaging": "none: the converged steady state"
+  },
+  "samples": {
+    "cells": {"kind": "volume",
+              "columns": ["x", "y", "z", "volume", "Ux", "Uy", "Uz", "Rxx", "Rxy", "Rxz", "Ryy", "Ryz", "Rzz"],
+              "at": "every cell: its centre, volume, velocity and Reynolds stresses (the model's, or its eddy-viscosity estimate)"},
+    "wall": {"kind": "boundary", "group": "fluid_wall",
+             "columns": ["x", "y", "z", "area", "nx", "ny", "nz", "wall_cell_distance"],
+             "at": "each wall face: its unit normal, and its cell centre's distance from the face along it"},
+    "drive": {"kind": "series", "columns": ["step", "dpdx"],
+              "at": "the pressure gradient meanVelocityForce applies, each iteration"}
+  }
+}

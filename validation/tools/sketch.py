@@ -43,6 +43,7 @@ SKETCH = "img/sketch.svg"
 ARGS: dict[str, tuple] = {
     "poiseuille": (1,), "heated_rod": ("uniform", 1), "layered_conduction": (1,),
     "womersley": (1,), "rect_duct": (2.0,), "turbulent_pipe": ("lowre_550",),
+    "kth_duct": ("ebrsm_ar3",),
 }
 #: cases with no 2-D sketch: mms meshes every fitting, and the helical
 #: pipe's coil doesn't project on a plane (its README shows the coil)

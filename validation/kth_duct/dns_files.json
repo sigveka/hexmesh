@@ -1,0 +1,119 @@
+{
+ "format": "hexmesh.validation.data-files",
+ "version": 1,
+ "source": "KTH rectangular-duct DNS, Vinuesa et al. (Nek5000), https://www.mech.kth.se/~rvinuesa/DuctData/",
+ "base": "ftp://ftp.mech.kth.se/pub/rvinuesa/DuctData/",
+ "licence": "none stated; the page says the databases are publicly available and asks users to cite the original publications. Downloaded at run time, not committed.",
+ "cite": [
+  "vinuesa_and_schlatter_etal_2018",
+  "vinuesa_and_noorani_etal_2014"
+ ],
+ "checked": "2026-12-08",
+ "files": {
+  "zcoord_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 17089,
+   "sha256": "1c094960e18fb548a3a29933f57998ab811833aa34188a949bf490208da5f0b4"
+  },
+  "U_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1401588,
+   "sha256": "14e320e5c7b785b93076a0e954ca486301c5bf3252ad6ced110c0929e42c24f4"
+  },
+  "V_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1604469,
+   "sha256": "e64e53587aed3c5eaa4aaf8b316434032084042e2b9034f60555144366b9c335"
+  },
+  "W_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1605715,
+   "sha256": "c744ed8986fb3356a19564e0937fd9fca30b0eb1b0604fb211ad039a12c13cfe"
+  },
+  "uu_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1532644,
+   "sha256": "f49bc4c9396447e619540ce6caaf654e486e405c20461da417572f308865b353"
+  },
+  "vv_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1601536,
+   "sha256": "231028036b23a7cadc4c418b4a5b5a46dd85edbf6e0c62aeaeb0c35fb3edb50c"
+  },
+  "ww_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1601579,
+   "sha256": "af53bad008ead3f4dcc608c2908bc2bb418550c327b9babe6c6dd94ea1078225"
+  },
+  "uv_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1667235,
+   "sha256": "49abcd21ea9a56c6cedd84f886f3843d33679a45820621f7721ac5164628b1af"
+  },
+  "uw_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1668222,
+   "sha256": "fd039e7866b574b4fa7e4e882540570bfbdff9c7e01b8b3a12a163c769b5bdba"
+  },
+  "vw_1_180.prof.txt": {
+   "dir": "AR_1_180",
+   "bytes": 1695366,
+   "sha256": "f2285b26a8a3fdac50178ee1a8b771cde2da3c04dabcc8992bbbbfe008a57ad0"
+  },
+  "ycoord_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 6484,
+   "sha256": "b78883414a441fc62cfcd1e935c56e5b33437eaef5d5920faf56f2cdf081d8e2"
+  },
+  "zcoord_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 15503,
+   "sha256": "84a47985e7bd773ca85b6106372c19123748e9feb83f8e662292402ce0b8f497"
+  },
+  "U_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 1934079,
+   "sha256": "8fa55a5ce61df4c9fba9a2b2759fd32635a5d5a0bee33688d47d088d5c8dc773"
+  },
+  "V_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 2211841,
+   "sha256": "9b65f3aaa3b0299b9cf09866b2a67a0ec7f154f9f17be34f73678d8e394d02a7"
+  },
+  "W_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 2201300,
+   "sha256": "2ed2bfed69e5377dedcf02972d6a0f8052c811eab6bb2148694be2f5bd5b943e"
+  },
+  "uu_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 2107991,
+   "sha256": "ec54632ec3f848c327124ca18a0e20370798f53c9f57b9a8667b4e6ce489a5b3"
+  },
+  "vv_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 2201142,
+   "sha256": "31f43100d1c215fc21f959ed79840bc737f6495be25c8c9b5addced4122a1a53"
+  },
+  "ww_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 2194399,
+   "sha256": "eff92105fc2fd09a0b9af0a737c28b98df8d5c550ef4de4b281f25b2d440c6bf"
+  },
+  "uv_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 2288454,
+   "sha256": "8144692f067caa3227f2685665e37b3a90f800cf6299d817923fc5a09ad9d0b4"
+  },
+  "uw_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 2302367,
+   "sha256": "cf446f0b082278ff4dd611954a0b88d2c98914088dc8fe54b7002c1f2deb377b"
+  },
+  "vw_3_180.prof.txt": {
+   "dir": "AR_3_180",
+   "bytes": 2336845,
+   "sha256": "8da312aef5bfe02f4abe1c3c33f6f16aaa53f317a7f7317f74a70dcf11b46f91"
+  }
+ }
+}

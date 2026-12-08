@@ -31,3 +31,6 @@ validation/exports/*/work/
 /runs/
 /bundles/
 /*.contrib.json
+
+# KTH duct DNS: fetched at run time, no licence stated (task 0180)
+validation/kth_duct/data/

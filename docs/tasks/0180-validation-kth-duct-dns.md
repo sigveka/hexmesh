@@ -1,7 +1,7 @@
 # 0180 — Validation (V2): turbulent rectangular ducts against the KTH DNS, with a volunteer card
 
-- **Status:** ready (after 0176, which settles the card format;
-  coordinate with 0179)
+- **Status:** blocked (2026-12-08: set A's model, *Questions for
+  design* Q1; the data, the mesh and the stages are in place)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md)
   (V2); judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md);
   [0044](../decisions/0044-volunteer-runs.md) and
@@ -100,6 +100,101 @@ check.
 
 ## Agent notes
 
+- **The data (2026-12-08).**  The FTP serves every file
+  (`ftp://ftp.mech.kth.se/pub/rvinuesa/DuctData/AR_<AR>_<Re>/`, names
+  `<q>_<AR>_<Re>.prof.txt`); the SharePoint link wasn't needed.  AR 1
+  and 3 at Re_τ 180: 21 files, 33 MB.  `validation/kth_duct/fetch.py`
+  downloads them to `data/` (git-ignored) and checks each against
+  `dns_files.json` (size and SHA-256, committed).
+  - **Format:** `%` comment lines (Re_b, Re_τ and Cf from the
+    perimeter-mean wall stress; Re_b,c, Re_τ,c and Cf,c on the
+    centreplane), then one quadrant, symmetrised over the four.
+    `zcoord`: u_τ/U_b along the wall y = −1 (row 0), then z from −AR to
+    0; at AR 1 a third row repeats it as y.  `ycoord` (AR > 1): y from
+    −1 to 0.  `U`, `V`, `W` and the six stresses: one row per y (279),
+    one column per z (279 at AR 1, 384 at AR 3), over U_b (U_b²).
+    Interpolated onto a smooth mesh, not the spectral-element grid.
+  - **Checks:** U integrates to U_b = 1.0000 at both; AR 1's u_τ row
+    gives Cf 0.00867 (header 0.0087).  AR 3's u_τ row is half the
+    header's (mean 0.0326 against √(Cf/2) = 0.064): the evaluation uses
+    the header's integral values, not that row.  Secondary-flow peak
+    |(V, W)|/U_b: 0.0195 at AR 1 (y, z = −0.94, −0.58), 0.0222 at AR 3.
+- **The papers** (Vinuesa, Schlatter & Nagib 2018, PRF 3, 054606, the
+  accepted manuscript, Table I and §II–III):
+  - L_x = 25h for every duct, Nek5000, N = 11; periodic in x.
+  - Re_b,c kept at about 2800 by adjusting Re_b: AR 1 Re_b 2500 (Re_τ
+    165, Re_τ,c 178); AR 3 Re_b 2581 (164, 179).
+  - Resolution (on u_τ,c): Δx⁺ 2.0–9.9, Δy⁺ and Δz⁺ 0.09–4.8.
+  - Averaging: AR 1 7158 h/U_b (510 h/u_τ,c), AR 3 5664 (393).  The
+    secondary flow's energy converges after about 3000 h/U_b at every
+    AR (their Fig. 5); converged ⟨K⟩ in the core window 3.0e-5 (AR 1),
+    4.5e-5 (AR 3), Table II.
+- **Set A's model: no Reynolds-stress model in v2406 gives it as
+  specified.**  Every run: AR 1, Re_b 2500, the H section 40 × 40 at
+  k = 1 (wall cell y⁺ 0.4–0.6), 80 × 80 at k = 2, steady simpleFoam,
+  cyclic ends with `meanVelocityForce`.  Details and the solver
+  settings in `docs/integrations/openfoam.md` (EBRSM, 2026-12-08).
+
+  | model, start, level | iterations | Cf vs DNS | U_c/U_b (DNS 1.315) | secondary peak (DNS 0.0195) |
+  |---|---|---|---|---|
+  | k-ω SST, k = 1 | 30 000 | +3.6 % | 1.33 | none |
+  | SSG, k = 1 | 2 965, converged | +142 % | 1.34 | 0.0096 |
+  | EBRSM, `setTurbulenceFields`, k = 1 | 10 948, converged | +43 % | 1.18 | 0.0213 |
+  | EBRSM, uniform start, k = 1 | 30 000, not converged | +5.8 % | 1.74 | 0.0194 |
+  | EBRSM, uniform start, k = 2 | 30 000, not converged | +32 % | 1.49 | 0.0099 |
+
+  - **SSG and LRR** are ε models without near-wall terms, made for wall
+    functions; on the task's y⁺ < 1 meshes SSG converges to 2.4 times
+    the DNS's Cf.
+  - **EBRSM** (v2406, Manceau's elliptic blending) is made for y⁺ < 1.
+    Its plane-channel tutorial, unchanged, gives Re_τ 387 at the DNS's
+    395, and 169 at 180 with only ν changed (Cf −12 %).  In the duct
+    it diverged with the tutorial's relaxation; with U 0.5, k/ε/f 0.3,
+    R 0.2 it runs, but its state depends on the start and the level,
+    and from the uniform start neither level met the residuals in
+    30 000 iterations (the gradient drifting 1e-5 per 50).
+  - Not tried: SSG/LRR on wall-function meshes (at Re_τ 165 the first
+    cell at y⁺ 30 is 0.18 h, a few cells across the half-height);
+    pseudo-transient EBRSM (pimpleFoam to a steady state).
+- **In place** (committed 2026-12-08):
+  - `validation/kth_duct/fetch.py` and `dns_files.json`;
+  - `mesh.py`: AR 1 and 3, the H section graded to y⁺ 0.8 at the DNS's
+    u_τ, `refined(k)` keeping the bump, so the wall cell falls as 1/k
+    (40 × 40 and 120 × 40 at k = 1); the O-H at AR 1 (20 ring cells,
+    grading 0.89: `first_cell=` is for circles only);
+  - `openfoam.py` (EBRSM, SSG/LRR and SST set-ups), `quantities.py`
+    (Cf from the momentum balance; the DNS's quadrant compared, the
+    cells mirrored across both symmetry planes so the bisectors lie
+    inside), `problem.json`, the sketch;
+  - `run_draft.py`: the driver, passing `driver.problems`; named so
+    that the case tools don't take the folder for a finished case
+    until `case.json` and the results exist.  Rename it to `run.py`
+    then.
 ## Questions for design
+
+**Q1 (2026-12-08, coding session): set A's model.**  The task asks for
+SSG or LRR on wall-resolved meshes (y⁺ < 1), three levels, GCI on Cf and
+the secondary-flow peak.  Measured (Agent notes): SSG on such a mesh
+converges to Cf +142 %; EBRSM, the one v2406 model made for y⁺ < 1,
+gives no unique converged state in the duct.  Options:
+- (a) **Set A becomes SST only**, reported as the baseline with no
+  secondary flow (+3.6 % Cf at k = 1), with GCI on Cf and U_c/U_b; the
+  secondary flow is judged only by set B (the volunteer LES).
+  Cheap and converges; set A then tests the mesh, not the corner cells.
+- (b) **SSG or LRR with wall functions**, as OpenFOAM intends them: the
+  first cell at y⁺ 30–50, so the H section has only a few cells across
+  each half-height at Re_τ 165, and a refined series can't keep y⁺ in
+  the log layer (the wall cell shrinks as 1/k).  GCI would mix mesh
+  and wall-function error.
+- (c) **EBRSM made to converge:** pseudo-transient (pimpleFoam with a
+  large time step) or a continuation from SST's field, then three
+  levels if the answer is unique.  Uncertain: a few hours of trials,
+  and it may still depend on the start.
+- (d) **Set A at a higher Re** (the DNS's Re_τ 360 at AR 1 and 3),
+  where EBRSM's tutorial is closest (Re_τ 387 at 395).  Same
+  convergence question as (c).
+
+Recommendation: (a) now, so that the card (set B) can go ahead; (c) as
+a bounded follow-up (say a day of trials), recorded whatever it gives.
 
 ## Outcome

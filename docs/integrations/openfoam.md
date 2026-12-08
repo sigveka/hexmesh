@@ -820,6 +820,42 @@ sides.
   converts the PCF sample and fails with `-cellZones`.  No validation
   case has a material in pieces, so none changes.
 
+## EBRSM (elliptic-blending Reynolds stresses) in a periodic duct (v2406, 2026-12-08, task 0180)
+
+- **Which versions have it:** `RASModel EBRSM` is in v2406
+  (`opencfd/openfoam-default:2406`), with a plane-channel verification
+  tutorial (`verificationAndValidation/turbulenceModels/planeChannel`).
+  The native OpenFOAM on the development machine (v1912) answers
+  "Unknown RASModel type EBRSM": it came in v2006.  A script that calls
+  the stage functions without `set_runner(V2406)` runs native, so set
+  the runner first.
+- **The tutorial, unchanged** (EBRSM, 1-D channel, h = 1, Re_τ 395's
+  U_b): 20 000 SIMPLE iterations give a pressure gradient of 0.958, Re_τ
+  387 (−2 %).
+- **The tutorial at Re_τ 180** (only ν changed, to the DNS channel's Re_b,h
+  2800): pressure gradient 1.124, Re_τ 169 (Cf −12 %).
+- **In a 3-D duct the tutorial's relaxation diverges:** AR 1, Re_b 2500,
+  40 × 40 cells, wall cell y⁺ 0.5, cyclic ends with `meanVelocityForce`.
+  With the tutorial's settings (SIMPLEC, relaxation U 0.7, ε/f 0.5,
+  R 0.4), the driving gradient ran away after about 40 iterations,
+  from uniform fields and after `setTurbulenceFields` alike, and also
+  with plain SIMPLE and p relaxed 0.3.  Relaxing U 0.5, k/ε/f 0.3 and
+  R 0.2 (p 0.3) converges (`validation/kth_duct/openfoam.py`).
+- **No unique converged state in the duct.**  With that relaxation:
+  - from `setTurbulenceFields` (uRef = U_b), k = 1 met `residualControl`
+    in 10 948 iterations at a gradient of 0.248: Cf 43 % above the
+    DNS's, U_c/U_b 1.18 (DNS 1.32);
+  - from uniform fields (5 % intensity), k = 1 ran the 30 000 iterations
+    without meeting it: Cf +5.8 %, but U_c/U_b 1.74 (near laminar),
+    secondary peak 0.0194 (DNS 0.0195); the gradient still drifted 1e-5
+    per 50 iterations;
+  - from uniform fields, k = 2 (80 × 80, y⁺ 0.22, 4 processes, 1 h):
+    Cf +32 %, U_c/U_b 1.49, secondary peak 0.0099, not converged either.
+  - k-ω SST on the k = 1 mesh: Cf +3.6 %, U_c/U_b 1.33.
+  So in this set-up EBRSM's answer depends on the start and the level,
+  and no level converged from the uniform start.  Task 0180 asks design
+  how set A goes on (Q1).
+
 ## Open questions
 
 Settled in task 0005 (2026-10-25): the MSH version (2.2 and 4.1 both
