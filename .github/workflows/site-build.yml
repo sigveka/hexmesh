@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 env:
-  ESSENS_VERSION: "0.1.5"           # docs/integrations/essens.md; docs/site.py checks it
+  ESSENS_VERSION: "0.1.6"           # docs/integrations/essens.md; docs/site.py checks it
   MERMAID_CLI_VERSION: "11.12.0"    # docs/integrations/mermaid.md
   PYGMENTS_VERSION: "2.21.0"        # the code colours (task 0228); docs/site.py
 

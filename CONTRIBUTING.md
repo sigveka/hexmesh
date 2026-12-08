@@ -278,12 +278,12 @@ Questions about the code are welcome as issues too.
 The Markdown files are the docs: GitHub shows them as they are, and a
 website is built from them (decision 0049).  Write plain Markdown; the
 site needs nothing else.  To build and preview it you need Essens
-0.1.5 or later on your `PATH`: the `essens-v0.1.5-linux-x64.tar.gz`
+0.1.6 or later on your `PATH`: the `essens-v0.1.6-linux-x64.tar.gz`
 release archive (the `essens` binary at its root), the version the docs
 workflow pins (`.github/workflows/site-build.yml`).  `docs/site.py` stops with
-a message if your `essens` reports an older version.  A source build of
-Essens may also report an older version, though it isn't; its
-behaviour isn't the release's, so build with the archive
+a message if your `essens` reports an older version, and says whether
+it is a release or a source build (`0.1.6+dev.<commit>`).  A source
+build's behaviour isn't the release's, so build with the archive
 ([docs/integrations/essens.md](docs/integrations/essens.md)).  The code
 blocks are coloured with Pygments (`pip install pygments`; pytest
 brings it too); without it they stay plain and the build says so.

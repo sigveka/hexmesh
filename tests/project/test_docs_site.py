@@ -167,13 +167,22 @@ def test_the_site_pins_the_workflows_essens():
 
 
 @pytest.mark.parametrize("reported, ok", [
-    ("essens 0.1.5", True), ("essens 0.2.0", True), ("essens 1.0.0\n", True),
-    ("essens 0.1.4", False), ("", False), ("essens", False)])
+    ("essens 0.1.6", True), ("essens 0.1.6+dev.e575b9d08856", True), ("essens 0.2.0", True),
+    ("essens 1.0.0\n", True), ("essens 0.1.5", False), ("", False), ("essens", False)])
 def test_an_older_essens_gets_a_message_naming_the_archive(reported, ok):
     why = _site().need_version(reported)
     assert (why is None) == ok
     if not ok:
-        assert "0.1.5" in why and "CONTRIBUTING" in why
+        assert "0.1.6" in why and "CONTRIBUTING" in why
+
+
+@pytest.mark.parametrize("reported, says", [
+    ("essens 0.1.6\n", "Essens 0.1.6, a release"),
+    ("essens 0.1.6+dev.e575b9d08856\n", "a source build (commit e575b9d08856)"),
+    ("", "reporting nothing")])
+def test_the_build_says_whether_its_essens_is_a_release(reported, says):
+    # task 0224 step 6: from 0.1.6 a build between releases reports +dev.<commit>
+    assert says in _site().which_build(reported)
 
 
 def test_the_sidebar_is_grouped_by_reader():
@@ -215,48 +224,6 @@ def test_a_planted_outside_request_fails_and_links_pass(tmp_path):
     assert site.check_outside(tmp_path) == [
         "a.html: https://img.shields.io/x.svg", "a.html: //cdn.example/x.css",
         "a.html: http://example.org/d.svg", "s.css: https://fonts.example/f.css"]
-
-
-# --- the hero's <picture>, until Essens 0.1.6 (task 0226) ------------------------
-
-def _readme_picture():
-    return re.search(r"<picture>\n.*?\n</picture>", (ROOT / "README.md").read_text(
-        encoding="utf-8"), re.S).group(0)
-
-
-def _built_home(tmp_path, alt):
-    (tmp_path / "README.html").write_text(
-        f'<p>\n<img src="assets/0123456789abcdef.png" alt="{alt}">\n'
-        '<img src="assets/fedcba9876543210.png" alt="Cross-section">\n</p>', encoding="utf-8")
-
-
-def test_the_hero_s_picture_replaces_essens_s_still(tmp_path):
-    site = _site()
-    block = _readme_picture()
-    alt = re.search(r'<img [^>]*alt="([^"]+)"', block).group(1)
-    _built_home(tmp_path, alt)
-    built = site.restore_hero(tmp_path, (ROOT / "README.md").read_text(encoding="utf-8"))
-    page = (tmp_path / "README.html").read_text(encoding="utf-8")
-    assert built in page and "0123456789abcdef" not in page and "fedcba9876543210" in page
-    named = re.findall(r'(?:src|srcset)="([^"]+)"', block)
-    copied = re.findall(r'(?:src|srcset)="assets/([^"]+)"', built)
-    assert len(named) == len(copied) == 5               # 4 sources and the <img>
-    assert len(set(copied)) == 4                        # the <img> is the light still
-    for path, name in zip(named, copied):
-        assert (tmp_path / "assets" / name).read_bytes() == (ROOT / path).read_bytes()
-    assert re.sub(r'(src|srcset)="[^"]+"', "", built) == re.sub(r'(src|srcset)="[^"]+"', "", block)
-
-
-@pytest.mark.parametrize("readme, alt, says", [
-    ("no picture here", "x", "0 <picture> blocks"),
-    (None, "a different alt", "found 0 times"),
-])
-def test_a_missing_hero_fails_the_build(tmp_path, readme, alt, says):
-    site = _site()
-    text = readme if readme is not None else (ROOT / "README.md").read_text(encoding="utf-8")
-    _built_home(tmp_path, alt)
-    with pytest.raises(SystemExit, match=says):
-        site.restore_hero(tmp_path, text)
 
 
 def posixpath_rel(site, src):

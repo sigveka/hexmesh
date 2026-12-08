@@ -474,3 +474,40 @@ session's earlier report (2026-12-05) that fences would be drawn by
   six roles from the palette.  If Essens colours other languages, this
   pass can go; the Essens session is told through the user.
 
+
+## Essens 0.1.6 released: the planned points verified (2026-12-08, task 0224)
+
+**v0.1.6** was released 2026-12-06.  Checked on the release archive
+(`essens-v0.1.6-linux-x64.tar.gz`, `sha256sum -c SHA256SUMS
+--ignore-missing`: OK), not on a local build.  The release notes have a
+"What breaks for you" section, as promised.
+- **Contracts** (`essens --version --format json`, `describe`): bindings
+  1.1, codes 1.5, command-json 2.3, describe 2.0, editor 1.0, mcp 2.0,
+  schemas **2.3** (2.2 in 0.1.5: `render.html.fonts`).  A source build
+  from after the release reported codes 1.6 the same day.
+- **Versions:** the archive reports `essens 0.1.6`; a source build
+  reports `0.1.6+dev.<commit>` (`0.1.6+dev.e575b9d08856` here).
+  Verified.  `docs/site.py` prints which it found.
+- **One `assets/`:** `render --output-dir` (with `assets: linked`)
+  writes one `assets/` at the output's top; pages one folder down link
+  `../assets/…`.  Verified: 1 asset folder; the site 46 MB (0.1.5:
+  about 72 MB), `assets/` 20 MB (191 files: 158 PNG, 29 SVG, 2 WebP,
+  `essens.css`, `essens.js`).
+- **`render.html.fonts: none`:** no font files and no `@font-face` in
+  `essens.css`.  Verified.
+- **`<picture>`:** README's four-source hero is written as a
+  `<picture>` with the four `<source>`s in order (media as written, a
+  `type` from the extension) and the `<img>`; each file copied once into
+  `assets/`, byte for byte.  No `HtmlNotRead` for it.  In headless
+  Chrome (schemes forced): light `hero.webp` and dark `hero-dark.webp`
+  animate; both reduced-motion schemes show their still PNG.
+  Verified, so task 0226's `restore_hero` is gone.
+- **Print:** only full addresses print their target
+  (`a[href*="://"]::after` in `essens.css`): print media in headless
+  Chrome, the glossary's 462 relative links and the Poiseuille sheet's
+  403 show none, their one absolute link each does.  Verified.
+- **README and index naming:** `describe output` says "A README or index
+  file is named by its folder".  Verified.
+- **`HtmlNotRead` now** (6 warnings on the site's sources): `<sub>` in
+  README (2), `<label>` in task 0175, `<t>` in task 0196 (3).  Kept as
+  text; none fails the build.

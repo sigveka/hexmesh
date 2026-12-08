@@ -65,7 +65,7 @@ SITE = ROOT / "docs" / "site"
 #: the files of hexmesh's profile, copied to _static/ (decision 0065)
 STATIC = ("hexmesh.css", "oh-mark.svg")
 #: the Essens release the site is built with (the docs workflow's pin)
-ESSENS_VERSION = (0, 1, 5)
+ESSENS_VERSION = (0, 1, 6)
 REPO_URL = "https://github.com/sigveka/hexmesh"
 
 #: the sidebar, grouped by reader (decision 0070 point 2, task 0225): each
@@ -125,15 +125,29 @@ def need_version(reported: str) -> str | None:
     want = ".".join(map(str, ESSENS_VERSION))
     if m and tuple(map(int, m.groups())) >= ESSENS_VERSION:
         return None
-    return (f"site: the site needs Essens {want} or later (layouts, linked assets, "
-            f"MathML); this one reports {reported.strip() or 'nothing'}.  Install the "
+    return (f"site: the site needs Essens {want} or later (layouts, one shared assets/, "
+            f"fonts: none); this one reports {reported.strip() or 'nothing'}.  Install the "
             f"v{want} release archive (CONTRIBUTING.md, \"The docs site\").")
 
 
+def which_build(reported: str) -> str:
+    """What *reported* says the Essens is: a release, or a build between
+    releases (``0.1.6+dev.<commit>`` from 0.1.6 on, semver's build part)."""
+    m = re.search(r"(\d+\.\d+\.\d+)(?:\+dev\.(\w+))?", reported)
+    if m is None:
+        return f"an Essens reporting {reported.strip() or 'nothing'}"
+    if m.group(2):
+        return (f"Essens {m.group(0)}: a source build (commit {m.group(2)}), not a release; "
+                f"its behaviour may differ from the archive CI builds with")
+    return f"Essens {m.group(1)}, a release"
+
+
 def check_version() -> None:
-    why = need_version(essens("--version").stdout)
+    reported = essens("--version").stdout
+    why = need_version(reported)
     if why:
         sys.exit(why)
+    print(f"site: {which_build(reported)}")
 
 
 def lint(files: list[str]) -> None:
@@ -425,51 +439,6 @@ def check_links(out: Path, pages: list[str]) -> list[str]:
     return bad
 
 
-# until Essens 0.1.6 (task 0224) ------------------------------------------
-_PICTURE = re.compile(r"<picture>\n.*?\n</picture>", re.S)
-_PICTURE_FILE = re.compile(r'(src|srcset)="([^"]+)"')
-
-
-def restore_hero(out: Path, readme: str) -> str:
-    """Put the README's ``<picture>`` back in the built home page (task 0226).
-
-    Essens 0.1.5 drops ``<picture>`` and keeps its ``<img>``, the light still
-    (docs/integrations/essens.md).  The block is taken from *readme* itself,
-    so a change there carries over; the files it names are copied to
-    ``assets/`` under the first 16 hex digits of their SHA-256.  Exits,
-    rather than ship the still, if the block or Essens's ``<img>`` for it
-    can't be found exactly once.  Returns the block as written."""
-    found = _PICTURE.findall(readme)
-    if len(found) != 1:
-        sys.exit(f"site: README.md has {len(found)} <picture> blocks, not 1 (task 0226)")
-    block = found[0]
-    alt = re.search(r'<img [^>]*alt="([^"]+)"', block)
-    if not alt:
-        sys.exit("site: the README's <picture> has no <img alt> to find it by (task 0226)")
-    page = out / "README.html"
-    text = page.read_text(encoding="utf-8")
-    want = html.unescape(alt.group(1))
-    hits = [m.group(0) for m in re.finditer(r'<img src="assets/[^"]+" alt="([^"]*)"[^>]*>', text)
-            if html.unescape(m.group(1)) == want]
-    if len(hits) != 1:
-        sys.exit(f"site: Essens's <img> for the README's hero found {len(hits)} times, "
-                 "not once: the still would ship (task 0226)")
-    assets = out / "assets"
-    assets.mkdir(exist_ok=True)
-
-    def copy(m: re.Match) -> str:
-        src = ROOT / m.group(2)
-        if not src.is_file():
-            sys.exit(f"site: the README's hero names {m.group(2)}, which doesn't exist")
-        name = hashlib.sha256(src.read_bytes()).hexdigest()[:16] + src.suffix
-        shutil.copy2(src, assets / name)
-        return f'{m.group(1)}="assets/{name}"'
-
-    built = _PICTURE_FILE.sub(copy, block)
-    page.write_text(text.replace(hits[0], built), encoding="utf-8", newline="\n")
-    return built
-
-
 _OUTSIDE = re.compile(r"^(?:https?:)?//", re.I)
 _CSS_URL = re.compile(r"""(?:url\(\s*['"]?|@import\s+['"])((?:https?:)?//[^'")\s]+)""", re.I)
 
@@ -597,7 +566,6 @@ def main(argv=None) -> int:
         coloured += n
         f.write_text(rewrite_links(text, page, out, blob), encoding="utf-8")
 
-    restore_hero(out, (ROOT / "README.md").read_text(encoding="utf-8"))  # until Essens 0.1.6 (task 0224)
     (out / "_static").mkdir(exist_ok=True)
     for name in STATIC:
         shutil.copy2(SITE / name, out / "_static" / name)

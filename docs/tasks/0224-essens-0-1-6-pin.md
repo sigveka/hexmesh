@@ -1,6 +1,6 @@
 # 0224 — The docs site on Essens 0.1.6: one shared `assets/`, no faces, the full hero, print links
 
-- **Status:** ready (Essens 0.1.6 released 2026-12-06)
+- **Status:** done (2026-12-08)
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md),
   [0065](../decisions/0065-docs-site-visual-profile.md)
 - **Depends on:** an Essens 0.1.6 release.
@@ -59,3 +59,30 @@ Essens features.
 ## Questions for design
 
 ## Outcome
+
+Done 2026-12-08, built and checked on the v0.1.6 release archive
+(checksum verified).  Details in `docs/integrations/essens.md`, "Essens
+0.1.6 released".
+- **Files:** `.github/workflows/site-build.yml` (`ESSENS_VERSION:
+  "0.1.6"`), `essens.yaml` (`fonts: none`), `docs/site.py`
+  (`ESSENS_VERSION`, `which_build`; `restore_hero` and its call gone),
+  `tests/project/test_docs_site.py` (the two hero tests gone; version
+  cases for 0.1.6 and `+dev`; a test of `which_build`),
+  `CONTRIBUTING.md`, the integration note.
+- **Step 1:** the release notes list what breaks; contracts as 0.1.5's
+  but schemas 2.3.  Every *planned, not verified* point verified.
+- **Step 3:** one `assets/`; the site 46.2 MB (0.1.5: about 72 MB).
+- **Step 4:** the hero whole: four sources in order, the same bytes; in
+  headless Chrome light and dark animate, reduced motion shows the
+  stills.  No `HtmlNotRead` for it (six for other tags: `<sub>`,
+  `<label>`, `<t>`).
+- **Step 5:** print: no relative link prints its target (glossary 462,
+  Poiseuille sheet 403); absolute links do.
+- **Step 6:** the archive says `0.1.6`, a source build
+  `0.1.6+dev.<commit>`; the build prints "a release" or "a source build
+  (commit …)".
+- **Build:** 385 pages, every link and anchor resolved, no error
+  diagnostics, 9 diagrams, 180 code blocks coloured.
+- **Follow-up (proposed):** the six `HtmlNotRead` warnings are harmless
+  text; `<sub>` in README could become plain text if the warnings
+  should go.
