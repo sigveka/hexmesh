@@ -312,7 +312,7 @@ validation…` fails with `ModuleNotFoundError: No module named 'validation'`.
 
 ```bash
 git clone https://github.com/sigveka/hexmesh && cd hexmesh
-#   to volunteer: git clone --branch volunteer-3 …, the one tag every
+#   to volunteer: git clone --branch volunteer-4 …, the one tag every
 #   open level runs from
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e . jsonschema   # hexmesh from this clone, with gmsh, numpy, scipy;

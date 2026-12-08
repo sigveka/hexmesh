@@ -163,11 +163,67 @@ def extract(lv) -> None:
 
 
 def evaluate(lv) -> None:
+    if lv.args["level"] in VOLUNTEER_LEVELS:         # the gates need the DNS (task 0197)
+        try:
+            qty.download(lv.dir / qty.REFERENCE)
+        except OSError as e:
+            raise SystemExit(f"the DNS file ({REFERENCE_URL}) couldn't be downloaded ({e}); "
+                             f"save it as {lv.dir / qty.REFERENCE} and collect again") from None
     qty.evaluate(lv.dir, lv.args["level"], lv.args["k"], st.read_samples)
 
 
 def plot(lv) -> None:
     qty.plot(lv.dir, st.read_samples)
+
+
+# --- the volunteer hooks (decision 0044; task 0197) ---------------------------------
+
+#: the levels the card offers: the series k2-k4 is oscillatory, so k5 (and
+#: k6) test whether it turns monotone
+VOLUNTEER_LEVELS = ("k5", "k6")
+
+
+def check_level(level: str) -> None:
+    """Raise ``ValueError`` unless *level* is one the volunteer tool can
+    run (no gmsh, no OpenFOAM)."""
+    if level not in VOLUNTEER_LEVELS:
+        raise ValueError(f"stenosis has no volunteer level {level!r} "
+                         f"(levels: {', '.join(VOLUNTEER_LEVELS)})")
+
+
+def solve_s(level: str, d: Path) -> float | None:
+    """The run's solver time: its chunks' (``run.json``), as the stored
+    levels' ``exec_time``."""
+    check_level(level)
+    rec = Path(d) / "run.json"
+    if not rec.exists():
+        return None
+    got = json.loads(rec.read_text(encoding="utf-8"))
+    return got.get("exec_time") if isinstance(got, dict) else None
+
+
+def recompute(values: dict) -> dict:
+    """What a level's stored numbers must equal, from its own series (the
+    centreline, the probe line, the wall shear) and the database's
+    reattachment as ``results.json`` stores it (``check`` compares them)."""
+    xs, uc = np.array(values["centreline"], float).T
+    px, pu = np.array(values["probe"], float).T
+    tx, tw = np.array(values["wall_shear"], float).T
+    peak = int(np.argmax(uc))
+    sep, att = crossings(tx, tw)
+    stations = np.arange(1.0, 16.0)
+    out = {"cells": assembly(values["factor"]).cell_count(),
+           "u_peak": float(uc[peak]), "x_peak": float(xs[peak]),
+           "x_separation": sep, "x_reattachment": att,
+           "x_reattachment_probe": last_rise(px, pu),
+           "x_reattachment_stations": last_rise(stations, np.interp(stations, px, pu)),
+           "mass_err": abs(values["q_out"] - values["q_in"]) / values["q_in"]}
+    data = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
+    ref = data["extra"].get("reference", {}).get("reattachment")
+    if ref is not None:
+        for key in ("x_reattachment", "x_reattachment_probe"):
+            out[key + "_err"] = None if out[key] is None else (out[key] - ref) / ref
+    return out
 
 
 def table(rows: list[dict]) -> str:
@@ -276,12 +332,20 @@ def main(argv=None) -> dict:
 REATTACHMENT_TOL, CENTRELINE_TOL = 0.05, 0.02
 
 
+def series_levels(data: dict) -> list[str]:
+    """The three finest stored levels of k2 … k6 (task 0197: a volunteer's
+    k5 makes the series k3-k5, and k6 k4-k6), coarsest first."""
+    have = {lv["name"] for lv in data["levels"]}
+    return [n for n in LEVELS if n != "coarse" and n in have][-3:]
+
+
 def recheck(data: dict) -> list[dict]:
     """Every Richardson row and gate from ``results.json`` (task 0093):
     both reattachment measures at the finest level within 5 % of the
     database's, and the centreline (extrapolated where converging, else
-    the finest level) within 2 % of the DNS peak."""
-    rows = [stored.series(data, name=n)[0] for n in DEFAULT_LEVELS]
+    the finest level) within 2 % of the DNS peak.  Over the three finest
+    stored levels (:func:`series_levels`)."""
+    rows = [stored.series(data, name=n)[0] for n in series_levels(data)]
     rich = extrapolate(rows, data["extra"].get("reference"))
     out = [stored.row(key, rich=rich[key]) for key in
            ("u_peak", "x_separation", "x_reattachment", "x_reattachment_probe")]

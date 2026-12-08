@@ -1,0 +1,123 @@
+{
+  "format": "hexmesh.validation.volunteer-card",
+  "version": 1,
+  "case": "stenosis",
+  "title": "Laminar flow through an axisymmetric stenosis",
+  "summary": "Steady laminar flow at Re 500 through a pipe narrowed to half its radius (a 75 % area reduction) by a smooth cosine constriction, meshed by hexmesh, against direct numerical simulation.  Three mesh levels are done (0.12, 0.41 and 0.98 million cells) and pass their gates: the peak velocity in the throat and where the flow reattaches after it.  But the three converge oscillatorily, up and down, so they give no order of convergence and no error band.  A fourth and a fifth level (1.9 and 3.3 million cells) test whether the series turns monotone; each needs most of a day or two on 4 cores, which our one desktop can't spare.",
+  "openfoam": {
+    "version": "v2406",
+    "image": "opencfd/openfoam-default:2406"
+  },
+  "hexmesh": {
+    "tag": "volunteer-4",
+    "note": "clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours",
+    "fingerprint": 2
+  },
+  "gmsh": {
+    "version": "4.12.1",
+    "note": "the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1"
+  },
+  "returns": "one file, `stenosis-<level>.contrib.json`, about 100 kB",
+  "reproduce": {
+    "quantity": "u_peak",
+    "rel_tol": 0.0001
+  },
+  "levels": {
+    "k5": {
+      "title": "the fourth mesh level (1.9 million cells), from rest to a steady flow",
+      "what": "The run starts from rest and marches time-accurately in chunks of 5 time units (pipe diameters over the bulk velocity) until the centreline velocity and both reattachment measures change by less than 0.1 % over a chunk; the three levels done stopped at 20.  It stops at 60 if that never happens.  The state is saved after every chunk, so the run can be stopped and started again.",
+      "requirements": {
+        "cores": {
+          "label": "cores (MPI processes)",
+          "value": 4,
+          "unit": "",
+          "basis": "measured",
+          "how": "our runs of the levels done used 4 processes on one 8-core desktop; any count from 1 works, more is faster"
+        },
+        "wall_time": {
+          "label": "wall time at 4 cores",
+          "value": 20,
+          "unit": "h",
+          "basis": "estimated",
+          "how": "about 15 000 time steps to t = 20 (the third level took 11 972, and the count grows with the mesh's 5/4), at 4.0 to 4.7 s a step, measured twice on this level at 4 processes (over the last 50 of 261 steps, and over 39 steps of a restart) (desktop, 2026-12-07): 17 to 20 h.  A run that needs a fifth chunk takes a quarter longer"
+        },
+        "prepare_time": {
+          "label": "time to prepare (one core, no MPI)",
+          "value": 0.23,
+          "unit": "h",
+          "basis": "measured",
+          "how": "making and checking the mesh (11.4 min) and preparing the case (2.6 min) here (desktop, 2026-12-07): 14 min"
+        },
+        "peak_memory": {
+          "label": "peak memory",
+          "value": 2.4,
+          "unit": "GB",
+          "basis": "measured",
+          "how": "the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 1.8 GB meshing, 2.4 GB solving at 4 processes"
+        },
+        "peak_disk": {
+          "label": "peak disk",
+          "value": 1.2,
+          "unit": "GB",
+          "basis": "estimated",
+          "how": "the run's directory: 0.67 GB after preparing and 0.90 GB with one saved state, both measured (desktop, 2026-12-07); a chunk keeps at most two saved states, so about 1.2 GB"
+        },
+        "cells": {
+          "label": "cells",
+          "value": 1917000,
+          "unit": "",
+          "basis": "measured",
+          "how": "the mesh's exact count"
+        }
+      }
+    },
+    "k6": {
+      "title": "the fifth mesh level (3.3 million cells), from rest to a steady flow",
+      "what": "As the fourth level: from rest, in chunks of 5 time units until the flow stops changing (at most 60), saved after every chunk.  With the fourth level, it makes a series of three levels beyond the first (the third to the fifth), for an order of convergence if the series is monotone.",
+      "requirements": {
+        "cores": {
+          "label": "cores (MPI processes)",
+          "value": 4,
+          "unit": "",
+          "basis": "measured",
+          "how": "measured here at 4 processes; any count from 1 works, more is faster"
+        },
+        "wall_time": {
+          "label": "wall time at 4 cores",
+          "value": 50,
+          "unit": "h",
+          "basis": "estimated",
+          "how": "about 18 000 time steps to t = 20 (scaled from the third level's 11 972 by the mesh's 6/4), at 9.4 to 9.9 s a step, measured on this level's first 45 steps at 4 processes (desktop, 2026-12-07): 47 to 51 h.  A run that needs a fifth chunk takes a quarter longer"
+        },
+        "prepare_time": {
+          "label": "time to prepare (one core, no MPI)",
+          "value": 0.40,
+          "unit": "h",
+          "basis": "measured",
+          "how": "making and checking the mesh (19.6 min) and preparing the case (4.7 min) here (desktop, 2026-12-07): 24 min"
+        },
+        "peak_memory": {
+          "label": "peak memory",
+          "value": 4.1,
+          "unit": "GB",
+          "basis": "measured",
+          "how": "the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 3.0 GB meshing, 4.1 GB solving at 4 processes"
+        },
+        "peak_disk": {
+          "label": "peak disk",
+          "value": 2.0,
+          "unit": "GB",
+          "basis": "estimated",
+          "how": "the run's directory: 1.2 GB after preparing and 1.6 GB with one saved state, both measured (desktop, 2026-12-07); a chunk keeps at most two saved states, so about 2 GB"
+        },
+        "cells": {
+          "label": "cells",
+          "value": 3312576,
+          "unit": "",
+          "basis": "measured",
+          "how": "the mesh's exact count"
+        }
+      }
+    }
+  }
+}

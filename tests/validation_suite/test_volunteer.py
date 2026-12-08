@@ -215,7 +215,7 @@ def test_list_and_info_fit_a_terminal(capsys):
     assert vol.main(["list"]) == 0
     out = capsys.readouterr().out
     assert (f"{vol.PROG} prepare helical_pipe re3000_n24 --dir run/" in out   # python on Windows
-            and "git clone --branch volunteer-3" in out)
+            and "git clone --branch volunteer-4" in out)
 
 
 def test_help_shows_the_commands(capsys):
@@ -234,7 +234,7 @@ def test_card_note_and_the_page_say_the_same():
     with the one tag every open level runs from (task 0206)."""
     c = vol.card("helical_pipe")
     assert "git clone --branch" in c["hexmesh"]["note"] and "checkout" not in c["hexmesh"]["note"]
-    assert "git clone --branch volunteer-3 " in vol.render()
+    assert "git clone --branch volunteer-4 " in vol.render()
 
 # --- the mesh hash -------------------------------------------------------------------
 
@@ -732,7 +732,7 @@ def _bend_2() -> dict:
 @pytest.mark.parametrize("tag", ["volunteer-helical-2", "volunteer-bend-2"])
 def test_a_contribution_from_an_older_tag_is_accepted(tag, tmp_path, stored_copy,
                                                       poiseuille_copy):
-    """The page teaches only ``volunteer-3`` and says the older tags'
+    """The page teaches only ``volunteer-4`` and says the older tags'
     contributions are still accepted: each tag's format passes the schema
     and ``check``.  The mesh fingerprint is compared as for any file (here
     stubbed; the measured comparison with today's code is in task 0206)."""
@@ -755,8 +755,8 @@ def test_the_page_teaches_only_the_validation_command():
     for text in (page, readme):
         assert "validation.volunteer" not in text
         assert "python3 -m validation run" in text or text is readme
-    assert {c["hexmesh"]["tag"] for c in vol.cards().values()} == {"volunteer-3"}
-    assert "git clone --branch volunteer-3" in page and "--branch volunteer-3" in readme
+    assert {c["hexmesh"]["tag"] for c in vol.cards().values()} == {"volunteer-4"}
+    assert "git clone --branch volunteer-4" in page and "--branch volunteer-4" in readme
     assert "```powershell" in page and "python -m validation doctor" in page
     assert "pip install -e . jsonschema" in page                # check needs it
     # until the tag exists, the page says to clone main (task 0206)

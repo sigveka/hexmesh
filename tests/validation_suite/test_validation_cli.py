@@ -95,7 +95,8 @@ def test_list_open_is_cheapest_first_with_the_command(run):
     assert code == 0 and rows[0].startswith("| poiseuille ")
     assert f"`{P} run poiseuille --level try_np2`" in rows[0]
     nxt = out.split("**Next:**")[1]
-    assert f"`{P} run turbulent_bend --level transient_fixed_k3 --contribute" in nxt
+    # the cheapest open level: the steady stenosis's k5, ~20 h (task 0197)
+    assert f"`{P} run stenosis --level k5 --contribute" in nxt
     assert f"`{P} run poiseuille`: first, the try-out" in nxt
 
 

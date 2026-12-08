@@ -10,13 +10,18 @@ Each validation case has levels: most run here, and some need more computer than
 
 ## The open levels
 
-Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-3`.  Each level's section below has its card in full.
+Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-4`.  Each level's section below has its card in full.
+
+> **The tag `volunteer-4` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
 
 | case | level | cores | wall time | memory | disk | cells |
 |---|---|--:|--:|--:|--:|--:|
+| `stenosis` | `k5` | 4 | ~20 h | 2.4 GB | ~1.2 GB | 1,917,000 |
+| `stenosis` | `k6` | 4 | ~50 h | 4.1 GB | ~2 GB | 3,312,576 |
+| `stenosis_pulsatile` | `k4` | 4 | ~60 h | 1.5 GB | ~3.2 GB | 981,504 |
 | `turbulent_bend` | `transient_fixed_k3` | 4 | ~150 h | ~3 GB | 3.6 GB | 1,491,840 |
 
-Started from an older tag (`volunteer-bend-2`, `volunteer-helical-*`)?  Its own instructions still work, and `check` accepts its contributions.
+Started from an older tag (`volunteer-3`, `volunteer-bend-2`, `volunteer-helical-*`)?  Its own instructions still work, and `check` accepts its contributions.
 
 ## Step by step
 
@@ -26,10 +31,12 @@ Started from an older tag (`volunteer-bend-2`, `volunteer-helical-*`)?  Its own 
 
 In a folder of your choice.  **Keep run folders outside OneDrive, Dropbox or iCloud:** syncing slows a run, uploads gigabytes and can lock files (`doctor` warns).  On Windows, a folder such as `C:\hexmesh-runs` will do.
 
+> **The tag `volunteer-4` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
+
 Linux and macOS:
 
 ```bash
-git clone --branch volunteer-3 https://github.com/sigveka/hexmesh
+git clone --branch volunteer-4 https://github.com/sigveka/hexmesh
 cd hexmesh
 python3 -m venv .venv
 source .venv/bin/activate
@@ -39,7 +46,7 @@ pip install -e . jsonschema
 Windows (PowerShell):
 
 ```powershell
-git clone --branch volunteer-3 https://github.com/sigveka/hexmesh
+git clone --branch volunteer-4 https://github.com/sigveka/hexmesh
 cd hexmesh
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -160,12 +167,93 @@ Its message names the problem and the next command; `doctor` first.  If that isn
 
 The general guide to running validation cases is [validation/README.md](README.md).
 
+## Laminar flow through an axisymmetric stenosis (`stenosis`)
+
+Steady laminar flow at Re 500 through a pipe narrowed to half its radius (a 75 % area reduction) by a smooth cosine constriction, meshed by hexmesh, against direct numerical simulation.  Three mesh levels are done (0.12, 0.41 and 0.98 million cells) and pass their gates: the peak velocity in the throat and where the flow reattaches after it.  But the three converge oscillatorily, up and down, so they give no order of convergence and no error band.  A fourth and a fifth level (1.9 and 3.3 million cells) test whether the series turns monotone; each needs most of a day or two on 4 cores, which our one desktop can't spare.
+
+- **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
+- **hexmesh:** the tag `volunteer-4` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
+- **gmsh:** 4.12.1 (the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1)
+
+### Level `k5`: the fourth mesh level (1.9 million cells), from rest to a steady flow
+
+The run starts from rest and marches time-accurately in chunks of 5 time units (pipe diameters over the bulk velocity) until the centreline velocity and both reattachment measures change by less than 0.1 % over a chunk; the three levels done stopped at 20.  It stops at 60 if that never happens.  The state is saved after every chunk, so the run can be stopped and started again.
+
+```bash
+python3 -m validation run stenosis --level k5 --contribute --name "Your Name"
+```
+
+| requirement | value | basis | where it comes from |
+|---|---|---|---|
+| cores (MPI processes) | 4 | measured | our runs of the levels done used 4 processes on one 8-core desktop; any count from 1 works, more is faster |
+| wall time at 4 cores | 20 h | estimated | about 15 000 time steps to t = 20 (the third level took 11 972, and the count grows with the mesh's 5/4), at 4.0 to 4.7 s a step, measured twice on this level at 4 processes (over the last 50 of 261 steps, and over 39 steps of a restart) (desktop, 2026-12-07): 17 to 20 h.  A run that needs a fifth chunk takes a quarter longer |
+| time to prepare (one core, no MPI) | 14 min | measured | making and checking the mesh (11.4 min) and preparing the case (2.6 min) here (desktop, 2026-12-07): 14 min |
+| peak memory | 2.4 GB | measured | the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 1.8 GB meshing, 2.4 GB solving at 4 processes |
+| peak disk | 1.2 GB | estimated | the run's directory: 0.67 GB after preparing and 0.90 GB with one saved state, both measured (desktop, 2026-12-07); a chunk keeps at most two saved states, so about 1.2 GB |
+| cells | 1,917,000 | measured | the mesh's exact count |
+
+### Level `k6`: the fifth mesh level (3.3 million cells), from rest to a steady flow
+
+As the fourth level: from rest, in chunks of 5 time units until the flow stops changing (at most 60), saved after every chunk.  With the fourth level, it makes a series of three levels beyond the first (the third to the fifth), for an order of convergence if the series is monotone.
+
+```bash
+python3 -m validation run stenosis --level k6 --contribute --name "Your Name"
+```
+
+| requirement | value | basis | where it comes from |
+|---|---|---|---|
+| cores (MPI processes) | 4 | measured | measured here at 4 processes; any count from 1 works, more is faster |
+| wall time at 4 cores | 50 h | estimated | about 18 000 time steps to t = 20 (scaled from the third level's 11 972 by the mesh's 6/4), at 9.4 to 9.9 s a step, measured on this level's first 45 steps at 4 processes (desktop, 2026-12-07): 47 to 51 h.  A run that needs a fifth chunk takes a quarter longer |
+| time to prepare (one core, no MPI) | 24 min | measured | making and checking the mesh (19.6 min) and preparing the case (4.7 min) here (desktop, 2026-12-07): 24 min |
+| peak memory | 4.1 GB | measured | the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 3.0 GB meshing, 4.1 GB solving at 4 processes |
+| peak disk | 2 GB | estimated | the run's directory: 1.2 GB after preparing and 1.6 GB with one saved state, both measured (desktop, 2026-12-07); a chunk keeps at most two saved states, so about 2 GB |
+| cells | 3,312,576 | measured | the mesh's exact count |
+
+**Pass/fail limits** (fixed before any run; a result is reported whether it passes or not):
+
+- reattachment, by $u(0.48\,D) = 0$ and by wall shear stress: within 5 % of the DNS's $11.03\,D$
+- centreline velocity, $x/D = -2 \ldots 15$: within 2 % of the DNS peak
+
+**Sent back:** one file, `stenosis-<level>.contrib.json`, about 100 kB
+
+## Pulsatile flow through an axisymmetric stenosis (`stenosis_pulsatile`)
+
+Pulsating laminar flow (a Womersley inflow, α 7.5) through the same smooth 75 % constriction as the steady case, meshed by hexmesh, against direct numerical simulation at twelve moments in the cycle.  Three mesh levels are done (15 000, 120 000 and 410 000 cells) and pass their gates, but their observed order of convergence is 1.05 against the schemes' 2: the coarsest level is outside the range where the error shrinks as the order predicts.  A fourth level (0.98 million cells) gives three levels without it; it needs two to three days on 4 cores, which our one desktop can't spare.
+
+- **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
+- **hexmesh:** the tag `volunteer-4` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
+- **gmsh:** 4.12.1 (the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1)
+
+### Level `k4`: the fourth mesh level (0.98 million cells), mapped from a periodic second level
+
+The run first solves the second level (120 000 cells) from rest until the flow repeats from one cycle to the next (3 cycles, about 3 h), maps that state onto the fourth level, and runs there cycle by cycle until two cycles agree to 0.5 % of the centreline peak at every measured moment (at most 10).  Mapping saves the fourth level the cycles from rest.  The state is saved at every measured moment, so a stopped run starts again from the last one.
+
+```bash
+python3 -m validation run stenosis_pulsatile --level k4 --contribute --name "Your Name"
+```
+
+| requirement | value | basis | where it comes from |
+|---|---|---|---|
+| cores (MPI processes) | 4 | measured | measured here at 4 processes; any count from 1 works, more is faster |
+| wall time at 4 cores | 60 h | estimated | the second level's 3 cycles took 2.7 h (11 949 steps at 0.81 s), measured; the fourth level ran its first 1 136 steps after mapping in 4.3 h, 13.6 s a step, settling to 11.5 s, and needs about 8 000 steps a cycle (twice the second level's 3 983, as its cells are half the size; the third level took 6 120), so 25 to 30 h a cycle.  Two cycles at least, as the periodic test compares two: 54 to 63 h with the second level's; a third adds 25 to 30 h (desktop, 2026-12-07) |
+| time to prepare (one core, no MPI) | 4 min | measured | making and checking the fourth level's mesh and preparing its case: 4 min (desktop, 2026-12-07); the second level's mesh is made at the start of the run |
+| peak memory | 1.5 GB | measured | the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 1.0 GB meshing, 1.5 GB at most over the second level's cycles, the mapping and the fourth level's first 1 136 steps at 4 processes |
+| peak disk | 3.2 GB | estimated | the run's directory: 0.70 GB with the mapped state and the first measured moment, each saved state 0.21 GB, both measured (desktop, 2026-12-07).  A cycle keeps its 12 measured moments until it ends and then only the last, so about 3.2 GB at most; the second level's directory is deleted once it is mapped |
+| cells | 981,504 | measured | the mesh's exact count, the steady case's fourth level |
+
+**Pass/fail limits** (fixed before any run; a result is reported whether it passes or not):
+
+- throat centreline velocity at peak flow (p2, $x = 0$): within 5 % of the DNS, and above $3.65\,u_c$
+- flow features of the paper's §3.1 (jet in acceleration, post-stenotic separation in late deceleration, upstream separation at $-1\,D$ and $-2\,D$, no permanent recirculation, laminar and axisymmetric): present, as in the DNS
+
+**Sent back:** one file, `stenosis_pulsatile-k4.contrib.json`, about 10 kB
+
 ## Turbulent flow in a 90° bend (`turbulent_bend`)
 
 Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by hexmesh, with k-ω SST and wall functions, against laser-Doppler measurements at six planes after the bend.  Two mesh levels are done (60 k and 450 k cells): the velocity profiles pass at the second, and the bend's loss coefficient is 0.262, against 0.263 from Ito's correlation.  The steady solvers stall on these meshes, so each level runs time-accurately until the flow stops changing; the third level (1.5 M cells) needs days on 4 cores, which our one desktop can't spare.  It decides whether the loss coefficient and the profiles have converged.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
-- **hexmesh:** the tag `volunteer-3` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run directory left by volunteer-bend-2 resumes on this tag); mesh fingerprint format 2
+- **hexmesh:** the tag `volunteer-4` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run directory left by volunteer-bend-2 resumes on this tag); mesh fingerprint format 2
 - **gmsh:** 4.12.1 (the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1)
 
 ### Level `transient_fixed_k3`: the third mesh level (1.5 million cells), time-accurate to a steady flow

@@ -110,6 +110,12 @@ SMALL_CO = MAX_CO / 2
 LEVEL_ARGS = {**{n: {"level": n, "k": k, "max_co": MAX_CO} for n, k in LEVELS.items()},
               **{f"{n}-co{SMALL_CO:g}": {"level": f"{n}-co{SMALL_CO:g}", "base": n, "k": k,
                                          "max_co": SMALL_CO} for n, k in LEVELS.items()}}
+#: task 0197: k4 starts from k2's periodic state, mapped onto its mesh: k2
+#: is periodic in about 2.4 h at 4 cores, and saves k4 (about 20 h a
+#: period) its first period from rest; k3 would cost 20 h of its own
+MAP_FROM = {"k4": "k2"}
+for _n, _src in MAP_FROM.items():
+    LEVEL_ARGS[_n]["map_from"] = _src
 #: ``python3 -m validation run stenosis_pulsatile --level L`` reproduces the
 #: stored level when these are within these tolerances, relative to the
 #: stored value.  The stored levels are rounded from RESULTS.md
@@ -160,8 +166,25 @@ def setup(lv) -> None:
 
 
 def run(lv) -> None:
+    """The march; a level with ``map_from`` first runs that level in
+    ``source/`` to its periodic state and maps it on (``start.json``), then
+    deletes it.  Each part resumes where it stopped."""
     def judge(probe):
         return qty.rows(probe, st.read_samples)
+    src_name = lv.args.get("map_from")
+    if src_name and not (lv.dir / "start.json").exists():
+        src = st.Level(CASE, src_name, lv.dir / "source", LEVEL_ARGS[src_name], lv.n_proc)
+        if not (src.dir / "setup.json").exists():
+            mesh(src)
+            setup(src)
+        run(src)
+        start = foam_.map_start(lv.dir, src.dir / foam_.CASE, PERIOD)
+        rec = json.loads((src.dir / "run.json").read_text(encoding="utf-8"))
+        start["mapped_from"] = {"level": src_name, **{k: rec[k] for k in (
+            "periods", "periodic_change", "exec_time", "time_steps")}}
+        (lv.dir / "start.json").write_text(json.dumps(start, indent=1), encoding="utf-8",
+                                           newline="\n")
+        house.tidy(src.dir)
     foam_.run(lv.dir, PROBLEM, timing(lv.args), lv.n_proc, qty.wom.exact_u, st.write_samples,
               judge, qty.change, house.tidy, march_.march)
 
@@ -171,11 +194,56 @@ def extract(lv) -> None:
 
 
 def evaluate(lv) -> None:
+    if lv.args["level"] in VOLUNTEER_LEVELS:         # the gates need the DNS (task 0197)
+        try:
+            qty.download((lv.dir / qty.REFERENCES[0]).parent)
+        except OSError as e:
+            raise SystemExit(f"the DNS files couldn't be downloaded ({e}); save vel_p1.dat … "
+                             f"vel_p6.dat in {(lv.dir / qty.REFERENCES[0]).parent} and "
+                             "collect again") from None
     qty.evaluate(lv.dir, lv.args, st.read_samples)
 
 
 def plot(lv) -> None:
     qty.plot(lv.dir, st.read_samples)
+
+
+# --- the volunteer hooks (decision 0044; task 0197) ---------------------------------
+
+#: the level the card offers: k1-k3 give order 1.05 with k1 outside the
+#: asymptotic range, so k4 makes k2-k4
+VOLUNTEER_LEVELS = ("k4",)
+
+
+def check_level(level: str) -> None:
+    """Raise ``ValueError`` unless *level* is one the volunteer tool can
+    run (no gmsh, no OpenFOAM)."""
+    if level not in VOLUNTEER_LEVELS:
+        raise ValueError(f"stenosis_pulsatile has no volunteer level {level!r} "
+                         f"(levels: {', '.join(VOLUNTEER_LEVELS)})")
+
+
+def solve_s(level: str, d: Path) -> float | None:
+    """The run's solver time: its periods', plus the mapped start's source
+    level's (``start.json``; its directory is deleted)."""
+    check_level(level)
+    own = d / "run.json"
+    if not own.exists():
+        return None
+    total = json.loads(own.read_text(encoding="utf-8"))["exec_time"]
+    start = d / "start.json"
+    if start.exists():
+        total += json.loads(start.read_text(encoding="utf-8")).get(
+            "mapped_from", {}).get("exec_time", 0.0)
+    return total
+
+
+def recompute(values: dict) -> dict:
+    """What a level's stored numbers must equal, from its own (``check``
+    compares them): its cells, and whether its last change makes it
+    periodic."""
+    return {"cells": mesh_.assembly(values["factor"]).cell_count(),
+            "periodic": values["periodic_change"] < PROBLEM["time"]["stop"]["periodic_change"]}
 
 
 def summarise(rows: list[dict]) -> dict:
@@ -292,20 +360,24 @@ def recheck(data: dict) -> list[dict]:
     above 3.65 u_c; the flow features of the paper's §3.1, as judged in
     RESULTS.md (``extra.feature_verdicts``); the three-level Richardson
     and the time-step change, reported."""
-    space = sorted((r for r in data["levels"] if r["max_co"] == MAX_CO), key=lambda r: r["factor"])
+    # the three finest levels (task 0197: a volunteer's k4 makes k2-k4)
+    space = sorted((r for r in data["levels"] if r["max_co"] == MAX_CO),
+                   key=lambda r: r["factor"])[-3:]
     vals = [_throat(r)[0] for r in space]
     ks = [r["factor"] for r in space]
     out = [stored.row("throat peak (p2, x = 0)",
                       rich=conv.richardson(*vals, ks[2] / ks[1], ks[1] / ks[0]),
-                      note="reported: the coarse level is outside the asymptotic range")]
+                      note=("reported: the coarse level is outside the asymptotic range"
+                            if space[0]["factor"] == 1 else "reported"))]
     ours, dns = _throat(space[-1])
     err = (ours - dns) / dns
     out.append(stored.row(f"throat peak, {space[-1]['name']}",
                           gate=f"within {THROAT_TOL:.0%} of the DNS and above {THROAT_MIN} u_c",
                           ok=abs(err) <= THROAT_TOL and ours > THROAT_MIN,
                           value=f"{ours:.3f}, {err:+.1%}"))
+    every = [r for r in data["levels"] if r["max_co"] == MAX_CO]
     for h in (r for r in data["levels"] if r["max_co"] != MAX_CO):
-        base = next(r for r in space if r["level"] == h["level"])
+        base = next(r for r in every if r["level"] == h["level"])
         change = (h["throat_peak_change"] if "throat_peak_change" in h
                   else abs(_throat(h)[0] - _throat(base)[0]))
         out.append(stored.row(f"time step ({h['name']})",

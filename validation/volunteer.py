@@ -1044,10 +1044,10 @@ def cmd_info(args) -> int:
 
 #: the one tag every open level is run from (task 0206); the cards name it
 #: too.  Older tags' own instructions still work, and check accepts them
-OLD_TAGS = ("volunteer-bend-2", "volunteer-helical-*")
-#: False until the cards' tag exists: it goes on the commit that carries
-#: task 0207's fingerprint, and the page says what to do meanwhile
-TAG_READY = True
+OLD_TAGS = ("volunteer-3", "volunteer-bend-2", "volunteer-helical-*")
+#: False until the cards' tag exists (volunteer-4: the stenosis levels,
+#: task 0197), and the page says what to do meanwhile
+TAG_READY = False
 
 
 def _tag_pending(tag: str) -> list[str]:

@@ -66,6 +66,15 @@ stored levels are v2406's; v1912 gave the same results
 **Status: accepted** ([RESULTS.md](RESULTS.md)): reattachment 10.97 D
 against the DNS's 11.03 D, centreline within 0.93 % of the DNS peak.
 
+**Open to volunteers: `k5` and `k6`** ([VOLUNTEERS.md](../VOLUNTEERS.md)).
+k2–k4 converge oscillatorily (u_peak and both reattachment lengths go up,
+then down), so they give no observed order and no GCI.  k5 (1.9 M cells,
+about 20 h on 4 cores) and k6 (3.3 M, about 50 h) test whether the finer
+series turns monotone; if it does, k3–k5 and k4–k6 give the order, the
+extrapolated values and the GCI by the same method.  Both start from
+rest, as the stored levels did: no k4 state is kept to map from, and
+remaking it costs 5 h.
+
 ## Case
 
 | | |

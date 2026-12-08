@@ -258,6 +258,46 @@ def setup(d: Path, problem: dict, timing: dict, remove) -> None:
     (d / "setup.json").write_text(json.dumps(facts, indent=1), encoding="utf-8", newline="\n")
 
 
+def _block(text: str, name: str) -> tuple[int, int]:
+    """Where patch *name*'s ``{ … }`` entry is in a field file's text."""
+    m = re.search(rf"^\s*{re.escape(name)}\s*\{{", text, re.M)
+    if m is None:
+        raise ValueError(f"no {name} entry")
+    depth = 0
+    for j in range(m.end() - 1, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[j], 0)
+        if depth == 0:
+            return m.start(), j + 1
+    raise ValueError(f"{name}'s entry isn't closed")
+
+
+def map_start(d: Path, src: Path, period: float) -> dict:
+    """Task 0197's start: the source level's last state (its periodic one,
+    at the last target phase) mapped onto this level's mesh at the same
+    time, so the phase carries over (``mapFields -consistent``: the same
+    geometry, another mesh).  The inlet keeps this level's
+    ``timeVaryingMappedFixedValue`` entry.  Returns the restart time and
+    the first period's start, as a warm start's (:func:`setup`)."""
+    case = Path(d) / CASE
+    src = Path(src).resolve()
+    name = max((p.name for p in src.iterdir() if p.is_dir() and p.name != "0"
+                and re.fullmatch(r"[\d.e+-]+", p.name)), key=float)
+    target = case / name
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(case / "0", target)             # this level's fields, read at *name*
+    own = (target / "U").read_text(encoding="utf-8")
+    of.foam(f"mapFields {src} -consistent -sourceTime latestTime", case, log="log.mapFields",
+            mounts=[src])
+    mapped = (target / "U").read_text(encoding="utf-8")
+    a, b = _block(mapped, "fluid_inlet")
+    c, e = _block(own, "fluid_inlet")
+    (target / "U").write_text(mapped[:a] + own[c:e] + mapped[b:], encoding="utf-8", newline="\n")
+    warm = float(name)
+    # periods start on a period boundary, the next one after the restart time
+    return {"warm_from": warm, "start": math.ceil(warm / period - 1e-9) * period}
+
+
 def samples(d: Path, problem: dict, write_samples, out: Path, times: list[float]) -> None:
     """``out/samples/<set>.csv``: each set at *times*, as the function
     object wrote it (coordinate and Ux)."""
@@ -282,29 +322,30 @@ def run(d: Path, problem: dict, timing: dict, n_proc: int, exact_u, write_sample
     stop = problem["time"]["stop"]
     targets, period, co = stop["phases"], timing["period"], timing["co"]
     max_periods = timing.get("max_periods") or stop["max_periods"]
-    start = json.loads((d / "setup.json").read_text(encoding="utf-8"))["start"]
+    # a mapped start (task 0197) writes start.json; else setup's start
+    begun = d / "start.json" if (d / "start.json").exists() else d / "setup.json"
+    start = json.loads(begun.read_text(encoding="utf-8"))["start"]
     xi = inlet_centres(case)
     probe = d / "probe"
-    wall, steps = 0.0, 0
 
     def one(periods: list) -> dict:
-        nonlocal wall, steps
         p = len(periods) + 1
         t0 = start + (p - 1) * period
         # from the restart time: the previous period's last sample
         write_inlet(case, xi, min(t0, current_time(case)), t0 + period, period,
                     stop["inlet_samples"], exact_u, tidy)
-        times, w0 = [], clock.time()
+        times, w0, wall, steps = [], clock.time(), 0.0, 0
         for ph in targets:
             t = t0 + ph * period
-            ex, n = run_to(case, problem, n_proc, t, timing["dt"], co, f"{p}.{ph:.4f}")
-            wall += ex
-            steps += n
+            if t > current_time(case) + 1e-9:      # a resumed period skips the phases it reached
+                ex, n = run_to(case, problem, n_proc, t, timing["dt"], co, f"{p}.{ph:.4f}")
+                wall += ex
+                steps += n
             times.append(t)
         samples(d, problem, write_samples, probe, times)
         rows = judge(probe)
         rec = {"period": p, "wall_time": clock.time() - w0, "times": times, "rows": rows,
-               "keep": t0 + targets[-1] * period}
+               "keep": t0 + targets[-1] * period, "exec_time": wall, "time_steps": steps}
         if periods:
             rec["change"] = change(periods[-1]["rows"], rows)
             print(f"[{d.name}] period {p}: change {rec['change']:.2e}", flush=True)
@@ -315,14 +356,18 @@ def run(d: Path, problem: dict, timing: dict, n_proc: int, exact_u, write_sample
     def after(periods: list, done: bool) -> None:
         prune(case, keep=periods[-1]["keep"], tidy=tidy)
 
+    # periods.json: a stopped run resumes after its last period (task 0197)
     periods = march(one, stop=lambda r: bool(r) and r[-1].get("change", 1.0)
                     < stop["periodic_change"],
-                    limit=lambda r: len(r) >= max_periods, after=after)
+                    limit=lambda r: len(r) >= max_periods, after=after,
+                    record=d / "periods.json")
     tidy(probe)
     last = periods[-1]
     (d / "run.json").write_text(json.dumps({
         "periods": len(periods), "periodic": last.get("change", 1.0) < stop["periodic_change"],
-        "periodic_change": last.get("change"), "exec_time": wall, "time_steps": steps,
+        "periodic_change": last.get("change"),
+        "exec_time": sum(r.get("exec_time", 0.0) for r in periods),
+        "time_steps": sum(r.get("time_steps", 0) for r in periods),
         "wall_time_per_period": [r["wall_time"] for r in periods],
         "changes": [r.get("change") for r in periods], "times": last["times"],
     }, indent=1), encoding="utf-8", newline="\n")
@@ -332,6 +377,8 @@ def extract(d: Path, problem: dict, write_samples) -> None:
     """``samples/<set>.csv`` at the last period's phases, and ``solver.json``."""
     d = Path(d)
     facts = json.loads((d / "setup.json").read_text(encoding="utf-8"))
+    if (d / "start.json").exists():               # a mapped start (task 0197)
+        facts.update(json.loads((d / "start.json").read_text(encoding="utf-8")))
     march = json.loads((d / "run.json").read_text(encoding="utf-8"))
     samples(d, problem, write_samples, d, march["times"])
     (d / "solver.json").write_text(json.dumps({**facts, **march}, indent=1), encoding="utf-8",

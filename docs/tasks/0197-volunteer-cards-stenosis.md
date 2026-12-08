@@ -124,7 +124,91 @@ The other cards are covered elsewhere:
   `case.json`'s toolchain v2406/docker and the driver's default runner
   `of.V2406`, like the other v2406 cases; README.  The run directories
   were deleted by the driver as each level was stored.
+- **Hooks (step 1), both drivers:** `check_level`, `recompute`,
+  `solve_s` and a `recheck` over the three finest stored levels
+  (`series_levels`), so a contributed k5 moves the gates to k3–k5 and a
+  pulsatile k4 to k2–k4.  `recompute` reproduces the stored k2–k4 (and
+  the pulsatile levels) exactly.  The steady march now keeps
+  `chunks.json`, and the pulsatile run `periods.json`: a stopped run
+  resumes after its last chunk or period.  Volunteer levels download
+  the DNS files they're compared with.
+- **The steady start is from rest** (step 2 asked which): no k4 state
+  is stored to map from, and remaking one costs 4.9 h, about a quarter
+  of k5's run.
+- **Measured here (desktop, 4 processes, v2406 in Docker, 2026-12-07):**
+  | | k5 | k6 |
+  |---|--:|--:|
+  | cells | 1 917 000 | 3 312 576 |
+  | mesh, setup | 681 s, 158 s | 1 176 s, 283 s |
+  | max non-orthogonality, skewness | 41.4°, 0.52 | 42.2°, 0.52 |
+  | peak memory meshing, solving | 1.81 GB, 2.43 GB | 3.03 GB, 4.13 GB |
+  | dir after setup, with one state | 0.67 GB, 0.90 GB | 1.19 GB, 1.58 GB |
+  | s/step (short solves) | 4.04 (261 steps), 4.72 (49) | 9.4–9.9 (45) |
+  - **Steps to t = 20:** k3 8 891, k4 11 972 (× 1.35, about 4/3), so
+    about 15 000 for k5 and 18 000 for k6; the cards say ~20 h and
+    ~50 h.  k6 is offered: its card states 4.1 GB, which an ordinary
+    8 GB desktop has (the other cards' levels state up to 3.6 GB).
+- **The tag is `volunteer-4`, not `volunteer-stenosis-1`** (step 7):
+  task 0206, after this task was written, made one tag for every open
+  level (`test_the_page_teaches_only_the_validation_command`).  The
+  stenosis levels need code `volunteer-3` lacks, so all four cards move
+  to `volunteer-4`, `volunteer-3` joins `OLD_TAGS`, and `TAG_READY` is
+  False until the tag exists (the page says to clone `main` meanwhile).
+- **The pulsatile start maps from k2, not k3** (step 3 said k3): the
+  run makes its own source, so it costs the source's run.  k2 reached
+  periodic in 3 periods in 2.7 h here (11 949 steps, change 4.8e-5);
+  k3 took 6.8 h a period, so about 20 h.  Both map onto k4 the same
+  way; k2 saves 17 h.  `MAP_FROM = {"k4": "k2"}`.
+- **The mapped start, checked in OpenFOAM** (v2406, Docker, 4
+  processes, 2026-12-07; the real stages, stopped after k4's first
+  phase): k2 from rest to periodic in `source/`, `mapFields
+  -consistent` onto k4 at k2's last time (t = 48.98; the log ends with
+  `End`), the inlet's boundary block restored, and k4 from there to the
+  next period's start (t = 50.27, `start.json`) and its first phase
+  (t = 51.13): 1 136 steps in 15 425 s, 13.6 s a step, settling to 11.5
+  s.  The source directory was deleted after mapping.
+- **k4's cost:** k2 took 3 983 steps a period, k3 6 120, so k4 about
+  8 000: 25–30 h a period.  The periodic test compares two periods, so
+  at least two after mapping: 54–63 h with the source; a third adds
+  25–30 h.  The task's estimate was about 20 h a period, three from
+  rest.  Peak memory 1.53 GB (1.0 GB meshing); disk 0.70 GB with two
+  saved times, 0.21 GB each, and a period keeps its 12 phases until it
+  ends, so about 3.2 GB at most (stated as an estimate).
+- **No `reproduce` on the pulsatile card:** a full level keeps the
+  throat peak inside `comparison`, not as a top-level value, so
+  `check` couldn't compare a second contribution with a stored k4.  The
+  field is optional (`c.get`).
+- **`list --open`'s cheapest level** is now the steady k5 (~20 h);
+  `test_list_open_is_cheapest_first_with_the_command` says so.
 
 ## Questions for design
 
 ## Outcome
+
+Everything but the tag (step 7), which waits for the user's OK on a
+`main` commit; the task stays in progress until then.
+
+- **Files:** `validation/stenosis/{mesh,run,openfoam}.py` (k5, k6; the
+  hooks; the steady march resumes from `chunks.json`),
+  `validation/stenosis_pulsatile/{run,openfoam,quantities}.py` (the
+  hooks; `map_start`; the run resumes from `periods.json`; k4 maps from
+  k2), `validation/stenosis/volunteer.json` and
+  `validation/stenosis_pulsatile/volunteer.json` (new), the other three
+  cards moved to `volunteer-4`, `validation/volunteer.py` (`OLD_TAGS`,
+  `TAG_READY = False`), `VOLUNTEERS.md` (regenerated), both case
+  READMEs, the README's volunteer line, `img/sketch.svg` (regenerated:
+  `mesh.py` changed); tests: `tests/validation_suite/test_stenosis_volunteer.py`
+  (new, 12), `test_volunteer.py` and `test_validation_cli.py` (the tag,
+  the cheapest open level).
+- **The cards:**
+  | case | level | cells | wall time at 4 cores | memory | disk |
+  |---|---|--:|--:|--:|--:|
+  | stenosis | k5 | 1 917 000 | ~20 h | 2.4 GB | ~1.2 GB |
+  | stenosis | k6 | 3 312 576 | ~50 h | 4.1 GB | ~2 GB |
+  | stenosis_pulsatile | k4 | 981 504 | ~60 h | 1.5 GB | ~3.2 GB |
+- **Tests:** tests/validation_suite and the page tests 749 passed, 20
+  skipped.
+- **The v1912 question:** answered in step 0 (no gate changed).
+- **Next:** push; after promotion, with the user's OK, tag `main`
+  `volunteer-4` (docs/RELEASING.md), set `TAG_READY = True` and
+  regenerate `VOLUNTEERS.md`; then this task is done.

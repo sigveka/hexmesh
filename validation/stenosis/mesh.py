@@ -28,7 +28,7 @@ X_SPLIT = 13 * D          # downstream: graded up to here, uniform after
 BASE = dict(n_arc=6, n_radial=3, up=16, sten=36, near=80, far=10)
 # k = 1 ("coarse") has no steady axisymmetric state; it stays for the
 # pipeline test (tests/validation_suite/test_validation.py).
-LEVELS = {"coarse": 1, "k2": 2, "k3": 3, "k4": 4}
+LEVELS = {"coarse": 1, "k2": 2, "k3": 3, "k4": 4, "k5": 5, "k6": 6}   # k5, k6: volunteers
 DEFAULT_LEVELS = ["k2", "k3", "k4"]
 
 

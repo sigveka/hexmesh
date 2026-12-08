@@ -235,7 +235,9 @@ def evaluate(d: Path, args: dict, read_samples) -> dict:
               "max_co": args["max_co"]}
     if "warm_from" in solver:
         values["warm_from"] = solver["warm_from"]
-    else:
+    if "mapped_from" in solver:                   # task 0197: from a coarser level's state
+        values["mapped_from"] = solver["mapped_from"]
+    if "cells_foam" in solver:
         mesh = json.loads((d / "mesh.json").read_text(encoding="utf-8"))
         values.update({"cells": mesh["cells"],
                        "min_scaled_jacobian": mesh["quality"]["min_scaled_jacobian"],

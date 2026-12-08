@@ -1,0 +1,71 @@
+{
+  "format": "hexmesh.validation.volunteer-card",
+  "version": 1,
+  "case": "stenosis_pulsatile",
+  "title": "Pulsatile flow through an axisymmetric stenosis",
+  "summary": "Pulsating laminar flow (a Womersley inflow, α 7.5) through the same smooth 75 % constriction as the steady case, meshed by hexmesh, against direct numerical simulation at twelve moments in the cycle.  Three mesh levels are done (15 000, 120 000 and 410 000 cells) and pass their gates, but their observed order of convergence is 1.05 against the schemes' 2: the coarsest level is outside the range where the error shrinks as the order predicts.  A fourth level (0.98 million cells) gives three levels without it; it needs two to three days on 4 cores, which our one desktop can't spare.",
+  "openfoam": {
+    "version": "v2406",
+    "image": "opencfd/openfoam-default:2406"
+  },
+  "hexmesh": {
+    "tag": "volunteer-4",
+    "note": "clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours",
+    "fingerprint": 2
+  },
+  "gmsh": {
+    "version": "4.12.1",
+    "note": "the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1"
+  },
+  "returns": "one file, `stenosis_pulsatile-k4.contrib.json`, about 10 kB",
+  "levels": {
+    "k4": {
+      "title": "the fourth mesh level (0.98 million cells), mapped from a periodic second level",
+      "what": "The run first solves the second level (120 000 cells) from rest until the flow repeats from one cycle to the next (3 cycles, about 3 h), maps that state onto the fourth level, and runs there cycle by cycle until two cycles agree to 0.5 % of the centreline peak at every measured moment (at most 10).  Mapping saves the fourth level the cycles from rest.  The state is saved at every measured moment, so a stopped run starts again from the last one.",
+      "requirements": {
+        "cores": {
+          "label": "cores (MPI processes)",
+          "value": 4,
+          "unit": "",
+          "basis": "measured",
+          "how": "measured here at 4 processes; any count from 1 works, more is faster"
+        },
+        "wall_time": {
+          "label": "wall time at 4 cores",
+          "value": 60,
+          "unit": "h",
+          "basis": "estimated",
+          "how": "the second level's 3 cycles took 2.7 h (11 949 steps at 0.81 s), measured; the fourth level ran its first 1 136 steps after mapping in 4.3 h, 13.6 s a step, settling to 11.5 s, and needs about 8 000 steps a cycle (twice the second level's 3 983, as its cells are half the size; the third level took 6 120), so 25 to 30 h a cycle.  Two cycles at least, as the periodic test compares two: 54 to 63 h with the second level's; a third adds 25 to 30 h (desktop, 2026-12-07)"
+        },
+        "prepare_time": {
+          "label": "time to prepare (one core, no MPI)",
+          "value": 0.07,
+          "unit": "h",
+          "basis": "measured",
+          "how": "making and checking the fourth level's mesh and preparing its case: 4 min (desktop, 2026-12-07); the second level's mesh is made at the start of the run"
+        },
+        "peak_memory": {
+          "label": "peak memory",
+          "value": 1.5,
+          "unit": "GB",
+          "basis": "measured",
+          "how": "the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 1.0 GB meshing, 1.5 GB at most over the second level's cycles, the mapping and the fourth level's first 1 136 steps at 4 processes"
+        },
+        "peak_disk": {
+          "label": "peak disk",
+          "value": 3.2,
+          "unit": "GB",
+          "basis": "estimated",
+          "how": "the run's directory: 0.70 GB with the mapped state and the first measured moment, each saved state 0.21 GB, both measured (desktop, 2026-12-07).  A cycle keeps its 12 measured moments until it ends and then only the last, so about 3.2 GB at most; the second level's directory is deleted once it is mapped"
+        },
+        "cells": {
+          "label": "cells",
+          "value": 981504,
+          "unit": "",
+          "basis": "measured",
+          "how": "the mesh's exact count, the steady case's fourth level"
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@
     "image": "opencfd/openfoam-default:2406"
   },
   "hexmesh": {
-    "tag": "volunteer-3",
+    "tag": "volunteer-4",
     "note": "clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours",
     "fingerprint": 2
   },

@@ -213,7 +213,8 @@ def run(d: Path, problem: dict, n_proc: int, write_samples, measure, change, tid
     """pimpleFoam in chunks (*march*, the shared loop:
     ``validation/tools/march.py``) until two successive states agree:
     *measure(probe, time)* is the state from samples written to *probe*,
-    *change(prev, cur)* the relative changes.  ``run.json``: the march."""
+    *change(prev, cur)* the relative changes.  ``run.json``: the march;
+    ``chunks.json`` its rows so far, read back on a restart."""
     d = Path(d)
     case = d / CASE
     stop = problem["time"]["stop"]
@@ -237,8 +238,11 @@ def run(d: Path, problem: dict, n_proc: int, write_samples, measure, change, tid
         if not done:                     # the last chunk keeps every time it wrote
             prune(case, keep=2, tidy=tidy)
 
+    # chunks.json: a stopped run resumes after its last chunk (a volunteer's
+    # k5 takes days; task 0197), as pimpleFoam starts from the latest time
     rows = march(one, stop=lambda r: bool(r) and r[-1]["steady"],
-                 limit=lambda r: bool(r) and r[-1]["end"] >= max_time, after=after)
+                 limit=lambda r: bool(r) and r[-1]["end"] >= max_time, after=after,
+                 record=d / "chunks.json")
     states = [r["state"] for r in rows]
     changes = [r["change"] for r in rows[1:]]
     steady, end = rows[-1]["steady"], rows[-1]["end"]

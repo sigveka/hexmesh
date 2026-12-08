@@ -69,6 +69,14 @@ downloaded into `<work>/reference/` at run time (or `--reference DIR`),
 never committed.  Cases go to `validation/stenosis_pulsatile/work/`
 (git-ignored), or to `--work DIR`.
 
+**Open to volunteers: `k4`** ([VOLUNTEERS.md](../VOLUNTEERS.md)), the
+steady case's 981 504-cell mesh.  Over coarse, k2 and k3 the throat
+peak's observed order is 1.05 against the schemes' 2: the coarse level
+is outside the asymptotic range.  k4 gives k2–k4, three levels without
+it.  Its run solves k2 from rest to periodic (3 periods, about 3 h),
+maps that onto k4 with `mapFields`, and runs k4 period by period until
+it is periodic: about 25–30 h a period on 4 cores, so 2–3 days in all.
+
 ## Case
 
 | | |
