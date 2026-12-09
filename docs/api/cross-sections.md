@@ -187,11 +187,18 @@ of the same cells converges at second order.  `layout="oh"` with
 
 One Cartesian patch of `n_width × n_height` cells; `layout="h"` is
 optional.  It has no ring, so no `n_radial`.  Its sides are graded
-toward both walls by a two-sided `Bump`, given by one of `first_cell`
-(the end cell on every side, at all four walls), `radial_grading` or
-`wall_bump`; none is uniform.  `first_cell` and `radial_grading` resolve
-to `wall_bump` when the spec is built, one coefficient per side, and
-`to_dict` stores that, so a refined series nests.
+toward both walls by a two-sided `Bump`, given by one of these (none:
+uniform):
+
+| Given | Sets |
+|---|---|
+| `first_cell` | the end cell on every side, at all four walls |
+| `radial_grading` | the wall growth ratio on every side |
+| `wall_bump` | the coefficients themselves |
+
+`first_cell` and `radial_grading` resolve to `wall_bump` when the spec is
+built, one coefficient per side, and `to_dict` stores that, so a refined
+series nests.
 
 An H port joins an O-H port only through a `Switch` (or a `Transition`
 with an H end, which embeds one).  Joined directly, the assembly rejects

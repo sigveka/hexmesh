@@ -387,10 +387,12 @@ fields that differ:
 **Profiles.**  `profile` replaces the cone by a radius ratio
 `r(s) = R(s)/R_in` along the axis, `s` from 0 to 1.  Every radius of the
 stack scales by `r(s)`, so `outlet` must be the inlet scaled by `r(1)`.
-A `Profile` is built by one constructor per kind, which checks the
-parameters.  It is an immutable value, saved as `{"kind": …, <fields>}`;
-each field is an attribute (`p.s0`, `p.beta`, `p.divergent`,
-`p.points`), and `p.kind` names the kind.
+
+- A `Profile` is built by one constructor per kind, which checks the
+  parameters.
+- It is an immutable value, saved as `{"kind": …, <fields>}`.  Each
+  field is an attribute (`p.s0`, `p.beta`, `p.divergent`, `p.points`),
+  and `p.kind` names the kind.
 
 | `profile` | shape |
 |---|---|
@@ -867,11 +869,12 @@ Jacobian, within 0.4 % R of crease and 2° of non-orthogonality):
 | 48 | 0.305 | 58° | 0.7 % R |
 | 64 | 0.293 | 66° | 0.5 % R |
 
-The meshed min corner SJ is checked at `mesh()`.  The quality falls as
-`n_arc` rises: projection moves the side blocks' wall nodes up to
-0.18 R whatever the cell size.  The crease where branch and main meet
-crosses the cube's faces beside the branch, so its chord error falls only
-as fast as the cells shrink.  `n_arc` 64 needs about 5 GB of memory.
+- The meshed min corner SJ is checked at `mesh()`.
+- The quality falls as `n_arc` rises: projection moves the side blocks'
+  wall nodes up to 0.18 R whatever the cell size.
+- The crease where branch and main meet crosses the cube's faces beside
+  the branch, so its chord error falls only as fast as the cells shrink.
+- `n_arc` 64 needs about 5 GB of memory.
 
 **Background:** decision 0043 (amendment 2026-11-10); task 0122.
 
@@ -906,14 +909,18 @@ on a pipe, `branch=CircleShape` is the same as it).
   tap's reach along the main plus 4 ring thicknesses.
 
 **Full-width taps.**  The pipe tee's layout with straight edges: the
-hole's corners lie on the duct's creases and every wall is a plane.  No
-tunables (`margin` … `n_wall` are rejected); `n_turn` is the turning
-blocks' layers.  `run_length=None` resolves to the tap's half-length
-along the main plus half the duct's smaller half-extent.
-`branch_length` must exceed the turning station: the face plus half the
-branch's smaller half-extent.  The predicted SJ (meshed = predicted)
-depends only on the tap's length along the main, p, relative to the
-duct's ring thickness t = (1 − OH_RATIO)·min(half_w, half_h):
+hole's corners lie on the duct's creases and every wall is a plane.
+
+- No tunables (`margin` … `n_wall` are rejected); `n_turn` is the
+  turning blocks' layers.
+- `run_length=None` resolves to the tap's half-length along the main
+  plus half the duct's smaller half-extent.
+- `branch_length` must exceed the turning station: the face plus half
+  the branch's smaller half-extent.
+
+The predicted SJ (meshed = predicted) depends only on the tap's length
+along the main, p, relative to the duct's ring thickness
+t = (1 − OH_RATIO)·min(half_w, half_h):
 
 | p | 0.5 t | 0.75 t | 1.5 t | 2.25 t | 3.75 t and beyond |
 |---|---|---|---|---|---|
@@ -924,14 +931,18 @@ messages suggest a longer tap.
 
 **Shoe taps.**  `angle` α in (0, 90] leans the branch downstream, its
 axis through the main's axis point as a lateral's.  Every tap kind takes
-it: rectangular, round, full-width, either face, an H main.  The hole is
-the branch section cut by the face: stretched by 1/sin α along the main
-and centred b·cot α downstream, where b is the face's distance from the
-axis (an exact ellipse for a round branch).  There is no option to place
-the hole itself: place the junction point accordingly.  Inside the main
-the layout is the perpendicular one on that hole; the branch run leans,
-so every wall stays exact (planes, and the cylinder, to 1e-15).  The
-room checks measure the hole's acute end:
+it: rectangular, round, full-width, either face, an H main.
+
+- The hole is the branch section cut by the face: stretched by 1/sin α
+  along the main and centred b·cot α downstream, where b is the face's
+  distance from the axis (an exact ellipse for a round branch).
+- There is no option to place the hole itself: place the junction point
+  accordingly.
+- Inside the main the layout is the perpendicular one on that hole; the
+  branch run leans, so every wall stays exact (planes, and the cylinder,
+  to 1e-15).
+
+The room checks measure the hole's acute end:
 
 - `branch_length` must exceed (b + p·cos α)/sin α, p being the branch's
   reach along the main; for a full-width tap, half its smaller
@@ -951,19 +962,23 @@ angle:
 **On an H main.**  The junction's blocks stay O-H: the main's rectangle
 pillowed into an O-H face with a ring of `n_radial` cells, and a
 `Switch` leg at each H port, the main's two and a rectangular branch's (a
-round branch stays O-H).  Each leg is the switch's shortest
-([`Switch`](#switch)), with `n_run` layers (`n_branch` for the branch),
-and comes out of `run_length` and `branch_length`: a room error from the
-junction inside names the legs.  The ring is derived from the H face:
-`n_radial` is the number of H cells whose midpoint lies within a ring
-thickness of the wall on the smaller side (at least 1), and
-`radial_grading` puts the ring's wall cell at the H face's.
-`Tee(n_radial=, radial_grading=)` overrides them, on an H main only.
-Both are stored resolved, so `to_dict()` is explicit and `refined(k)`
-gives `n_radial·k`, `radial_grading^(1/k)`.  A quality warning names the
-ring.  On a graded H main, `mesh()` checks the switch legs' meshed SJ and
-non-orthogonality ([`Switch`](#switch)); a round tap's SJ check takes the
-whole tee.
+round branch stays O-H).
+
+- **Legs.**  Each leg is the switch's shortest ([`Switch`](#switch)),
+  with `n_run` layers (`n_branch` for the branch), and comes out of
+  `run_length` and `branch_length`: a room error from the junction
+  inside names the legs.
+- **The ring** is derived from the H face: `n_radial` is the number of H
+  cells whose midpoint lies within a ring thickness of the wall on the
+  smaller side (at least 1), and `radial_grading` puts the ring's wall
+  cell at the H face's.  `Tee(n_radial=, radial_grading=)` overrides
+  them, on an H main only.
+- Both are stored resolved, so `to_dict()` is explicit and `refined(k)`
+  gives `n_radial·k`, `radial_grading^(1/k)`.  A quality warning names
+  the ring.
+- On a graded H main, `mesh()` checks the switch legs' meshed SJ and
+  non-orthogonality ([`Switch`](#switch)); a round tap's SJ check takes
+  the whole tee.
 
 **Background:** decisions 0031 (stage 4), 0033; tasks 0057, 0063, 0070,
 0086.

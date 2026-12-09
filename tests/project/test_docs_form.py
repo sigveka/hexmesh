@@ -32,7 +32,9 @@ SCREEN = 25           # lines: a chapter's first screen
 
 PAGES = ["README.md", "docs/WHY.md", "docs/GUIDE.md", "docs/GALLERY.md",
          "validation/README.md", "CONTRIBUTING.md",
-         *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs" / "guide").glob("*.md"))]
+         *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs" / "guide").glob("*.md")),
+         "API.md",
+         *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs" / "api").glob("*.md"))]
 FIRST_SCREEN_ONLY = {"CONTRIBUTING.md"}     # the rest of it is for contributors at work
 
 # (page, the paragraph's first five words): reason
@@ -92,9 +94,26 @@ def key(paragraph: str) -> str:
     return " ".join(words(paragraph)[:5])
 
 
+def details_lines(text: str) -> set[int]:
+    """1-based lines inside an API entry's **Details**: from that label to
+    the next heading or **Background**.  Decision 0072 point 4 exempts
+    them from the paragraph limit (not from tables)."""
+    out, inside = set(), False
+    for n, line in enumerate(text.split("\n"), 1):
+        if line.startswith("**Details"):
+            inside = True
+        elif line.startswith(("#", "**Background")):
+            inside = False
+        if inside:
+            out.add(n)
+    return out
+
+
 def long_paragraphs(page: str) -> list[tuple[int, str, int]]:
-    return [(line, key(p), len(words(p))) for line, p in paragraphs(text_of(page))
-            if len(words(p)) > LIMIT]
+    text = text_of(page)
+    exempt = details_lines(text) if page.startswith("docs/api/") else set()
+    return [(line, key(p), len(words(p))) for line, p in paragraphs(text)
+            if len(words(p)) > LIMIT and line not in exempt]
 
 
 def opens_with_a_figure(page: str) -> bool:
@@ -126,6 +145,11 @@ def test_every_exception_still_applies():
 
 def test_every_exception_has_a_reason():
     assert all(r.strip() for r in [*LONG.values(), *NO_FIGURE.values()])
+
+
+def test_an_api_entrys_details_are_exempt():
+    text = "### X\n\n**Details**\n\nlong\n\n**Background:** r.\n\nafter\n\n### Y\n"
+    assert details_lines(text) == {3, 4, 5, 6}
 
 
 def test_the_rule_counts_what_a_reader_sees():

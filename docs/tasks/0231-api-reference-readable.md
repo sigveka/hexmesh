@@ -328,6 +328,16 @@ CLI line instead: it needs matplotlib, from an extra.  Two tool fixes:
   `apply` and `manifest` linked the `##` section whose heading named them
   in code.
 
+**Step 6, the form test** (2026-12-10).  `test_docs_form.PAGES` adds
+`API.md` and `docs/api/*.md`.  Prose under an entry's **Details** (to
+the next heading or **Background**) is exempt from the 60-word limit, as
+decision 0072 point 4 allows, with a test of that rule.  Six paragraphs
+were over and became tables or lists: the H core's grading
+(cross-sections), and in fittings the reducer's profiles, the equal
+tee's quality, and the duct taps' full-width, shoe and H-main notes.  No
+exceptions added.  The site builds (397 pages, links and anchors
+checked).
+
 ## Questions for design
 
 ## Outcome
