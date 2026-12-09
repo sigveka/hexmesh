@@ -79,7 +79,8 @@ SEARCH = ("hexmesh", "hexmesh.interchange", "hexmesh.interchange.importers",
           "hexmesh.study", "hexmesh.agent", "hexmesh.io", "hexmesh.core.shape")
 #: a heading prefix that names a module
 MODULES = {"pcf": "hexmesh.interchange.importers.pcf",
-           "bathymetry": "hexmesh.interchange.importers.bathymetry"}
+           "bathymetry": "hexmesh.interchange.importers.bathymetry",
+           "agent": "hexmesh.agent"}
 
 #: the old form: the whole signature as the heading (task 0214)
 OLD_HEADING = re.compile(r"^### `(?P<name>[A-Za-z_][\w.]*)\((?P<args>.*)\)(?P<ret>(?: -> [^`]*)?)`$")
@@ -105,7 +106,8 @@ def resolve(name: str) -> object:
     else:
         for mod in SEARCH:
             m = importlib.import_module(mod)
-            if hasattr(m, first):
+            # a heading names a class or function, never a submodule
+            if hasattr(m, first) and not inspect.ismodule(getattr(m, first)):
                 obj = getattr(m, first)
                 break
         else:
@@ -413,10 +415,12 @@ def locate(name: str, by_page: dict[str, list], home: str = "") -> str:
     """The link target of *name*: ``docs/api/<page>.md#<anchor>``; among
     sections that only mention it, those of its module's page *home*
     first."""
-    exact = {name, f"`{name}`", f"Assembly.{name}"}
+    # an entry: its heading is the name, or a dotted name ending in it
+    # (``Assembly.add``, ``agent.advise``, ``pcf.read_pcf``)
+    exact = re.compile(rf"`?(?:[A-Za-z_]\w*\.)*{re.escape(name)}`?")
     for page, secs in by_page.items():
         for head, anchor, _ in secs:
-            if head in exact:
+            if exact.fullmatch(head):
                 return f"{page}#{anchor}"
     for page, secs in by_page.items():
         for head, anchor, _ in secs:

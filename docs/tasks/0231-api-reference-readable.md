@@ -311,6 +311,23 @@ table cite tasks (`(task 0147)`, …).  The table's rule text is
 task leaves alone; the table says so.  Proposed follow-up with 0188's
 docstring work: drop record citations from `CODES`.
 
+**Step 4, agent and CLI** (2026-12-10).  Entries `agent.schema`,
+`agent.describe`, `agent.preview`, `agent.advise`, `agent.apply`,
+`agent.manifest`, with signatures; the limits, CLI and manifest tables
+carried over byte for byte (`test_agent_schema` reads the limits).  The
+`>>>` doctests referred to a `wye_example` and an `asm` they never made,
+and the examples test skips doctests, so nothing ran them; they are now
+examples that run, outputs as comments (checked).  `preview` shows the
+CLI line instead: it needs matplotlib, from an extra.  Two tool fixes:
+- **Ambiguous names.**  `### describe` resolved to
+  `hexmesh.interchange.describe`, and `### manifest` to the
+  `hexmesh.study.manifest` module (the search order).  The tool now
+  passes over modules, and takes an `agent.` prefix as it takes `pcf.`.
+- **Index links to entries.**  A dotted entry heading ending in the name
+  (`agent.advise`) now counts as the name's entry; before, `advise`,
+  `apply` and `manifest` linked the `##` section whose heading named them
+  in code.
+
 ## Questions for design
 
 ## Outcome

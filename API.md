@@ -50,8 +50,8 @@ flowchart LR
 | Name | Module | What it is | Page |
 |---|---|---|---|
 | `AdviceError` | `hexmesh.agent` | Inputs ``advise`` can't use, or a budget it can't meet | [errors](docs/api/errors.md#codes) |
-| `advise` | `hexmesh.agent` | The resolution report for *x* (an ``Assembly`` or its ``to_dict()``) under *inputs* (module docstring) | [agent](docs/api/agent.md#resolution-advice-hexmeshagentadvise-apply-and-the-hexmesh-cli) |
-| `apply` | `hexmesh.agent` | *description* (``Assembly.to_dict()``) with the resolution *table*'s density in every spec and its axial counts per fitting | [agent](docs/api/agent.md#resolution-advice-hexmeshagentadvise-apply-and-the-hexmesh-cli) |
+| `advise` | `hexmesh.agent` | The resolution report for *x* (an ``Assembly`` or its ``to_dict()``) under *inputs* (module docstring) | [agent](docs/api/agent.md#agentadvise) |
+| `apply` | `hexmesh.agent` | *description* (``Assembly.to_dict()``) with the resolution *table*'s density in every spec and its axial counts per fitting | [agent](docs/api/agent.md#agentapply) |
 | `Assembly` | `hexmesh`, `hexmesh.assembly` | Interface-first pipe network | [network](docs/api/network.md#assembly) |
 | `AssemblyError` | `hexmesh`, `hexmesh.assembly` | Raised during validation; names the offending fitting or interface (and carries ``code``, ``where``, …: ``hexmesh.errors``) | [network](docs/api/network.md#assemblyerror) |
 | `AssemblyTypeError` | `hexmesh.assembly` | An ``AssemblyError`` for an argument of the wrong kind: still a ``TypeError``, as it was before task 0094 | [errors](docs/api/errors.md#codes) |
@@ -71,9 +71,9 @@ flowchart LR
 | `convert` | `hexmesh.study.openfoam` | ``gmshToFoam`` *msh* into *case* (an existing directory with a ``system/``), then retype the patches from the mesh's role manifest, ``<msh>.roles.json`` (decision 0013) | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `CrossSection` | `hexmesh.core` | GMSH entity tags for one layer of a pipe cross-section, as every layout has them (task 0084): its patches, its outer corners and sides, its shape and plane | [cross-sections](docs/api/cross-sections.md) |
 | `Cut` | `hexmesh.interchange` | Ports *a* and *b*, which meet, are not connected (task 0066): the builder leaves both as open ends | [interchange](docs/api/interchange.md#operations-select-cut-join-merge) |
-| `describe` | `hexmesh.agent`, `hexmesh.interchange` | A JSON-safe summary of *x*: an ``Assembly``, an ``Assembly.to_dict()`` description, or a ``NetworkModel`` | [agent](docs/api/agent.md#describe-and-preview-hexmeshagent) |
+| `describe` | `hexmesh.agent`, `hexmesh.interchange` | A JSON-safe summary of *x*: an ``Assembly``, an ``Assembly.to_dict()`` description, or a ``NetworkModel`` | [agent](docs/api/agent.md#agentdescribe) |
 | `Drum` | `hexmesh`, `hexmesh.assembly` | Horizontal or vertical drum: a cylinder between two heads | [network](docs/api/network.md#drum) |
-| `dumps` | `hexmesh.agent` | ``schema`` as deterministic JSON text (sorted keys) | [agent](docs/api/agent.md#schema-and-limits-hexmeshagent-hexmeshassemblylimits) |
+| `dumps` | `hexmesh.agent` | ``schema`` as deterministic JSON text (sorted keys) | [agent](docs/api/agent.md#agentschema) |
 | `Elbow` | `hexmesh`, `hexmesh.assembly` | Standard butt-weld elbow: a ``Bend`` whose radius follows the pipe | [fittings](docs/api/fittings.md#elbow) |
 | `ELEMENT_TYPES` | `hexmesh`, `hexmesh.assembly` | mapping, 19 keys | [network](docs/api/network.md#mesh) |
 | `EquipmentError` | `hexmesh`, `hexmesh.assembly` | Invalid equipment or nozzle; the message names the drum and nozzle | [network](docs/api/network.md#drum) |
@@ -102,7 +102,7 @@ flowchart LR
 | `LayerSpec` | `hexmesh.core` | One shell layer in a pipe cross-section stack | [cross-sections](docs/api/cross-sections.md) |
 | `load_study` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#load_study) |
 | `m` | `hexmesh.units` | constant: `1` | [network](docs/api/network.md#length-units-hexmeshunits) |
-| `manifest` | `hexmesh.agent` | The manifest: what hexmesh does, how its commands chain, and what it accepts | [agent](docs/api/agent.md#manifest-hexmeshagentmanifest-hexmesh-manifest) |
+| `manifest` | `hexmesh.agent` | The manifest: what hexmesh does, how its commands chain, and what it accepts | [agent](docs/api/agent.md#agentmanifest) |
 | `MaterialGraph` | `hexmesh.core` | Directed graph of materials and their conformal interfaces | [cross-sections](docs/api/cross-sections.md) |
 | `Mesh` | `hexmesh`, `hexmesh.assembly` | A meshed assembly, as a value (``Assembly.to_mesh()``) | [network](docs/api/network.md#mesh) |
 | `mesh` | `hexmesh.study` | Mesh every "checked" row that isn't up to date; fills each row's mesh fields from its ``result.json`` | [network](docs/api/network.md#assemblymesh) |
@@ -123,7 +123,7 @@ flowchart LR
 | `port_type` | `hexmesh.assembly` | Hashable type key of *spec* (rule A4) | [network](docs/api/network.md) |
 | `preflight` | `hexmesh.study` | One row per variant: ``hash``, ``params``, ``status`` ("checked" or "preflight_failed"), ``cells``, ``topology``, ``warnings``, ``error``, ``preflight_time``, and ``network`` (the variant's ``to_dict``) | [study-runner](docs/api/study-runner.md#run) |
 | `PreflightFailed` | `hexmesh.study` | Preflight found failing variants; nothing was meshed | [study-runner](docs/api/study-runner.md#run) |
-| `preview` | `hexmesh.agent` | Draw *x* (an ``Assembly``, its ``to_dict()`` description or a ``NetworkModel``) to the PNG *path*; returns the path | [agent](docs/api/agent.md#describe-and-preview-hexmeshagent) |
+| `preview` | `hexmesh.agent` | Draw *x* (an ``Assembly``, its ``to_dict()`` description or a ``NetworkModel``) to the PNG *path*; returns the path | [agent](docs/api/agent.md#agentpreview) |
 | `Profile` | `hexmesh`, `hexmesh.assembly` | A radius profile for ``Reducer(profile=…)`` (decision 0008, decision 0053): the radius ratio ``r(s) = R(s) / R_in`` along the sweep, ``s`` the arc-length fraction in [0, 1] | [fittings](docs/api/fittings.md#reducer) |
 | `Provenance` | `hexmesh.interchange` | Where a port or part came from: the source file, its format, the record (type and id) and line, and a source GUID where one exists | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `QualityReport` | `hexmesh` | Quality report for a meshed assembly | [meshing](docs/api/meshing.md#qualityreport) |
@@ -138,7 +138,7 @@ flowchart LR
 | `register_formatter` | `hexmesh.interchange` | Name parts whose provenance has format *fmt* with ``fn(part, at, name)`` | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `run` | `hexmesh.study` | Run the stages up to *stage* (default: the study's last); write the manifest; return the rows | [study-runner](docs/api/study-runner.md#run) |
 | `run_stage` | `hexmesh.study` | Run the command in every ready case whose run is missing or out of date, then the post-processing function | [study-runner](docs/api/study-runner.md#other-names) |
-| `schema` | `hexmesh.agent` | The JSON Schema (draft 2020-12) of an ``Assembly.to_dict()`` description at the current ``intent.VERSION`` | [agent](docs/api/agent.md#manifest-hexmeshagentmanifest-hexmesh-manifest) |
+| `schema` | `hexmesh.agent` | The JSON Schema (draft 2020-12) of an ``Assembly.to_dict()`` description at the current ``intent.VERSION`` | [agent](docs/api/agent.md#agentschema) |
 | `Section` | `hexmesh.interchange` | A cross-section: a circle (nominal size and/or actual diameter) or a rectangle (width × height), metres | [interchange](docs/api/interchange.md#build) |
 | `Selection` | `hexmesh.interchange` | Part ids to build (``NetworkModel.select``; ``build`` takes it like any set of ids) | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `Session` | `hexmesh` | Initialize GMSH, add a model, and finalize on exit | [network](docs/api/network.md#session) |
