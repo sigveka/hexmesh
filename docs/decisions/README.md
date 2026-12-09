@@ -86,6 +86,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0069](0069-no-code-path-follow-ups.md) | After the first-use pages: `hexmesh build --openfoam` (MSH 2.2 + roles), strict spec files (every API key read, unknown keys rejected), five `hexmesh.study.openfoam` helpers in the 1.0 promise; `split_regions` uses `-cellZonesOnly` | accepted |
 | [0070](0070-docs-visual-first-reader-grouping.md) | User docs visual first (figures, lists, tables; short paragraphs, checked by a test); the site's sidebar grouped by reader; a *Concepts* page; first simulation earlier in the path; the README as a front page | accepted |
 | [0071](0071-ci-docs-tier.md) | CI: a *docs* tier (records and user pages only) runs lint, the docs tests on one runner and the site build, which its gate includes; amends 0066 | accepted |
+| [0072](0072-api-reference-readable.md) | The API reference readable at a glance: short headings with the generated signature below (amends 0064), one entry shape (parameter tables, limits tables, *Details*, *Background*), pages by area under `docs/api/`, figures for geometric entries; 0070's rule extends to it | accepted |
 
 ## Future expansions
 
