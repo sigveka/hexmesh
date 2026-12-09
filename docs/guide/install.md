@@ -106,7 +106,7 @@ mypy my_network.py
 ```
 
 The aliases for your own annotations (`Vec3Like`, `JSONObject`, …) are
-in `hexmesh.types`: [API.md](../../API.md#types-hexmeshtypes).
+in `hexmesh.types`: [API.md](../api/network.md#types-hexmeshtypes).
 
 ---
 

@@ -238,7 +238,7 @@ pip install hexmesh           # once it is on PyPI (not yet)
 - the 35 gallery examples as `hexmesh.examples`;
 - the `hexmesh` command;
 - types (`py.typed`): `mypy` or Pyright checks your script's calls
-  before a long meshing run ([API.md](API.md#types-hexmeshtypes)).
+  before a long meshing run ([API.md](docs/api/network.md#types-hexmeshtypes)).
 
 Run `hexmesh` with no arguments for where to start:
 

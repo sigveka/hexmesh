@@ -55,7 +55,7 @@ hexmesh study export study.json                  # aligned arrays
   run stage refuses while other pytest or OpenFOAM runs are active,
   unless `--force`.
 
-Schema and options: [API.md](../../API.md#study-runner-hexmeshstudy).  For a
+Schema and options: [API.md](../api/study-runner.md#study-runner-hexmeshstudy).  For a
 convergence study with wall functions, read [From our
 validation](what-to-watch.md#from-our-validation-what-to-watch) first.
 

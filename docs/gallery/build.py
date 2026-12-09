@@ -1111,19 +1111,22 @@ def slug(heading: str) -> str:
 
 
 def api_anchors() -> dict[str, str]:
-    """``{"Bend": "API.md#bend"}``: each class's or function's first
-    entry in API.md (its heading is its name, decision 0072)."""
+    """``{"Bend": "docs/api/fittings.md#bend"}``: each class's or
+    function's first entry in the API pages (its heading is its name,
+    decision 0072), from the repository's root."""
     out: dict[str, str] = {}
-    for line in API.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"### (?:Assembly\.)?(\w+)$", line)
-        if m and m.group(1) not in out:
-            out[m.group(1)] = slug(line[4:])
+    for page in sorted((ROOT / "docs" / "api").glob("*.md")):
+        for line in page.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"### (?:Assembly\.)?(\w+)$", line)
+            if m and m.group(1) not in out:
+                out[m.group(1)] = f"docs/api/{page.name}#{slug(line[4:])}"
     return out
 
 
 def api_link(name: str, anchors: dict[str, str], up: str = "../../") -> str:
-    """``[`Bend`](../../API.md#…)``, or the bare name if API.md has no section."""
-    return f"[`{name}`]({up}API.md#{anchors[name]})" if name in anchors else f"`{name}`"
+    """``[`Bend`](../../docs/api/fittings.md#bend)``, or the bare name if no
+    API page has an entry for it."""
+    return f"[`{name}`]({up}{anchors[name]})" if name in anchors else f"`{name}`"
 
 
 def example_md(qualname: str, m: dict | None, img: str = "img/",

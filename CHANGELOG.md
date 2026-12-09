@@ -1284,7 +1284,7 @@ task 0106).
 - Warnings are `hexmesh.HexmeshWarning` (a `UserWarning`), with the same
   fields.
 - Messages are unchanged.  The codes are listed in
-  [API.md](API.md#errors-hexmesherrors).
+  [API.md](docs/api/errors.md#errors-hexmesherrors).
 
 **A JSON Schema of the saved description, and limits as data**
 (decision 0040; task 0095).

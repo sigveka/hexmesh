@@ -32,6 +32,7 @@ CHECKOUT = re.compile(r"\bclone\b|\bcheckout\b", re.I)
 #: the pages people read (not the design notes, tasks or the integrations log)
 PAGES = sorted({ROOT / "README.md", ROOT / "API.md", ROOT / "CONTRIBUTING.md",
                 ROOT / "docs" / "GALLERY.md", *(ROOT / "docs" / "guide").glob("*.md"),
+                *(ROOT / "docs" / "api").glob("*.md"),
                 *(ROOT / "docs" / "gallery").glob("*.md"),
                 *(ROOT / "validation").glob("*.md"),
                 *(ROOT / "validation").glob("*/README.md"),

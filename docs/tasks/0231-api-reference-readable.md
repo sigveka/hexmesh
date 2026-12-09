@@ -1,6 +1,6 @@
 # 0231 — The API reference, readable at a glance: short headings, one entry shape, pages by area, figures
 
-- **Status:** in progress (2026-12-09: steps 1 and 2 done)
+- **Status:** in progress (2026-12-09: steps 1–3 done)
 - **Decision:** [0072](../decisions/0072-api-reference-readable.md)
 - **Depends on:** 0224 (Essens 0.1.6: `<details>`), 0230 (the TOC)
 
@@ -150,6 +150,60 @@ prose, which the form test doesn't count); the heading's length.
   `meshes()` into `mesh.py`.  `--validation` meshed nothing, and the
   next rebuild would have dropped the tee's picture from VALIDATION.md.
   Fixed in its own commit, before this step.
+
+**Step 3** (2026-12-09).
+- **The pages,** `docs/api/`, each its `##` sections moved whole, by a
+  one-time script.  The text is unchanged, with two exceptions: links
+  rewritten for the new folder, and on the fittings page `## Fittings`
+  became `## Overview`, under the page's `# Fittings` (which keeps the
+  `#fittings` anchor).
+
+  | Page | Sections | Lines |
+  |---|---|---|
+  | `network.md` (Building a network) | units, types, Session, meshing without a Session, Assembly, equipment | 383 |
+  | `cross-sections.md` | cross-section specification | 270 |
+  | `fittings.md` | fittings | 767 |
+  | `meshing.md` (Meshing and quality) | quality, the `.msh` recipe block, OpenFOAM roles, physical groups | 171 |
+  | `interchange.md` (Readers and interchange) | readers, network interchange | 386 |
+  | `study-runner.md` (Studies) | the study runner | 144 |
+  | `errors.md` (Errors and codes) | errors | 405 |
+  | `agent.md` (Agent and CLI) | schema and limits, describe and preview, advice and the CLI, the manifest | 338 |
+
+  Units and types went to *Building a network*, the first page a script
+  needs.
+- **Two names changed:** `cross-sections.md` and `study-runner.md`, not
+  `sections.md` and `studies.md`.  Essens names a document by its file
+  name, and the guide has both (lint: `AlreadyExists`, duplicate
+  document ids).
+- **`API.md`:** the intro, the figure, a table of the pages, and
+  *Every public name*: the 87 old anchors, then the index, which the
+  tool generates and `--check` compares.  The index has the 118 names of
+  `docs/api-1.0.json`, each once, with its modules.  For a class or
+  function, the first sentence of its own docstring; for a value, its
+  kind from the inventory.  The link goes to its entry, a heading that
+  names it in code, or the section of its module's page that mentions
+  it most.  20 names no section mentions link their module's page:
+  `BoundaryType`, `BundleSpec`, `CrossSection`, `LayerSpec`,
+  `MaterialGraph`, `Shape` (`hexmesh.core`); `FillResult`;
+  `FORMATTERS`, `PART_TYPES`; `jsonable`; and `canonical`,
+  `case_stage`, `port_type`, `preflight`, `run_stage`, `STAGES`,
+  `status`, `Study`, `topology_key`, `variant_hash` (`hexmesh.study`).
+  Step 4 can give them a line where they belong.
+- **The old anchors land on GitHub, not on the site.**  Essens 0.1.6
+  still drops an `<a id>` (as 0.1.5 did, the Essens note).  So do the
+  GUIDE's hidden anchors (decision 0070's form), which no link uses.
+  On the site, the one link to an old anchor from a page was the
+  CHANGELOG's (`API.md#errors-hexmesherrors`); it now points to
+  `docs/api/errors.md`.  The links in records are in code spans, not
+  links.  Old links from outside the repository go to GitHub's
+  `API.md`, where the anchors work.
+- **Inbound links:** 149 links into `API.md#…` in the README and the
+  guide now go to the pages; the gallery's `api_anchors` reads the
+  pages.  Records keep theirs.
+- **Sidebar:** `API.md`, then *API by area*, folded, in reading order
+  (`ORDER`).  `ci_changes`: `docs/api/*.md` are user pages, and the
+  four tests that read them are docs tests: `test_api_headings`, the
+  limits table, the error codes, and the fittings check.
 
 ## Questions for design
 

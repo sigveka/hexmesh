@@ -31,6 +31,14 @@ The old form, a heading that is the whole signature in one code span
 (``### `Bend(radius, angle, …)` ``), is rewritten to the new one, with a
 hidden anchor of the old heading's id above it, so links to it land.
 
+The pages are ``API.md`` and ``docs/api/*.md`` (decision 0072 point 3).
+``API.md``'s index, between ``<!-- api-index:start -->`` and
+``<!-- api-index:end -->``, is generated too: every public name of
+``docs/api-1.0.json``, with the first sentence of its docstring (a
+constant: its value) and a link to the section that documents it (an
+entry headed by the name, else a heading that names it in code, else
+the section that mentions it most).
+
 ``--check`` also lists, without failing, each parameter that its
 section's prose never mentions.
 
@@ -51,6 +59,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 API = ROOT / "API.md"
+API_PAGES = ROOT / "docs" / "api"
+INVENTORY = ROOT / "docs" / "api-1.0.json"
+INDEX_START, INDEX_END = "<!-- api-index:start -->", "<!-- api-index:end -->"
+
+
+def pages() -> list[Path]:
+    """API.md and the pages by area."""
+    return [API, *sorted(API_PAGES.glob("*.md"))]
 
 #: where a heading's first dotted part is looked up, in order
 SEARCH = ("hexmesh", "hexmesh.interchange", "hexmesh.interchange.importers",
@@ -282,26 +298,140 @@ def headings(text: str) -> tuple[str, list[str], list[str]]:
     return "\n".join(lines), changed, unmentioned
 
 
+def _first_sentence(doc: str) -> str:
+    """A docstring's first sentence, as one Markdown table cell."""
+    para = " ".join(doc.strip().split("\n\n")[0].split())
+    para = re.sub(r":(?:func|class|meth|data|attr|mod|exc):`~?([^`]+)`", r"``\1``", para)
+    m = re.match(r"^(.+?\.)(?:\s|$)", para)
+    one = (m.group(1) if m else para).rstrip(":.")
+    return one.replace("|", "\\|")
+
+
+def summary(module: str, name: str, entry: dict) -> str:
+    """One line for *name*: its own docstring's first sentence (not one it
+    inherits); for a value, what the inventory records of it."""
+    kind = entry.get("kind")
+    if kind == "constant":
+        return f"constant: `{entry['value']:.6g}`" if isinstance(entry.get("value"), float) \
+            else f"constant: `{entry.get('value')!r}`"
+    if kind == "type_alias":
+        return "type alias"
+    if kind == "mapping":
+        return f"mapping, {len(entry.get('keys', []))} keys"
+    if kind == "tuple":
+        items = [str(i.get("value", i.get("class", "").split(".")[-1])) for i in entry["items"]]
+        return "tuple: " + ", ".join(f"`{i}`" for i in items)
+    obj = getattr(importlib.import_module(module), name)
+    own = vars(obj).get("__doc__") if inspect.isclass(obj) else getattr(obj, "__doc__", None)
+    return _first_sentence(inspect.cleandoc(own)) if own else "—"
+
+
+def _sections(path: Path) -> list[tuple[str, str, str]]:
+    """(heading text, anchor, body) of each ## to #### section of *path*."""
+    out, head, body = [], None, []
+    for line in path.read_text(encoding="utf-8").split("\n"):
+        m = re.match(r"^#{2,4} (.*)", line)
+        if m:
+            if head is not None:
+                out.append((head, slug(head), "\n".join(body)))
+            head, body = m.group(1), []
+        elif head is not None:
+            body.append(line)
+    if head is not None:
+        out.append((head, slug(head), "\n".join(body)))
+    return out
+
+
+def locate(name: str, by_page: dict[str, list], home: str = "") -> str:
+    """The link target of *name*: ``docs/api/<page>.md#<anchor>``; among
+    sections that only mention it, those of its module's page *home*
+    first."""
+    exact = {name, f"`{name}`", f"Assembly.{name}"}
+    for page, secs in by_page.items():
+        for head, anchor, _ in secs:
+            if head in exact:
+                return f"{page}#{anchor}"
+    for page, secs in by_page.items():
+        for head, anchor, _ in secs:
+            if re.search(rf"`[\w.]*\b{re.escape(name)}\b[^`]*`", head):
+                return f"{page}#{anchor}"
+    pat = re.compile(rf"`[\w.]*\b{re.escape(name)}\b|\b{re.escape(name)}\(")
+    for pool in ({home: by_page[home]} if home in by_page else {}, by_page):
+        best, count = "", 0
+        for page, secs in pool.items():
+            for _head, anchor, body in secs:
+                n = len(pat.findall(body))
+                if n > count:
+                    best, count = f"{page}#{anchor}", n
+        if best:
+            return best
+    return ""
+
+
+#: a module's page, for a name no section mentions
+MODULE_PAGES = {"hexmesh": "network", "hexmesh.assembly": "network", "hexmesh.core": "cross-sections",
+                "hexmesh.errors": "errors", "hexmesh.interchange": "interchange",
+                "hexmesh.interchange.importers": "interchange", "hexmesh.io": "meshing",
+                "hexmesh.study": "study-runner", "hexmesh.study.openfoam": "study-runner",
+                "hexmesh.agent": "agent", "hexmesh.types": "network", "hexmesh.units": "network"}
+
+
+def index() -> str:
+    """The index table, every public name once (its modules listed)."""
+    inv = json.loads(INVENTORY.read_text(encoding="utf-8"))["python"]
+    by_page = {f"docs/api/{p.name}": _sections(p) for p in sorted(API_PAGES.glob("*.md"))}
+    names: dict[str, list[str]] = {}
+    for module, entries in inv.items():
+        for name in entries:
+            names.setdefault(name, []).append(module)
+    rows = ["| Name | Module | What it is | Page |", "|---|---|---|---|"]
+    for name in sorted(names, key=lambda n: (n.lower(), n)):
+        mods = names[name]
+        home = f"docs/api/{MODULE_PAGES[mods[0]]}.md"
+        where = locate(name, by_page, home) or home
+        page = where.split("/")[-1].split(".")[0]
+        link = f"[{page}]({where})"
+        rows.append(f"| `{name}` | {', '.join(f'`{m}`' for m in mods)} "
+                    f"| {summary(mods[0], name, inv[mods[0]][name])} | {link} |")
+    return "\n".join(rows)
+
+
+def with_index(text: str) -> str:
+    """*text* (API.md) with its index regenerated."""
+    a, b = text.index(INDEX_START), text.index(INDEX_END)
+    return text[:a + len(INDEX_START)] + "\n" + index() + "\n" + text[b:]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true",
-                    help="compare only; exit 1 when a signature block differs from the code")
+                    help="compare only; exit 1 when a signature block or the index differs")
     args = ap.parse_args(argv)
-    text = API.read_text(encoding="utf-8")
-    new, changed, unmentioned = headings(text)
-    if unmentioned:
-        print("parameters their section's prose doesn't mention (not a failure):")
-        print("\n".join(f"  {u}" for u in unmentioned))
-    if args.check:
+    differ, rewrote = [], 0
+    for path in pages():
+        text = path.read_text(encoding="utf-8")
+        new, changed, unmentioned = headings(text)
+        if path == API:
+            new = with_index(new)
+            if new != headings(text)[0]:
+                changed.append("the index")
+        rel = path.relative_to(ROOT).as_posix()
+        if unmentioned:
+            print(f"{rel}: parameters their section's prose doesn't mention (not a failure):")
+            print("\n".join(f"  {u}" for u in unmentioned))
         if changed:
-            print(f"{len(changed)} API.md signature blocks differ from the code; run "
-                  "python3 tools/api_headings.py\n" + "\n".join(changed))
+            differ += [f"{rel}: {c}" for c in changed]
+            if not args.check:
+                path.write_text(new, encoding="utf-8", newline="\n")
+                rewrote += len(changed)
+    if args.check:
+        if differ:
+            print(f"{len(differ)} signature blocks or index rows differ from the code; run "
+                  "python3 tools/api_headings.py\n" + "\n".join(differ))
             return 1
-        print("API.md's signature blocks match the code")
+        print("the API pages' signature blocks and API.md's index match the code")
         return 0
-    if new != text:
-        API.write_text(new, encoding="utf-8", newline="\n")
-    print(f"rewrote {len(changed)} signature blocks" if changed else "nothing to rewrite")
+    print(f"rewrote {rewrote} blocks or indexes" if rewrote else "nothing to rewrite")
     return 0
 
 

@@ -436,6 +436,11 @@ session's earlier report (2026-12-05) that fences would be drawn by
   start of a paragraph in `cli.md` gave the same `no anchor #the-loop`.
   So Essens 0.1.5 drops an inline `<a id>` wherever it is; give an
   anchor a heading.
+- **Still so in 0.1.6** (2026-12-09, task 0231): a paragraph of 87
+  `<a id>` tags in `API.md` gives none of them in `API.html`, and the
+  GUIDE's line of hidden anchors (decision 0070) is gone from
+  `GUIDE.html` too.  No link on the site used those, so the build's
+  check didn't notice.  They work on GitHub.
 
 ## A ` ```mermaid ` fence is code (0.1.5, 2026-12-06, task 0219)
 

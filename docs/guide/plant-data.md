@@ -210,7 +210,7 @@ asm = ix.build(m, pipe, tol=1e-3)                  # one build only; wins over b
 keep it.  After a build, `model.report["tolerance"]` holds the value
 used and `model.report["tol_source"]` where it came from (the reader,
 the default, 1e-4 of the diagonal, or `tol=`;
-[API.md, `build`](../../API.md#network-interchange-hexmeshinterchange)).
+[API.md, `build`](../api/interchange.md#network-interchange-hexmeshinterchange)).
 `describe(model)` (`hexmesh.agent`) shows both before you build.
 
 Pipeline routes from `hexmesh.interchange.read_bathymetry` bend at
@@ -248,7 +248,7 @@ sheet = ix.NetworkModel.merge(ix.read_pcf("sheet1.pcf").to_model(),
   log to a new import of the same file, and `m.undo()` reverts the last.
 
 Every method and its errors:
-[API.md, *The model*](../../API.md#the-model-hexmeshinterchangemodel).
+[API.md, *The model*](../api/interchange.md#the-model-hexmeshinterchangemodel).
 
 Two sheets of one isometric merge into the same assembly as reading
 both files together only if their components carry

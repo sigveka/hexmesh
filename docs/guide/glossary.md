@@ -86,11 +86,11 @@ Conjugate heat transfer: heat solved through the fluid and the solid layers toge
 
 ### SICN
 
-Signed inverse condition number: gmsh's measure of a cell's shape, from 1 (a cube) down; 0 or less is an inverted cell.  hexmesh reports each material's worst (`minSICN`).  It rates long, thin cells as poor.  In full: [Quality](../../API.md#quality).
+Signed inverse condition number: gmsh's measure of a cell's shape, from 1 (a cube) down; 0 or less is an inverted cell.  hexmesh reports each material's worst (`minSICN`).  It rates long, thin cells as poor.  In full: [Quality](../api/meshing.md#quality).
 
 ### Scaled Jacobian
 
-A cell's worst corner: det(J)/(|e1||e2||e3|) over its 8 corners, 1 for a right-angled corner, 0 or less folded.  The junctions' quality warnings are given in it.  In full: [Quality](../../API.md#quality).
+A cell's worst corner: det(J)/(|e1||e2||e3|) over its 8 corners, 1 for a right-angled corner, 0 or less folded.  The junctions' quality warnings are given in it.  In full: [Quality](../api/meshing.md#quality).
 
 ### Non-orthogonality
 

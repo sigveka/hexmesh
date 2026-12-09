@@ -79,7 +79,8 @@ SIDEBAR = [
                       ("docs/WHY.md", "Why hexmesh"), ("docs/guide/concepts.md", "Concepts")]),
     ("Use", False, [("docs/GUIDE.md", "User guide"), ("docs/guide/*", None),
                     ("docs/GALLERY.md", "Gallery"), ("docs/gallery/APPLICATIONS.md", None),
-                    ("docs/gallery/FEATURES.md", None), ("API.md", "API reference")]),
+                    ("docs/gallery/FEATURES.md", None), ("API.md", "API reference"),
+                    ("docs/api/", "API by area")]),
     ("Evidence", False, [("validation/README.md", "Validation"),
                          ("docs/gallery/VALIDATION.md", "Validation in pictures"),
                          ("validation/GLOSSARY.md", None), ("validation/VOLUNTEERS.md", None),
@@ -97,7 +98,10 @@ SKIP = {"CLAUDE.md"}
 ORDER = {"docs/guide": ["install", "concepts", "first-network", "first-simulation", "networks", "sections", "solvers",
                         "plant-data", "pcf-without-code", "studies", "cli",
                         "what-to-watch", "examples",
-                        "limitations", "glossary"]}
+                        "limitations", "glossary"],
+         # the API pages (decision 0072 point 3): building, then what is built from
+         "docs/api": ["network", "cross-sections", "fittings", "meshing", "interchange",
+                      "study-runner", "errors", "agent"]}
 
 
 # ---------------------------------------------------------------------------

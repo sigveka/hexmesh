@@ -194,7 +194,7 @@ def test_every_error_limit_name_is_registered():
 
 
 def test_api_limits_table_matches_the_registry():
-    api = (ROOT / "API.md").read_text(encoding="utf-8")
+    api = (ROOT / "docs" / "api" / "agent.md").read_text(encoding="utf-8")
     section = api.split("\n## Schema and limits")[1].split("\n## ")[0]
     rows = {}
     for line in section.splitlines():

@@ -54,7 +54,8 @@ def test_family_tags_and_fittings_exist():
     from hexmesh.examples import FAMILIES
     schema = json.loads((ROOT / "validation" / "case.schema.json").read_text(encoding="utf-8"))
     tags = set(schema["properties"]["tags"]["properties"]["features"]["items"]["enum"])
-    api = (ROOT / "API.md").read_text(encoding="utf-8")
+    api = "\n".join(p.read_text(encoding="utf-8")
+                    for p in sorted((ROOT / "docs" / "api").glob("*.md")))
     for fam, f in FAMILIES.items():
         assert set(f["tags"]) <= tags, fam
         for name in f["fittings"]:

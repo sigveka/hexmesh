@@ -182,7 +182,7 @@ flowchart LR
 
 `hexmesh.study.openfoam` runs OpenFOAM's commands for you: in Docker, or
 from an installed OpenFOAM with `set_runner("native")` (details in
-[API.md, *OpenFOAM helpers*](../../API.md#study-runner-hexmeshstudy)).
+[API.md, *OpenFOAM helpers*](../api/study-runner.md#study-runner-hexmeshstudy)).
 
 ```python
 from hexmesh.study import openfoam as of

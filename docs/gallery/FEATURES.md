@@ -16,7 +16,7 @@ The building blocks of a hexmesh network, by family: what each looks like, how g
 
 A pipe that changes direction: a smooth circular arc, a standard butt-weld elbow, a mitred bend of straight pieces, or a pipe along a spline through given points.  Every bend carries the whole cross-section, layers included.
 
-**Fittings:** [`Bend`](../../API.md#bend), [`Elbow`](../../API.md#elbow), [`MiterBend`](../../API.md#miterbend), [`SplinePipe`](../../API.md#splinepipe).
+**Fittings:** [`Bend`](../../docs/api/fittings.md#bend), [`Elbow`](../../docs/api/fittings.md#elbow), [`MiterBend`](../../docs/api/fittings.md#miterbend), [`SplinePipe`](../../docs/api/fittings.md#splinepipe).
 
 **Validated by** (tags `bend`, `elbow`, `miter`, `spline`):
 
@@ -56,7 +56,7 @@ python3 -m hexmesh.examples.fittings.smooth_bend
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### miter_bend
 
@@ -80,7 +80,7 @@ python3 -m hexmesh.examples.fittings.miter_bend
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`MiterBend`](../../API.md#miterbend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`MiterBend`](../../docs/api/fittings.md#miterbend)
 
 ### spline_pipe
 
@@ -103,13 +103,13 @@ python3 -m hexmesh.examples.fittings.spline_pipe
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`SplinePipe`](../../API.md#splinepipe)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`SplinePipe`](../../docs/api/fittings.md#splinepipe)
 
 ## Reducers and profiles
 
 A pipe that changes size: a concentric cone, or a profile along the axis, such as a smooth constriction (a stenosis) or a venturi.  The cell counts stay the same; only the sizes change.
 
-**Fittings:** [`Reducer`](../../API.md#reducer).
+**Fittings:** [`Reducer`](../../docs/api/fittings.md#reducer).
 
 **Validated by** (tags `reducer`, `profiled-reducer`):
 
@@ -143,7 +143,7 @@ python3 -m hexmesh.examples.fittings.reducer_network
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Reducer`](../../API.md#reducer), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Reducer`](../../docs/api/fittings.md#reducer), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### stenosis
 
@@ -185,13 +185,13 @@ python3 -m hexmesh.examples.fittings.stenosis
 - **Open ends:** `fluid_inlet`, `fluid_outlet`
 - **Walls:** `fluid_wall_downstream`, `fluid_wall_stenosis`, `fluid_wall_upstream`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Reducer`](../../API.md#reducer)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Reducer`](../../docs/api/fittings.md#reducer)
 
 ## Junctions
 
 Where a network branches: a tee puts a side branch on a pipe, a wye splits one pipe into two.  Junctions hold the lowest-quality cells of a network, so their limits are checked before meshing.
 
-**Fittings:** [`Tee`](../../API.md#tee), [`Wye`](../../API.md#wye).
+**Fittings:** [`Tee`](../../docs/api/fittings.md#tee), [`Wye`](../../docs/api/fittings.md#wye).
 
 **Validated by** (tags `tee`, `duct-tap`, `wye`, `projection`):
 
@@ -235,7 +235,7 @@ python3 -m hexmesh.examples.fittings.tee
 - **Open ends:** `fluid_branch_end`, `fluid_inlet`, `fluid_main_end`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Tee`](../../API.md#tee), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Tee`](../../docs/api/fittings.md#tee), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### equal_tee
 
@@ -264,7 +264,7 @@ python3 -m hexmesh.examples.fittings.equal_tee
 - **Open ends:** `fluid_branch_end`, `fluid_inlet`, `fluid_main_end`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Tee`](../../API.md#tee)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Tee`](../../docs/api/fittings.md#tee)
 
 ### wye
 
@@ -290,7 +290,7 @@ python3 -m hexmesh.examples.fittings.wye
 - **Open ends:** `fluid_inlet`, `fluid_left_end`, `fluid_right_end`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Wye`](../../API.md#wye)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Wye`](../../docs/api/fittings.md#wye)
 
 ### junction_walls
 
@@ -324,13 +324,13 @@ python3 -m hexmesh.examples.fittings.junction_walls
 - **Open ends:** `fluid_branch_end`, `fluid_inlet`, `fluid_left_end`, `fluid_right_end`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Tee`](../../API.md#tee), [`Wye`](../../API.md#wye)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Tee`](../../docs/api/fittings.md#tee), [`Wye`](../../docs/api/fittings.md#wye)
 
 ## Sections and transitions
 
 The shape of the pipe: round, or a rectangular duct, and the fittings that change one into the other.
 
-**Fittings:** [`PipeSpec`](../../API.md#pipespec), [`Transition`](../../API.md#transition), [`Switch`](../../API.md#switch).
+**Fittings:** [`PipeSpec`](../../docs/api/cross-sections.md#pipespec), [`Transition`](../../docs/api/fittings.md#transition), [`Switch`](../../docs/api/fittings.md#switch).
 
 **Validated by** (tags `section:circle`, `section:rect`, `transition`, `switch`):
 
@@ -393,7 +393,7 @@ python3 -m hexmesh.examples.sections.rect_duct
 - **Open ends:** `air_inlet`, `air_outlet`
 - **Walls:** `air_wall`
 - **Colours:** air blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### duct_transition
 
@@ -420,13 +420,13 @@ python3 -m hexmesh.examples.sections.duct_transition
 - **Open ends:** `air_inlet`, `air_outlet`
 - **Walls:** `air_wall`
 - **Colours:** air blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Transition`](../../API.md#transition), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Transition`](../../docs/api/fittings.md#transition), [`Bend`](../../docs/api/fittings.md#bend)
 
 ## Layers
 
 What surrounds the flow: a pipe wall, insulation, lagging, each its own region for conjugate heat transfer.  Every fitting carries the whole stack, and a layer can end or start along a straight run.
 
-**Fittings:** [`PipeSpec`](../../API.md#pipespec), [`Straight`](../../API.md#straight).
+**Fittings:** [`PipeSpec`](../../docs/api/cross-sections.md#pipespec), [`Straight`](../../docs/api/fittings.md#straight).
 
 **Validated by** (tags `layers`, `stack-changes`):
 
@@ -466,7 +466,7 @@ python3 -m hexmesh.examples.sections.insulated_pipe
 - **Walls:** `insulation_wall`
 - **Interfaces:** `interface_fluid_steel`, `interface_steel_insulation`
 - **Colours:** fluid blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Elbow`](../../API.md#elbow)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Elbow`](../../docs/api/fittings.md#elbow)
 
 ### insulated_route
 
@@ -493,7 +493,7 @@ python3 -m hexmesh.examples.sections.insulated_route
 - **Walls:** `insulation_wall`
 - **Interfaces:** `interface_fluid_steel`, `interface_steel_insulation`
 - **Colours:** fluid blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Reducer`](../../API.md#reducer), [`MiterBend`](../../API.md#miterbend), [`SplinePipe`](../../API.md#splinepipe), [`Elbow`](../../API.md#elbow)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Reducer`](../../docs/api/fittings.md#reducer), [`MiterBend`](../../docs/api/fittings.md#miterbend), [`SplinePipe`](../../docs/api/fittings.md#splinepipe), [`Elbow`](../../docs/api/fittings.md#elbow)
 
 ### layer_outlines
 
@@ -526,7 +526,7 @@ python3 -m hexmesh.examples.sections.layer_outlines
 - **Walls:** `sheath_wall`
 - **Interfaces:** `interface_copper_filler`, `interface_filler_sheath`
 - **Colours:** copper blue, filler orange, sheath green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### lagged_duct
 
@@ -556,7 +556,7 @@ python3 -m hexmesh.examples.sections.lagged_duct
 - **Walls:** `lagging_wall`
 - **Interfaces:** `interface_air_steel`, `interface_steel_lagging`
 - **Colours:** air blue, steel orange, lagging green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Bend`](../../API.md#bend), [`Reducer`](../../API.md#reducer)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Bend`](../../docs/api/fittings.md#bend), [`Reducer`](../../docs/api/fittings.md#reducer)
 
 ### insulated_transition
 
@@ -586,7 +586,7 @@ python3 -m hexmesh.examples.sections.insulated_transition
 - **Walls:** `insulation_end`, `insulation_wall`, `steel_wall`
 - **Interfaces:** `interface_air_steel`, `interface_steel_insulation`
 - **Colours:** air blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Transition`](../../API.md#transition), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Transition`](../../docs/api/fittings.md#transition), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### insulated_tee
 
@@ -620,7 +620,7 @@ python3 -m hexmesh.examples.sections.insulated_tee
 - **Walls:** `insulation_wall`
 - **Interfaces:** `interface_fluid_steel`, `interface_steel_insulation`
 - **Colours:** fluid blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Tee`](../../API.md#tee), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Tee`](../../docs/api/fittings.md#tee), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### insulated_network
 
@@ -653,13 +653,13 @@ python3 -m hexmesh.examples.sections.insulated_network
 - **Walls:** `insulation_end`, `insulation_wall`, `steel_wall`
 - **Interfaces:** `interface_fluid_steel`, `interface_steel_insulation`
 - **Colours:** fluid blue, steel orange, insulation green; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Tee`](../../API.md#tee), [`Wye`](../../API.md#wye)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Tee`](../../docs/api/fittings.md#tee), [`Wye`](../../docs/api/fittings.md#wye)
 
 ## Grading and resolution
 
 Where the cells go: thin cells at the wall for boundary layers, axial cells clustered where the flow changes, and straight runs added at the open ends for a CFD case.
 
-**Fittings:** [`PipeSpec`](../../API.md#pipespec), [`Assembly`](../../API.md#assembly).
+**Fittings:** [`PipeSpec`](../../docs/api/cross-sections.md#pipespec), [`Assembly`](../../docs/api/network.md#assembly).
 
 **Validated by:** no validation tag covers this family yet.
 
@@ -694,13 +694,13 @@ python3 -m hexmesh.examples.sections.graded_bend
 - **Open ends:** `fluid_inlet`, `fluid_outlet`
 - **Walls:** `fluid_wall_Straight3`, `fluid_wall_Straight4`, `fluid_wall_bend`, `fluid_wall_downstream`, `fluid_wall_upstream`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Bend`](../../docs/api/fittings.md#bend)
 
 ## Building networks
 
 Fittings join in any order and any orientation: a network is a sequence of `add` calls, branching from any open end, and `close` joins two ends into a loop.
 
-**Fittings:** [`Assembly`](../../API.md#assembly), [`Straight`](../../API.md#straight), [`Closure`](../../API.md#closure).
+**Fittings:** [`Assembly`](../../docs/api/network.md#assembly), [`Straight`](../../docs/api/fittings.md#straight), [`Closure`](../../docs/api/fittings.md#closure).
 
 **Validated by** (tags `straight`, `closure`):
 
@@ -758,7 +758,7 @@ python3 -m hexmesh.examples.fittings.loop
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Bend`](../../API.md#bend), [`Closure`](../../API.md#closure)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Bend`](../../docs/api/fittings.md#bend), [`Closure`](../../docs/api/fittings.md#closure)
 
 ### pipe_network
 
@@ -783,7 +783,7 @@ python3 -m hexmesh.examples.networks.pipe_network
 - **Open ends:** `water_header_end`, `water_inlet`, `water_tap0`, `water_tap1`
 - **Walls:** `water_wall`
 - **Colours:** water blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Tee`](../../API.md#tee), [`Elbow`](../../API.md#elbow)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Tee`](../../docs/api/fittings.md#tee), [`Elbow`](../../docs/api/fittings.md#elbow)
 
 ### pipe_rack
 
@@ -812,7 +812,7 @@ python3 -m hexmesh.examples.networks.pipe_rack
 - **Walls:** `pipe_wall_wall`
 - **Interfaces:** `interface_fluid_pipe_wall`
 - **Colours:** fluid blue, pipe_wall orange; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Elbow`](../../API.md#elbow), [`MiterBend`](../../API.md#miterbend), [`SplinePipe`](../../API.md#splinepipe), [`Reducer`](../../API.md#reducer), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Elbow`](../../docs/api/fittings.md#elbow), [`MiterBend`](../../docs/api/fittings.md#miterbend), [`SplinePipe`](../../docs/api/fittings.md#splinepipe), [`Reducer`](../../docs/api/fittings.md#reducer), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### distribution_tree
 
@@ -837,7 +837,7 @@ python3 -m hexmesh.examples.networks.distribution_tree
 - **Open ends:** `water_branch_a`, `water_branch_a_tap`, `water_branch_b`, `water_header_end`, `water_inlet`
 - **Walls:** `water_wall`
 - **Colours:** water blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Tee`](../../API.md#tee), [`MiterBend`](../../API.md#miterbend), [`Elbow`](../../API.md#elbow), [`Reducer`](../../API.md#reducer)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Tee`](../../docs/api/fittings.md#tee), [`MiterBend`](../../docs/api/fittings.md#miterbend), [`Elbow`](../../docs/api/fittings.md#elbow), [`Reducer`](../../docs/api/fittings.md#reducer)
 
 ### bifurcation_tree
 
@@ -871,7 +871,7 @@ python3 -m hexmesh.examples.networks.bifurcation_tree
 - **Open ends:** `fluid_a`, `fluid_b`, `fluid_c`, `fluid_d`, `fluid_inlet`
 - **Walls:** `fluid_wall`
 - **Colours:** fluid blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Wye`](../../API.md#wye), [`Bend`](../../API.md#bend)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Wye`](../../docs/api/fittings.md#wye), [`Bend`](../../docs/api/fittings.md#bend)
 
 ### skewed_network
 
@@ -895,7 +895,7 @@ python3 -m hexmesh.examples.networks.skewed_network
 - **Open ends:** `water_D201_N1`, `water_branch`, `water_outlet`
 - **Walls:** `water_wall`
 - **Colours:** water blue; walls grey.
-- **Parameters:** [`Straight`](../../API.md#straight), [`Bend`](../../API.md#bend), [`Tee`](../../API.md#tee), [`MiterBend`](../../API.md#miterbend), [`Elbow`](../../API.md#elbow)
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Bend`](../../docs/api/fittings.md#bend), [`Tee`](../../docs/api/fittings.md#tee), [`MiterBend`](../../docs/api/fittings.md#miterbend), [`Elbow`](../../docs/api/fittings.md#elbow)
 
 ---
 

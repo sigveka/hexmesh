@@ -33,7 +33,7 @@ tees).
 | `Wye(angle, run_length, branch_length)` | A symmetric Y-junction; returns `(left, right)` |
 | `Closure(n_layers)` | A smooth run between two existing interfaces, for loops (`close()`) |
 
-Every parameter, range and error is in [API.md, *Fittings*](../../API.md#fittings).
+Every parameter, range and error is in [API.md, *Fittings*](../api/fittings.md#fittings).
 Every angle is in degrees, `PipeSpec(rot=…)` included.
 
 **Rectangular ducts** are one Cartesian patch with graded walls by
@@ -96,7 +96,7 @@ its junction around a cube square to all three pipes.
 - It is square, centred and first order only.
 - Its quality falls as [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") rises: the min [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded") is 0.511 at `n_arc` 8
   and 0.305 at 48, still above the 0.3 warning tier.  Above 48,
-  `validate()` warns before meshing ([API.md, `Tee`](../../API.md#fittings),
+  `validate()` warns before meshing ([API.md, `Tee`](../api/fittings.md#fittings),
   with the measured table).
 - Equal laterals aren't built yet; a branch up to `TEE_MAX_RATIO` (0.95)
   R leans at any angle the tee allows.

@@ -54,7 +54,7 @@ Cells 3–6 are bare.  Only outermost layers may stop or start, the
 others keep everything (to change those, use a `Reducer`), and a change
 sits inside the [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …"), never at a [port](glossary.md#port "A fitting's inlet or one of its outlets").  The ending layer's annulus
 becomes the `insulation_end` patch.  The rules in full:
-[API.md, *Layer termination*](../../API.md#fittings).
+[API.md, *Layer termination*](../api/fittings.md#fittings).
 
 ### OpenFOAM
 
@@ -115,7 +115,7 @@ The validation cases all convert this way.
 `convert(…, split_regions=True)` also runs the split, with
 `-cellZonesOnly`.  `set_runner`, `convert`, `check_mesh`, `foam` and
 `would_invert` are promised for 1.0
-([API.md](../../API.md#study-runner-hexmeshstudy)).  A non-positive
+([API.md](../api/study-runner.md#study-runner-hexmeshstudy)).  A non-positive
 scaled Jacobian means the mesh itself has an inverted corner, which
 neither choice fixes: the mesh needs changing.
 

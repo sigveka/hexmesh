@@ -56,7 +56,7 @@ RECORD_TESTS = ("tests/project/test_readme.py",)
 #: Always full, even under these: ``docs/site/`` (the site's own layout and
 #: style), and anything a decision doesn't list.
 USER_PAGES = ("README.md", "CONTRIBUTING.md", "docs/*.md", "docs/guide/*.md",
-              "docs/gallery/*.md", "validation/**/README.md",
+              "docs/gallery/*.md", "docs/api/*.md", "validation/**/README.md",
               "docs/**/*.png", "docs/**/*.webp", "docs/**/*.svg")
 NEVER_PAGES = ("docs/site/**",)
 #: every test that reads a user page (decision 0071 point 4), as a file or
@@ -69,6 +69,10 @@ DOCS_TESTS = (*RECORD_TESTS,
               "tests/project/test_first_simulation.py", "tests/project/test_gallery.py",
               "tests/project/test_pcf_without_code.py",
               "tests/project/test_examples.py::test_guide_examples_table_matches_the_families",
+              "tests/project/test_examples.py::test_family_tags_and_fittings_exist",
+              "tests/project/test_api_headings.py",
+              "tests/agent/test_agent_schema.py::test_api_limits_table_matches_the_registry",
+              "tests/core/test_errors.py::test_api_lists_every_code",
               "tests/validation_suite/test_validation_sheet.py",
               "tests/validation_suite/test_volunteer.py::"
               "test_the_page_teaches_only_the_validation_command")

@@ -282,10 +282,10 @@ def test_warning_is_coded(tmp_path):
 # --- the documented table --------------------------------------------------------
 
 def test_api_lists_every_code():
-    text = (ROOT / "API.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "api" / "errors.md").read_text(encoding="utf-8")
     section = text.split("\n## Errors", 1)[1].split("\n## ", 1)[0]
     section = section.split("| code | rule | class |", 1)[1]
     listed = re.findall(r"^\| `([a-z0-9_]+)` \|", section, flags=re.M)
     assert sorted(listed) == sorted(CODES), (
-        f"API.md Errors: missing {sorted(set(CODES) - set(listed))}, "
+        f"docs/api/errors.md: missing {sorted(set(CODES) - set(listed))}, "
         f"stale {sorted(set(listed) - set(CODES))}")
