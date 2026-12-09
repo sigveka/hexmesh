@@ -916,10 +916,22 @@ def run_hero_anim(case: Path, out: Path, keep: Path | None = None) -> dict:
     return result
 
 
+def _meshes_file(case: str) -> Path | None:
+    """The file of *case* that defines ``meshes()``: its ``mesh.py`` (a
+    case since task 0213's stages), else its ``run.py`` (an export check)."""
+    d = where.path(case, ROOT)
+    for f in (d / "mesh.py", d / "run.py"):
+        if f.exists() and re.search(r"^def meshes\(", f.read_text(encoding="utf-8"), re.M):
+            return f
+    return None
+
+
 def load_case(case: str):
-    """``validation/<case>/run.py`` (an export check's in
-    ``validation/exports/``) as a module (not run)."""
-    path = where.path(case, ROOT) / "run.py"
+    """The module of *case* that defines ``meshes()`` (``_meshes_file``),
+    loaded, not run."""
+    path = _meshes_file(case)
+    if path is None:
+        raise SystemExit(f"{case}: no meshes() in its mesh.py or run.py")
     spec = importlib.util.spec_from_file_location(f"validation_{case}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -951,13 +963,8 @@ def validation_worker(case: str, label: str, out: Path) -> None:
 
 
 def validation_cases() -> list[str]:
-    """Cases (and export checks) whose run.py defines meshes()."""
-    found = []
-    for name, d in where.found(ROOT).items():
-        run = d / "run.py"
-        if run.exists() and re.search(r"^def meshes\(", run.read_text(encoding="utf-8"), re.M):
-            found.append(name)
-    return found
+    """Cases (and export checks) that define meshes() (``_meshes_file``)."""
+    return [name for name in where.found(ROOT) if _meshes_file(name) is not None]
 
 
 def run_validation(cases: list[str], jobs: int) -> dict:
