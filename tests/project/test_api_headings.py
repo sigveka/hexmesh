@@ -11,7 +11,8 @@
 #        '---------'
 #
 """
-API.md's signature headings match the code (decision 0064, task 0214):
+API.md's signature blocks match the code (decisions 0064 and 0072, tasks
+0214 and 0231):
 ``tools/api_headings.py --check`` in a fresh process, so what this one
 has imported doesn't change what the packages export.
 """
@@ -27,6 +28,6 @@ def test_api_md_headings_match_the_code():
     run = subprocess.run([sys.executable, str(ROOT / "tools/api_headings.py"), "--check"],
                          capture_output=True, text=True, cwd=ROOT)
     assert run.returncode == 0, (
-        "API.md's signature headings differ from the code; run "
+        "API.md's signature blocks differ from the code; run "
         "python3 tools/api_headings.py and commit API.md\n" + run.stdout[-4000:]
         + run.stderr[-2000:])

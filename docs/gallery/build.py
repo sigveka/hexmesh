@@ -1111,11 +1111,11 @@ def slug(heading: str) -> str:
 
 
 def api_anchors() -> dict[str, str]:
-    """``{"Bend": "API.md#bendradius-angle-…"}``: each class's or
-    function's first ``###`` section in API.md."""
+    """``{"Bend": "API.md#bend"}``: each class's or function's first
+    entry in API.md (its heading is its name, decision 0072)."""
     out: dict[str, str] = {}
     for line in API.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"### `(?:Assembly\.)?(\w+)\(", line)
+        m = re.match(r"### (?:Assembly\.)?(\w+)$", line)
         if m and m.group(1) not in out:
             out[m.group(1)] = slug(line[4:])
     return out

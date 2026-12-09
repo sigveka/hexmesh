@@ -11,21 +11,25 @@
 #        '---------'
 #
 """
-API.md's signature headings, generated from the code (decision 0064,
-task 0214).  From the repository root::
+The API reference's signature blocks, generated from the code (decisions
+0064 and 0072, tasks 0214 and 0231).  From the repository root::
 
-    python3 tools/api_headings.py            # rewrite the headings in API.md
+    python3 tools/api_headings.py            # rewrite the blocks
     python3 tools/api_headings.py --check    # compare, exit 1 on a difference
 
-A signature heading is a level-3 heading that is one code span with a
-call in it: ``### `Bend(radius, angle, …)` ``.  The tool resolves the
-name before the parenthesis (``Bend``, ``Assembly.to_mesh``,
-``pcf.read_pcf``) and writes its signature from ``inspect.signature``:
-every parameter with its annotation as written, its default, and the
-return annotation (not for a class).  A default keeps the heading's own
-text when that text evaluates to the same value (``0.11 * inch``), so a
-readable default stays readable.  The prose under each heading stays
-hand-written.
+An entry is a level-3 heading that is its name (``### Tee``,
+``### Assembly.to_mesh``, ``### pcf.read_pcf``) with, in its section, a
+``python`` block whose first line starts with the name and ``(``: its
+signature.  The tool resolves the name and writes the block from
+``inspect.signature``: every parameter on its own line, with its
+annotation as written and its default, and the return annotation (not
+for a class).  A default keeps the block's own text when that text
+evaluates to the same value (``0.11 * inch``), so a readable default
+stays readable.  The prose stays hand-written.
+
+The old form, a heading that is the whole signature in one code span
+(``### `Bend(radius, angle, …)` ``), is rewritten to the new one, with a
+hidden anchor of the old heading's id above it, so links to it land.
 
 ``--check`` also lists, without failing, each parameter that its
 section's prose never mentions.
@@ -55,7 +59,19 @@ SEARCH = ("hexmesh", "hexmesh.interchange", "hexmesh.interchange.importers",
 MODULES = {"pcf": "hexmesh.interchange.importers.pcf",
            "bathymetry": "hexmesh.interchange.importers.bathymetry"}
 
-HEADING = re.compile(r"^### `(?P<name>[A-Za-z_][\w.]*)\((?P<args>.*)\)(?P<ret>(?: -> [^`]*)?)`$")
+#: the old form: the whole signature as the heading (task 0214)
+OLD_HEADING = re.compile(r"^### `(?P<name>[A-Za-z_][\w.]*)\((?P<args>.*)\)(?P<ret>(?: -> [^`]*)?)`$")
+#: an entry's heading: its name
+HEADING = re.compile(r"^### (?P<name>[A-Za-z_][\w.]*)$")
+#: a parameter line of a signature block: ``    name: ann = default,``
+_PARAM = re.compile(r"^\s+(?P<arg>\**\w+(?:\s*:[^=]*)?(?:\s*=\s*.+?)?),?$")
+
+
+def slug(heading: str) -> str:
+    """GitHub's (and Essens's) anchor for a Markdown heading's text."""
+    s = heading.strip().lower()
+    s = re.sub(r"[^\w\- ]", "", s)
+    return s.replace(" ", "-")
 
 
 def resolve(name: str) -> object:
@@ -136,8 +152,10 @@ def _ann(a: object) -> str:
     return text[1:-1] if len(text) > 1 and text[0] == text[-1] and text[0] in "'\"" else text
 
 
-def render(name: str, obj: object, written: dict[str, str]) -> str:
-    """The heading for *obj*, keeping *written* defaults that still hold."""
+def render(name: str, obj: object, written: dict[str, str]) -> list[str]:
+    """The signature block for *obj* (its lines, fences included), keeping
+    *written* defaults that still hold: one parameter a line, or one line
+    for none."""
     sig = inspect.signature(obj)       # type: ignore[arg-type]  # resolve() gives callables
     parts: list[str] = []
     star = slash = False
@@ -169,50 +187,105 @@ def render(name: str, obj: object, written: dict[str, str]) -> str:
         r = _ann(sig.return_annotation)
         if r != "None":
             ret = f" -> {r}"
-    return f"### `{name}({', '.join(parts)}){ret}`"
+    if not parts:
+        return ["```python", f"{name}(){ret}", "```"]
+    return ["```python", f"{name}(", *(f"    {p}," for p in parts), f"){ret}", "```"]
 
 
-def _section(lines: list[str], i: int) -> str:
-    """The prose under heading line *i*, up to the next heading of level 1–3."""
-    out = []
-    for line in lines[i + 1:]:
-        if re.match(r"^#{1,3} ", line):
-            break
-        out.append(line)
-    return "\n".join(out)
+def _section(lines: list[str], i: int) -> tuple[int, int]:
+    """The lines after heading line *i*, up to the next heading of level
+    1–3: (first, end)."""
+    end = i + 1
+    while end < len(lines) and not re.match(r"^#{1,3} ", lines[end]):
+        end += 1
+    return i + 1, end
+
+
+def _block(lines: list[str], first: int, end: int, name: str) -> tuple[int, int] | None:
+    """The signature block of *name* in lines[first:end]: (its opening
+    fence, one past its closing fence), or None."""
+    for k in range(first, end - 1):
+        if lines[k].strip() == "```python" and re.match(rf"^{re.escape(name)}\(", lines[k + 1]):
+            close = next((m for m in range(k + 1, end) if lines[m].strip() == "```"), None)
+            return None if close is None else (k, close + 1)
+    return None
+
+
+def _block_defaults(block: list[str]) -> dict[str, str]:
+    """name -> the default as a signature block writes it."""
+    out = {}
+    body = block[1:-1]
+    one = re.match(r"^[\w.]+\((.*)\)(?: -> .*)?$", body[0]) if len(body) == 1 else None
+    args = _split_args(one.group(1)) if one else \
+        [m.group("arg") for m in map(_PARAM.match, body[1:-1]) if m]
+    for a in args:
+        m = re.match(r"^\**(\w+)(?:\s*:[^=]*)?\s*=\s*(.+)$", a)
+        if m:
+            out[m.group(1)] = m.group(2).strip()
+    return out
 
 
 def headings(text: str) -> tuple[str, list[str], list[str]]:
-    """API.md with its headings regenerated; the headings that changed
-    (old -> new); the parameters no section mentions."""
+    """The page with its signature blocks regenerated (and old-form
+    headings rewritten); what changed; the parameters no section
+    mentions."""
     lines = text.split("\n")
     changed, unmentioned = [], []
-    for i, line in enumerate(lines):
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        old = OLD_HEADING.match(line)
+        if old:                                   # the old form: rewrite it, anchor kept
+            name = old.group("name")
+            try:
+                obj = resolve(name)
+            except (LookupError, AttributeError) as e:
+                changed.append(f"line {i + 1}: can't resolve {name}: {e}")
+                i += 1
+                continue
+            new = [f'<a id="{slug(line[4:])}"></a>', "", f"### {name}", "",
+                   *render(name, obj, _written_defaults(old.group("args")))]
+            changed.append(f"line {i + 1}: {name}: the heading becomes its name and a block")
+            lines[i:i + 1] = new
+            i += 2                                 # now at the new heading
+            line = lines[i]
         m = HEADING.match(line)
         if not m:
+            i += 1
             continue
         name = m.group("name")
+        first, end = _section(lines, i)
+        where = _block(lines, first, end, name)
+        if where is None:
+            i += 1
+            continue
         try:
             obj = resolve(name)
         except (LookupError, AttributeError) as e:
             changed.append(f"line {i + 1}: can't resolve {name}: {e}")
+            i += 1
             continue
-        new = render(name, obj, _written_defaults(m.group("args")))
-        if new != line:
-            changed.append(f"line {i + 1}:\n  - {line}\n  + {new}")
-            lines[i] = new
-        prose = _section(lines, i)
+        a, b = where
+        new = render(name, obj, _block_defaults(lines[a:b]))
+        if new != lines[a:b]:
+            changed.append(f"line {a + 1}: {name}:\n  - " + "\n  - ".join(lines[a:b])
+                           + "\n  + " + "\n  + ".join(new))
+            lines[a:b] = new
+        first, end = _section(lines, i)
+        a, b = _block(lines, first, end, name) or (first, first)
+        prose = "\n".join(lines[first:a] + lines[b:end])
         for p in inspect.signature(obj).parameters:          # type: ignore[arg-type]
             if p not in ("self", "cls", "args", "kwargs", "kw", "options") \
                     and not re.search(rf"\b{re.escape(p)}\b", prose):
                 unmentioned.append(f"{name}: {p}")
+        i = end
     return "\n".join(lines), changed, unmentioned
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true",
-                    help="compare only; exit 1 when a heading differs from the code")
+                    help="compare only; exit 1 when a signature block differs from the code")
     args = ap.parse_args(argv)
     text = API.read_text(encoding="utf-8")
     new, changed, unmentioned = headings(text)
@@ -221,14 +294,14 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(f"  {u}" for u in unmentioned))
     if args.check:
         if changed:
-            print(f"{len(changed)} API.md headings differ from the code; run "
+            print(f"{len(changed)} API.md signature blocks differ from the code; run "
                   "python3 tools/api_headings.py\n" + "\n".join(changed))
             return 1
-        print("API.md's signature headings match the code")
+        print("API.md's signature blocks match the code")
         return 0
     if new != text:
         API.write_text(new, encoding="utf-8", newline="\n")
-    print(f"rewrote {len(changed)} headings" if changed else "nothing to rewrite")
+    print(f"rewrote {len(changed)} signature blocks" if changed else "nothing to rewrite")
     return 0
 
 

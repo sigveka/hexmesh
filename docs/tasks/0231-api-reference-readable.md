@@ -1,6 +1,6 @@
 # 0231 — The API reference, readable at a glance: short headings, one entry shape, pages by area, figures
 
-- **Status:** ready (after 0224 and 0230, which change the site it renders in)
+- **Status:** in progress (2026-12-09: steps 1 and 2 done)
 - **Decision:** [0072](../decisions/0072-api-reference-readable.md)
 - **Depends on:** 0224 (Essens 0.1.6: `<details>`), 0230 (the TOC)
 
@@ -58,6 +58,98 @@ link `API.md#…`, figure scripts.
 `hexmesh describe` output.
 
 ## Agent notes
+
+**Step 1, before** (`API.md` at 0103701, 2026-12-09).  Per `##` and `###`
+section: its lines; inline record citations (decision or task numbers,
+RESEARCH, links into `docs/decisions/`, `docs/tasks/`, the
+integrations); prose paragraphs over 60 words, by the form test's own
+`paragraphs`; list items over 60 words (the entries are mostly bullet
+prose, which the form test doesn't count); the heading's length.
+
+| section | level | lines | citations | long paragraphs | long list items | heading chars |
+|---|---|---|---|---|---|---|
+| Length units (`hexmesh.units`) | 2 | 31 | 3 | 1 | 0 | 30 |
+| Types (`hexmesh.types`) | 2 | 24 | 1 | 0 | 0 | 23 |
+| Session | 2 | 1 | 0 | 0 | 0 | 7 |
+| `Session(name: str = "hexmesh", verbose: bool =… | 3 | 18 | 1 | 0 | 0 | 55 |
+| Meshing without a Session: `Assembly.to_mesh()`… | 2 | 1 | 0 | 0 | 0 | 58 |
+| `Assembly.to_mesh(*, dim: int = 3, order: int =… | 3 | 27 | 0 | 0 | 0 | 85 |
+| `Mesh` | 3 | 23 | 0 | 0 | 0 | 6 |
+| Assembly | 2 | 1 | 0 | 0 | 0 | 8 |
+| `Assembly(spec: PipeSpec, *, position: Vec3Like… | 3 | 112 | 12 | 3 | 0 | 186 |
+| `AssemblyError` | 3 | 5 | 0 | 0 | 0 | 15 |
+| `Interface` | 3 | 7 | 0 | 0 | 0 | 11 |
+| `Frame(position: np.ndarray, normal: np.ndarray… | 3 | 7 | 0 | 0 | 0 | 65 |
+| Equipment (`hexmesh.assembly.equipment`) | 2 | 4 | 1 | 0 | 0 | 40 |
+| `Drum(name: str, *, diameter: float, length: fl… | 3 | 26 | 0 | 0 | 0 | 267 |
+| `Nozzle(name: str, *, spec: PipeSpec, location:… | 3 | 8 | 0 | 0 | 0 | 66 |
+| `Assembly.from_nozzle(drum: Drum, nozzle: str, … | 3 | 9 | 1 | 0 | 0 | 95 |
+| Cross-section specification | 2 | 1 | 0 | 0 | 0 | 27 |
+| `PipeSpec(*, n_arc: int ¦ None = None, n_width:… | 3 | 256 | 21 | 7 | 5 | 155 |
+| Fittings | 2 | 82 | 3 | 1 | 0 | 8 |
+| `Straight(length: float, *, n_layers: int ¦ Non… | 3 | 37 | 2 | 1 | 2 | 157 |
+| `Bend(radius: float, angle: float, *, n_layers:… | 3 | 17 | 0 | 1 | 0 | 198 |
+| `Elbow(angle: float = 90.0, schedule: str = "lo… | 3 | 4 | 0 | 0 | 0 | 160 |
+| `MiterBend(radius: float, angle: float, *, n_cu… | 3 | 13 | 0 | 0 | 0 | 137 |
+| `Reducer(outlet: PipeSpec, *, length: float, n_… | 3 | 56 | 4 | 2 | 0 | 159 |
+| `Transition(outlet: PipeSpec, *, length: float,… | 3 | 35 | 4 | 0 | 2 | 105 |
+| `Switch(*, length: float, n_layers: int ¦ None … | 3 | 43 | 2 | 0 | 3 | 87 |
+| `SplinePipe(*, points: Sequence[Vec3Like], n_la… | 3 | 20 | 1 | 0 | 1 | 137 |
+| `Tee(*, run_length: float ¦ None = None, branch… | 3 | 239 | 22 | 0 | 16 | 619 |
+| `Wye(*, angle: float, run_length: float, branch… | 3 | 60 | 7 | 0 | 5 | 197 |
+| `Closure(*, n_layers: int ¦ None = None, tensio… | 3 | 11 | 0 | 1 | 0 | 91 |
+| Quality | 2 | 1 | 0 | 0 | 0 | 7 |
+| `Assembly.check_quality(quality_name: str = "mi… | 3 | 29 | 1 | 0 | 0 | 129 |
+| `QualityReport` | 3 | 14 | 0 | 0 | 0 | 15 |
+| What hexmesh changes in gmsh's mesh: `Assembly.… | 3 | 34 | 4 | 0 | 2 | 59 |
+| Notices: `Assembly.notices` | 3 | 10 | 1 | 1 | 0 | 27 |
+| `HexVolumeQuality`, `hex_all_metrics` | 3 | 6 | 0 | 0 | 0 | 37 |
+| The `.msh` recipe block (`hexmesh.io.writers.ms… | 2 | 32 | 1 | 0 | 0 | 59 |
+| OpenFOAM boundary roles (`hexmesh.io.writers.op… | 2 | 22 | 0 | 0 | 0 | 64 |
+| Readers (`hexmesh.interchange.importers`) | 2 | 5 | 2 | 0 | 0 | 41 |
+| `pcf.read_pcf(path: str ¦ os.PathLike[str] ¦ li… | 3 | 54 | 1 | 0 | 0 | 265 |
+| `NetworkSpec.to_model() -> NetworkModel` | 3 | 11 | 0 | 1 | 0 | 40 |
+| `NetworkSpec.to_assembly(spec: PipeSpec ¦ Calla… | 3 | 87 | 6 | 4 | 0 | 292 |
+| `NetworkSpec.to_assemblies(spec: PipeSpec ¦ Cal… | 3 | 10 | 0 | 1 | 0 | 268 |
+| `bathymetry.read_bathymetry(surface_path: str ¦… | 3 | 15 | 0 | 1 | 0 | 281 |
+| Network interchange (`hexmesh.interchange`) | 2 | 24 | 1 | 0 | 0 | 43 |
+| The model (`hexmesh.interchange.model`) | 3 | 27 | 1 | 0 | 0 | 39 |
+| Operations: select, cut, join, merge (task 0066) | 3 | 38 | 0 | 0 | 0 | 48 |
+| `build(model: NetworkModel, spec: PipeSpec ¦ Ca… | 3 | 20 | 0 | 1 | 0 | 335 |
+| `build_pieces(model: NetworkModel, spec: PipeSp… | 3 | 6 | 0 | 0 | 0 | 276 |
+| Study runner (`hexmesh.study`) | 2 | 144 | 5 | 0 | 0 | 30 |
+| Errors (`hexmesh.errors`) | 2 | 405 | 10 | 0 | 0 | 25 |
+| Schema and limits (`hexmesh.agent`, `hexmesh.as… | 2 | 94 | 1 | 0 | 0 | 62 |
+| Describe and preview (`hexmesh.agent`) | 2 | 61 | 0 | 0 | 0 | 38 |
+| Resolution advice (`hexmesh.agent.advise`, `app… | 2 | 149 | 7 | 0 | 0 | 73 |
+| Manifest (`hexmesh.agent.manifest`, `hexmesh ma… | 2 | 29 | 3 | 1 | 0 | 55 |
+| Physical groups | 2 | 8 | 0 | 0 | 0 | 15 |
+| **total** | | 2513 | 129 | 27 | 36 | |
+
+
+**Step 2** (2026-12-09).
+- `tools/api_headings.py`: an entry is `### Name` with a `python` block
+  in its section whose first line is `Name(`.  The tool writes the
+  block from `inspect.signature`, one parameter a line (one line for
+  none), keeping a written default that evaluates to the same value
+  (`0.11 * inch`).  `--check` compares the blocks; the parameters the
+  prose doesn't mention are listed, outside the block.
+- The old form (the whole signature as the heading) is rewritten
+  once: a hidden `<a id>` with the old heading's anchor, a blank line,
+  `### Name` and the block.  The blank line matters: an HTML block
+  runs on to the next blank line, so it would swallow the heading.
+- All 27 signature headings were rewritten; a second run changes
+  nothing.  Of the 151 links into `API.md#…` in the tree, every one
+  lands (the site's check), except 2 that weren't links before
+  either: a `sed` command in task 0115, and `build.py`'s docstring.
+  The links in the user pages move in step 3, where the sections move.
+- `docs/gallery/build.py`'s `api_anchors` reads the short headings, so
+  FEATURES and APPLICATIONS link `API.md#bend`, … (rebuilt with
+  `--markdown-only`).  `test_examples.py` checks for `### Name`.
+- **Found:** the gallery found no case since task 0213, which moved
+  `meshes()` into `mesh.py`.  `--validation` meshed nothing, and the
+  next rebuild would have dropped the tee's picture from VALIDATION.md.
+  Fixed in its own commit, before this step.
 
 ## Questions for design
 

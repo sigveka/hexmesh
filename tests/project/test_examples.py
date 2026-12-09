@@ -58,7 +58,7 @@ def test_family_tags_and_fittings_exist():
     for fam, f in FAMILIES.items():
         assert set(f["tags"]) <= tags, fam
         for name in f["fittings"]:
-            assert re.search(rf"^### `(Assembly\.)?{name}\(", api, re.M), (fam, name)
+            assert re.search(rf"^### (Assembly\.)?{name}$", api, re.M), (fam, name)
     # every tag belongs to some family, so no case is left off the Features page
     assert tags <= {t for f in FAMILIES.values() for t in f["tags"]}
 
