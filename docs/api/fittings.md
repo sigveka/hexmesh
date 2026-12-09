@@ -234,6 +234,8 @@ wall-resolved pipe can change diameter: give both sides the same absolute
 `first_cell`, and the solved `radial_grading` differs (decision 0016):
 
 ```python
+from hexmesh import Assembly, PipeSpec, Reducer
+
 pipe = lambda r: PipeSpec(n_arc=8).core("fluid", radius=r, n_radial=8, first_cell=1e-3)
 asm = Assembly(pipe(0.1))
 asm.add(Reducer(pipe(0.06), length=0.2, n_layers=6))

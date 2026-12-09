@@ -442,6 +442,18 @@ session's earlier report (2026-12-05) that fences would be drawn by
   `GUIDE.html` too.  No link on the site used those, so the build's
   check didn't notice.  They work on GitHub.
 
+## `<details>` is not folded (0.1.6 release, 2026-12-09, task 0231)
+
+- **Found:** a page with `<details><summary>Details</summary>`, a
+  blank line, then Markdown (a paragraph, a table, a list) and
+  `</details>`, rendered by the 0.1.6 release archive (`essens render
+  --scratch --to html`).  Lint gives `HtmlNotRead` for `<details>` and
+  for `<summary>`.  The HTML has no `<details>`: the summary's text is
+  a paragraph of its own, and the Markdown inside is rendered, open.
+- **So:** a fold reads on GitHub as a fold, on the site as a stray
+  paragraph.  Use a plain subsection (`**Details**`) instead.  Nothing
+  in `essens describe` names a fold form.
+
 ## A ` ```mermaid ` fence is code (0.1.5, 2026-12-06, task 0219)
 
 - **How 0.1.5 marks it:** `<pre><code class="language-mermaid">…</code></pre>`,

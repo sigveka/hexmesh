@@ -31,6 +31,12 @@ The old form, a heading that is the whole signature in one code span
 (``### `Bend(radius, angle, …)` ``), is rewritten to the new one, with a
 hidden anchor of the old heading's id above it, so links to it land.
 
+An entry's parameter table (decision 0072 point 2), under a line
+``**Parameters**``, has the columns Name, Type, Default and Meaning; the
+tool writes Type and Default from the signature (a parameter without a
+default: "required"), keeps Meaning, and ``--check`` fails when the
+table's names differ from the signature's.
+
 The pages are ``API.md`` and ``docs/api/*.md`` (decision 0072 point 3).
 ``API.md``'s index, between ``<!-- api-index:start -->`` and
 ``<!-- api-index:end -->``, is generated too: every public name of
@@ -241,6 +247,65 @@ def _block_defaults(block: list[str]) -> dict[str, str]:
     return out
 
 
+PARAMS_LABEL = "**Parameters**"
+PARAMS_HEAD = "| Name | Type | Default | Meaning |"
+
+
+def _cells(row: str) -> list[str]:
+    """A Markdown table row's cells (``\\|`` kept inside a cell)."""
+    parts = re.split(r"(?<!\\)\|", row.strip())
+    return [c.strip() for c in parts[1:-1]]
+
+
+def param_rows(obj: object, written: dict[str, str]) -> dict[str, tuple[str, str]]:
+    """name -> (type, default) cells for *obj*'s parameters, in order."""
+    out = {}
+    for p in inspect.signature(obj).parameters.values():  # type: ignore[arg-type]
+        if p.name in ("self", "cls") or p.kind in (p.VAR_POSITIONAL, p.VAR_KEYWORD):
+            continue
+        typ = f"`{_ann(p.annotation)}`".replace("|", "\\|") if p.annotation is not p.empty else ""
+        if p.default is p.empty:
+            default = "required"
+        else:
+            d = written.get(p.name)
+            default = f"`{d if d is not None and _same(d, p.default) else _default(p.default)}`"
+        out[p.name] = (typ, default)
+    return out
+
+
+def params_table(lines: list[str], first: int, end: int, name: str, obj: object,
+                 written: dict[str, str], changed: list[str]) -> None:
+    """Rewrite the Type and Default cells of the entry's parameter table in
+    lines[first:end] in place; note a row set that differs from the
+    signature in *changed*."""
+    try:
+        at = next(k for k in range(first, end) if lines[k].strip() == PARAMS_LABEL)
+    except StopIteration:
+        return
+    head = next((k for k in range(at + 1, end) if lines[k].startswith("|")), None)
+    if head is None or lines[head].strip() != PARAMS_HEAD:
+        changed.append(f"line {at + 1}: {name}: the parameter table must start {PARAMS_HEAD}")
+        return
+    want = param_rows(obj, written)
+    k, seen = head + 2, []
+    while k < end and lines[k].startswith("|"):
+        cells = _cells(lines[k])
+        m = re.fullmatch(r"`(\w+)`", cells[0]) if cells else None
+        if m and m.group(1) in want:
+            typ, default = want[m.group(1)]
+            new = f"| `{m.group(1)}` | {typ} | {default} | {cells[3] if len(cells) > 3 else ''} |"
+            if new != lines[k]:
+                changed.append(f"line {k + 1}: {name}: the row of {m.group(1)}")
+                lines[k] = new
+            seen.append(m.group(1))
+        else:
+            changed.append(f"line {k + 1}: {name}: a row for no parameter: {lines[k][:60]}")
+        k += 1
+    if seen != list(want):
+        changed.append(f"line {at + 1}: {name}: the table's parameters {seen} aren't the "
+                       f"signature's {list(want)}")
+
+
 def headings(text: str) -> tuple[str, list[str], list[str]]:
     """The page with its signature blocks regenerated (and old-form
     headings rewritten); what changed; the parameters no section
@@ -282,12 +347,14 @@ def headings(text: str) -> tuple[str, list[str], list[str]]:
             i += 1
             continue
         a, b = where
-        new = render(name, obj, _block_defaults(lines[a:b]))
+        written = _block_defaults(lines[a:b])
+        new = render(name, obj, written)
         if new != lines[a:b]:
             changed.append(f"line {a + 1}: {name}:\n  - " + "\n  - ".join(lines[a:b])
                            + "\n  + " + "\n  + ".join(new))
             lines[a:b] = new
         first, end = _section(lines, i)
+        params_table(lines, first, end, name, obj, written, changed)
         a, b = _block(lines, first, end, name) or (first, first)
         prose = "\n".join(lines[first:a] + lines[b:end])
         for p in inspect.signature(obj).parameters:          # type: ignore[arg-type]

@@ -205,6 +205,32 @@ prose, which the form test doesn't count); the heading's length.
   four tests that read them are docs tests: `test_api_headings`, the
   limits table, the error codes, and the fittings check.
 
+**Step 4, the tools** (2026-12-09).
+- **`<details>` on Essens 0.1.6** (the release archive, not the local
+  source build): not folded, `HtmlNotRead`, the summary a stray
+  paragraph (the Essens note).  So *Details* is a plain subsection,
+  `**Details**`, as decision 0072's *Verified vs. assumed* provides.
+- **Parameter tables are generated in part.**  Under `**Parameters**`,
+  a table `| Name | Type | Default | Meaning |`: `api_headings.py`
+  writes Type and Default from the signature ("required" without a
+  default), keeps Meaning, and `--check` fails when the rows' names
+  aren't the signature's, in order.  So a table can't drift from the
+  code, as the blocks can't.  The interchange page's one table
+  (`to_assembly`) was converted first.
+- **The examples run:** `tests/project/test_api_examples.py` runs each
+  page's `python` blocks in order, in one namespace and a temporary
+  folder, signature blocks and doctests aside.  Two are exempt, with
+  their reasons: the study runner's (it needs a study file) and the
+  PCF model's (a PCF file).  Five failed at first; four lacked an
+  import or an assembly, now given.  The errors example said
+  `"fitting": 1`; the code says 0 for the first fitting, now shown.
+- **Found:** `write_openfoam("foam/pipe.msh")` into a missing folder
+  fails in the role manifest, `FileNotFoundError` on a temporary name
+  (`foam/.pipe.roles.json.…`).  `write` raises gmsh's `Unable to open
+  file`.  The example writes into the current folder.  Proposed
+  follow-up: both raise one `AssemblyError` naming the folder (out of
+  scope here: no API change).
+
 ## Questions for design
 
 ## Outcome

@@ -18,11 +18,16 @@ and `err.to_dict()` gives every field as JSON data (`type`, `code`,
 pickling, so a study worker's error arrives whole.
 
 ```python
+import hexmesh
+from hexmesh import Assembly, Bend, PipeSpec
+
+asm = Assembly(PipeSpec(n_arc=8).core("fluid", radius=0.05, n_radial=4))
+asm.add(Bend(0.2, 400, n_layers=8), label="wide")
 try:
     asm.validate()
 except hexmesh.HexmeshError as e:
     e.code        # "angle_out_of_range"
-    e.where       # {"field": "angle", "fitting": 1, "label": "wide"}
+    e.where       # {"field": "angle", "fitting": 0, "label": "wide"}
     e.to_dict()   # JSON data for an agent or a log
 ```
 

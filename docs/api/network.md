@@ -6,6 +6,7 @@ Plain floats, metres per unit (decision 0047): `m`, `cm`, `mm`, `um`,
 `inch`, `ft`.  Not re-exported from `hexmesh`.
 
 ```python
+from hexmesh import PipeSpec
 from hexmesh.units import mm
 pipe = PipeSpec(n_arc=8).core("blood", radius=13.25 * mm, n_radial=6)
 ```
@@ -49,6 +50,9 @@ checker knows that `add(tee)` returns a `TeeOutlets` and `add(bend)` an
 `Interface`:
 
 ```python
+from hexmesh import Assembly, Bend, PipeSpec, Tee
+
+asm = Assembly(PipeSpec(n_arc=8).core("fluid", radius=0.05, n_radial=4), axial_cell=0.01)
 run, branch = asm.add(Tee(branch_length=0.2, branch_radius=0.02))   # TeeOutlets
 end = asm.add(branch, Bend(0.1, 90.0))                              # Interface
 ```
@@ -112,7 +116,7 @@ asm.add(Straight(0.05, n_layers=2))
 with asm.to_mesh() as mesh:
     print(mesh.cell_count, mesh.check_quality().ok)
     mesh.write("pipe.msh")
-    mesh.write_openfoam("foam/pipe.msh")
+    mesh.write_openfoam("pipe-foam.msh")
     hexes = mesh.nodes[mesh.cells["hex8"]]          # (M, 8, 3)
 ```
 

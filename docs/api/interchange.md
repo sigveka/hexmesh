@@ -121,15 +121,15 @@ NetworkSpec.to_assembly(
 
 **Parameters**
 
-| Parameter | Meaning |
-|---|---|
-| `spec` | a `PipeSpec`, or a callable `bore → PipeSpec` (nominal size in metres). With a single spec, a reducer outlet scales the core radius by the bore ratio |
-| `axial_cell` | target axial cell length; defaults to the outer radius. Passed to the `Assembly` (`Assembly(axial_cell=…)`), which sets every component's `n_layers` from it |
-| `kinks` | `"error"` raises on pipes that change direction without a fitting; `"spline"` joins such runs into one `SplinePipe` (bathymetry routes) |
-| `tol` | position tolerance in metres.  Default: 1e-4 × the model diagonal, at least the snap tolerance `read_pcf` was given (default 0.11", 2.79 mm, just above the weld gap) |
-| `inlet` | the root: an open end's name or a point (metres).  Default below |
-| `insulation` | add a shell named `insulation` to insulated components (below).  Off: the spec alone decides the layers |
-| `insulation_n_radial` | radial cells across that shell |
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `spec` | `PipeSpec \| Callable[[Section], PipeSpec] \| Callable[[float], PipeSpec]` | required | a `PipeSpec`, or a callable `bore → PipeSpec` (nominal size in metres). With a single spec, a reducer outlet scales the core radius by the bore ratio |
+| `axial_cell` | `float \| None` | `None` | target axial cell length; defaults to the outer radius. Passed to the `Assembly` (`Assembly(axial_cell=…)`), which sets every component's `n_layers` from it |
+| `kinks` | `str` | `"error"` | `"error"` raises on pipes that change direction without a fitting; `"spline"` joins such runs into one `SplinePipe` (bathymetry routes) |
+| `tol` | `float \| None` | `None` | position tolerance in metres.  Default: 1e-4 × the model diagonal, at least the snap tolerance `read_pcf` was given (default 0.11", 2.79 mm, just above the weld gap) |
+| `inlet` | `str \| Vec3Like \| None` | `None` | the root: an open end's name or a point (metres).  Default below |
+| `insulation` | `bool` | `False` | add a shell named `insulation` to insulated components (below).  Off: the spec alone decides the layers |
+| `insulation_n_radial` | `int` | `2` | radial cells across that shell |
 
 **Insulation** (`insulation=True`)
 
@@ -253,8 +253,10 @@ The part classes share names with the assembly's fittings
 them through the module, `from hexmesh import interchange as ix`.
 
 ```python
+from hexmesh import PipeSpec
 from hexmesh import interchange as ix
 
+pipe = PipeSpec(n_arc=8).core("fluid", radius=0.05, n_radial=4)
 m = ix.NetworkModel()
 m.networks["L-1"] = ix.Network("L-1")
 a = m.add_part(ix.Straight, [(0, 0, 0), (1, 0, 0)], system="L-1")

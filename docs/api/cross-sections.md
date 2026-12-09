@@ -83,6 +83,7 @@ So a circle can sit in a rectangle, a rectangle in a circle, and a
 rectangle in a rectangle, in any order and number of layers:
 
 ```python
+from hexmesh import PipeSpec
 from hexmesh.core.shape import CircleShape, RectShape
 
 # cable in a square filler in a round sheath

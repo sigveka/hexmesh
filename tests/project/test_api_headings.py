@@ -31,3 +31,27 @@ def test_api_md_headings_match_the_code():
         "API.md's signature blocks differ from the code; run "
         "python3 tools/api_headings.py and commit API.md\n" + run.stdout[-4000:]
         + run.stderr[-2000:])
+
+
+def test_a_parameter_table_takes_its_types_and_defaults_from_the_code():
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import api_headings as ah
+    finally:
+        sys.path.remove(str(ROOT / "tools"))
+
+    def f(a: int, b: str | None = None, *, c: float = 1.5) -> None: ...
+
+    lines = ["**Parameters**", "", ah.PARAMS_HEAD, "|---|---|---|---|",
+             "| `a` | x | x | the count |", "| `b` |  |  | a name |",
+             "| `c` |  |  | a factor |", ""]
+    changed: list[str] = []
+    ah.params_table(lines, 0, len(lines), "f", f, {}, changed)
+    assert lines[4:7] == ["| `a` | `int` | required | the count |",
+                          "| `b` | `str \\| None` | `None` | a name |",
+                          "| `c` | `float` | `1.5` | a factor |"]
+    assert len(changed) == 3
+
+    changed.clear()
+    ah.params_table(lines[:5] + lines[6:], 0, 7, "f", f, {}, changed)
+    assert any("aren't the signature's" in c for c in changed)
