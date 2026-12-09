@@ -2,22 +2,13 @@
 
 ## Errors (`hexmesh.errors`)
 
-Every error a user's input can cause (decision 0040; task 0094) is a
-`HexmeshError`, a `ValueError` with structured fields:
-
-| field | content |
-|-------|---------|
-| `code` | the rule that failed: a stable `snake_case` key of `hexmesh.errors.CODES`. A code never changes once released; a new rule gets a new code. |
-| `where` | where: any of `fitting` (index), `label`, `interface` (index), `field`, `part` (a network-model part id, a drum's name), `source` (provenance: `file`, `format`, `record`, `record_id`, `line`, `guid`) |
-| `value`, `limit` | the offending value and the bound it broke: a number, a range such as `{"min_exclusive": 0}`, a list of allowed values, or the name of a `hexmesh.assembly.limits` constant |
-| `hint` | a fix, when there is one |
-
-`str(err)` is the message alone, unchanged from before the fields existed,
-and `err.to_dict()` gives every field as JSON data (`type`, `code`,
-`message`, `where`, `value`, `limit`, `hint`). The fields survive
-pickling, so a study worker's error arrives whole.
+Every error a user's input can cause is a `HexmeshError`, a `ValueError`
+with structured fields; every warning is a `HexmeshWarning` with the
+same fields.
 
 ```python
+import warnings
+
 import hexmesh
 from hexmesh import Assembly, Bend, PipeSpec
 
@@ -31,10 +22,37 @@ except hexmesh.HexmeshError as e:
     e.to_dict()   # JSON data for an agent or a log
 ```
 
-Each layer raises its own subclass:
+**Background:** decision 0040; tasks 0094, 0106, 0107.
 
-| class | raised by | also a |
-|-------|-----------|--------|
+### HexmeshError
+
+The base of every input error.  hexmesh raises it; its fields:
+
+| Field | Content |
+|---|---|
+| `code` | the rule that failed: a stable `snake_case` key of `hexmesh.errors.CODES`.  A code never changes once released; a new rule gets a new code |
+| `where` | where: any of `fitting` (index), `label`, `interface` (index), `field`, `part` (a network-model part id, a drum's name), `source` (provenance: `file`, `format`, `record`, `record_id`, `line`, `guid`) |
+| `value`, `limit` | the offending value and the bound it broke: a number, a range such as `{"min_exclusive": 0}`, a list of allowed values, or the name of a `hexmesh.assembly.limits` constant |
+| `hint` | a fix, when there is one |
+
+- `str(err)` is the message alone, and `err.to_dict()` gives every field
+  as JSON data (`type`, `code`, `message`, `where`, `value`, `limit`,
+  `hint`).
+- The fields survive pickling, so a study worker's error arrives whole.
+- When the assembly re-raises a fitting's error with its location, it
+  keeps the fitting's `code`, `value`, `limit` and `hint` and adds
+  `fitting` and `label` to `where` (`HexmeshError.wrap`).  Builder errors
+  on an imported network carry the part's provenance in
+  `where["source"]`.
+- Checks of hexmesh's own invariants, which no input should reach, stay
+  plain `ValueError`s without a code.
+
+### The classes
+
+Each layer raises its own subclass of `HexmeshError`:
+
+| Class | Raised by | Also a |
+|---|---|---|
 | `SpecError` | `core`, `sections`: specs and shapes | |
 | `SpecTypeError` | a wrong combination of spec arguments | `TypeError` |
 | `SpecUsageError` | `PipeSpec` methods out of order (`core()` twice, `shell()` first, no core) | `RuntimeError` |
@@ -49,30 +67,43 @@ Each layer raises its own subclass:
 | `FoamCommandFailed` | an OpenFOAM command that exits with an error (`hexmesh.study.openfoam`) | `RuntimeError` |
 | `GmshUnavailable` | gmsh could not be imported, at a call that builds or meshes | `ImportError` |
 
-A failed internal check, a bug in hexmesh rather than in the input, is an
-`InternalError` with code `internal_invariant` (task 0106). It shares the
-fields, but it is a `RuntimeError`, not a `HexmeshError`, so `except
-HexmeshError` doesn't hide it. Its message asks for a report, with the
-input that caused it, at <https://github.com/sigveka/hexmesh/issues>.
+### InternalError
 
-gmsh is imported on first use (task 0107): only building and meshing
-need it.  `import hexmesh`, and the `schema`, `manifest`, `validate`,
-`estimate`, `describe`, `preview`, `advise` and `apply` commands, work
-where gmsh can't load; `build` and `Session` then raise `GmshUnavailable`
-(code `gmsh_unavailable`), whose hint says how to install it.
+A failed internal check: a bug in hexmesh rather than in the input.  Code
+`internal_invariant`.  It shares the fields, but it is a `RuntimeError`,
+not a `HexmeshError`, so `except HexmeshError` doesn't hide it.  Its
+message asks for a report, with the input that caused it, at
+<https://github.com/sigveka/hexmesh/issues>.
 
-When the assembly re-raises a fitting's error with its location, it keeps
-the fitting's `code`, `value`, `limit` and `hint` and adds `fitting` and
-`label` to `where` (`HexmeshError.wrap`). Builder errors on an imported
-network carry the part's provenance in `where["source"]`.
+### GmshUnavailable
 
-Warnings are `HexmeshWarning` (a `UserWarning`) with the same fields:
+gmsh is imported on first use: only building and meshing need it.
+
+| Works where gmsh can't load | Raises `GmshUnavailable` (`gmsh_unavailable`) |
+|---|---|
+| `import hexmesh`; the `schema`, `manifest`, `validate`, `estimate`, `describe`, `preview`, `advise` and `apply` commands | `build`, `Session` |
+
+Its hint says how to install gmsh.
+
+### HexmeshWarning
+
+A `UserWarning` with the fields of `HexmeshError`.
+
+```python
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    Assembly(PipeSpec(n_arc=8).core("fluid", radius=0.05, n_radial=4)).add(Bend(0.2, 5, n_layers=4))
+print([w.message.code for w in caught])          # ['angle_looks_like_radians']
+```
+
 `warnings.catch_warnings(record=True)` gives them, and `w.message.code`
-names the rule.  Notices are `HexmeshNotice`, in `Assembly.notices`
-(see Quality).
+names the rule.  Notices are `HexmeshNotice`, in
+[`Assembly.notices`](meshing.md#assemblynotices).
 
-Checks of hexmesh's own invariants, which no input should reach, stay plain
-`ValueError`s without a code.
+### Codes
+
+Every code of `hexmesh.errors.CODES`, with its rule as the code states
+it (rules cite the records that set them):
 
 | code | rule | class |
 |------|------|-------|

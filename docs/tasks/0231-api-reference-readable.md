@@ -300,6 +300,17 @@ operations example passed the selection to `build` positionally
 (`ix.build(m, pipe, m.select(…))`), but `selection` is keyword-only: it
 would raise `TypeError`.  The example now says `selection=`.
 
+**Step 4, errors and codes** (2026-12-10).  The prose before the codes
+table is entries: `HexmeshError` (its fields), the classes,
+`InternalError`, `GmshUnavailable` (what works without gmsh, a table),
+`HexmeshWarning` (an example that catches `angle_looks_like_radians`).
+The codes table stays under `## Errors`, where `test_errors` reads it.
+**Exception to "no inline record citation":** nine rules in the codes
+table cite tasks (`(task 0147)`, …).  The table's rule text is
+`hexmesh.errors.CODES`' own, library data like docstrings, which this
+task leaves alone; the table says so.  Proposed follow-up with 0188's
+docstring work: drop record citations from `CODES`.
+
 ## Questions for design
 
 ## Outcome

@@ -49,12 +49,12 @@ flowchart LR
 <!-- api-index:start -->
 | Name | Module | What it is | Page |
 |---|---|---|---|
-| `AdviceError` | `hexmesh.agent` | Inputs ``advise`` can't use, or a budget it can't meet | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `AdviceError` | `hexmesh.agent` | Inputs ``advise`` can't use, or a budget it can't meet | [errors](docs/api/errors.md#codes) |
 | `advise` | `hexmesh.agent` | The resolution report for *x* (an ``Assembly`` or its ``to_dict()``) under *inputs* (module docstring) | [agent](docs/api/agent.md#resolution-advice-hexmeshagentadvise-apply-and-the-hexmesh-cli) |
 | `apply` | `hexmesh.agent` | *description* (``Assembly.to_dict()``) with the resolution *table*'s density in every spec and its axial counts per fitting | [agent](docs/api/agent.md#resolution-advice-hexmeshagentadvise-apply-and-the-hexmesh-cli) |
 | `Assembly` | `hexmesh`, `hexmesh.assembly` | Interface-first pipe network | [network](docs/api/network.md#assembly) |
 | `AssemblyError` | `hexmesh`, `hexmesh.assembly` | Raised during validation; names the offending fitting or interface (and carries ``code``, ``where``, …: ``hexmesh.errors``) | [network](docs/api/network.md#assemblyerror) |
-| `AssemblyTypeError` | `hexmesh.assembly` | An ``AssemblyError`` for an argument of the wrong kind: still a ``TypeError``, as it was before task 0094 | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `AssemblyTypeError` | `hexmesh.assembly` | An ``AssemblyError`` for an argument of the wrong kind: still a ``TypeError``, as it was before task 0094 | [errors](docs/api/errors.md#codes) |
 | `Bend` | `hexmesh`, `hexmesh.assembly`, `hexmesh.interchange` | Circular-arc bend whose mesh nodes lie exactly on the true geometry | [fittings](docs/api/fittings.md#bend) |
 | `BoundaryType` | `hexmesh.core` | — | [cross-sections](docs/api/cross-sections.md) |
 | `build` | `hexmesh.interchange` | Build an ``hexmesh.assembly.Assembly`` from a network model | [interchange](docs/api/interchange.md#build) |
@@ -66,7 +66,7 @@ flowchart LR
 | `CircleShape` | `hexmesh`, `hexmesh.core` | Circular cross-section specification | [cross-sections](docs/api/cross-sections.md#circleshape) |
 | `Closure` | `hexmesh`, `hexmesh.assembly` | Smooth run between two *existing* interfaces — closes loops | [fittings](docs/api/fittings.md#closure) |
 | `cm` | `hexmesh.units` | constant: `0.01` | [network](docs/api/network.md#length-units-hexmeshunits) |
-| `CODES` | `hexmesh.errors` | mapping, 332 keys | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `CODES` | `hexmesh.errors` | mapping, 332 keys | [errors](docs/api/errors.md#hexmesherror) |
 | `Connection` | `hexmesh.interchange` | Port ↔ port | [interchange](docs/api/interchange.md#operations-select-cut-join-merge) |
 | `convert` | `hexmesh.study.openfoam` | ``gmshToFoam`` *msh* into *case* (an existing directory with a ``system/``), then retype the patches from the mesh's role manifest, ``<msh>.roles.json`` (decision 0013) | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `CrossSection` | `hexmesh.core` | GMSH entity tags for one layer of a pipe cross-section, as every layout has them (task 0084): its patches, its outer corners and sides, its shape and plane | [cross-sections](docs/api/cross-sections.md) |
@@ -84,16 +84,16 @@ flowchart LR
 | `FORMATTERS` | `hexmesh.interchange` | mapping, 1 keys | [interchange](docs/api/interchange.md) |
 | `Frame` | `hexmesh`, `hexmesh.assembly` | Absolute pose of an interface | [network](docs/api/network.md#frame) |
 | `ft` | `hexmesh.units` | constant: `0.3048` | [network](docs/api/network.md#length-units-hexmeshunits) |
-| `GmshUnavailable` | `hexmesh.errors` | gmsh could not be imported, so this call can't build or mesh: still an ``ImportError`` (task 0107) | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `GmshUnavailable` | `hexmesh.errors` | gmsh could not be imported, so this call can't build or mesh: still an ``ImportError`` (task 0107) | [errors](docs/api/errors.md#gmshunavailable) |
 | `hex_all_metrics` | `hexmesh` | Return a dict of all Table-2 hex metrics for a single element | [meshing](docs/api/meshing.md#hex_all_metrics) |
-| `HexmeshError` | `hexmesh`, `hexmesh.errors` | An error a user's input caused: the message, plus ``code``, ``where``, ``value``, ``limit`` and ``hint`` (module docstring) | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `HexmeshNotice` | `hexmesh`, `hexmesh.errors` | A notice: a fact the user must be told that isn't a fault, so not a warning (decision 0046 rule 5: elements hexmesh writes) | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `HexmeshWarning` | `hexmesh`, `hexmesh.errors` | A warning with the fields of ``HexmeshError`` | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `HexmeshError` | `hexmesh`, `hexmesh.errors` | An error a user's input caused: the message, plus ``code``, ``where``, ``value``, ``limit`` and ``hint`` (module docstring) | [errors](docs/api/errors.md#hexmesherror) |
+| `HexmeshNotice` | `hexmesh`, `hexmesh.errors` | A notice: a fact the user must be told that isn't a fault, so not a warning (decision 0046 rule 5: elements hexmesh writes) | [errors](docs/api/errors.md#hexmeshwarning) |
+| `HexmeshWarning` | `hexmesh`, `hexmesh.errors` | A warning with the fields of ``HexmeshError`` | [errors](docs/api/errors.md#hexmeshwarning) |
 | `HexVolumeQuality` | `hexmesh` | Aggregate quality statistics for one named physical volume | [meshing](docs/api/meshing.md#hex_all_metrics) |
 | `inch` | `hexmesh.units` | constant: `0.0254` | [network](docs/api/network.md#length-units-hexmeshunits) |
 | `InlineEquipment` | `hexmesh.interchange` | A valve, flange, instrument, …: meshed as a straight run | [interchange](docs/api/interchange.md#networkspecto_model) |
 | `Interface` | `hexmesh`, `hexmesh.assembly` | Node of the assembly graph: a typed, posed, shared face | [network](docs/api/network.md#interface) |
-| `InternalError` | `hexmesh.errors` | An internal invariant that failed: a bug in hexmesh, not the user's input (task 0106) | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `InternalError` | `hexmesh.errors` | An internal invariant that failed: a bug in hexmesh, not the user's input (task 0106) | [errors](docs/api/errors.md#internalerror) |
 | `Joint` | `hexmesh.interchange` | A weld, gasket, coupling or gap: absorbed into the adjacent run | [interchange](docs/api/interchange.md#networkspecto_model) |
 | `jsonable` | `hexmesh.errors` | *x* as JSON-safe data: numbers, strings, lists and dicts (numpy scalars and arrays, tuples and sets converted; anything else as its ``repr``) | [errors](docs/api/errors.md) |
 | `JSONObject` | `hexmesh.types` | type alias | [network](docs/api/network.md#types-hexmeshtypes) |
@@ -130,8 +130,8 @@ flowchart LR
 | `read_bathymetry` | `hexmesh.interchange`, `hexmesh.interchange.importers` | A network model of a pipeline route projected onto bathymetry | [interchange](docs/api/interchange.md#bathymetryread_bathymetry) |
 | `read_pcf` | `hexmesh.interchange`, `hexmesh.interchange.importers` | Parse a PCF file, or several into one network, and return a NetworkSpec | [interchange](docs/api/interchange.md#pcfread_pcf) |
 | `read_recipe` | `hexmesh.io` | The recipe in the file's hexmesh ``$Comments`` block, or None when there is no block or no recipe | [meshing](docs/api/meshing.md#read_recipe) |
-| `ReaderError` | `hexmesh.errors` | A file an ``interchange.importers`` reader can't read (its units, its format); ``where["source"]`` names the file | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `ReaderFileNotFound` | `hexmesh.errors` | A reader's input file that does not exist: still a ``FileNotFoundError`` (task 0106) | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `ReaderError` | `hexmesh.errors` | A file an ``interchange.importers`` reader can't read (its units, its format); ``where["source"]`` names the file | [errors](docs/api/errors.md#codes) |
+| `ReaderFileNotFound` | `hexmesh.errors` | A reader's input file that does not exist: still a ``FileNotFoundError`` (task 0106) | [errors](docs/api/errors.md#the-classes) |
 | `RectShape` | `hexmesh.core` | Rectangular cross-section specification | [cross-sections](docs/api/cross-sections.md#rectshape) |
 | `Reducer` | `hexmesh`, `hexmesh.assembly`, `hexmesh.interchange` | Concentric reducer (or expander): a straight cone between two radii | [fittings](docs/api/fittings.md#reducer) |
 | `RegionQuality` | `hexmesh` | Mesh quality statistics for one region: a material, or a fitting | [meshing](docs/api/meshing.md#qualityreport) |
@@ -144,9 +144,9 @@ flowchart LR
 | `Session` | `hexmesh` | Initialize GMSH, add a model, and finalize on exit | [network](docs/api/network.md#session) |
 | `set_runner` | `hexmesh.study.openfoam` | Choose where OpenFOAM commands run, for this process: ``"native"``, ``"path"``, ``"docker:<image>"`` or ``"apptainer:<image>"`` (the module's *Runner*) | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `Shape` | `hexmesh.core` | What callers ask of any shape (module docstring, "The shape protocol") | [cross-sections](docs/api/cross-sections.md#pipespeccore) |
-| `SpecError` | `hexmesh.errors` | A cross-section (``core``, ``sections``) that can't be built | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `SpecTypeError` | `hexmesh.errors` | A ``SpecError`` for a wrong combination of arguments: still a ``TypeError``, as it was before task 0094 | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `SpecUsageError` | `hexmesh.errors` | A ``SpecError`` for ``PipeSpec`` methods called out of order (``core()`` twice, ``shell()`` first): still a ``RuntimeError``, as it was before task 0106 | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `SpecError` | `hexmesh.errors` | A cross-section (``core``, ``sections``) that can't be built | [errors](docs/api/errors.md#codes) |
+| `SpecTypeError` | `hexmesh.errors` | A ``SpecError`` for a wrong combination of arguments: still a ``TypeError``, as it was before task 0094 | [errors](docs/api/errors.md#codes) |
+| `SpecUsageError` | `hexmesh.errors` | A ``SpecError`` for ``PipeSpec`` methods called out of order (``core()`` twice, ``shell()`` first): still a ``RuntimeError``, as it was before task 0106 | [errors](docs/api/errors.md#codes) |
 | `SplinePipe` | `hexmesh`, `hexmesh.assembly` | Pipe along a cubic spline through *points* (first point = inlet) | [fittings](docs/api/fittings.md#splinepipe) |
 | `STAGES` | `hexmesh.study` | tuple: `preflight`, `mesh`, `case`, `run` | [study-runner](docs/api/study-runner.md#run) |
 | `status` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#status) |
