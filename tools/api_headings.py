@@ -76,7 +76,7 @@ def pages() -> list[Path]:
 
 #: where a heading's first dotted part is looked up, in order
 SEARCH = ("hexmesh", "hexmesh.interchange", "hexmesh.interchange.importers",
-          "hexmesh.study", "hexmesh.agent", "hexmesh.io")
+          "hexmesh.study", "hexmesh.agent", "hexmesh.io", "hexmesh.core.shape")
 #: a heading prefix that names a module
 MODULES = {"pcf": "hexmesh.interchange.importers.pcf",
            "bathymetry": "hexmesh.interchange.importers.bathymetry"}

@@ -63,7 +63,7 @@ flowchart LR
 | `canonical` | `hexmesh.study` | JSON-ready *obj* with floats in a canonical form: integral floats as ints (``90.0`` → ``90``), others by their shortest repr; NaN rejected | [study-runner](docs/api/study-runner.md) |
 | `case_stage` | `hexmesh.study` | Make the OpenFOAM case of every meshed variant whose case is missing or out of date | [study-runner](docs/api/study-runner.md) |
 | `check_mesh` | `hexmesh.study.openfoam` | Run ``checkMesh`` on *case* (or its *region*, after a split) and return ``mesh_ok`` (bool: "Mesh OK."), ``cells_foam`` (int), ``max_non_orthogonality`` (degrees), ``max_skewness`` and ``max_aspect_ratio`` (floats) | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
-| `CircleShape` | `hexmesh`, `hexmesh.core` | Circular cross-section specification | [cross-sections](docs/api/cross-sections.md#per-arc-counts-circleshaperadius-arcs) |
+| `CircleShape` | `hexmesh`, `hexmesh.core` | Circular cross-section specification | [cross-sections](docs/api/cross-sections.md#circleshape) |
 | `Closure` | `hexmesh`, `hexmesh.assembly` | Smooth run between two *existing* interfaces — closes loops | [fittings](docs/api/fittings.md#closure) |
 | `cm` | `hexmesh.units` | constant: `0.01` | [network](docs/api/network.md#length-units-hexmeshunits) |
 | `CODES` | `hexmesh.errors` | mapping, 332 keys | [errors](docs/api/errors.md#errors-hexmesherrors) |
@@ -132,7 +132,7 @@ flowchart LR
 | `read_recipe` | `hexmesh.io` | The recipe in the file's hexmesh ``$Comments`` block, or None when there is no block or no recipe | [meshing](docs/api/meshing.md#the-msh-recipe-block-hexmeshiowritersmsh_comments) |
 | `ReaderError` | `hexmesh.errors` | A file an ``interchange.importers`` reader can't read (its units, its format); ``where["source"]`` names the file | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `ReaderFileNotFound` | `hexmesh.errors` | A reader's input file that does not exist: still a ``FileNotFoundError`` (task 0106) | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `RectShape` | `hexmesh.core` | Rectangular cross-section specification | [cross-sections](docs/api/cross-sections.md#shellname--drnone-n_radial-radial_grading10-outernone-first_cellnone) |
+| `RectShape` | `hexmesh.core` | Rectangular cross-section specification | [cross-sections](docs/api/cross-sections.md#rectshape) |
 | `Reducer` | `hexmesh`, `hexmesh.assembly`, `hexmesh.interchange` | Concentric reducer (or expander): a straight cone between two radii | [fittings](docs/api/fittings.md#reducer) |
 | `RegionQuality` | `hexmesh` | Mesh quality statistics for one region: a material, or a fitting | [meshing](docs/api/meshing.md#qualityreport) |
 | `register_formatter` | `hexmesh.interchange` | Name parts whose provenance has format *fmt* with ``fn(part, at, name)`` | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
@@ -143,7 +143,7 @@ flowchart LR
 | `Selection` | `hexmesh.interchange` | Part ids to build (``NetworkModel.select``; ``build`` takes it like any set of ids) | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `Session` | `hexmesh` | Initialize GMSH, add a model, and finalize on exit | [network](docs/api/network.md#session) |
 | `set_runner` | `hexmesh.study.openfoam` | Choose where OpenFOAM commands run, for this process: ``"native"``, ``"path"``, ``"docker:<image>"`` or ``"apptainer:<image>"`` (the module's *Runner*) | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
-| `Shape` | `hexmesh.core` | What callers ask of any shape (module docstring, "The shape protocol") | [cross-sections](docs/api/cross-sections.md) |
+| `Shape` | `hexmesh.core` | What callers ask of any shape (module docstring, "The shape protocol") | [cross-sections](docs/api/cross-sections.md#pipespeccore) |
 | `SpecError` | `hexmesh.errors` | A cross-section (``core``, ``sections``) that can't be built | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `SpecTypeError` | `hexmesh.errors` | A ``SpecError`` for a wrong combination of arguments: still a ``TypeError``, as it was before task 0094 | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `SpecUsageError` | `hexmesh.errors` | A ``SpecError`` for ``PipeSpec`` methods called out of order (``core()`` twice, ``shell()`` first): still a ``RuntimeError``, as it was before task 0106 | [errors](docs/api/errors.md#errors-hexmesherrors) |

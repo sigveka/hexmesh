@@ -249,6 +249,19 @@ generated), **Returns**, **Raises** where the text named codes,
   layout redesign".
 - Checked by diff: every number of the old page is on the new one.
 
+**Step 4, cross-sections** (2026-12-10).  The four long `####
+\`.core(…)\`` headings are one entry, `PipeSpec.core`, with short
+subsections (circular core, `first_cell` under refinement, rectangular
+core, H core, O-H rectangle).  New entries with generated signatures:
+`PipeSpec.shell`, `PipeSpec.with_radii`, `PipeSpec.to_dict`,
+`PipeSpec.from_dict`, `CircleShape`, `RectShape`; the tool now looks in
+`hexmesh.core.shape` (where `RectShape` lives).  The fitting support
+scattered over four paragraphs is one table, and the cell counts another.
+The old page put `Tee` in both "every outline circular" and "rectangular
+cores (duct taps)"; the table says `Tee` as a pipe tee for the first.
+Removed as history: "Since 0.4.0", "the default before 0.4.0",
+"`.square_shell()` is gone" (a saved one still loads, kept).
+
 ## Questions for design
 
 ## Outcome
