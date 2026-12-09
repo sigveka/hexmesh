@@ -273,6 +273,14 @@ lost their backticked headings.  `refined(k)`'s fields are a table.
 Found: the tool wrote `API.md` first, so its index read the pages before
 their rewrite and a second run changed it; now `API.md` is last.
 
+**Step 4, meshing and quality** (2026-12-10).  Entries: `check_quality`,
+`QualityReport`, `Assembly.corrections` (its keys a table),
+`Assembly.notices`, `hex_all_metrics` and `read_recipe` (generated
+signatures).  The examples mesh a tee in a `Session` and read its
+recipe.  The boundary-role helpers aren't in the 1.0 inventory, so they
+stay a table under their module.  The quality targets and the physical
+groups are tables.
+
 ## Questions for design
 
 ## Outcome

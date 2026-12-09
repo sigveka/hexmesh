@@ -85,11 +85,11 @@ flowchart LR
 | `Frame` | `hexmesh`, `hexmesh.assembly` | Absolute pose of an interface | [network](docs/api/network.md#frame) |
 | `ft` | `hexmesh.units` | constant: `0.3048` | [network](docs/api/network.md#length-units-hexmeshunits) |
 | `GmshUnavailable` | `hexmesh.errors` | gmsh could not be imported, so this call can't build or mesh: still an ``ImportError`` (task 0107) | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `hex_all_metrics` | `hexmesh` | Return a dict of all Table-2 hex metrics for a single element | [meshing](docs/api/meshing.md#hexvolumequality-hex_all_metrics) |
+| `hex_all_metrics` | `hexmesh` | Return a dict of all Table-2 hex metrics for a single element | [meshing](docs/api/meshing.md#hex_all_metrics) |
 | `HexmeshError` | `hexmesh`, `hexmesh.errors` | An error a user's input caused: the message, plus ``code``, ``where``, ``value``, ``limit`` and ``hint`` (module docstring) | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `HexmeshNotice` | `hexmesh`, `hexmesh.errors` | A notice: a fact the user must be told that isn't a fault, so not a warning (decision 0046 rule 5: elements hexmesh writes) | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `HexmeshWarning` | `hexmesh`, `hexmesh.errors` | A warning with the fields of ``HexmeshError`` | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `HexVolumeQuality` | `hexmesh` | Aggregate quality statistics for one named physical volume | [meshing](docs/api/meshing.md#hexvolumequality-hex_all_metrics) |
+| `HexVolumeQuality` | `hexmesh` | Aggregate quality statistics for one named physical volume | [meshing](docs/api/meshing.md#hex_all_metrics) |
 | `inch` | `hexmesh.units` | constant: `0.0254` | [network](docs/api/network.md#length-units-hexmeshunits) |
 | `InlineEquipment` | `hexmesh.interchange` | A valve, flange, instrument, …: meshed as a straight run | [interchange](docs/api/interchange.md#networkspecto_model) |
 | `Interface` | `hexmesh`, `hexmesh.assembly` | Node of the assembly graph: a typed, posed, shared face | [network](docs/api/network.md#interface) |
@@ -129,7 +129,7 @@ flowchart LR
 | `QualityReport` | `hexmesh` | Quality report for a meshed assembly | [meshing](docs/api/meshing.md#qualityreport) |
 | `read_bathymetry` | `hexmesh.interchange`, `hexmesh.interchange.importers` | A network model of a pipeline route projected onto bathymetry | [interchange](docs/api/interchange.md#readers-hexmeshinterchangeimporters) |
 | `read_pcf` | `hexmesh.interchange`, `hexmesh.interchange.importers` | Parse a PCF file, or several into one network, and return a NetworkSpec | [interchange](docs/api/interchange.md#readers-hexmeshinterchangeimporters) |
-| `read_recipe` | `hexmesh.io` | The recipe in the file's hexmesh ``$Comments`` block, or None when there is no block or no recipe | [meshing](docs/api/meshing.md#the-msh-recipe-block-hexmeshiowritersmsh_comments) |
+| `read_recipe` | `hexmesh.io` | The recipe in the file's hexmesh ``$Comments`` block, or None when there is no block or no recipe | [meshing](docs/api/meshing.md#read_recipe) |
 | `ReaderError` | `hexmesh.errors` | A file an ``interchange.importers`` reader can't read (its units, its format); ``where["source"]`` names the file | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `ReaderFileNotFound` | `hexmesh.errors` | A reader's input file that does not exist: still a ``FileNotFoundError`` (task 0106) | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `RectShape` | `hexmesh.core` | Rectangular cross-section specification | [cross-sections](docs/api/cross-sections.md#rectshape) |
