@@ -262,6 +262,17 @@ cores (duct taps)"; the table says `Tee` as a pipe tee for the first.
 Removed as history: "Since 0.4.0", "the default before 0.4.0",
 "`.square_shell()` is gone" (a saved one still loads, kept).
 
+**Step 4, building a network** (2026-12-10).  The `Assembly` method
+tables held whole paragraphs in cells (`mesh`'s was one cell of about
+330 words).  Entries now: `Assembly.add`, `close`, `prepend`,
+`extend_open_ends`, `validate`, `mesh`, `to_mesh`, `write`,
+`write_openfoam`, `refined`, `from_nozzle`, with generated signatures;
+the small members stay in one table under `Assembly`, and the saved
+file's versions are a table.  `Mesh`, `AssemblyError` and `Interface`
+lost their backticked headings.  `refined(k)`'s fields are a table.
+Found: the tool wrote `API.md` first, so its index read the pages before
+their rewrite and a second run changed it; now `API.md` is last.
+
 ## Questions for design
 
 ## Outcome

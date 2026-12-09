@@ -105,14 +105,14 @@ flowchart LR
 | `manifest` | `hexmesh.agent` | The manifest: what hexmesh does, how its commands chain, and what it accepts | [agent](docs/api/agent.md#manifest-hexmeshagentmanifest-hexmesh-manifest) |
 | `MaterialGraph` | `hexmesh.core` | Directed graph of materials and their conformal interfaces | [cross-sections](docs/api/cross-sections.md) |
 | `Mesh` | `hexmesh`, `hexmesh.assembly` | A meshed assembly, as a value (``Assembly.to_mesh()``) | [network](docs/api/network.md#mesh) |
-| `mesh` | `hexmesh.study` | Mesh every "checked" row that isn't up to date; fills each row's mesh fields from its ``result.json`` | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `mesh` | `hexmesh.study` | Mesh every "checked" row that isn't up to date; fills each row's mesh fields from its ``result.json`` | [network](docs/api/network.md#assemblymesh) |
 | `MiterBend` | `hexmesh`, `hexmesh.assembly` | Segmented (mitred) bend: straight pipe pieces joined at planar cuts | [fittings](docs/api/fittings.md#miterbend) |
 | `mm` | `hexmesh.units` | constant: `0.001` | [network](docs/api/network.md#length-units-hexmeshunits) |
 | `Network` | `hexmesh.interchange` | A named set of parts (a PCF pipeline, an IFC system) | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `NetworkModel` | `hexmesh.interchange` | Ports, parts (in source order), connections and networks | [interchange](docs/api/interchange.md#pcfread_pcf) |
 | `NetworkSpec` | `hexmesh.interchange`, `hexmesh.interchange.importers` | Declarative description of a pipe network parsed from an external file | [interchange](docs/api/interchange.md#pcfread_pcf) |
 | `Nozzle` | `hexmesh`, `hexmesh.assembly` | A named nozzle with the cross-section of the pipe it connects to | [network](docs/api/network.md#nozzle) |
-| `OnHead` | `hexmesh`, `hexmesh.assembly` | Nozzle on a head, parallel to the drum axis | [network](docs/api/network.md#nozzle) |
+| `OnHead` | `hexmesh`, `hexmesh.assembly` | Nozzle on a head, parallel to the drum axis | [network](docs/api/network.md#drum) |
 | `OnShell` | `hexmesh`, `hexmesh.assembly` | Radial nozzle on the cylindrical shell | [network](docs/api/network.md#nozzle) |
 | `other_runs` | `hexmesh.study` | Command lines of pytest, OpenFOAM solver or mpirun processes that aren't this process, its ancestors or its children (CLAUDE.md: another session's runs on a shared machine) | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
 | `Part` | `hexmesh.interchange` | A part of a network, referencing its ports (by id) in order | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
@@ -163,8 +163,8 @@ flowchart LR
 | `variant_hash` | `hexmesh.study` | A short stable name for a variant's resolved parameters | [study-runner](docs/api/study-runner.md) |
 | `variants` | `hexmesh.study` | Every variant's resolved parameters: the fixed ones updated by each sample | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
 | `Vec3` | `hexmesh.types` | type alias | [network](docs/api/network.md#types-hexmeshtypes) |
-| `Vec3Like` | `hexmesh.types` | type alias | [network](docs/api/network.md#types-hexmeshtypes) |
+| `Vec3Like` | `hexmesh.types` | type alias | [network](docs/api/network.md#assembly) |
 | `would_invert` | `hexmesh.study.openfoam` | How many hexes of *msh* (MSH 2.2 ASCII, as ``write_openfoam`` writes) gmshToFoam's orientation test would turn inside out (``foam_would_invert``), counted in chunks | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
 | `Wye` | `hexmesh`, `hexmesh.assembly` | Symmetric Y-junction: one inlet, two daughters with the inlet's spec | [fittings](docs/api/fittings.md#wye) |
-| `WyeOutlets` | `hexmesh`, `hexmesh.assembly` | What ``Assembly.add`` returns for a ``Wye`` (decision 0053): unpacks as ``left, right = asm.add(Wye(…))``, or reads by name | [network](docs/api/network.md#assembly) |
+| `WyeOutlets` | `hexmesh`, `hexmesh.assembly` | What ``Assembly.add`` returns for a ``Wye`` (decision 0053): unpacks as ``left, right = asm.add(Wye(…))``, or reads by name | [network](docs/api/network.md#assemblyadd) |
 <!-- api-index:end -->

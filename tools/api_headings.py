@@ -475,7 +475,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="compare only; exit 1 when a signature block or the index differs")
     args = ap.parse_args(argv)
     differ, rewrote = [], 0
-    for path in pages():
+    # API.md last: its index reads the pages as rewritten
+    for path in sorted(pages(), key=lambda p: p == API):
         text = path.read_text(encoding="utf-8")
         new, changed, unmentioned = headings(text)
         if path == API:
