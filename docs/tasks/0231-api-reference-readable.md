@@ -281,6 +281,15 @@ recipe.  The boundary-role helpers aren't in the 1.0 inventory, so they
 stay a table under their module.  The quality targets and the physical
 groups are tables.
 
+**Step 4, studies** (2026-12-10).  Entries: `load_study`, `run`,
+`status`, `export`; the stages, statuses, manifest, aligned arrays and
+OpenFOAM runners are tables, and the other names (`Study`, `STAGES`,
+`preflight`, `case_stage`, `run_stage`, `variant_hash`, `canonical`,
+`topology_key`) one table.  The example now writes its own study (a
+JSON template with a `$L` placeholder, a two-length grid) and runs
+preflight, so its exemption in `test_api_examples.py` is gone.  `run`'s
+`keep_going` and `log` are described from its docstring.
+
 ## Questions for design
 
 ## Outcome

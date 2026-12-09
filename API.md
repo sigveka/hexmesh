@@ -60,15 +60,15 @@ flowchart LR
 | `build` | `hexmesh.interchange` | Build an ``hexmesh.assembly.Assembly`` from a network model | [interchange](docs/api/interchange.md#build) |
 | `build_pieces` | `hexmesh.interchange` | One ``Assembly`` per connected piece of *model*: ``build`` with a selection per piece (same options; the root is chosen per piece) | [interchange](docs/api/interchange.md#build_pieces) |
 | `BundleSpec` | `hexmesh.core` | Rectangular tiled array of identical pipe cells | [cross-sections](docs/api/cross-sections.md) |
-| `canonical` | `hexmesh.study` | JSON-ready *obj* with floats in a canonical form: integral floats as ints (``90.0`` → ``90``), others by their shortest repr; NaN rejected | [study-runner](docs/api/study-runner.md) |
-| `case_stage` | `hexmesh.study` | Make the OpenFOAM case of every meshed variant whose case is missing or out of date | [study-runner](docs/api/study-runner.md) |
-| `check_mesh` | `hexmesh.study.openfoam` | Run ``checkMesh`` on *case* (or its *region*, after a split) and return ``mesh_ok`` (bool: "Mesh OK."), ``cells_foam`` (int), ``max_non_orthogonality`` (degrees), ``max_skewness`` and ``max_aspect_ratio`` (floats) | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `canonical` | `hexmesh.study` | JSON-ready *obj* with floats in a canonical form: integral floats as ints (``90.0`` → ``90``), others by their shortest repr; NaN rejected | [study-runner](docs/api/study-runner.md#other-names) |
+| `case_stage` | `hexmesh.study` | Make the OpenFOAM case of every meshed variant whose case is missing or out of date | [study-runner](docs/api/study-runner.md#other-names) |
+| `check_mesh` | `hexmesh.study.openfoam` | Run ``checkMesh`` on *case* (or its *region*, after a split) and return ``mesh_ok`` (bool: "Mesh OK."), ``cells_foam`` (int), ``max_non_orthogonality`` (degrees), ``max_skewness`` and ``max_aspect_ratio`` (floats) | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `CircleShape` | `hexmesh`, `hexmesh.core` | Circular cross-section specification | [cross-sections](docs/api/cross-sections.md#circleshape) |
 | `Closure` | `hexmesh`, `hexmesh.assembly` | Smooth run between two *existing* interfaces — closes loops | [fittings](docs/api/fittings.md#closure) |
 | `cm` | `hexmesh.units` | constant: `0.01` | [network](docs/api/network.md#length-units-hexmeshunits) |
 | `CODES` | `hexmesh.errors` | mapping, 332 keys | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `Connection` | `hexmesh.interchange` | Port ↔ port | [interchange](docs/api/interchange.md#operations-select-cut-join-merge-task-0066) |
-| `convert` | `hexmesh.study.openfoam` | ``gmshToFoam`` *msh* into *case* (an existing directory with a ``system/``), then retype the patches from the mesh's role manifest, ``<msh>.roles.json`` (decision 0013) | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `convert` | `hexmesh.study.openfoam` | ``gmshToFoam`` *msh* into *case* (an existing directory with a ``system/``), then retype the patches from the mesh's role manifest, ``<msh>.roles.json`` (decision 0013) | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `CrossSection` | `hexmesh.core` | GMSH entity tags for one layer of a pipe cross-section, as every layout has them (task 0084): its patches, its outer corners and sides, its shape and plane | [cross-sections](docs/api/cross-sections.md) |
 | `Cut` | `hexmesh.interchange` | Ports *a* and *b*, which meet, are not connected (task 0066): the builder leaves both as open ends | [interchange](docs/api/interchange.md#operations-select-cut-join-merge-task-0066) |
 | `describe` | `hexmesh.agent`, `hexmesh.interchange` | A JSON-safe summary of *x*: an ``Assembly``, an ``Assembly.to_dict()`` description, or a ``NetworkModel`` | [agent](docs/api/agent.md#describe-and-preview-hexmeshagent) |
@@ -77,10 +77,10 @@ flowchart LR
 | `Elbow` | `hexmesh`, `hexmesh.assembly` | Standard butt-weld elbow: a ``Bend`` whose radius follows the pipe | [fittings](docs/api/fittings.md#elbow) |
 | `ELEMENT_TYPES` | `hexmesh`, `hexmesh.assembly` | mapping, 19 keys | [network](docs/api/network.md#mesh) |
 | `EquipmentError` | `hexmesh`, `hexmesh.assembly` | Invalid equipment or nozzle; the message names the drum and nozzle | [network](docs/api/network.md#drum) |
-| `export` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `export` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#export) |
 | `FillResult` | `hexmesh.assembly` | Entities created by one fitting fill | [network](docs/api/network.md) |
 | `Fitting` | `hexmesh`, `hexmesh.assembly` | type alias | [network](docs/api/network.md#types-hexmeshtypes) |
-| `foam` | `hexmesh.study.openfoam` | Run *cmd* (a shell command) in the existing directory *case* with the runner's OpenFOAM environment, and return its standard output | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `foam` | `hexmesh.study.openfoam` | Run *cmd* (a shell command) in the existing directory *case* with the runner's OpenFOAM environment, and return its standard output | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `FORMATTERS` | `hexmesh.interchange` | mapping, 1 keys | [interchange](docs/api/interchange.md) |
 | `Frame` | `hexmesh`, `hexmesh.assembly` | Absolute pose of an interface | [network](docs/api/network.md#frame) |
 | `ft` | `hexmesh.units` | constant: `0.3048` | [network](docs/api/network.md#length-units-hexmeshunits) |
@@ -100,7 +100,7 @@ flowchart LR
 | `JSONValue` | `hexmesh.types` | type alias | [network](docs/api/network.md#types-hexmeshtypes) |
 | `Junction` | `hexmesh.interchange` | Three or more legs meeting at ``centre`` | [interchange](docs/api/interchange.md#networkspecto_model) |
 | `LayerSpec` | `hexmesh.core` | One shell layer in a pipe cross-section stack | [cross-sections](docs/api/cross-sections.md) |
-| `load_study` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `load_study` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#load_study) |
 | `m` | `hexmesh.units` | constant: `1` | [network](docs/api/network.md#length-units-hexmeshunits) |
 | `manifest` | `hexmesh.agent` | The manifest: what hexmesh does, how its commands chain, and what it accepts | [agent](docs/api/agent.md#manifest-hexmeshagentmanifest-hexmesh-manifest) |
 | `MaterialGraph` | `hexmesh.core` | Directed graph of materials and their conformal interfaces | [cross-sections](docs/api/cross-sections.md) |
@@ -114,15 +114,15 @@ flowchart LR
 | `Nozzle` | `hexmesh`, `hexmesh.assembly` | A named nozzle with the cross-section of the pipe it connects to | [network](docs/api/network.md#nozzle) |
 | `OnHead` | `hexmesh`, `hexmesh.assembly` | Nozzle on a head, parallel to the drum axis | [network](docs/api/network.md#drum) |
 | `OnShell` | `hexmesh`, `hexmesh.assembly` | Radial nozzle on the cylindrical shell | [network](docs/api/network.md#nozzle) |
-| `other_runs` | `hexmesh.study` | Command lines of pytest, OpenFOAM solver or mpirun processes that aren't this process, its ancestors or its children (CLAUDE.md: another session's runs on a shared machine) | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `other_runs` | `hexmesh.study` | Command lines of pytest, OpenFOAM solver or mpirun processes that aren't this process, its ancestors or its children (CLAUDE.md: another session's runs on a shared machine) | [study-runner](docs/api/study-runner.md#run) |
 | `Part` | `hexmesh.interchange` | A part of a network, referencing its ports (by id) in order | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `PART_TYPES` | `hexmesh.interchange` | tuple: `Straight`, `InlineEquipment`, `Bend`, `Reducer`, `Transition`, `Junction`, `Joint`, `Terminal`, `Polyline` | [interchange](docs/api/interchange.md) |
 | `PipeSpec` | `hexmesh`, `hexmesh.core` | Builder for a concentric-layer pipe cross-section | [cross-sections](docs/api/cross-sections.md#pipespec) |
 | `Polyline` | `hexmesh.interchange` | A route through its ports in order (bathymetry routes, centrelines): built as straights between consecutive ports, joined by splines where they turn (``kinks="spline"``) | [interchange](docs/api/interchange.md#bathymetryread_bathymetry) |
 | `Port` | `hexmesh.interchange` | A point where a part meets another, or an open end | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `port_type` | `hexmesh.assembly` | Hashable type key of *spec* (rule A4) | [network](docs/api/network.md) |
-| `preflight` | `hexmesh.study` | One row per variant: ``hash``, ``params``, ``status`` ("checked" or "preflight_failed"), ``cells``, ``topology``, ``warnings``, ``error``, ``preflight_time``, and ``network`` (the variant's ``to_dict``) | [study-runner](docs/api/study-runner.md) |
-| `PreflightFailed` | `hexmesh.study` | Preflight found failing variants; nothing was meshed | [errors](docs/api/errors.md#errors-hexmesherrors) |
+| `preflight` | `hexmesh.study` | One row per variant: ``hash``, ``params``, ``status`` ("checked" or "preflight_failed"), ``cells``, ``topology``, ``warnings``, ``error``, ``preflight_time``, and ``network`` (the variant's ``to_dict``) | [study-runner](docs/api/study-runner.md#run) |
+| `PreflightFailed` | `hexmesh.study` | Preflight found failing variants; nothing was meshed | [study-runner](docs/api/study-runner.md#run) |
 | `preview` | `hexmesh.agent` | Draw *x* (an ``Assembly``, its ``to_dict()`` description or a ``NetworkModel``) to the PNG *path*; returns the path | [agent](docs/api/agent.md#describe-and-preview-hexmeshagent) |
 | `Profile` | `hexmesh`, `hexmesh.assembly` | A radius profile for ``Reducer(profile=…)`` (decision 0008, decision 0053): the radius ratio ``r(s) = R(s) / R_in`` along the sweep, ``s`` the arc-length fraction in [0, 1] | [fittings](docs/api/fittings.md#reducer) |
 | `Provenance` | `hexmesh.interchange` | Where a port or part came from: the source file, its format, the record (type and id) and line, and a source GUID where one exists | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
@@ -136,35 +136,35 @@ flowchart LR
 | `Reducer` | `hexmesh`, `hexmesh.assembly`, `hexmesh.interchange` | Concentric reducer (or expander): a straight cone between two radii | [fittings](docs/api/fittings.md#reducer) |
 | `RegionQuality` | `hexmesh` | Mesh quality statistics for one region: a material, or a fitting | [meshing](docs/api/meshing.md#qualityreport) |
 | `register_formatter` | `hexmesh.interchange` | Name parts whose provenance has format *fmt* with ``fn(part, at, name)`` | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
-| `run` | `hexmesh.study` | Run the stages up to *stage* (default: the study's last); write the manifest; return the rows | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
-| `run_stage` | `hexmesh.study` | Run the command in every ready case whose run is missing or out of date, then the post-processing function | [study-runner](docs/api/study-runner.md) |
+| `run` | `hexmesh.study` | Run the stages up to *stage* (default: the study's last); write the manifest; return the rows | [study-runner](docs/api/study-runner.md#run) |
+| `run_stage` | `hexmesh.study` | Run the command in every ready case whose run is missing or out of date, then the post-processing function | [study-runner](docs/api/study-runner.md#other-names) |
 | `schema` | `hexmesh.agent` | The JSON Schema (draft 2020-12) of an ``Assembly.to_dict()`` description at the current ``intent.VERSION`` | [agent](docs/api/agent.md#manifest-hexmeshagentmanifest-hexmesh-manifest) |
 | `Section` | `hexmesh.interchange` | A cross-section: a circle (nominal size and/or actual diameter) or a rectangle (width × height), metres | [interchange](docs/api/interchange.md#build) |
 | `Selection` | `hexmesh.interchange` | Part ids to build (``NetworkModel.select``; ``build`` takes it like any set of ids) | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `Session` | `hexmesh` | Initialize GMSH, add a model, and finalize on exit | [network](docs/api/network.md#session) |
-| `set_runner` | `hexmesh.study.openfoam` | Choose where OpenFOAM commands run, for this process: ``"native"``, ``"path"``, ``"docker:<image>"`` or ``"apptainer:<image>"`` (the module's *Runner*) | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `set_runner` | `hexmesh.study.openfoam` | Choose where OpenFOAM commands run, for this process: ``"native"``, ``"path"``, ``"docker:<image>"`` or ``"apptainer:<image>"`` (the module's *Runner*) | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `Shape` | `hexmesh.core` | What callers ask of any shape (module docstring, "The shape protocol") | [cross-sections](docs/api/cross-sections.md#pipespeccore) |
 | `SpecError` | `hexmesh.errors` | A cross-section (``core``, ``sections``) that can't be built | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `SpecTypeError` | `hexmesh.errors` | A ``SpecError`` for a wrong combination of arguments: still a ``TypeError``, as it was before task 0094 | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `SpecUsageError` | `hexmesh.errors` | A ``SpecError`` for ``PipeSpec`` methods called out of order (``core()`` twice, ``shell()`` first): still a ``RuntimeError``, as it was before task 0106 | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `SplinePipe` | `hexmesh`, `hexmesh.assembly` | Pipe along a cubic spline through *points* (first point = inlet) | [fittings](docs/api/fittings.md#splinepipe) |
-| `STAGES` | `hexmesh.study` | tuple: `preflight`, `mesh`, `case`, `run` | [study-runner](docs/api/study-runner.md) |
-| `status` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md) |
+| `STAGES` | `hexmesh.study` | tuple: `preflight`, `mesh`, `case`, `run` | [study-runner](docs/api/study-runner.md#run) |
+| `status` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#status) |
 | `Straight` | `hexmesh`, `hexmesh.assembly`, `hexmesh.interchange` | Straight pipe run between two parallel interfaces | [fittings](docs/api/fittings.md#straight) |
-| `Study` | `hexmesh.study` | Study(path: 'Path', *, template: 'JSONObject', parameters: 'JSONObject' = <factory>, sampling: 'JSONObject \| None' = None, budget: 'JSONObject' = <factory>, output: 'Path' = PosixPath('study'), jobs: 'int' = 1, format: 'str' = 'msh', walls_by_fitting: 'bool' = False, case: 'JSONObject \| None' = None, run: 'JSONObject \| None' = None, raw: 'JSONObject' = <factory>) | [study-runner](docs/api/study-runner.md) |
-| `StudyError` | `hexmesh.study` | A study file that can't be used, with what is wrong | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `Study` | `hexmesh.study` | Study(path: 'Path', *, template: 'JSONObject', parameters: 'JSONObject' = <factory>, sampling: 'JSONObject \| None' = None, budget: 'JSONObject' = <factory>, output: 'Path' = PosixPath('study'), jobs: 'int' = 1, format: 'str' = 'msh', walls_by_fitting: 'bool' = False, case: 'JSONObject \| None' = None, run: 'JSONObject \| None' = None, raw: 'JSONObject' = <factory>) | [study-runner](docs/api/study-runner.md#load_study) |
+| `StudyError` | `hexmesh.study` | A study file that can't be used, with what is wrong | [study-runner](docs/api/study-runner.md#the-study-file) |
 | `Switch` | `hexmesh`, `hexmesh.assembly` | Change a rectangular duct between the O-H and H sections | [fittings](docs/api/fittings.md#switch) |
 | `Tee` | `hexmesh`, `hexmesh.assembly` | Perpendicular side-branch tee | [fittings](docs/api/fittings.md#tee) |
 | `TeeOutlets` | `hexmesh`, `hexmesh.assembly` | What ``Assembly.add`` returns for a ``Tee`` (decision 0053): unpacks as ``run, branch = asm.add(Tee(…))``, or reads by name | [network](docs/api/network.md#types-hexmeshtypes) |
 | `Terminal` | `hexmesh.interchange` | An open end attached to equipment: one port, carrying the tag (``Port.equipment``), and the patch name in ``name`` | [interchange](docs/api/interchange.md#networkspecto_model) |
-| `topology_key` | `hexmesh.study` | Hash over every interface's connectivity and every fitting's type, ports and counts, in creation order | [study-runner](docs/api/study-runner.md) |
+| `topology_key` | `hexmesh.study` | Hash over every interface's connectivity and every fitting's type, ports and counts, in creation order | [study-runner](docs/api/study-runner.md#other-names) |
 | `Transition` | `hexmesh`, `hexmesh.assembly`, `hexmesh.interchange` | Straight transition that changes outline shapes: a circle to a rectangle, or a rectangle to another (decision 0009, option B; task 0029), in every layer of a stack (decision 0026, task 0046) | [fittings](docs/api/fittings.md#transition) |
 | `um` | `hexmesh.units` | constant: `1e-06` | [network](docs/api/network.md#length-units-hexmeshunits) |
-| `variant_hash` | `hexmesh.study` | A short stable name for a variant's resolved parameters | [study-runner](docs/api/study-runner.md) |
-| `variants` | `hexmesh.study` | Every variant's resolved parameters: the fixed ones updated by each sample | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `variant_hash` | `hexmesh.study` | A short stable name for a variant's resolved parameters | [study-runner](docs/api/study-runner.md#other-names) |
+| `variants` | `hexmesh.study` | Every variant's resolved parameters: the fixed ones updated by each sample | [study-runner](docs/api/study-runner.md#run) |
 | `Vec3` | `hexmesh.types` | type alias | [network](docs/api/network.md#types-hexmeshtypes) |
 | `Vec3Like` | `hexmesh.types` | type alias | [network](docs/api/network.md#assembly) |
-| `would_invert` | `hexmesh.study.openfoam` | How many hexes of *msh* (MSH 2.2 ASCII, as ``write_openfoam`` writes) gmshToFoam's orientation test would turn inside out (``foam_would_invert``), counted in chunks | [study-runner](docs/api/study-runner.md#study-runner-hexmeshstudy) |
+| `would_invert` | `hexmesh.study.openfoam` | How many hexes of *msh* (MSH 2.2 ASCII, as ``write_openfoam`` writes) gmshToFoam's orientation test would turn inside out (``foam_would_invert``), counted in chunks | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `Wye` | `hexmesh`, `hexmesh.assembly` | Symmetric Y-junction: one inlet, two daughters with the inlet's spec | [fittings](docs/api/fittings.md#wye) |
 | `WyeOutlets` | `hexmesh`, `hexmesh.assembly` | What ``Assembly.add`` returns for a ``Wye`` (decision 0053): unpacks as ``left, right = asm.add(Wye(…))``, or reads by name | [network](docs/api/network.md#assemblyadd) |
 <!-- api-index:end -->

@@ -31,8 +31,6 @@ PAGES = sorted((ROOT / "docs" / "api").glob("*.md"))
 
 #: (page, the block's first line): why it can't run here
 EXEMPT: dict[tuple[str, str], str] = {
-    ("study-runner.md", "from hexmesh.study import load_study, run, status, export"):
-        "reads a study file and its template module, which the page describes but doesn't give",
     ("interchange.md", 'm = ix.read_pcf("line.pcf").to_model()'):
         "reads a PCF file the page doesn't give",
 }
