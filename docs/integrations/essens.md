@@ -537,3 +537,26 @@ session's earlier report (2026-12-05) that fences would be drawn by
 - **If Essens adds a current entry,** drop `toc.js`, its layout tag and
   `check_toc`, and keep the style on Essens's selector.  For the Essens
   session, through the user (asked 2026-12-09, task 0230).
+
+## Essens marks the current TOC entry itself (built, not released; 2026-12-09)
+
+Reported by the Essens session (commit cc45017, not pushed or released);
+**planned, not verified.**
+- `essens.js` sets `aria-current="location"` on the link in every
+  `nav.essens-toc` on the page (a layout's `&[toc]` and a `{ TOC }`
+  alike).  It updates from the scroll position at most once a frame;
+  hexmesh's `IntersectionObserver` finding (task 0230) is Essens's
+  recorded reason.
+- **Current section:** the last whose heading has passed a quarter of
+  the way down the window.  At the page's end, the last heading in
+  sight.  Nothing is marked before the first heading.
+- **Stable selector**, in `describe styling`'s navigation group:
+  `nav.essens-toc a[aria-current="location"]`.  Essens's own style: ink,
+  bold, a gold underline (no layout shift).  A profile restyles it with
+  that selector.
+- **For hexmesh:** on a release with it, drop `docs/site/toc.js`, its
+  layout tag and `site.check_toc`, and restyle the stable selector in
+  `hexmesh.css` (task 0232).
+- **Code highlighting** in Essens's colours, at render time with no
+  script, is a draft (`HIGHLIGHTING.ess`) awaiting the Essens user's
+  decision.  hexmesh keeps Pygments (task 0228) until it ships.
