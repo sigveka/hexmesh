@@ -31,8 +31,6 @@ PAGES = sorted((ROOT / "docs" / "api").glob("*.md"))
 
 #: (page, the block's first line): why it can't run here
 EXEMPT: dict[tuple[str, str], str] = {
-    ("interchange.md", 'm = ix.read_pcf("line.pcf").to_model()'):
-        "reads a PCF file the page doesn't give",
 }
 
 

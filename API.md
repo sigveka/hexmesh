@@ -67,10 +67,10 @@ flowchart LR
 | `Closure` | `hexmesh`, `hexmesh.assembly` | Smooth run between two *existing* interfaces — closes loops | [fittings](docs/api/fittings.md#closure) |
 | `cm` | `hexmesh.units` | constant: `0.01` | [network](docs/api/network.md#length-units-hexmeshunits) |
 | `CODES` | `hexmesh.errors` | mapping, 332 keys | [errors](docs/api/errors.md#errors-hexmesherrors) |
-| `Connection` | `hexmesh.interchange` | Port ↔ port | [interchange](docs/api/interchange.md#operations-select-cut-join-merge-task-0066) |
+| `Connection` | `hexmesh.interchange` | Port ↔ port | [interchange](docs/api/interchange.md#operations-select-cut-join-merge) |
 | `convert` | `hexmesh.study.openfoam` | ``gmshToFoam`` *msh* into *case* (an existing directory with a ``system/``), then retype the patches from the mesh's role manifest, ``<msh>.roles.json`` (decision 0013) | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `CrossSection` | `hexmesh.core` | GMSH entity tags for one layer of a pipe cross-section, as every layout has them (task 0084): its patches, its outer corners and sides, its shape and plane | [cross-sections](docs/api/cross-sections.md) |
-| `Cut` | `hexmesh.interchange` | Ports *a* and *b*, which meet, are not connected (task 0066): the builder leaves both as open ends | [interchange](docs/api/interchange.md#operations-select-cut-join-merge-task-0066) |
+| `Cut` | `hexmesh.interchange` | Ports *a* and *b*, which meet, are not connected (task 0066): the builder leaves both as open ends | [interchange](docs/api/interchange.md#operations-select-cut-join-merge) |
 | `describe` | `hexmesh.agent`, `hexmesh.interchange` | A JSON-safe summary of *x*: an ``Assembly``, an ``Assembly.to_dict()`` description, or a ``NetworkModel`` | [agent](docs/api/agent.md#describe-and-preview-hexmeshagent) |
 | `Drum` | `hexmesh`, `hexmesh.assembly` | Horizontal or vertical drum: a cylinder between two heads | [network](docs/api/network.md#drum) |
 | `dumps` | `hexmesh.agent` | ``schema`` as deterministic JSON text (sorted keys) | [agent](docs/api/agent.md#schema-and-limits-hexmeshagent-hexmeshassemblylimits) |
@@ -127,8 +127,8 @@ flowchart LR
 | `Profile` | `hexmesh`, `hexmesh.assembly` | A radius profile for ``Reducer(profile=…)`` (decision 0008, decision 0053): the radius ratio ``r(s) = R(s) / R_in`` along the sweep, ``s`` the arc-length fraction in [0, 1] | [fittings](docs/api/fittings.md#reducer) |
 | `Provenance` | `hexmesh.interchange` | Where a port or part came from: the source file, its format, the record (type and id) and line, and a source GUID where one exists | [interchange](docs/api/interchange.md#the-model-hexmeshinterchangemodel) |
 | `QualityReport` | `hexmesh` | Quality report for a meshed assembly | [meshing](docs/api/meshing.md#qualityreport) |
-| `read_bathymetry` | `hexmesh.interchange`, `hexmesh.interchange.importers` | A network model of a pipeline route projected onto bathymetry | [interchange](docs/api/interchange.md#readers-hexmeshinterchangeimporters) |
-| `read_pcf` | `hexmesh.interchange`, `hexmesh.interchange.importers` | Parse a PCF file, or several into one network, and return a NetworkSpec | [interchange](docs/api/interchange.md#readers-hexmeshinterchangeimporters) |
+| `read_bathymetry` | `hexmesh.interchange`, `hexmesh.interchange.importers` | A network model of a pipeline route projected onto bathymetry | [interchange](docs/api/interchange.md#bathymetryread_bathymetry) |
+| `read_pcf` | `hexmesh.interchange`, `hexmesh.interchange.importers` | Parse a PCF file, or several into one network, and return a NetworkSpec | [interchange](docs/api/interchange.md#pcfread_pcf) |
 | `read_recipe` | `hexmesh.io` | The recipe in the file's hexmesh ``$Comments`` block, or None when there is no block or no recipe | [meshing](docs/api/meshing.md#read_recipe) |
 | `ReaderError` | `hexmesh.errors` | A file an ``interchange.importers`` reader can't read (its units, its format); ``where["source"]`` names the file | [errors](docs/api/errors.md#errors-hexmesherrors) |
 | `ReaderFileNotFound` | `hexmesh.errors` | A reader's input file that does not exist: still a ``FileNotFoundError`` (task 0106) | [errors](docs/api/errors.md#errors-hexmesherrors) |

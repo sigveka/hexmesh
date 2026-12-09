@@ -290,6 +290,16 @@ JSON template with a `$L` placeholder, a two-length grid) and runs
 preflight, so its exemption in `test_api_examples.py` is gone.  `run`'s
 `keep_going` and `log` are described from its docstring.
 
+**Step 4, readers and interchange** (2026-12-10).  Every entry has a
+parameter table now; `read_bathymetry`'s meanings come from its
+docstring (the page had none).  Units, junction kinds, `to_model`'s
+mapping and the join errors are tables.  The page's examples start from
+a short PCF line they write themselves, and a seabed grid, so the last
+exemption in `test_api_examples.py` is gone.  **Found:** the old
+operations example passed the selection to `build` positionally
+(`ix.build(m, pipe, m.select(…))`), but `selection` is keyword-only: it
+would raise `TypeError`.  The example now says `selection=`.
+
 ## Questions for design
 
 ## Outcome

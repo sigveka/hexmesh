@@ -1,12 +1,53 @@
 # Readers and interchange
 
+Importers read plant data into a format-neutral **network model**; one
+builder turns any model into an `Assembly`.
+
+The examples on this page start from a short line, written as a PCF
+file, and a spec that sizes the pipe from its bore:
+
+```python
+import numpy as np
+from hexmesh import PipeSpec
+from hexmesh import interchange as ix
+
+with open("line.pcf", "w") as f:
+    f.write("""\
+ISOGEN-FILES ISOGEN.FLS
+UNITS-BORE MM
+UNITS-CO-ORDS MM
+PIPELINE-REFERENCE L-1
+PIPE
+    END-POINT 0 0 0 100
+    END-POINT 1000 0 0 100
+VALVE
+    END-POINT 1000 0 0 100
+    END-POINT 1300 0 0 100
+PIPE
+    END-POINT 1300 0 0 100
+    END-POINT 2000 0 0 100
+ELBOW
+    END-POINT 2000 0 0 100
+    END-POINT 2300 300 0 100
+    CENTRE-POINT 2300 0 0
+    ANGLE 9000
+PIPE
+    END-POINT 2300 300 0 100
+    END-POINT 2300 1300 0 100
+""")
+
+pipe = lambda bore: PipeSpec(n_arc=8).core("fluid", radius=bore / 2, n_radial=4)
+```
+
 ## Readers (`hexmesh.interchange.importers`)
 
-The importers live in `hexmesh.interchange.importers` (task 0066), and
+The importers live in `hexmesh.interchange.importers`;
 `hexmesh.interchange` exports `read_pcf` and `read_bathymetry`.
-`hexmesh.io.readers`, deprecated in 0.7, is removed (task 0150).
 
 ### pcf.read_pcf
+
+Parses Isogen PCF files, following the *PCF Reference Guide*
+([the PCF note](../integrations/pcf.md)).
 
 ```python
 pcf.read_pcf(
@@ -19,76 +60,118 @@ pcf.read_pcf(
 ) -> NetworkSpec
 ```
 
-Parses an Isogen PCF file, following the *PCF Reference Guide*
-(`docs/integrations/pcf.md`).  `path` may be a list of files, read into
-one network: components in list order, each file with its own units.
+```python
+line = ix.read_pcf("line.pcf")
+```
 
-- **Header and units.**  Header keywords go to `NetworkSpec.header`.
-  - Coordinates scale from `UNITS-CO-ORDS` (`MM`, `MM-HUNDREDTHS`, `INCH`).
-  - Bore scales from `UNITS-BORE` (`MM`, `INCH`, `INCH-SIXTEENTH`),
-    independently of the coordinates.
-  - `unit_scale` (metres per coordinate unit) overrides the header, with a
-    warning if they disagree.
-  - A file without `UNITS-CO-ORDS` is read as mm, with one warning.
-- **Bore is the nominal size in metres** (4" → 0.1016), not an inside
-  diameter.  Map it to a cross-section with `to_assembly(lambda bore: …)`.
+**Parameters**
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `path` | `str \| os.PathLike[str] \| list[str \| os.PathLike[str]] \| tuple[str \| os.PathLike[str], ...]` | required | a file, or a list of files read into one network: components in list order, each file with its own units |
+| `unit_scale` | `float \| None` | `None` | metres per coordinate unit; overrides the header, with a warning if they disagree |
+| `ignore_types` | `set[str] \| None` | `None` | component types with no geometry to ignore (supports, bolts) |
+| `joint_max` | `float` | `1.6e-3` | `WELD`, `COUPLING` or `GASKET` no longer than this (metres) is a joint; just above the 1/16" weld gap |
+| `snap_tolerance` | `float` | `0.11 * inch` | metres: ends closer than this are one point when the network is built.  The default is 0.11", 2.79 mm |
+
+**Returns:** a `NetworkSpec`.
+
+**Raises**
+
+| Code | When |
+|---|---|
+| `size_not_positive` (`ReaderError`) | `snap_tolerance` not a positive length |
+
+**Units**
+
+| Header | Keywords | Scales |
+|---|---|---|
+| `UNITS-CO-ORDS` | `MM`, `MM-HUNDREDTHS`, `INCH` | coordinates; a file without it is read as mm, with one warning |
+| `UNITS-BORE` | `MM`, `INCH`, `INCH-SIXTEENTH` | bore, independently of the coordinates |
+
+**Bore is the nominal size in metres** (4" → 0.1016), not an inside
+diameter.  Map it to a cross-section with `to_assembly(lambda bore: …)`.
+
+**Junctions**
+
+| PCF type | Read as `kind` |
+|---|---|
+| `TEE` (the branch may also be a third `END-POINT`) | `"tee"` |
+| `TEE-SET-ON`, `TEE-STUB`, `OLET` | `"seton"` |
+| `Y-PIECE-FABRICATED` | `"ypiece"` |
+| crosses, `Y-PIECE-FITTING` | `"junction?"`, rejected by `to_assembly` |
+
+Each is read with `branch`, `branch2`, their bores and `skey`.
+
+**Details**
+
+- **Header.**  Header keywords go to `NetworkSpec.header`.
 - **Sections.**  `PIPELINE-REFERENCE` attributes go to
   `NetworkSpec.pipelines`; each component records its `pipeline`.
   `END-CONNECTION-*` and `EQUIPMENT-REFERENCE` blocks go to
   `NetworkSpec.connections`.  `MATERIALS` (the last section) is skipped.
 - **Joints.**  `GAP`, and `WELD`, `COUPLING` or `GASKET` no longer than
-  `joint_max` (just above the 1/16" weld gap), become `kind="joint"`.
-  Longer ones are fittings.
-- **Snap tolerance.**  `snap_tolerance` (metres, default 0.11", 2.79 mm):
-  ends closer than this are one point when the network is built.  The
-  model keeps it (`NetworkModel.snap_tolerance`, source `"pcf"`), and so
-  does its import log entry, so `replay` and `undo` keep it.  Not a
-  positive length: `ReaderError` (`size_not_positive`).  GUIDE, *How
-  ends are connected: the snap tolerance*.
+  `joint_max`, become `kind="joint"`.  Longer ones are fittings.
+- **Snap tolerance.**  The model keeps it
+  (`NetworkModel.snap_tolerance`, source `"pcf"`), and so does its import
+  log entry, so `replay` and `undo` keep it.  GUIDE, *How ends are
+  connected: the snap tolerance*.
 - **Insulation and equipment.**  `INSULATION` and keypoint
   `INSULATION-*` words are read per component (`insulation`,
   `end_insulation`, `branch_insulation`); `INSULATION-THICKNESS` per
   pipeline, in metres, goes to `NetworkSpec.insulation_thickness`.
-  `EQUIPMENT-REFERENCE` blocks (also before the first pipeline) keep their
-  repeated `NOZZLE` entries as a list under `"NOZZLES"`.
-- **Junctions.**  `TEE` (`kind="tee"`; the branch may also be a third
-  `END-POINT`), `TEE-SET-ON` / `TEE-STUB` / `OLET` (`"seton"`) and
-  `Y-PIECE-FABRICATED` (`"ypiece"`) are read with `branch`, `branch2`,
-  their bores and `skey`.  Crosses and `Y-PIECE-FITTING` are read as
-  `"junction?"` and rejected by `to_assembly`.
+  `EQUIPMENT-REFERENCE` blocks (also before the first pipeline) keep
+  their repeated `NOZZLE` entries as a list under `"NOZZLES"`.
 - **Annotations.**  The guide's information items (`MESSAGE`,
   `MESSAGE-SQUARE` and the other boxes, `TEXT`, `REFERENCE-DIMENSION`,
   `TML`, `FLOW-ARROW`, `ISO-SPLIT-POINT`, `LOCATION-POINT`, `PIPE-BREAK`,
   `SPOOL-IDENTIFIER`, `SYSTEM-SPLIT`, the `END-POSITION-*` records, …;
   `pcf.ANNOTATION_TYPES`), a `WELD` given only by `CO-ORDS`, and the
-  `ignore_types` (supports, bolts) have no geometry.  They are ignored
-  without a warning and counted by type in `NetworkSpec.report["ignored"]`.
-- **Unknown inline components** (a type the reader doesn't know, with two
-  `END-POINT`s, e.g. `UNION`, `MISC-COMPONENT`): a straight fitting, or a
-  reducer if the two sizes differ, with one warning per type.  If its legs
-  turn at `CENTRE-POINT` by more than `pcf.INLINE_ANGLE_TOL` (1°), e.g.
-  `VALVE-ANGLE`, it is read as `kind="angled"` and rejected by
+  `ignore_types` have no geometry.  They are ignored without a warning
+  and counted by type in `NetworkSpec.report["ignored"]`.
+- **Unknown inline components** (a type the reader doesn't know, with
+  two `END-POINT`s, e.g. `UNION`, `MISC-COMPONENT`): a straight fitting,
+  or a reducer if the two sizes differ, with one warning per type.  If
+  its legs turn at `CENTRE-POINT` by more than `pcf.INLINE_ANGLE_TOL`
+  (1°), e.g. `VALVE-ANGLE`, it is read as `kind="angled"` and rejected by
   `to_assembly`, naming it and the angle.
 - Other unsupported types are listed in `NetworkSpec.skipped`, with one
   warning each.
 
+**Background:** tasks 0066, 0150 (the old `hexmesh.io.readers` removed).
+
 ### NetworkSpec.to_model
+
+The file as a [network model](#network-interchange-hexmeshinterchange).
 
 ```python
 NetworkSpec.to_model() -> NetworkModel
 ```
 
-The file as a network model (see [Network interchange](#network-interchange-hexmeshinterchange)):
-one part per component (part id = component index; `Straight`,
-`InlineEquipment`, `Bend` with `ANGLE` / `BEND-RADIUS` as stated values,
-`Reducer`, `Joint`, `Junction` "tee" / "tap" / "wye" / "cross"), one
-`Terminal` per equipment connection, pipelines as `Network`s
-(`kind="pipeline"`, with their insulation thickness), `FLOW` as port flow,
-keypoint insulation on the ports, and `END-CONNECTION-PIPELINE` points as
-declared connections.  Messages name parts as `component <n> (<TYPE>
-<label>[, SKEY …] at <point>)`.  A fresh model per call.
+```python
+m = line.to_model()
+```
+
+**Parameters:** none.
+
+**Returns:** a fresh model per call:
+
+| PCF | In the model |
+|---|---|
+| each component | one part, part id = component index: `Straight`, `InlineEquipment`, `Bend` with `ANGLE` / `BEND-RADIUS` as stated values, `Reducer`, `Joint`, `Junction` "tee" / "tap" / "wye" / "cross" |
+| each equipment connection | a `Terminal` |
+| pipelines | `Network`s (`kind="pipeline"`, with their insulation thickness) |
+| `FLOW` | port flow |
+| keypoint insulation | on the ports |
+| `END-CONNECTION-PIPELINE` points | declared connections |
+
+Messages name parts as `component <n> (<TYPE> <label>[, SKEY …] at
+<point>)`.
 
 ### NetworkSpec.to_assembly
+
+The file as an `Assembly`: `interchange.build(self.to_model(), spec,
+…)`.
 
 ```python
 NetworkSpec.to_assembly(
@@ -103,21 +186,10 @@ NetworkSpec.to_assembly(
 ) -> Assembly
 ```
 
-`interchange.build(self.to_model(), spec, …)`; kept so no caller breaks.
-
-**Mapping**
-
-| PCF component | Fitting |
-|---|---|
-| pipe, flange, valve, cap | `Straight`, from the placed outlet to the component's end point |
-| elbow, bend | `Bend`.  `CENTRE-POINT` is the corner where the tangent legs meet: θ = 180° − ∠(start − C, end − C), R = \|start − C\| / tan(θ/2).  Checked against `ANGLE` (hundredths of a degree) and `BEND-RADIUS` (`nD` × nominal size, or absolute) when present |
-| concentric reducer | `Reducer` |
-| eccentric reducer | rejected |
-| `TEE` | `Tee`: run from the two `END-POINT`s, branch `CENTRE-POINT` → `BRANCH1-POINT`, its radius from the branch bore (`spec(bore)`, or the main radius × bore ratio).  A branch that leans is a lateral, `Tee(angle=…)` with the measured angle to the downstream run (task 0103); within 1° of square it is a plain 90° tee.  The range is DESIGN §7.1's: the `Tee`'s quality tiers reject an angle and ratio it can't mesh, at `validate()`, naming the smallest r/R that passes at that angle |
-| `TEE-SET-ON`, `TEE-STUB`, `OLET` | the host `PIPE` through `CENTRE-POINT` is split: straight + `Tee` + straight.  The tee's run on each side of `CENTRE-POINT` is the `Tee`'s own default (`run_length=None`: r + T + R/2, or longer to reach `PREDICTED_SJ_WARN`; task 0054), from the spec's radii and shells, and for an angled set-on its acute lean (task 0103); a host too short for it is rejected, naming the length needed.  An offset set-on (`TOSO`, `TORF`) is `Tee(offset=…)` (task 0061): the straight leaving `BRANCH1-POINT` gives the branch axis, and the offset is `BRANCH1-POINT`'s distance from the plane of that axis and the host's; without that straight, or with a branch axis that misses `CENTRE-POINT` along the host, it is rejected (`seton_offset_branch`).  A tangential set-on (`TTSO`, `TTRF`) maps the same way and is the `Tee`'s rejection: its h = R − r is outside the offset range (`tee_offset_out_of_range`).  A junction whose branch is between the period's rolls from the one before twists the straight piece before it (`Straight(twist=…)`, task 0062) |
-| `Y-PIECE-FABRICATED` | its stem `PIPE` (ending at `CENTRE-POINT`) is cut back by the `Wye`'s inlet run, r·(tan h + 0.6) with r the nominal radius, h half the angle; then `Wye`, `BRANCH1-POINT` as the right daughter |
-| rejected, naming the component and the limit | crosses, `Y-PIECE-FITTING`, tangential set-ons (`TTSO`, `TTRF`: by the `Tee`'s offset range), a branch leaning upstream of the build (`tee_branch_angled`: build from the other end with `inlet=`), asymmetric or non-coplanar Y pieces, daughters of another size, and the junctions' own limits (a wye's shell thickness and angle, a tee's predicted quality) |
-| joint | absorbed: the preceding straight run is extended over it, or else the following one starts at it; dropped at an open end next to a non-straight fitting; rejected between two non-straight fittings |
+```python
+asm = line.to_assembly(pipe)
+print([i.name for i in asm.open_interfaces()])     # ['L_1_end1', 'L_1_end2']
+```
 
 **Parameters**
 
@@ -131,65 +203,83 @@ NetworkSpec.to_assembly(
 | `insulation` | `bool` | `False` | add a shell named `insulation` to insulated components (below).  Off: the spec alone decides the layers |
 | `insulation_n_radial` | `int` | `2` | radial cells across that shell |
 
-**Insulation** (`insulation=True`)
+**Returns:** the `Assembly`.
 
-A component is insulated when it says `INSULATION ON` (absent counts as
-off); an `INSULATION-ON` / `-SINGLE` / `-OFF` word on an `END-POINT` or
-branch point overrides that end.  The shell is the pipeline's
-`INSULATION-THICKNESS` (coordinate units).  Where the insulation starts or
-stops, the change sits one cell inside the straight component next to it,
-the bare one when both are straight: a bare valve between insulated pipes
-gets insulation one cell in at each side.  A straight whose two ends
-differ switches at its middle.  Each switch is an `insulation_end` wall.
+**Raises**
 
-A junction with any insulated leg is insulated throughout: the `Tee` or
-`Wye` carries the shell (task 0054), and a bare leg ends it one cell into
-its first straight.  The runs into the junction get the shell before it.
-Rejected, naming the component or pipeline: a junction whose legs have
-two insulation thicknesses, a switch with no straight neighbour, a
-thickness change between two insulated components, an insulated pipeline
-without `INSULATION-THICKNESS`, and a spec that already has an
-`insulation` shell.
+| Error | When |
+|---|---|
+| `AssemblyError` | the network isn't one tree (three components at one point, a loop or a disconnected part), naming a component; a disconnected file also lists its pieces (pipelines and component ranges) and points to `to_assemblies` |
+| `AssemblyError` | no root enters every junction through its inlet, naming a junction |
+| `AssemblyError` | an equipment connection with no open end within `tol` |
+| `AssemblyError` | a component that doesn't match its PCF end points (and branch points) |
+| `AssemblyError` | an insulation case below that can't be built, naming the component or pipeline |
 
-**Equipment**
+**Mapping**
 
-An open end at an `END-CONNECTION-EQUIPMENT` (or column-1 `NOZZLE`)
-record is named `<equipment>_<nozzle>` and marked `equipment`.  The
-`CONNECTION-REFERENCE` is a nozzle `REFERENCE` from an
-`EQUIPMENT-REFERENCE` block, whose `CO-ORDS` must agree with the
-connection, or `<equipment>/<nozzle>`.  A connection with no open end
-within `tol` raises `AssemblyError`.  No equipment geometry is built.
+| PCF component | Fitting |
+|---|---|
+| pipe, flange, valve, cap | `Straight`, from the placed outlet to the component's end point |
+| elbow, bend | `Bend`.  `CENTRE-POINT` is the corner where the tangent legs meet: θ = 180° − ∠(start − C, end − C), R = \|start − C\| / tan(θ/2).  Checked against `ANGLE` (hundredths of a degree) and `BEND-RADIUS` (`nD` × nominal size, or absolute) when present |
+| concentric reducer | `Reducer` |
+| eccentric reducer | rejected |
+| `TEE` | `Tee`: run from the two `END-POINT`s, branch `CENTRE-POINT` → `BRANCH1-POINT`, its radius from the branch bore (`spec(bore)`, or the main radius × bore ratio).  A branch that leans is a lateral, `Tee(angle=…)` with the measured angle to the downstream run; within 1° of square it is a plain 90° tee.  The range is DESIGN §7.1's: the `Tee`'s quality tiers reject an angle and ratio it can't mesh, at `validate()`, naming the smallest r/R that passes at that angle |
+| `TEE-SET-ON`, `TEE-STUB`, `OLET` | the host `PIPE` through `CENTRE-POINT` is split: straight + `Tee` + straight.  The tee's run on each side of `CENTRE-POINT` is the `Tee`'s own default (`run_length=None`: r + T + R/2, or longer to reach `PREDICTED_SJ_WARN`), from the spec's radii and shells, and for an angled set-on its acute lean; a host too short for it is rejected, naming the length needed.  An offset set-on (`TOSO`, `TORF`) is `Tee(offset=…)`: the straight leaving `BRANCH1-POINT` gives the branch axis, and the offset is `BRANCH1-POINT`'s distance from the plane of that axis and the host's; without that straight, or with a branch axis that misses `CENTRE-POINT` along the host, it is rejected (`seton_offset_branch`).  A tangential set-on (`TTSO`, `TTRF`) maps the same way and is the `Tee`'s rejection: its h = R − r is outside the offset range (`tee_offset_out_of_range`).  A junction whose branch is between the period's rolls from the one before twists the straight piece before it (`Straight(twist=…)`) |
+| `Y-PIECE-FABRICATED` | its stem `PIPE` (ending at `CENTRE-POINT`) is cut back by the `Wye`'s inlet run, r·(tan h + 0.6) with r the nominal radius, h half the angle; then `Wye`, `BRANCH1-POINT` as the right daughter |
+| rejected, naming the component and the limit | crosses, `Y-PIECE-FITTING`, tangential set-ons (`TTSO`, `TTRF`: by the `Tee`'s offset range), a branch leaning upstream of the build (`tee_branch_angled`: build from the other end with `inlet=`), asymmetric or non-coplanar Y pieces, daughters of another size, and the junctions' own limits (a wye's shell thickness and angle, a tee's predicted quality) |
+| joint | absorbed: the preceding straight run is extended over it, or else the following one starts at it; dropped at an open end next to a non-straight fitting; rejected between two non-straight fittings |
 
-**Graph, root and names**
+**Details**
 
-Components join where their end points meet within `tol`, across
-pipelines and files (`END-CONNECTION-PIPELINE` is informational).  The
-network must be one tree: three components at one point, a loop or a
-disconnected part raises `AssemblyError` naming a component.  For a
-disconnected file the error also lists its pieces (pipelines and
-component ranges) and points to `to_assemblies`.  Joints are
-absorbed on the run they sit on.
+- **Insulation** (`insulation=True`).  A component is insulated when it
+  says `INSULATION ON` (absent counts as off); an `INSULATION-ON` /
+  `-SINGLE` / `-OFF` word on an `END-POINT` or branch point overrides
+  that end.  The shell is the pipeline's `INSULATION-THICKNESS`
+  (coordinate units).  Where the insulation starts or stops, the change
+  sits one cell inside the straight component next to it, the bare one
+  when both are straight: a bare valve between insulated pipes gets
+  insulation one cell in at each side.  A straight whose two ends differ
+  switches at its middle.  Each switch is an `insulation_end` wall.
+- **Insulated junctions.**  A junction with any insulated leg is
+  insulated throughout: the `Tee` or `Wye` carries the shell, and a bare
+  leg ends it one cell into its first straight.  The runs into the
+  junction get the shell before it.  Rejected, naming the component or
+  pipeline: a junction whose legs have two insulation thicknesses, a
+  switch with no straight neighbour, a thickness change between two
+  insulated components, an insulated pipeline without
+  `INSULATION-THICKNESS`, and a spec that already has an `insulation`
+  shell.
+- **Equipment.**  An open end at an `END-CONNECTION-EQUIPMENT` (or
+  column-1 `NOZZLE`) record is named `<equipment>_<nozzle>` and marked
+  `equipment`.  The `CONNECTION-REFERENCE` is a nozzle `REFERENCE` from
+  an `EQUIPMENT-REFERENCE` block, whose `CO-ORDS` must agree with the
+  connection, or `<equipment>/<nozzle>`.  No equipment geometry is
+  built.
+- **Graph.**  Components join where their end points meet within `tol`,
+  across pipelines and files (`END-CONNECTION-PIPELINE` is
+  informational).  Joints are absorbed on the run they sit on.
+- **Root.**  Every junction must be entered through its inlet (a tee's
+  run end, a Y piece's stem).  The default root is the first open end in
+  file order from which that holds, trying first the ends a `FLOW`
+  attribute marks as upstream.  The root's `up` is rolled so the first
+  junction's branch lands on a multiple of 90°.
+- **Names.**  Fittings are labelled `<TYPE>_<n>` (`n` counts that PCF
+  type in file order, e.g. `TEE_SET_ON_1`), or
+  `<TYPE>_<COMPONENT-IDENTIFIER>`.  A split host keeps its label with
+  `_1` / `_2`.  Open ends are named `<pipeline>_end<k>` (`k` in file
+  order).  The same files give the same `to_dict()`.
+- **Offsets.**  Lateral offsets within `tol` are accepted, a documented
+  deviation: exporters offset components by up to the weld gap.
+  `NetworkSpec.report` records the tolerance and where it came from
+  (`tol_source`), the joints absorbed or dropped, and the largest
+  lateral offset absorbed.
 
-Every junction must be entered through its inlet (a tee's run end, a Y
-piece's stem).  The default root is the first open end in file order from
-which that holds, trying first the ends a `FLOW` attribute marks as
-upstream; if none qualifies, the error names a junction.  The root's `up`
-is rolled so the first junction's branch lands on a multiple of 90°.
-
-Fittings are labelled `<TYPE>_<n>` (`n` counts that PCF type in file
-order, e.g. `TEE_SET_ON_1`), or `<TYPE>_<COMPONENT-IDENTIFIER>`.  A split
-host keeps its label with `_1` / `_2`.  Open ends are named
-`<pipeline>_end<k>` (`k` in file order).  The same files give the same
-`to_dict()`.
-
-Every component is checked against its PCF end points (and branch points), and a mismatch raises
-`AssemblyError` naming the component.  Lateral offsets within `tol` are
-accepted, a documented deviation: exporters offset components by up to the
-weld gap.  `NetworkSpec.report` records the tolerance and where it came
-from (`tol_source`), the joints absorbed or dropped, and the largest
-lateral offset absorbed.
+**Background:** tasks 0054, 0061, 0062, 0103.
 
 ### NetworkSpec.to_assemblies
+
+One `Assembly` per connected piece, for a file holding pipelines that
+don't connect.
 
 ```python
 NetworkSpec.to_assemblies(
@@ -203,16 +293,35 @@ NetworkSpec.to_assemblies(
 ) -> dict[str, Assembly]
 ```
 
-One `Assembly` per connected piece, for a file holding pipelines that
-don't connect.  The result is `{name: Assembly}` in file order, named
-after each piece's first `PIPELINE-REFERENCE` (`piece<k>` without one).
-Each piece is built as `to_assembly` builds a file, with its own root;
-fittings keep their whole-file labels, and an equipment connection goes
-to the piece it sits at.  `report["pieces"]` holds each piece's report.
-Unsupported components anywhere in the file (crosses, angled inline
-components) raise before any piece is built.
+```python
+pieces = line.to_assemblies(pipe)
+```
+
+**Parameters**
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `spec` | `PipeSpec \| Callable[[Section], PipeSpec] \| Callable[[float], PipeSpec]` | required | as for `to_assembly` |
+| `axial_cell` | `float \| None` | `None` | as for `to_assembly` |
+| `kinks` | `str` | `"error"` | as for `to_assembly` |
+| `tol` | `float \| None` | `None` | as for `to_assembly` |
+| `insulation` | `bool` | `False` | as for `to_assembly` |
+| `insulation_n_radial` | `int` | `2` | as for `to_assembly` |
+
+**Returns:** `{name: Assembly}` in file order, named after each piece's
+first `PIPELINE-REFERENCE` (`piece<k>` without one).
+`report["pieces"]` holds each piece's report.
+
+**Raises:** unsupported components anywhere in the file (crosses,
+angled inline components) raise before any piece is built.
+
+**Details:** each piece is built as `to_assembly` builds a file, with its
+own root; fittings keep their whole-file labels, and an equipment
+connection goes to the piece it sits at.
 
 ### bathymetry.read_bathymetry
+
+Projects a 2-D route onto a seabed surface (XYZ, GeoTIFF or NetCDF).
 
 ```python
 bathymetry.read_bathymetry(
@@ -227,44 +336,69 @@ bathymetry.read_bathymetry(
 ) -> NetworkModel
 ```
 
-Projects a 2-D route onto a seabed surface (XYZ, GeoTIFF or NetCDF): a
-model holding one `Polyline` (`PIPE`; segments `PIPE_1`, `PIPE_2`, …)
-with no sizes. Build it with `to_assembly(spec, kinks="spline")`. GeoTIFF and NetCDF surfaces
-and shapefile / GeoPackage routes need the `bathymetry` extra
-(`pip install -e ".[bathymetry]"`: rasterio, xarray, fiona, shapely).
-A surface whose points are every x with every y (GeoTIFF without
-rotation, NetCDF, a gridded XYZ file) is interpolated bilinearly in
-each cell, the same on every platform.  Other points, scattered or a
-rotated grid, are interpolated linearly on a Delaunay triangulation:
-where four points are co-circular, the heights there can differ by
-platform.
+A sloping seabed on a 10 m grid, and a route along it, buried 1 m:
+
+```python
+x, y = np.meshgrid(np.arange(0, 101, 10.0), np.arange(-20, 21, 10.0))
+z = -50 + 0.02 * x
+np.savetxt("seabed.xyz", np.column_stack([x.ravel(), y.ravel(), z.ravel()]))
+route = ix.read_bathymetry("seabed.xyz", np.array([[0, 0], [100, 0]]),
+                           burial_depth=1.0, max_segment_length=10)
+buried = ix.build(route, PipeSpec(n_arc=8).core("fluid", radius=0.2, n_radial=4),
+                  kinks="spline", axial_cell=0.5)
+```
+
+**Parameters**
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `surface_path` | `str \| Path` | required | the surface file |
+| `route` | `str \| Path \| np.ndarray \| Sequence[Vec3Like]` | required | 2-D waypoints `[x, y]` in the surface's coordinates, or a route file |
+| `burial_depth` | `float` | `0.0` | the centreline's depth below the interpolated surface (metres, positive downward); 0 for an exposed pipeline |
+| `surface_format` | `str` | `"xyz"` | `"xyz"`, `"geotiff"` or `"netcdf"` |
+| `route_format` | `str \| None` | `None` | `"csv"` or `"shp"`; `None`: from the extension |
+| `unit_scale` | `float` | `1.0` | multiplies all coordinates |
+| `max_segment_length` | `float \| None` | `None` | splits longer segments, for sparse waypoints |
+
+**Returns:** a model holding one `Polyline` (`PIPE`; segments `PIPE_1`,
+`PIPE_2`, …) with no sizes.  Build it with `kinks="spline"`.
+
+**Details**
+
+- GeoTIFF and NetCDF surfaces and shapefile / GeoPackage routes need the
+  `bathymetry` extra (`pip install -e ".[bathymetry]"`: rasterio,
+  xarray, fiona, shapely).
+- A surface whose points are every x with every y (GeoTIFF without
+  rotation, NetCDF, a gridded XYZ file) is interpolated bilinearly in
+  each cell, the same on every platform.  Other points, scattered or a
+  rotated grid, are interpolated linearly on a Delaunay triangulation:
+  where four points are co-circular, the heights there can differ by
+  platform.
 
 ## Network interchange (`hexmesh.interchange`)
 
-Decision 0032: importers → a format-neutral **network model** → one
-builder.  The builder never looks at the source format; what a format
-says reaches it as model content (stated bend angles, `reject` reasons,
-flow directions, equipment tags) and through the importer's message
-formatter.  `read_pcf(...).to_model()` and `read_bathymetry(...)` give
-models; a model can also be written by hand.
+Importers → a format-neutral network model → one builder.  The builder
+never looks at the source format; what a format says reaches it as model
+content (stated bend angles, `reject` reasons, flow directions,
+equipment tags) and through the importer's message formatter.
+`read_pcf(...).to_model()` and `read_bathymetry(...)` give models; a
+model can also be written by hand.
 
 The part classes share names with the assembly's fittings
 (`interchange.Straight` is a part, `assembly.Straight` a fitting): use
 them through the module, `from hexmesh import interchange as ix`.
 
 ```python
-from hexmesh import PipeSpec
-from hexmesh import interchange as ix
-
-pipe = PipeSpec(n_arc=8).core("fluid", radius=0.05, n_radial=4)
-m = ix.NetworkModel()
-m.networks["L-1"] = ix.Network("L-1")
-a = m.add_part(ix.Straight, [(0, 0, 0), (1, 0, 0)], system="L-1")
-m.ports[a.ports[0]].section = ix.Section(nominal=0.1)
-m.add_part(ix.Bend, [(1, 0, 0), (1.3, 0.3, 0)], corner=(1.3, 0, 0), system="L-1")
-m.add_part(ix.Straight, [(1.3, 0.3, 0), (1.3, 1, 0)], system="L-1")
-asm = ix.build(m, pipe)            # or m.to_assembly(pipe)
+hand = ix.NetworkModel()
+hand.networks["L-1"] = ix.Network("L-1")
+a = hand.add_part(ix.Straight, [(0, 0, 0), (1, 0, 0)], system="L-1")
+hand.ports[a.ports[0]].section = ix.Section(nominal=0.1)
+hand.add_part(ix.Bend, [(1, 0, 0), (1.3, 0.3, 0)], corner=(1.3, 0, 0), system="L-1")
+hand.add_part(ix.Straight, [(1.3, 0.3, 0), (1.3, 1, 0)], system="L-1")
+asm = ix.build(hand, pipe)            # or hand.to_assembly(pipe)
 ```
+
+**Background:** decision 0032.
 
 ### The model (`hexmesh.interchange.model`)
 
@@ -287,18 +421,30 @@ asm = ix.build(m, pipe)            # or m.to_assembly(pipe)
 | `Section` | `shape` ("circle" / "rect"), `nominal`, `diameter`, `width`, `height`; `bore` = `nominal` |
 | `Provenance` | `source`, `format`, `record`, `record_id`, `line`, `guid`, `attributes` |
 
-`register_formatter(format, fn)`: messages name a part whose provenance
-has that format as `fn(part, at, name)`; `describe(part, at=None,
-name=None)` applies it (default `part <id> (<TYPE> <name> at <point>)`).
-The PCF reader's formatter adds the file name and the line of the
-record's keyword: `component 1 (ELBOW ELBOW_1 at [1. 0. 0.], plant.pcf:7)`
-(task 0096).
+**Messages.**  `register_formatter(format, fn)`: messages name a part
+whose provenance has that format as `fn(part, at, name)`;
+`describe(part, at=None, name=None)` applies it (default `part <id>
+(<TYPE> <name> at <point>)`).  The PCF reader's formatter adds the file
+name and the line of the record's keyword: `component 1 (ELBOW ELBOW_1
+at [1. 0. 0.], plant.pcf:7)`.
 
-### Operations: select, cut, join, merge (task 0066)
+**Background:** task 0096.
+
+### Operations: select, cut, join, merge
 
 Networks can be broken and rebuilt without re-importing.  Ports
 *connect* where they meet within the builder's tolerance (as `build`
 joins them), unless a `Cut` separates them.
+
+Cut the line at the valve's outlet, build the two sides, then join them
+again:
+
+```python
+m.cut_at("p3", names=("valve_out", "line_in"))
+up = ix.build(m, pipe, selection=m.select(from_port="p0"))
+down = ix.build(m, pipe, selection=m.select(from_port="p4"))
+m.join("p3", "p4")                 # ix.build(m, pipe) is the original line again
+```
 
 | Method | Does | Logged |
 |---|---|---|
@@ -310,13 +456,17 @@ joins them), unless a `Cut` separates them.
 | `replay(source)` | apply the log (after its import entry) to *source*, a fresh import, in place; a `merge` re-reads its other model through `IMPORTERS` | — |
 | `undo()` | revert the last logged operation (replays the rest on the state before the first) | — |
 
-```python
-m = ix.read_pcf("line.pcf").to_model()
-m.cut_at("p14", names=("valve_out", "pump_feed"))
-a = ix.build(m, pipe, m.select(from_port="p0"))
-b = ix.build(m, pipe, m.select(from_port="p15"))
-m.join("p14", "p15")                 # ix.build(m, pipe) is the original line again
-```
+**Raises** (`AssemblyError`, with the ids, and for `join` the numbers)
+
+| Code | When |
+|---|---|
+| `join_gap` | the ports are farther apart than *tol* (the distance) |
+| `join_direction` | they don't face each other (the angle) |
+| `join_section` | their sections differ |
+| `join_port_not_open` | a port isn't open |
+| `model_cut_bypassed` | at build: a cut that other ports at the same point bypass (a zero-length weld); `cut_at` separates them all |
+
+**Details**
 
 - **The log.**  `model.log` is a list of `{op, args, time, version}`.
   `args` names ports and parts by id.  The importer writes the first
@@ -327,13 +477,12 @@ m.join("p14", "p15")                 # ix.build(m, pipe) is the original line ag
   ones built, an open end is named by its port's `tag`, or
   `<network>_<port id>`.  It isn't counted in the `<network>_end<k>`
   numbering.
-- **Errors** (`AssemblyError`) carry the ids and, for `join`, the
-  numbers: `join_gap` (the distance), `join_direction` (the angle),
-  `join_section`, `join_port_not_open`.  A cut that other ports at the
-  same point bypass (a zero-length weld) is `model_cut_bypassed` at
-  build; `cut_at` separates them all.
+
+**Background:** task 0066.
 
 ### build
+
+Builds an `Assembly` from any model.
 
 ```python
 build(
@@ -350,26 +499,42 @@ build(
 ) -> Assembly
 ```
 
-What `NetworkSpec.to_assembly` documents above, for any model: the parts
-are joined into a graph where their ports meet within `tol`, which must be
-one tree; the root is the first open end (ports with `flow="in"` first)
-that enters every junction through its inlet; each part is placed from
-the previous outlet and checked against its ports.  Open ends are named
-`<network>_end<k>`, or by a `Terminal`.  Insulation comes from the parts'
-and ports' status and the network's thickness.
+```python
+whole = ix.build(m, pipe)
+```
 
-- `spec`: a `PipeSpec`, or a callable.  A callable whose first parameter
-  is named `section` or annotated `Section` gets the port's `Section`;
-  any other gets its nominal size in metres (`spec(bore)`, 0 if unknown).
-- `selection`: the part ids to build (default all), e.g. a `Selection`.
-- `model.report`: the tolerance (`tolerance`) and where it came from
-  (`tol_source`: `"given"`, `"relative"`, `"reader <name>"` or
-  `"default"`), the joints absorbed or dropped, the largest lateral
-  offset, and `selection` (the parts built, and how they
-  were chosen).  The `Assembly` itself doesn't record them, so a
-  selected build's `to_dict()` is unchanged by how it was chosen.
+**Parameters**
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `model` | `NetworkModel` | required | the model |
+| `spec` | `PipeSpec \| Callable[[Section], PipeSpec] \| Callable[[float], PipeSpec]` | required | a `PipeSpec`, or a callable.  A callable whose first parameter is named `section` or annotated `Section` gets the port's `Section`; any other gets its nominal size in metres (`spec(bore)`, 0 if unknown) |
+| `selection` | `Iterable[str] \| None` | `None` | the part ids to build, e.g. a `Selection`; `None`: all |
+| `axial_cell` | `float \| None` | `None` | as for `to_assembly` |
+| `kinks` | `str` | `"error"` | as for `to_assembly` |
+| `tol` | `float \| None` | `None` | as for `to_assembly` |
+| `inlet` | `str \| Vec3Like \| None` | `None` | as for `to_assembly` |
+| `insulation` | `bool` | `False` | as for `to_assembly` |
+| `insulation_n_radial` | `int` | `2` | as for `to_assembly` |
+
+**Returns:** the `Assembly`.  `model.report` gets the tolerance
+(`tolerance`) and where it came from (`tol_source`: `"given"`,
+`"relative"`, `"reader <name>"` or `"default"`), the joints absorbed or
+dropped, the largest lateral offset, and `selection` (the parts built,
+and how they were chosen).  The `Assembly` itself doesn't record them,
+so a selected build's `to_dict()` is unchanged by how it was chosen.
+
+**Details:** what `NetworkSpec.to_assembly` documents, for any model.
+The parts are joined into a graph where their ports meet within `tol`,
+which must be one tree; the root is the first open end (ports with
+`flow="in"` first) that enters every junction through its inlet; each
+part is placed from the previous outlet and checked against its ports.
+Open ends are named `<network>_end<k>`, or by a `Terminal`.  Insulation
+comes from the parts' and ports' status and the network's thickness.
 
 ### build_pieces
+
+`build` per connected piece.
 
 ```python
 build_pieces(
@@ -384,5 +549,21 @@ build_pieces(
 ) -> dict[str, Assembly]
 ```
 
-`build` per connected piece, named after its first network (`piece<k>`
-without one), as `NetworkSpec.to_assemblies` above.
+```python
+pieces = ix.build_pieces(m, pipe)
+```
+
+**Parameters**
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `model` | `NetworkModel` | required | the model |
+| `spec` | `PipeSpec \| Callable[[Section], PipeSpec] \| Callable[[float], PipeSpec]` | required | as for `build` |
+| `axial_cell` | `float \| None` | `None` | as for `to_assembly` |
+| `kinks` | `str` | `"error"` | as for `to_assembly` |
+| `tol` | `float \| None` | `None` | as for `to_assembly` |
+| `insulation` | `bool` | `False` | as for `to_assembly` |
+| `insulation_n_radial` | `int` | `2` | as for `to_assembly` |
+
+**Returns:** `{name: Assembly}`, each named after its first network
+(`piece<k>` without one), as `NetworkSpec.to_assemblies`.
