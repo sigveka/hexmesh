@@ -231,6 +231,24 @@ prose, which the form test doesn't count); the heading's length.
   follow-up: both raise one `AssemblyError` naming the folder (out of
   scope here: no API change).
 
+**Step 4, fittings** (2026-12-10).  Every entry: one line, the
+signature, a minimal example (each validates; the page's examples start
+from one shared block), **Parameters** (all rows; types and defaults
+generated), **Returns**, **Raises** where the text named codes,
+**Limits** tables, **Details**, **Background**.
+- The overview's grading, termination and switch-class prose became
+  three short sections with tables.  The tee's equal-tee and duct-tap
+  material became `####` subsections under it.
+- Numbers moved to tables: the lateral ratios, the offset-tap and
+  full-width-tap SJ, the switch's shear table, the wye's shell limits
+  and chord errors, the miter quality, the twist tiers.
+- Records: 37 inline citations on the page before, now in one
+  **Background** line per entry.
+- Removed as history: "`twist=0` meshes exactly as before", the same
+  for `offset=0`, "the form before 0.8", "planned for 1.x", "until its
+  layout redesign".
+- Checked by diff: every number of the old page is on the new one.
+
 ## Questions for design
 
 ## Outcome
