@@ -511,3 +511,24 @@ session's earlier report (2026-12-05) that fences would be drawn by
 - **`HtmlNotRead` now** (6 warnings on the site's sources): `<sub>` in
   README (2), `<label>` in task 0175, `<t>` in task 0196 (3).  Kept as
   text; none fails the build.
+
+## *On this page* doesn't mark the section being read (0.1.6, 2026-12-09, task 0230)
+
+- **Found:** the TOC Essens renders (`<nav id="essens-toc"
+  class="essens-toc">`, a nested `<ol>` of `#id` links; the layout's
+  `&[toc]`) shows no current entry.  `essens.js` doesn't track
+  scrolling, and `describe styling` names no current-entry selector
+  (0.1.6, checked 2026-12-09 by the design session).
+- **hexmesh adds it:** `docs/site/toc.js` (40 lines, deferred, copied as
+  a static file) sets `aria-current="location"` on the entry of the
+  last heading above a line 15 % down the viewport, and `hexmesh.css`
+  styles it.  It works from the markup above, so a change to the TOC's
+  id or link form breaks it; the build's `check_toc` fails a page with
+  the TOC that doesn't load the script.
+- **A passive scroll listener, not an IntersectionObserver** (measured
+  in Chrome, 2026-12-09): a jump to 20 % or 90 % of RESEARCH left the
+  observer's mark on the old section, because every heading passed the
+  line between two frames and none intersected it.
+- **If Essens adds a current entry,** drop `toc.js`, its layout tag and
+  `check_toc`, and keep the style on Essens's selector.  For the Essens
+  session, through the user (asked 2026-12-09, task 0230).

@@ -63,7 +63,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs" / "site"
 #: the files of hexmesh's profile, copied to _static/ (decision 0065)
-STATIC = ("hexmesh.css", "oh-mark.svg")
+STATIC = ("hexmesh.css", "oh-mark.svg", "toc.js")
 #: the Essens release the site is built with (the docs workflow's pin)
 ESSENS_VERSION = (0, 1, 6)
 REPO_URL = "https://github.com/sigveka/hexmesh"
@@ -460,6 +460,25 @@ def check_outside(out: Path) -> list[str]:
     return bad
 
 
+_TOC_SCRIPT = re.compile(r'<script src="((?:\.\./)*)_static/toc\.js" defer></script>')
+
+
+def check_toc(out: Path) -> list[str]:
+    """Pages whose *On this page* can't mark the section being read (task
+    0230): a page with Essens's TOC that doesn't load ``_static/toc.js``
+    (deferred, by the page's own path to the top), or the file missing."""
+    bad = [] if (out / "_static/toc.js").is_file() else ["_static/toc.js: missing"]
+    for f in sorted(out.rglob("*.html")):
+        text = f.read_text(encoding="utf-8")
+        if 'id="essens-toc"' not in text:
+            continue
+        rel = f.relative_to(out).as_posix()
+        m = _TOC_SCRIPT.search(text)
+        if m is None or m.group(1) != "../" * rel.count("/"):
+            bad.append(f"{rel}: doesn't load toc.js")
+    return bad
+
+
 # ---------------------------------------------------------------------------
 
 _CODE = re.compile(r'<pre><code class="language-([\w+#.-]+)">(.*?)</code></pre>', re.S)
@@ -591,9 +610,14 @@ def main(argv=None) -> int:
         print(f"  outside request: {b}", file=sys.stderr)
     if outside:
         sys.exit(f"site: {len(outside)} request(s) to outside the site (decision 0049)")
+    toc = check_toc(out)
+    for b in toc[:50]:
+        print(f"  toc: {b}", file=sys.stderr)
+    if toc:
+        sys.exit(f"site: {len(toc)} page(s) whose On this page isn't marked (task 0230)")
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"site: wrote {out} ({size / 1e6:.1f} MB); links and anchors checked; "
-          "no request leaves the site")
+          "no request leaves the site; every On this page marks its section")
     return 0
 
 

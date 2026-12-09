@@ -226,6 +226,42 @@ def test_a_planted_outside_request_fails_and_links_pass(tmp_path):
         "a.html: http://example.org/d.svg", "s.css: https://fonts.example/f.css"]
 
 
+def test_every_page_with_a_toc_loads_the_marker(tmp_path):
+    # task 0230: the build fails a page with Essens's TOC and no toc.js, or
+    # one that loads it by the wrong path; a page without a TOC needs none
+    site = _site()
+    tag = '<script src="{}_static/toc.js" defer></script>'
+    toc = '<nav id="essens-toc" class="essens-toc"></nav>'
+    (tmp_path / "docs/guide").mkdir(parents=True)
+    (tmp_path / "a.html").write_text(tag.format("") + toc, encoding="utf-8")
+    (tmp_path / "docs/guide/b.html").write_text(tag.format("../../") + toc, encoding="utf-8")
+    (tmp_path / "docs/c.html").write_text(tag.format("") + toc, encoding="utf-8")
+    (tmp_path / "docs/d.html").write_text(toc, encoding="utf-8")
+    (tmp_path / "docs/e.html").write_text("<p>no toc</p>", encoding="utf-8")
+    assert site.check_toc(tmp_path) == ["_static/toc.js: missing",
+                                        "docs/c.html: doesn't load toc.js",
+                                        "docs/d.html: doesn't load toc.js"]
+    (tmp_path / "_static").mkdir()
+    (tmp_path / "_static/toc.js").write_text("", encoding="utf-8")
+    assert site.check_toc(tmp_path)[0] == "docs/c.html: doesn't load toc.js"
+
+
+def test_the_marked_entry_reads_in_both_schemes():
+    # task 0230: the current entry's colour on the page's ground, and the
+    # script never scrolls the page and respects reduced motion
+    css = PROFILE.read_text(encoding="utf-8")
+    rule = re.search(r'\.site-toc a\[aria-current="location"\]\s*\{([^}]*)\}', css).group(1)
+    colour = re.search(r"color:\s*var\((--c-[\w-]+)\)", rule).group(1)
+    colours = _profile()
+    assert all(contrast(colours[colour][s], colours["--c-parchment"][s]) >= AA for s in (0, 1))
+    js = (SITE / "toc.js").read_text(encoding="utf-8")
+    assert 'setAttribute("aria-current", "location")' in js
+    assert "prefers-reduced-motion: reduce" in js and "passive: true" in js
+    assert "scrollIntoView" not in js and "window.scroll" not in js   # only the TOC scrolls
+    assert '<script src="@@ROOT@@_static/toc.js" defer></script>' in LAYOUT.read_text(
+        encoding="utf-8")
+
+
 def posixpath_rel(site, src):
     import posixpath
     return posixpath.relpath(site.page_of(src), "docs/guide")

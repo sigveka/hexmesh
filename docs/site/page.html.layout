@@ -7,6 +7,7 @@
 &[preamble]
 <link rel="icon" href="@@ROOT@@_static/oh-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="@@ROOT@@_static/hexmesh.css">
+<script src="@@ROOT@@_static/toc.js" defer></script>
 </head>
 <body>
 <header class="site-header">

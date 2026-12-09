@@ -1,6 +1,6 @@
 # 0230 — The docs site: *On this page* marks the section being read
 
-- **Status:** ready
+- **Status:** done (2026-12-09)
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md)
   (a short project script; no outside request),
   [0065](../decisions/0065-docs-site-visual-profile.md) (the palette).
@@ -64,6 +64,61 @@ TOC depth.
 
 ## Agent notes
 
+- **Step 1, a scroll listener instead of the `IntersectionObserver`.**
+  The first version observed the headings with a band at the top 15 %
+  of the viewport.  In Chrome a jump (scrolling straight to 20 % and
+  90 % of RESEARCH) left the mark on the old section: every heading
+  crossed the band between two frames, so none intersected and the
+  observer never fired.  The script now listens to `scroll` and
+  `resize` (passive), with one update a frame through
+  `requestAnimationFrame`, and finds the last heading above the line.
+- **Step 1, the TOC's own scroll** is `toc.scrollBy` by the entry's
+  distance outside the aside's box, not `scrollIntoView`, which also
+  scrolls the page.
+- **Step 4, the test on the built site** is a build check:
+  `site.check_toc` fails the build for a page with Essens's TOC that
+  doesn't load `_static/toc.js` by its own path, or for a missing file.
+  It runs with the link and outside-request checks.  Unit-tested on a
+  planted site.
+
 ## Questions for design
 
 ## Outcome
+
+**Done 2026-12-09.**
+
+- **Files:**
+  - `docs/site/toc.js` (40 lines);
+  - `docs/site/hexmesh.css` (`.site-toc a[aria-current="location"]`);
+  - `docs/site/page.html.layout` (`<script … defer>`);
+  - `docs/site.py` (`STATIC`, `check_toc`, the build's message);
+  - `tests/project/test_docs_site.py`, two tests:
+    - the build check on a planted site;
+    - the style's contrast and the script's rules: `aria-current`,
+      reduced motion, passive, and never `scrollIntoView` or
+      `window.scroll`;
+  - `docs/integrations/essens.md`.
+- **The style:** the accent `--c-cerulean`, bold, with the sidebar's
+  gold bar, as the sidebar marks the current page.  5.94:1 on the page
+  in light, 7.50:1 in dark.  Below 75rem the TOC is hidden, so phones
+  have no TOC and nothing to mark.
+- **Build:** 46.6 MB, links and anchors checked, no outside request;
+  every page with a TOC loads the script.
+- **Browser check** (headless Chrome, 1400 × 800, light and dark):
+  - pages: `docs/guide/sections.html`, `validation/rect_duct/RESULTS.html`
+    (24 entries) and `docs/RESEARCH.html` (142);
+  - the marked entry follows the scroll in 10 % steps;
+  - the page end marks the last entry;
+  - a click marks its entry, also at the page end, where the clicked
+    heading can't reach the line;
+  - jumps to 20 %, 30 %, 60 %, 90 % and 100 % of RESEARCH end with the
+    marked entry inside the TOC's box, with and without reduced motion,
+    and the page doesn't move;
+  - smooth scrolling (no reduced motion) takes under 1.8 s, and reduced
+    motion is instant.
+- **Screenshots** (the TOC column):
+  - the sheet, light ([0230-sheet-light-mid.png](img/0230-sheet-light-mid.png))
+    and dark ([0230-sheet-dark-mid.png](img/0230-sheet-dark-mid.png));
+  - RESEARCH at 60 %, dark, the TOC scrolled to 7.16
+    ([0230-research-dark-60.png](img/0230-research-dark-60.png)).
+- **Not done:** telling the Essens session; the user is asked to.

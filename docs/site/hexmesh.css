@@ -121,6 +121,13 @@ body { background: var(--c-parchment); }
   color: var(--c-ink); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
 }
 .site-toc nav.essens-toc { margin: 0; padding: 0; border: none; background: none; }
+/* the section being read (task 0230; toc.js sets aria-current): the
+   accent, 5.9:1 light and 7.5:1 dark on the page, with the sidebar's bar.
+   Below 75rem the TOC isn't shown, so the phone layout has none */
+.site-toc a[aria-current="location"] {
+  font-weight: 650; color: var(--c-cerulean);
+  border-left: 3px solid var(--c-gold); margin-left: -0.6rem; padding-left: calc(0.6rem - 3px);
+}
 
 /* wide content scrolls inside the page, never the page itself */
 .site-main table { display: block; overflow-x: auto; max-width: 100%; }
