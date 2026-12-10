@@ -58,8 +58,7 @@ The hex metrics:
 | `mean_ratio_min`, `shape_regularity_knupp`, … | 1 | higher | ≤ 0 |
 | `skewness` | 0 | lower | ≥ 1 |
 
-RESEARCH §4.2 suggests targets; pass them as `threshold` to enforce
-them:
+Suggested targets; pass them as `threshold` to enforce them:
 
 | Metric | Target |
 |---|---|

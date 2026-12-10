@@ -1,6 +1,6 @@
 # 0231 — The API reference, readable at a glance: short headings, one entry shape, pages by area, figures
 
-- **Status:** in progress (2026-12-10: steps 1–6 done; Outcome next)
+- **Status:** done (2026-12-10)
 - **Decision:** [0072](../decisions/0072-api-reference-readable.md)
 - **Depends on:** 0224 (Essens 0.1.6: `<details>`), 0230 (the TOC)
 
@@ -364,3 +364,88 @@ parameters.
 ## Questions for design
 
 ## Outcome
+
+Done 2026-12-10, in commits after 0103701 (one per step, one per
+page in step 4).
+
+**Files.**  `API.md` (the figure, the pages, the index of every public
+name); `docs/api/{network,cross-sections,fittings,meshing,interchange,
+study-runner,errors,agent}.md`; `tools/api_headings.py` (short headings,
+signature blocks, parameter tables' types and defaults, the index;
+`--check`); `docs/gallery/api_figures.py` and
+`docs/gallery/img/api_{tee,bends,wye,reducer}.png`; tests
+`test_api_examples.py` (new: every page's examples run, in order, none
+exempt), `test_api_headings.py`, `test_docs_form.py` (the API pages,
+*Details* exempt); `docs/site.py` (the *API* group);
+`tools/ci_changes.py` (user pages, the docs tests); the Essens note.
+
+**Step 1's table, after** (the same measure; citations outside fences,
+and those outside a *Background* line):
+
+| page | lines | entries | longest heading | citations | outside Background | long paragraphs | long list items |
+|---|---|---|---|---|---|---|---|
+| `API.md` | 171 | 0 | 17 | 18 | 18 | 0 | 0 |
+| `docs/api/agent.md` | 471 | 8 | 73 | 9 | 0 | 0 | 3 |
+| `docs/api/cross-sections.md` | 480 | 8 | 27 | 14 | 0 | 0 | 5 |
+| `docs/api/errors.md` | 442 | 6 | 25 | 8 | 6 | 0 | 0 |
+| `docs/api/fittings.md` | 1145 | 14 | 17 | 23 | 0 | 0 | 15 |
+| `docs/api/interchange.md` | 570 | 9 | 43 | 6 | 1 | 0 | 2 |
+| `docs/api/meshing.md` | 276 | 6 | 23 | 5 | 0 | 0 | 0 |
+| `docs/api/network.md` | 867 | 19 | 40 | 18 | 0 | 0 | 3 |
+| `docs/api/study-runner.md` | 281 | 6 | 43 | 4 | 1 | 0 | 1 |
+| **total** | 4703 | 76 | | 105 | 26 | 0 | 29 |
+
+| | before | after |
+|---|---|---|
+| pages | 1 | 9 |
+| lines | 2 513 | 4 703 (tables, signature blocks, examples) |
+| longest heading | 619 characters (`Tee`'s signature) | 17 for an entry; 73 for a `##` section |
+| record citations | 129, in the text | 105; 26 outside *Background* (below) |
+| prose paragraphs over 60 words | 27 | 0 (the form test) |
+| list items over 60 words | 36 | 29 |
+| examples run by a test | none | all, on every page |
+
+**Acceptance.**
+- Headings: every entry heading is its name (`agent.`, `pcf.` and
+  `Assembly.` prefixes as qualified names); `--check` passes.
+- `API.md` is the figure and the index, 118 names, each once.  **Old
+  anchors land on GitHub, not on the site:** Essens 0.1.6 drops `<a id>`
+  (step 3; the Essens note).  No link in the tree uses one.
+- 59 entries with a signature, each with a parameter table (no-parameter
+  ones say so); numbers are in tables.  **26 citations stay outside
+  *Background*,** none hand-written prose: 18 in the index's summaries,
+  the docstrings' first sentences (task 0188's area); 6 in the codes
+  table, `CODES`' own rule text; 2 links to the PCF and OpenFOAM
+  integration notes, which are references, not records.
+- `docs/api-1.0.json`: unchanged (`git diff 0103701` is empty).
+- The figures: step 5.  Screenshots of the Tee entry on the site
+  (headless Chromium, 1 400 px; the site's figure is a white card in
+  both): ![Tee, light](img/0231-tee-light.png)
+  ![Tee, dark](img/0231-tee-dark.png)
+
+**Measurements.**  Site: 397 pages, links and anchors checked.  Tests:
+the docs tests, `tests/agent` and `tests/core/test_errors.py` pass (271
+in the last run).  The figures redraw to the same bytes.
+
+**Surprises.**
+- The doctests on the agent page used objects they never made; nothing
+  ran them (step 4).
+- `### describe` resolved to `hexmesh.interchange.describe`, and
+  `### manifest` to a module; the tool now skips modules and takes an
+  `agent.` prefix.
+- Headless Chromium paints a blank frame when it scrolls to a fragment;
+  the screenshots are crops of a full-height one.
+
+**Proposed follow-ups.**
+1. Essens: keep `<a id>` (old anchors on the site); the Essens note has
+   it.
+2. Task 0188: drop record citations from the docstrings' first
+   sentences and from `CODES`' rules.
+3. `write_openfoam` and `write` into a missing folder: one coded
+   `AssemblyError` naming the folder (step 4).
+4. The form test counts prose paragraphs only; 29 list items run over
+   60 words, 15 of them in `fittings.md`.  Count list items too?
+5. 10 names no section mentions still link their module's page:
+   `BoundaryType`, `BundleSpec`, `CrossSection`, `FillResult`,
+   `FORMATTERS`, `jsonable`, `LayerSpec`, `MaterialGraph`,
+   `PART_TYPES`, `port_type` (20 before step 4).

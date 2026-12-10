@@ -37,6 +37,7 @@ EDGE = "#55606e"
 FILL = "#cfe0f0"
 ACCENT = "#c0392b"
 SECOND = "#8e6bbf"
+FS = 16                    # text size: the page shows the figure ~800 px wide
 
 X, Y, Z = np.eye(3)
 SIDE = (X, Z)              # the start frame: normal +x, up +z
@@ -158,13 +159,13 @@ def draw(ax, asm: Assembly, view, *, ghost: bool = False, labels: bool = True,
             d = _p2(i.frame.normal * (1 if i is not asm.interfaces[0] else -1), view)[0]
             off = d / np.linalg.norm(d) * 0.07 if np.linalg.norm(d) > 1e-9 else np.zeros(2)
             ax.annotate(asm.patch_name(i), p + off, color=colour, ha="center", va="center",
-                        fontsize=10, weight="bold", zorder=6)
+                        fontsize=FS, weight="bold", zorder=6)
 
 
 def _frame(ax, title: str) -> None:
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title(title, color=INK, fontsize=11, family="monospace", loc="left", pad=14)
+    ax.set_title(title, color=INK, fontsize=FS + 1, family="monospace", loc="left", pad=14)
     ax.margins(0.12)
 
 
@@ -175,7 +176,7 @@ def dim(ax, a, b, text: str, *, offset=(0.0, 0.0), colour: str = INK) -> None:
     ax.annotate("", b, a, arrowprops=dict(arrowstyle="<->", color=colour, lw=1.1,
                                           shrinkA=0, shrinkB=0), zorder=7)
     m = (a + b) / 2 + np.asarray(offset)
-    ax.text(m[0], m[1], text, color=colour, ha="center", va="center", fontsize=10,
+    ax.text(m[0], m[1], text, color=colour, ha="center", va="center", fontsize=FS,
             family="monospace", zorder=8,
             bbox=dict(facecolor="white", edgecolor="none", pad=1.0, alpha=0.85))
 
@@ -187,11 +188,11 @@ def angle_arc(ax, centre, start_deg: float, end_deg: float, r: float, text: str,
     ax.plot(c[0] + r * np.cos(t), c[1] + r * np.sin(t), color=colour, lw=1.3, zorder=7)
     tm = math.radians((start_deg + end_deg) / 2)
     ax.text(c[0] + 1.35 * r * math.cos(tm), c[1] + 1.35 * r * math.sin(tm), text,
-            color=colour, ha="center", va="center", fontsize=10, family="monospace", zorder=8)
+            color=colour, ha="center", va="center", fontsize=FS, family="monospace", zorder=8)
 
 
 def arrow(ax, a, b, text: str = "", colour: str = ACCENT) -> None:
-    ax.annotate(text, np.asarray(b, float), np.asarray(a, float), color=colour, fontsize=10,
+    ax.annotate(text, np.asarray(b, float), np.asarray(a, float), color=colour, fontsize=FS,
                 family="monospace", ha="center", va="center",
                 arrowprops=dict(arrowstyle="-|>", color=colour, lw=1.3), zorder=7)
 
@@ -213,17 +214,18 @@ _plt = _matplotlib()
 # --------------------------------------------------------------------------
 
 def tee() -> Path:
-    fig, axs = _plt.subplots(1, 4, figsize=(15, 4.2), gridspec_kw={"width_ratios": [1.5, 1.5, 1, 1]})
+    fig, axs = _plt.subplots(2, 2, figsize=(12, 10))
+    axs = axs.ravel()
     R, r, L, B = 0.1, 0.06, 0.4, 0.35
 
     a = Assembly(pipe(R), axial_cell=0.04)
     a.add(Tee(run_length=L, branch_length=B, branch_radius=r))
     draw(axs[0], a, SIDE)
     dim(axs[0], (0, -R - 0.06), (L, -R - 0.06), "run_length")
-    dim(axs[0], (L + r + 0.06, 0), (L + r + 0.06, B), "branch_length", offset=(0.13, 0.05))
-    dim(axs[0], (L - r, B - 0.1), (L + r, B - 0.1), "", )
-    axs[0].text(L - r - 0.02, B - 0.1, "2·branch_radius", color=INK, ha="right", va="center",
-                fontsize=10, family="monospace")
+    dim(axs[0], (L + r + 0.06, 0), (L + r + 0.06, B), "branch_length", offset=(0.16, 0.05))
+    dim(axs[0], (L - r, B - 0.04), (L + r, B - 0.04), "")
+    axs[0].text(L - r - 0.02, B - 0.04, "2·branch_radius", color=INK, ha="right", va="center",
+                fontsize=FS, family="monospace")
     axs[0].plot([L], [B + 0.17], alpha=0)
     _frame(axs[0], "Tee(run_length, branch_length,\n    branch_radius)")
 
@@ -249,14 +251,14 @@ def tee() -> Path:
     a.add(Tee(run_length=L, branch_length=B, branch_radius=r, roll=90))
     draw(axs[3], a, END, labels=False)
     angle_arc(axs[3], (0, 0), 90, 0, 0.2, "roll")
-    axs[3].text(-r - 0.03, B - 0.03, "roll=0:\nup", color=SECOND, ha="right", fontsize=10)
-    axs[3].text(B, -0.15, "roll=90: right", color=INK, ha="center", fontsize=10)
+    axs[3].text(-r - 0.03, B - 0.03, "roll=0:\nup", color=SECOND, ha="right", fontsize=FS)
+    axs[3].text(B, -0.15, "roll=90: right", color=INK, ha="center", fontsize=FS)
     _frame(axs[3], "Tee(…, roll=90)\nseen down the inlet")
     return save(fig, "tee")
 
 
 def bends() -> Path:
-    fig, axs = _plt.subplots(2, 3, figsize=(13, 8.5))
+    fig, axs = _plt.subplots(3, 2, figsize=(11, 14))
     axs = axs.ravel()
     R, Rb = 0.1, 0.4
 
@@ -266,7 +268,7 @@ def bends() -> Path:
     dim(axs[0], (0, Rb), (Rb * math.cos(math.radians(-20)), Rb + Rb * math.sin(math.radians(-20))),
         "radius", offset=(0.0, 0.04))
     angle_arc(axs[0], (0, Rb), -90, -20, 0.1, "")
-    axs[0].text(0.07, Rb - 0.1, "angle", color=ACCENT, fontsize=10, family="monospace")
+    axs[0].text(0.02, Rb - 0.15, "angle", color=ACCENT, fontsize=FS, family="monospace")
     axs[0].plot([0], [Rb], "o", color=INK, ms=3)
     _frame(axs[0], "Bend(radius, angle)")
 
@@ -277,8 +279,8 @@ def bends() -> Path:
     a.add(Bend(Rb, 90, roll=90))
     draw(axs[1], a, END, labels=False)
     angle_arc(axs[1], (0, 0), 90, 0, 0.2, "roll")
-    axs[1].text(-R - 0.03, Rb, "roll=0:\nup", color=SECOND, ha="right", fontsize=10)
-    axs[1].text(Rb, -R - 0.08, "roll=90: right", color=INK, ha="center", fontsize=10)
+    axs[1].text(-R - 0.03, Rb, "roll=0:\nup", color=SECOND, ha="right", fontsize=FS)
+    axs[1].text(Rb, -R - 0.08, "roll=90: right", color=INK, ha="center", fontsize=FS)
     _frame(axs[1], "Bend(…, roll=90)\nseen down the inlet")
 
     for ax, schedule in ((axs[2], "long"), (axs[3], "short")):
@@ -303,7 +305,7 @@ def bends() -> Path:
 
 
 def wye() -> Path:
-    fig, axs = _plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw={"width_ratios": [1.6, 1]})
+    fig, axs = _plt.subplots(1, 2, figsize=(12, 5.5), gridspec_kw={"width_ratios": [1.6, 1]})
     R, L, B = 0.1, 0.4, 0.6
 
     a = Assembly(pipe(R), axial_cell=0.04)
@@ -324,14 +326,15 @@ def wye() -> Path:
     a.add(Wye(angle=60, run_length=L, branch_length=B, roll=90))
     draw(axs[1], a, END, labels=False)
     angle_arc(axs[1], (0, 0), 0, 90, 0.18, "roll")
-    axs[1].text(0.36, -0.06, "roll=0", color=SECOND, ha="center", fontsize=10)
-    axs[1].text(0.13, 0.36, "roll=90", color=INK, ha="left", fontsize=10)
+    axs[1].text(0.36, -0.13, "roll=0", color=SECOND, ha="center", fontsize=FS)
+    axs[1].text(0.13, 0.36, "roll=90", color=INK, ha="left", fontsize=FS)
     _frame(axs[1], "Wye(…, roll=90)\nseen down the inlet")
     return save(fig, "wye")
 
 
 def reducer() -> Path:
-    fig, axs = _plt.subplots(1, 4, figsize=(15, 3.6), gridspec_kw={"width_ratios": [1.3, 1.3, 1.3, 0.8]})
+    fig, axs = _plt.subplots(2, 2, figsize=(12, 7.5))
+    axs = axs.ravel()
     R, L = 0.1, 0.5
 
     a = Assembly(pipe(R), axial_cell=0.04)
@@ -353,7 +356,7 @@ def reducer() -> Path:
     _frame(axs[2], "Transition(outlet, length)\nseen from above")
     draw(axs[3], a, END, labels=False)
     axs[3].text(0, -0.13, "inlet circle,\noutlet rectangle", color=INK, ha="center", va="top",
-                fontsize=10)
+                fontsize=FS)
     _frame(axs[3], "seen down the inlet")
     return save(fig, "reducer")
 

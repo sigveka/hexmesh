@@ -335,7 +335,9 @@ loop.close(out, loop.inlet, Closure(n_layers=24))
 | `origin` | `Mapping[str, object] \| None` | `None` | as for `add` |
 
 A network can't *end* at a nozzle: `close()` needs the target to be the
-inlet of a fitting (task 0010, a question for design).
+inlet of a fitting.
+
+**Background:** task 0010 (ending at a nozzle, a question for design).
 
 ### Assembly.prepend
 
