@@ -151,7 +151,7 @@ flowchart LR
 | `STAGES` | `hexmesh.study` | tuple: `preflight`, `mesh`, `case`, `run` | [study-runner](docs/api/study-runner.md#run) |
 | `status` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#status) |
 | `Straight` | `hexmesh`, `hexmesh.assembly`, `hexmesh.interchange` | Straight pipe run between two parallel interfaces | [fittings](docs/api/fittings.md#straight) |
-| `Study` | `hexmesh.study` | Study(path: 'Path', *, template: 'JSONObject', parameters: 'JSONObject' = <factory>, sampling: 'JSONObject \| None' = None, budget: 'JSONObject' = <factory>, output: 'Path' = PosixPath('study'), jobs: 'int' = 1, format: 'str' = 'msh', walls_by_fitting: 'bool' = False, case: 'JSONObject \| None' = None, run: 'JSONObject \| None' = None, raw: 'JSONObject' = <factory>) | [study-runner](docs/api/study-runner.md#load_study) |
+| `Study` | `hexmesh.study` | — | [study-runner](docs/api/study-runner.md#load_study) |
 | `StudyError` | `hexmesh.study` | A study file that can't be used, with what is wrong | [study-runner](docs/api/study-runner.md#the-study-file) |
 | `Switch` | `hexmesh`, `hexmesh.assembly` | Change a rectangular duct between the O-H and H sections | [fittings](docs/api/fittings.md#switch) |
 | `Tee` | `hexmesh`, `hexmesh.assembly` | Perpendicular side-branch tee | [fittings](docs/api/fittings.md#tee) |

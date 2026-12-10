@@ -361,6 +361,15 @@ The script reads two private helpers (`agent._describe.junction_centre`,
 mesh thumbnails were not reused: they show the mesh, not the
 parameters.
 
+**CI on 199bec6** (2026-12-10): `test_api_headings` failed everywhere
+else.  Python 3.15 gives a dataclass without a docstring a lazy
+`_AutoDocstring` object, not a str, so `cleandoc` raised; 3.11 gives a
+str, the signature, which the index printed as `Study`'s summary.  The
+tool now treats both as no docstring (`Study`: —).  On Windows the
+tool's "…" came out in the console code page and the test read UTF-8:
+the tool now writes UTF-8 and the test reads it so.  Checked locally on
+3.12 and on 3.14 (uv); 3.15 isn't installed here.
+
 ## Questions for design
 
 ## Outcome

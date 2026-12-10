@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_api_md_headings_match_the_code():
     run = subprocess.run([sys.executable, str(ROOT / "tools/api_headings.py"), "--check"],
-                         capture_output=True, text=True, cwd=ROOT)
+                         capture_output=True, encoding="utf-8", errors="replace", cwd=ROOT)
     assert run.returncode == 0, (
         "API.md's signature blocks differ from the code; run "
         "python3 tools/api_headings.py and commit API.md\n" + run.stdout[-4000:]

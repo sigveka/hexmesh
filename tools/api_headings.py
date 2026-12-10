@@ -392,6 +392,11 @@ def summary(module: str, name: str, entry: dict) -> str:
         return "tuple: " + ", ".join(f"`{i}`" for i in items)
     obj = getattr(importlib.import_module(module), name)
     own = vars(obj).get("__doc__") if inspect.isclass(obj) else getattr(obj, "__doc__", None)
+    # a dataclass without a docstring gets one made from its signature: a
+    # str on Python 3.11, a lazy object on 3.15 (task 0231).  Neither says
+    # what the class is.
+    if not isinstance(own, str) or own.startswith(f"{obj.__name__}("):
+        own = None
     return _first_sentence(inspect.cleandoc(own)) if own else "—"
 
 
@@ -478,6 +483,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true",
                     help="compare only; exit 1 when a signature block or the index differs")
     args = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):          # Windows' console code page can't print "…"
+        sys.stdout.reconfigure(encoding="utf-8")
     differ, rewrote = [], 0
     # API.md last: its index reads the pages as rewritten
     for path in sorted(pages(), key=lambda p: p == API):
