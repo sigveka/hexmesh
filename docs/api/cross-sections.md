@@ -35,6 +35,8 @@ from hexmesh.core.shape import CircleShape, RectShape
 
 A builder for a concentric layer stack.
 
+![The README's insulated tee in cross-section.  The fluid core is a 6 by 6 cell H square (n_arc by n_arc) inside an O ring of 5 cells across (its n_radial).  Around it, the steel shell is 2 cells across and the insulation shell 3.  One arc of the outer circle, between two of the four structural corners, has n_arc = 6 cells.](../gallery/img/insulated_tee_section_annotated.png)
+
 ```python
 PipeSpec(
     *,

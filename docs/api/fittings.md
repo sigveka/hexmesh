@@ -195,6 +195,8 @@ For a circle the wall-shear tiers come to about:
 
 A circular-arc bend.
 
+![Six drawings, from the side unless noted.  Bend(radius, angle): the centreline is an arc of the given radius about a centre point, turning through the angle.  Bend with roll=90, seen down the inlet: roll=0 turns up, roll=90 turns right.  Elbow(90, "long") has a radius of 1.5 D, Elbow(90, "short") 1 D.  MiterBend with n_cuts=1 turns at one planar cut, a sharp corner; with n_cuts=3 at three cuts, in straight pieces along the arc.](../gallery/img/api_bends.png)
+
 ```python
 Bend(
     radius: float,
@@ -244,6 +246,7 @@ asm.add(Bend(0.2, 90, n_layers=12, roll=90))
 ### Elbow
 
 A `Bend` whose radius follows the pipe, by the ASME B16.9 schedules.
+Drawn, long and short, in [`Bend`'s figure](#bend).
 
 ```python
 Elbow(
@@ -277,7 +280,8 @@ asm.add(Elbow(45, "short"))
 
 ### MiterBend
 
-A segmented bend: straight pieces joined at planar cuts.
+A segmented bend: straight pieces joined at planar cuts.  Drawn, with
+one cut and three, in [`Bend`'s figure](#bend).
 
 ```python
 MiterBend(
@@ -334,6 +338,8 @@ Measured quality:
 
 A concentric cone, or a profile, from the inlet spec to `outlet`.  It
 changes sizes and radial grading; a larger outlet makes it an expander.
+
+![Four drawings.  Reducer(outlet, length), from the side: a straight cone from the inlet's radius to the outlet's over length.  Reducer with Profile.cosine(0.25): the radius narrows smoothly to half at the middle and widens back to the inlet's.  Transition(outlet, length), from above: a round inlet widens into a rectangular outlet.  The same transition seen down the inlet: the inlet circle inside the outlet rectangle.](../gallery/img/api_reducer.png)
 
 ```python
 Reducer(
@@ -434,7 +440,8 @@ constructors (decision 0021).
 ### Transition
 
 A straight transition that changes outline shapes, in every layer of a
-stack at once.  `Reducer` changes sizes, `Transition` shapes.
+stack at once.  `Reducer` changes sizes, `Transition` shapes.  Drawn,
+circle to rectangle, in [`Reducer`'s figure](#reducer).
 
 ```python
 Transition(
@@ -647,6 +654,8 @@ asm.add(SplinePipe(points=[(0, 0, 0), (0.3, 0.05, 0), (0.6, 0.15, 0)], n_layers=
 
 A side-branch tee, perpendicular or a lateral, built as a block layout.
 On a rectangular main it is a duct tap.
+
+![Four drawings of a tee.  First, from the side: the main runs from the inlet through the junction to port1; run_length is the distance from the inlet to the branch axis, branch_length from the main's axis to the branch end, port2, and the branch is 2 branch_radius wide.  Second: with angle=60 the branch leans downstream, 60 degrees from the run.  Third, seen down the inlet: offset moves the branch axis sideways off the main's axis.  Fourth, seen down the inlet: roll=0 puts the branch up, roll=90 to the right.](../gallery/img/api_tee.png)
 
 ```python
 Tee(
@@ -987,6 +996,8 @@ round branch stays O-H).
 
 A symmetric Y-junction, built as a block layout around a hub (a
 prototype).
+
+![Two drawings of a wye.  From above: the inlet runs run_length to the hub, where it splits into two equal daughters, port1 and port2, angle apart (60 degrees, 30 each side of the inlet's axis), each branch_length long.  Seen down the inlet: roll=0 puts the daughters left and right, roll=90 up and down.](../gallery/img/api_wye.png)
 
 ```python
 Wye(

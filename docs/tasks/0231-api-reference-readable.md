@@ -1,6 +1,6 @@
 # 0231 — The API reference, readable at a glance: short headings, one entry shape, pages by area, figures
 
-- **Status:** in progress (2026-12-09: steps 1–3 done)
+- **Status:** in progress (2026-12-10: steps 1–6 done; Outcome next)
 - **Decision:** [0072](../decisions/0072-api-reference-readable.md)
 - **Depends on:** 0224 (Essens 0.1.6: `<details>`), 0230 (the TOC)
 
@@ -337,6 +337,29 @@ were over and became tables or lists: the H core's grading
 tee's quality, and the duct taps' full-width, shoe and H-main notes.  No
 exceptions added.  The site builds (397 pages, links and anchors
 checked).
+
+**Step 5, the figures** (2026-12-10).  `docs/gallery/api_figures.py`
+draws four, `docs/gallery/img/api_{tee,bends,wye,reducer}.png`, from the
+library's own geometry and without GMSH: the fittings are added to an
+assembly, and each picture is the stations' outer outlines (a mitre cut
+stretched by its path's `stretch`), the centrelines and the open ends'
+patch names, projected on a plane, with the parameters' dimensions.  So
+they change with the code; two runs give the same bytes (no software
+tag).  White cards, as the gallery's, for light and dark pages; alt
+text says what each shows.
+- `Tee`: the ports, `run_length`, `branch_length`, `branch_radius`;
+  `angle=60`; `offset` and `roll` seen down the inlet.
+- `Bend`: `radius`, `angle`, `roll`; `Elbow` long and short (1.5 D,
+  1 D); `MiterBend` with one cut and three.  `Elbow` and `MiterBend`
+  link to it.
+- `Wye`: the ports, `angle`, the lengths; `roll` seen down the inlet.
+- `Reducer`: a cone, `Profile.cosine(0.25)`; `Transition` from above and
+  down the inlet.  `Transition` links to it.
+- `PipeSpec`: 0219's annotated cross-section, reused with its alt text.
+The script reads two private helpers (`agent._describe.junction_centre`,
+`agent._preview.outline`), as `docs/gallery` scripts may.  The gallery's
+mesh thumbnails were not reused: they show the mesh, not the
+parameters.
 
 ## Questions for design
 
