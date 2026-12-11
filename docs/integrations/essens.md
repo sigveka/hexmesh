@@ -441,6 +441,14 @@ session's earlier report (2026-12-05) that fences would be drawn by
   GUIDE's line of hidden anchors (decision 0070) is gone from
   `GUIDE.html` too.  No link on the site used those, so the build's
   check didn't notice.  They work on GitHub.
+- **Why, and the likely fix** (the Essens session, 2026-12-11; *planned,
+  not built*, and the Essens user's call): Essens reads an `<a>` only
+  when it has an `href`, so an `<a id>` without one is dropped with no
+  warning (Essens counts the silent drop as a bug).  The likely fix reads
+  `<a id="x"></a>` and `<a name="x">` as an empty labelled span,
+  `[]{::x}`, rendered `<span id="x"></span>` and checked by lint like
+  any label.  If it ships, `API.md`'s and the GUIDE's hidden anchors land
+  on the site with no change here: verify on the release archive.
 
 ## `<details>` is not folded (0.1.6 release, 2026-12-09, task 0231)
 
