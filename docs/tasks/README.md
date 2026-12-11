@@ -227,6 +227,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0230](0230-site-toc-current-section.md) | The docs site: *On this page* marks the section being read (a short script, `aria-current`, the palette) | done (2026-12-09) | 0049, 0065 |
 | [0231](0231-api-reference-readable.md) | The API reference readable at a glance: short headings, one entry shape, pages under `docs/api/`, figures | done | 0072 |
 | [0232](0232-essens-toc-marking.md) | The docs site on Essens's own current-entry marking: `toc.js` goes, the stable selector restyled | ready (after an Essens release with it) | 0049, 0065 |
+| [0233](0233-api-reference-review-fixes.md) | The API reference after review: the wye figure mirrored, the API's port names, dense list items, unnamed names, a missing folder's error | ready | 0072, 0070 |
 
 ### Validation
 
