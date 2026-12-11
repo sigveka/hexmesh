@@ -182,8 +182,9 @@ convergence against gates set in advance.
 | Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA | experiment (V3), Straka et al. 2020 | two levels, time-accurate to steady: at 450 k cells within 0.060–0.096 U_b RMS of the LDA at six planes, peaks on the measured side; K 0.262 (Ito 0.263); level 3 left for volunteers | 🔄 in progress |
 | Laminar flow in a 90° square-duct bend, Re 790 | experiment (V3), Taylor et al. 1981 | peak velocity at the measured position at six stations; peak U/V_c converging (GCI ≤ 0.05 %) | ✅ accepted |
 | Laminar flow in a helical pipe (the SIET coil) | experiment (V3), De Amicis et al. 2014 | f within 0.6 % of Ito at n_arc 24 (Re 1800 to 3000), converging at order 1.8 to 1.9; GCI at most 1.4 % | ✅ accepted |
+| Taylor bubble rising in stagnant liquid | experiment (V3), Nogueira et al. 2004 | film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation | 🔄 in progress |
 | Equal-diameter 90° tee: loss coefficients, k-ω SST | experiment (V3), Štigler et al. 2014 | ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), grid-converged at 0.596 (GCI 0.012): the gap is the model and set-up | ⚠️ missed |
-| A Taylor bubble rising in stagnant liquid (VOF); turbulent rectangular ducts against the KTH DNS, with a volunteer card | simulation (V2), experiment (V3) | | 📋 planned |
+| Turbulent rectangular ducts against the KTH DNS, with a volunteer card | simulation (V2) | | 📋 planned |
 
 **Export checks**: does a mesh arrive intact in another code?  One consumer per format; each passes or fails.
 

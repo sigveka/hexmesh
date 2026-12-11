@@ -101,6 +101,7 @@ Each case's verdict, how many of its [gates](GLOSSARY.md#gate "A pass/fail limit
 | [helical_pipe](helical_pipe/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | accepted | 7 of 7 | ▰▱▱▱▱▱▱▱▱▱ 11%: Re 3000: f (n_arc 24) |
 | [junction_loss](junction_loss/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | missed | 4 of 5 | ▰▰▰▰▰▰▰▰▰▰ 3.5× the band: Div a xi_PG q 0.6 (k = 3) |
 | [turbulent_bend](turbulent_bend/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | in progress | 16 of 16 | ▰▰▰▰▰▰▰▰▰▰ 96%: 30.82 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) |
+| [taylor_bubble](taylor_bubble/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | in progress | 4 of 6 | ▰▰▰▰▰▰▰▰▰▰ 1.9× the band: mu0200: U_B (mu0200_k2) |
 
 [Export checks](GLOSSARY.md#export-check "A check that a mesh written in another format arrives intact and usable in another code (code_saturne, SU2, FEniCSx)"):
 

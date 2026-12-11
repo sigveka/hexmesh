@@ -42,15 +42,15 @@
       "additionalProperties": false,
       "properties": {
         "regime": {
-          "description": "Empty for solid conduction (no flow).",
+          "description": "Empty for solid conduction (no flow).  vof: an interface-resolving volume-of-fluid model (task 0079).",
           "type": "array",
-          "items": {"type": "string", "pattern": "^(laminar|transient|transitional|rans:[A-Za-z0-9-]+)$"},
+          "items": {"type": "string", "pattern": "^(laminar|transient|transitional|vof|rans:[A-Za-z0-9-]+)$"},
           "uniqueItems": true
         },
         "physics": {
           "type": "array",
           "minItems": 1,
-          "items": {"enum": ["flow", "cht", "conduction"]},
+          "items": {"enum": ["flow", "cht", "conduction", "multiphase"]},
           "uniqueItems": true
         },
         "features": {

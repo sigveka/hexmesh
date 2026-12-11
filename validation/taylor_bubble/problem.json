@@ -1,0 +1,15 @@
+{
+ "format": "hexmesh.validation.problem",
+ "version": 1,
+ "case": "taylor_bubble",
+ "geometry": {"diameter": 0.032, "length_d": 20},
+ "initial": {"bubble_d": 5.0, "tail_d": 1.0, "film": "the measured delta"},
+ "time": {"end": {"mu0200": 0.6, "mu0043": 0.6, "mu0109": 0.6, "mu1500": 1.0},
+          "max_co": 0.2, "axis_every": 0.005},
+ "measure": {"window_d": 2.0, "steady": 0.005, "plateau": 0.05},
+ "samples": {
+  "nose": ["t", "z"],
+  "layers": ["z", "r_b"],
+  "sectors": ["layer", "sector", "r", "cell_dr"]
+ }
+}

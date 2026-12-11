@@ -326,6 +326,33 @@
    "task": "0068",
    "title": "Pulsatile flow through the cosine constriction (Varghese et al., Part 2)"
   },
+  "taylor_bubble": {
+   "case": "taylor_bubble",
+   "category": "V3",
+   "cells": [
+    128000,
+    1024000
+   ],
+   "gates": [
+    {
+     "limit": "within 5 % of the measured",
+     "quantity": "rise speed $U_B$, μ = 0.200 and 0.043 Pa s, at the finest level"
+    },
+    {
+     "limit": "within 10 % of the measured",
+     "quantity": "film thickness $\\delta$ in the developed film, the same cases"
+    },
+    {
+     "limit": "below one radial cell",
+     "quantity": "axisymmetry: the spread of the α = 0.5 radius around the tube"
+    }
+   ],
+   "lessons": [],
+   "levels": 6,
+   "status": "in progress",
+   "task": "0079",
+   "title": "Taylor bubble rising in stagnant liquid"
+  },
   "turbulent_bend": {
    "case": "turbulent_bend",
    "category": "V3",
@@ -589,6 +616,7 @@
    "poiseuille",
    "stenosis",
    "stenosis_pulsatile",
+   "taylor_bubble",
    "turbulent_bend",
    "turbulent_pipe",
    "womersley"
@@ -617,6 +645,7 @@
    "square_bend",
    "stenosis",
    "stenosis_pulsatile",
+   "taylor_bubble",
    "turbulent_bend",
    "turbulent_pipe",
    "womersley"

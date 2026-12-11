@@ -174,7 +174,8 @@ def test_the_social_preview_is_the_mid_front_frame(build, monkeypatch, tmp_path)
 
 def test_planned_tasks_carry_known_features(build):
     planned = build.planned_cases({build.case_meta(c)["task"] for c in build.case_dirs()})
-    assert {p["task"] for p in planned} >= {"0079"}           # 0050, 0072 have case directories
+    # 0050, 0072 and 0079 have case directories, so none is planned
+    assert not {p["task"] for p in planned} & {"0050", "0072", "0079"}
     assert all(p["features"] for p in planned)
 
 

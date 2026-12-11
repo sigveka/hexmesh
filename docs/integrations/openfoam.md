@@ -856,6 +856,31 @@ sides.
   and no level converged from the uniform start.  Task 0180 asks design
   how set A goes on (Q1).
 
+## interFoam: a rising Taylor bubble in a closed tube (v2406, 2026-12-10, task 0079)
+
+- **Set-up** (`validation/taylor_bubble/openfoam.py`): v2406's
+  `interFoam/laminar/damBreak` dictionaries; laminar; gravity along −z;
+  every patch a no-slip wall (`fixedFluxPressure` for `p_rgh`), so
+  `pRefCell 0`, `pRefValue 0`.  PIMPLE with `momentumPredictor no`, one
+  outer and three pressure correctors.  α: MULES, `cAlpha 1`,
+  `nAlphaCorr 2`, `nAlphaSubCycles 1`, `MULESCorr yes`.  p_rgh: GAMG.
+  `maxCo` = `maxAlphaCo` = 0.2, `maxDeltaT` 1e-3.
+- **No `setFields`:** the initial `alpha.liquid` is written by Python
+  from the cell centres, which `hexmesh.study.openfoam.cell_geometry`
+  computes as OpenFOAM does (from `constant/polyMesh`).  A cell is gas
+  when its centre is inside the bubble (a cylinder with a hemispherical
+  cap), so the interface starts one cell sharp.
+- **The time step is set by the wall cells:** with a 0.2 mm radial wall
+  cell, Δt falls from 0.45 ms to 0.12–0.15 ms (μ = 0.043) once the film
+  runs down past the bubble's tail into the wake; μ = 0.200 ends at
+  0.19–0.21 ms.  maxAlphaCo and maxCo bind together.
+- **Cost at k = 1** (128 000 cells, 4 processes; `method simple`, four
+  slabs along the tube's axis): 0.5–0.55 s per step; 0.6 s of physical
+  time is 2 900–4 800 steps, 27–42 min.
+- **Conservation:** the liquid volume drifts by under 4e-7 over a run.
+- Nothing version-specific found: the damBreak dictionaries ran
+  unchanged apart from the patches and the Courant limits.
+
 ## Open questions
 
 Settled in task 0005 (2026-10-25): the MSH version (2.2 and 4.1 both

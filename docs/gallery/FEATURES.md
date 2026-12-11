@@ -345,10 +345,10 @@ The shape of the pipe: round, or a rectangular duct, and the fittings that chang
 - ● [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; last run 2026-11-06, hexmesh 42357ca+local; `section:rect`)
 - ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-11-27, hexmesh c5790d9; `section:circle`)
 - ● [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; last run 2026-10-31, hexmesh 2ca8836; `section:circle`)
+- ◐ [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; last run 2026-12-11, hexmesh 646bfdc; `section:circle`)
 - ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `section:circle`)
 - ● [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; last run 2026-11-06, hexmesh 42357ca+local; `section:circle`)
 - ● [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; last run 2026-10-30, hexmesh 75e9f27; `section:circle`)
-- ○ [task 0079](../tasks/0079-validation-taylor-bubble.md) (V3, planned; `section:circle`)
 - ○ [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `section:rect`)
 
 **Export checks:**
@@ -715,10 +715,10 @@ Fittings join in any order and any orientation: a network is a sequence of `add`
 - ● [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; last run 2026-11-06, hexmesh 42357ca+local; `straight`)
 - ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-11-27, hexmesh c5790d9; `straight`)
 - ● [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; last run 2026-10-31, hexmesh 2ca8836; `straight`)
+- ◐ [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; last run 2026-12-11, hexmesh 646bfdc; `straight`)
 - ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `straight`)
 - ● [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; last run 2026-11-06, hexmesh 42357ca+local; `straight`)
 - ● [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; last run 2026-10-30, hexmesh 75e9f27; `straight`)
-- ○ [task 0079](../tasks/0079-validation-taylor-bubble.md) (V3, planned; `straight`)
 - ○ [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `straight`)
 
 **Export checks:**

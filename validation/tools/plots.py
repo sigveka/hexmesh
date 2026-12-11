@@ -52,7 +52,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = ("poiseuille", "heated_rod", "layered_conduction", "heated_pipe", "womersley",
          "stenosis", "stenosis_pulsatile", "rect_duct", "mms", "turbulent_pipe", "square_bend",
          "helical_pipe", "junction_loss", "turbulent_bend",
-         "fenicsx_second_order", "code_saturne_poiseuille", "su2_poiseuille")
+         "fenicsx_second_order", "code_saturne_poiseuille", "su2_poiseuille", "taylor_bubble")
 
 SIZE, DPI = (8.0, 5.0), 200          # 1600 × 1000 px
 GRAPHS_START, GRAPHS_END = "<!-- graphs:start -->", "<!-- graphs:end -->"
@@ -972,6 +972,25 @@ def su2_poiseuille(data, out):
                     "deficit is the vertex-based inlet's no-slip wall nodes (not gated).",
                     out / "figure.png"),
             "SU2's Δp and u_max errors, and the inlet's flux deficit, against cell size."]
+
+
+def taylor_bubble(data, out):
+    fig, ax = _figure(1, 2, sharey=True)
+    for j, (key, label, tol) in enumerate((("ub", "U_B", 0.05), ("delta", "δ", 0.10))):
+        series = []
+        for i, case in enumerate(("mu0200", "mu0043")):
+            lv = sorted(_levels(data, case=case), key=lambda l: l["cells"])
+            series.append({"label": f"μ = {case[2]}.{case[3:]} Pa s: {label}", "index": i,
+                           "h": _h(lv), "err": _col(lv, f"{key}_err")})
+        convergence(ax[0, j], series, ylabel=f"|{label} − measured| (% of the measured)",
+                    slopes=False, band=(tol, f"gate: within {tol:.0%}"))
+    return [_finish(fig, "taylor_bubble", "In progress: k = 3 (8.2 M cells) not yet run.  "
+                    "Against Nogueira et al.'s measured rise speed U_B (left) and film thickness "
+                    "δ (right).  Gates at the finest level: U_B within 5 %, δ within 10 %.  No "
+                    "reference slopes: a measurement is not an exact solution.",
+                    out / "figure.png"),
+            "The rise speed's and the film thickness's difference from the measured per level, "
+            "for the two gated viscosities."]
 
 
 def draw(case: str) -> list[tuple[str, str]]:

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "title": "Taylor bubble rising in stagnant liquid",
+  "headline": "film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation",
+  "question": "Does a gas slug rising through a closed vertical tube of viscous liquid, meshed by hexmesh and solved with interFoam, reproduce the measured rise speed and liquid film thickness?",
+  "conditions": [
+    {
+      "where": "tube",
+      "what": "Vertical, D = 32 mm, 20 D long, filled with a glycerol–water mixture (μ = 0.043 to 1.5 Pa s); gravity down the axis."
+    },
+    {
+      "where": "wall",
+      "what": "No slip on every patch: the tube is closed at both ends (its end patches are named inlet and outlet)."
+    },
+    {
+      "where": "bubble",
+      "what": "Air, starting as a 5 D cylinder with a hemispherical cap, 1 D above the bottom, leaving the measured film."
+    }
+  ],
+  "category": "V3",
+  "references": [
+    {
+      "key": "nogueira_and_riethmuller_etal_2004",
+      "source": "PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness",
+      "role": "primary"
+    },
+    {
+      "key": "viana_and_pardo_etal_2003",
+      "source": "the Froude-number correlation for U_B, shown beside",
+      "role": "secondary"
+    }
+  ],
+  "tags": {
+    "regime": [
+      "laminar",
+      "transient",
+      "vof"
+    ],
+    "physics": [
+      "flow",
+      "multiphase"
+    ],
+    "features": [
+      "section:circle",
+      "straight"
+    ],
+    "toolchain": {
+      "openfoam": "v2406",
+      "runner": "docker",
+      "conversion": "gmshToFoam, with -keepOrientation when the worst scaled Jacobian is positive (task 0108)"
+    }
+  },
+  "status": "in progress",
+  "task": "0079",
+  "gates": [
+    {
+      "quantity": "rise speed $U_B$, μ = 0.200 and 0.043 Pa s, at the finest level",
+      "limit": "within 5 % of the measured"
+    },
+    {
+      "quantity": "film thickness $\\delta$ in the developed film, the same cases",
+      "limit": "within 10 % of the measured"
+    },
+    {
+      "quantity": "axisymmetry: the spread of the α = 0.5 radius around the tube",
+      "limit": "below one radial cell"
+    }
+  ]
+}

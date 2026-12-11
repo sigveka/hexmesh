@@ -202,6 +202,18 @@ Gates: matched inlet (a plug 12.6 $D_h$ upstream, the length fitted to the X_H =
 
 Case: `validation/square_bend/`: [README.md](../../validation/square_bend/README.md), [RESULTS.md](../../validation/square_bend/RESULTS.md), [case.json](../../validation/square_bend/case.json).
 
+### Taylor bubble rising in stagnant liquid
+
+**Status:** in progress (task 0079).  **Reference:** PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness [`nogueira_and_riethmuller_etal_2004`]; the Froude-number correlation for U_B, shown beside [`viana_and_pardo_etal_2003`] (secondary).  **Last run:** 2026-12-11, hexmesh 646bfdc.
+
+Tags: `laminar`, `transient`, `vof`, `flow`, `multiphase`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
+
+Gates: rise speed $U_B$, μ = 0.200 and 0.043 Pa s, at the finest level: within 5 % of the measured; film thickness $\delta$ in the developed film, the same cases: within 10 % of the measured; axisymmetry: the spread of the α = 0.5 radius around the tube: below one radial cell.
+
+<img src="../../validation/taylor_bubble/figure.png" width="70%">
+
+Case: `validation/taylor_bubble/`: [README.md](../../validation/taylor_bubble/README.md), [RESULTS.md](../../validation/taylor_bubble/RESULTS.md), [case.json](../../validation/taylor_bubble/case.json).
+
 ### Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA
 
 **Status:** in progress (task 0050).  **Reference:** straka_and_koglin_etal_2020 (LDA, PTB Berlin; the profiles as ekat_and_weissenbrunner_etal_2023 Fig. 3 gives them); ekat_and_weissenbrunner_etal_2023 (secondary).  **Last run:** 2026-11-21, hexmesh 1ca7fe8.
@@ -215,12 +227,6 @@ Gates: axial velocity $w/W_{vol}$ on the horizontal line through the axis, at th
 <img src="../../validation/turbulent_bend/figure.png" width="70%">
 
 Case: `validation/turbulent_bend/`: [README.md](../../validation/turbulent_bend/README.md), [RESULTS.md](../../validation/turbulent_bend/RESULTS.md), [case.json](../../validation/turbulent_bend/case.json).
-
-Planned:
-
-| Task | Status |
-|---|---|
-| [0079: Validation (V3): a Taylor bubble rising in stagnant liquid (VOF)](../tasks/0079-validation-taylor-bubble.md) | in progress (2026-12-09: the coarse level running) |
 
 ## V4: correlation or standard
 
@@ -270,13 +276,13 @@ Check: `validation/exports/su2/`: [README.md](../../validation/exports/su2/READM
 
 Which hexmesh features each case exercises (decision 0012's list, extended by decision 0050). Marks: ● accepted, ⚠ missed, ◐ in progress, ○ planned, ● passes, ✗ fails; planned cases are named by task.  Rows marked *(none)* have no validation case, existing or planned.
 
-| Feature | heated_pipe<br>V1 | heated_rod<br>V1 | helical_pipe<br>V3 | junction_loss<br>V3 | layered_conduction<br>V1 | mms<br>V1 | poiseuille<br>V1 | rect_duct<br>V1 | square_bend<br>V3 | stenosis<br>V2 | stenosis_pulsatile<br>V2 | turbulent_bend<br>V3 | turbulent_pipe<br>V2 | womersley<br>V1 | 0079<br>V3 | 0180<br>V2 |
+| Feature | heated_pipe<br>V1 | heated_rod<br>V1 | helical_pipe<br>V3 | junction_loss<br>V3 | layered_conduction<br>V1 | mms<br>V1 | poiseuille<br>V1 | rect_duct<br>V1 | square_bend<br>V3 | stenosis<br>V2 | stenosis_pulsatile<br>V2 | taylor_bubble<br>V3 | turbulent_bend<br>V3 | turbulent_pipe<br>V2 | womersley<br>V1 | 0180<br>V2 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `section:circle` | ● | ● | ● | ⚠ | ● | ● | ● |  |  | ● | ● | ◐ | ● | ● | ○ |  |
+| `section:circle` | ● | ● | ● | ⚠ | ● | ● | ● |  |  | ● | ● | ◐ | ◐ | ● | ● |  |
 | `section:rect` |  |  |  |  |  | ● |  | ● | ● |  |  |  |  |  |  | ○ |
 | `layers` | ● |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |
-| `straight` | ● | ● | ● | ⚠ | ● | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ○ | ○ |
-| `bend` |  |  |  |  |  | ● |  |  | ● |  |  | ◐ |  |  |  |  |
+| `straight` | ● | ● | ● | ⚠ | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | ● | ○ |
+| `bend` |  |  |  |  |  | ● |  |  | ● |  |  |  | ◐ |  |  |  |
 | `elbow` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | `miter` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
 | `spline` |  |  | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |
