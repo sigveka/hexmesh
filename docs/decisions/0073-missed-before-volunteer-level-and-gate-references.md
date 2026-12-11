@@ -7,8 +7,8 @@
 - **Amends:** [0012](0012-openfoam-validation-cases.md) (its note of
   2026-11-18, the status `missed`: "run to the end the task set")
 - **Relates to:** [0015](0015-exact-straight-slabs-and-convergence-studies.md)
-  (gates never loosened), [0042](0042-validation-before-1.0.md) (what
-  counts as reported), [0044](0044-volunteer-compute.md) (volunteer levels)
+  (gates never loosened), [0042](0042-road-to-1-0.md) (what
+  counts as reported), [0044](0044-volunteer-runs.md) (volunteer levels)
 
 ## Context
 
