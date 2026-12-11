@@ -87,6 +87,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0070](0070-docs-visual-first-reader-grouping.md) | User docs visual first (figures, lists, tables; short paragraphs, checked by a test); the site's sidebar grouped by reader; a *Concepts* page; first simulation earlier in the path; the README as a front page | accepted |
 | [0071](0071-ci-docs-tier.md) | CI: a *docs* tier (records and user pages only) runs lint, the docs tests on one runner and the site build, which its gate includes; amends 0066 | accepted |
 | [0072](0072-api-reference-readable.md) | The API reference readable at a glance: short headings with the generated signature below (amends 0064), one entry shape (parameter tables, limits tables, *Details*, *Background*), pages by area under `docs/api/`, figures for geometric entries; 0070's rule extends to it | accepted |
+| [0073](0073-missed-before-volunteer-level-and-gate-references.md) | A validation case may be `missed` before its volunteer level when every stored level misses and refinement moves away; a quantity is gated only against a reference that resolves the gate, else reported (task 0079's U_B); amends 0012 | accepted |
 
 ## Future expansions
 

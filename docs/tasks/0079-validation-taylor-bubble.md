@@ -1,7 +1,7 @@
 # 0079 — Validation (V3): a Taylor bubble rising in stagnant liquid (VOF)
 
-- **Status:** blocked (2026-12-11: k = 1 and k = 2 stored, the case in `validation/taylor_bubble/`; U_B misses its gate at k = 2, and k = 3 needs volunteers: *Questions for design*)
-- **Decision:** [0012 — OpenFOAM validation cases](../decisions/0012-openfoam-validation-cases.md) (V3; `multiphase` tag, amendment 2026-11-01); judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md) as amended
+- **Status:** ready (2026-12-12: questions answered by decision 0073: record the case `missed` on U_B at k = 2, no k = 3 card; *Steps after the answers*)
+- **Decision:** [0012 — OpenFOAM validation cases](../decisions/0012-openfoam-validation-cases.md) (V3; `multiphase` tag, amendment 2026-11-01); judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md) as amended; [0073](../decisions/0073-missed-before-volunteer-level-and-gate-references.md) (`missed` before the volunteer level)
 - **Category:** V3 (experiment: Nogueira et al. 2004; V4 correlation, Viana et al. 2003, secondary)
 - **Features:** `section:circle`, `straight`
 - **Depends on:** the shared OpenFOAM helpers and the Docker runner.
@@ -313,11 +313,55 @@ physics tag and the `vof` regime tag to `validation/case.schema.json`.
        μ = 0.043.
    - A sweep of the solver settings is not proposed: the task says
      report, don't tune.
+
+   **Answer (the design session, 2026-12-12; the user: "Record missed
+   now").  (b), by
+   [decision 0073](../decisions/0073-missed-before-volunteer-level-and-gate-references.md).**
+   - **The reference doesn't resolve the gate.**  The journal version,
+     Nogueira et al. (2006), *Chem. Eng. Sci.* 61, 845–857, Table 1,
+     gives U_B = 0.197 m/s for all ten stagnant runs from μ = 0.002 to
+     0.111 Pa s.  Viana's correlation falls about 5 % over that range.
+     The 2004 paper's co-current 0.197 at μ = 0.046 is 0.226 in the
+     journal, so the stagnant 0.197 is not a typo.  The paper gives no
+     uncertainty.  It is local only, in
+     `docs/papers/nogueira_and_riethmuller_etal_2006.pdf` (git-ignored).
+   - **The gate stays, and the case is `missed` on U_B at k = 2**
+     (0073 rule 1: both levels miss, and the value moves away).  Decision
+     0015 holds: no re-gating against Viana.
+   - Viana's correlation is a reported comparison.  At k = 2, U_B is
+     −0.9 % (μ = 0.200) and −3.7 % (μ = 0.043) against it.  At μ = 0.043
+     it moved from −2.4 % at k = 1.  Say so: the simulation agrees with
+     the correlation, it doesn't converge onto it.
+   - (c) is the rule for future cases (0073 rule 2), not a re-gate here.
 2. **Is k = 3 worth asking for?**  Two levels of about 200 h on
    4 cores, with 18 GB of memory each, for a gate that k = 1–2 already
    says will miss.  If yes, the resumable run and the `volunteer-5`
    tag above come first.  That is a coding task, with the user's OK
    for the tag.
+
+   **Answer (the user, 2026-12-12: "No card for now").**  No k = 3
+   card, no `volunteer-5` tag for it, no resumable-run work.  Keep
+   `VOLUNTEER_LEVELS`, `check_level` and `recompute`.  A per-run U_B
+   reference with an uncertainty would reopen the case.
+
+**Steps after the answers** (design, 2026-12-12):
+1. `case.json`: status `missed`, the headline as now.  RESULTS.md and the
+   README:
+   - the status;
+   - the gates table at k = 2 with the verdicts;
+   - the reference finding above, citing the 2006 paper;
+   - the Viana comparison, as reported;
+   - why there's no k = 3 and no GCI, with the k = 1 → 2 change instead.
+2. `docs/references.bib`: an entry for the 2006 paper,
+   `nogueira_and_riethmuller_etal_2006` (*Chem. Eng. Sci.* 61(2),
+   845–857).  Its Table 1 is the reference of record; the 2004 entry
+   stays for the conference version.  Point `case.json`'s source there.
+3. `validation/case.schema.json`: the `missed` description adds "or
+   before a volunteer level (decision 0073)".
+4. The README's case table, the gallery and the docs pick up
+   **⚠️ missed** as they do for 0162.
+5. Disk: delete the trial runs' scratch when the stored values are
+   final (the numbers are in `results.json`).
 
 ## Outcome
 

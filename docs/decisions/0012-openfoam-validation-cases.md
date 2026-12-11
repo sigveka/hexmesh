@@ -180,3 +180,8 @@ case uses it.  So:
 - The gallery and the README's table show it as **⚠️ missed**.
   The gates are never loosened to turn a `missed` into `accepted`
   (decision 0015).
+- **Amended 2026-12-12 by [decision 0073](0073-missed-before-volunteer-level-and-gate-references.md):**
+  a case may be `missed` before its volunteer level, when every stored
+  level misses and refinement moves the value away; and a quantity is
+  gated only against a reference that resolves the gate (per run, with
+  an uncertainty well inside the band), else reported.
