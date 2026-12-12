@@ -449,6 +449,13 @@ session's earlier report (2026-12-05) that fences would be drawn by
   `[]{::x}`, rendered `<span id="x"></span>` and checked by lint like
   any label.  If it ships, `API.md`'s and the GUIDE's hidden anchors land
   on the site with no change here: verify on the release archive.
+- **Decided, not built** (the Essens session, 2026-12-12; Essens's
+  GITHUB-READER.ess, commit 3d2214c): a "GitHub reader" will read
+  GitHub's allowed HTML in `.md` files only, with `<a id>`/`<a name>` as
+  the span above.  In `.ess` files no HTML will be read; each tag will get
+  `HtmlNotRead` naming the Essens form.  hexmesh has no `.ess` files
+  (`git ls-files '*.ess'`: none), so only the `.md` side matters here.
+  Not scheduled; the release is the Essens user's call.
 
 ## `<details>` is not folded (0.1.6 release, 2026-12-09, task 0231)
 
