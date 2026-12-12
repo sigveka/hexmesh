@@ -61,6 +61,12 @@ readers.  The task's own follow-ups 3–5 are taken here.
    table.  The index then links to that anchor, not just the page.
 10. **Screenshots** of the tee and wye entries, light and dark, as 0231
     did.
+11. **The *Fittings* page opens with what each fitting is** (from task
+    0235's sweep, C5, 2026-12-12).  Its *Overview* starts with the methods
+    `ports`, `validate` and `cell_count`, which users don't call.  Open
+    instead with a table of the fittings (name, what it is, a thumbnail
+    from the gallery), and move the three methods to a short note at the
+    end of the overview.
 
 **Accept.**
 - The wye's top view puts `left` at the top; each figure's view checked
