@@ -35,7 +35,7 @@ What hexmesh's meshes look like and how good their cells are, on three pages.  E
 
 ## Validation
 
-Cases by status: ● 12 accepted, ⚠ 1 missed, ◐ 2 in progress.  Export checks: ● 3 passes.  [The Validation page](gallery/VALIDATION.md) has each case, the export checks and the coverage matrix (which features each case exercises).
+Cases by status: ✅ 12 accepted, ⚠️ 1 missed, 🔄 2 in progress.  Export checks: ✅ 3 passes.  [The Validation page](gallery/VALIDATION.md) has each case, the export checks and the coverage matrix (which features each case exercises).
 
 ## Reading the numbers
 

@@ -20,14 +20,14 @@ A pipe that changes direction: a smooth circular arc, a standard butt-weld elbow
 
 **Validated by** (tags `bend`, `elbow`, `miter`, `spline`):
 
-- ● [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; last run 2026-11-18, hexmesh c7a64b9+local; `spline`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `bend`, `miter`, `spline`)
-- ● [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; last run 2026-11-06, hexmesh 42357ca+local; `bend`)
-- ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `bend`)
+- ✅ [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; `spline`)
+- ✅ [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; `bend`, `miter`, `spline`)
+- ✅ [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; `bend`)
+- 🔄 [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; `bend`)
 
 **Export checks:**
 
-- ● [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `bend`)
+- ✅ [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `bend`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -113,9 +113,9 @@ A pipe that changes size: a concentric cone, or a profile along the axis, such a
 
 **Validated by** (tags `reducer`, `profiled-reducer`):
 
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `profiled-reducer`)
-- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-11-27, hexmesh c5790d9; `profiled-reducer`)
-- ● [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; last run 2026-10-31, hexmesh 2ca8836; `profiled-reducer`)
+- ✅ [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; `profiled-reducer`)
+- ✅ [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; `profiled-reducer`)
+- ✅ [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; `profiled-reducer`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -195,14 +195,14 @@ Where a network branches: a tee puts a side branch on a pipe, a wye splits one p
 
 **Validated by** (tags `tee`, `duct-tap`, `wye`, `projection`):
 
-- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-28, hexmesh f4f6796; `tee`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `tee`, `duct-tap`, `wye`, `projection`)
+- ⚠️ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; `tee`)
+- ✅ [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; `tee`, `duct-tap`, `wye`, `projection`)
 
 **Export checks:**
 
-- ● [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `tee`)
-- ● [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `tee`, `projection`)
-- ● [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `tee`)
+- ✅ [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `tee`)
+- ✅ [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `tee`, `projection`)
+- ✅ [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `tee`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -334,28 +334,28 @@ The shape of the pipe: round, or a rectangular duct, and the fittings that chang
 
 **Validated by** (tags `section:circle`, `section:rect`, `transition`, `switch`):
 
-- ● [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; last run 2026-10-31, hexmesh d1baada+local; `section:circle`)
-- ● [Solid rod with uniform heat generation](../../validation/heated_rod/README.md) (V1, accepted; last run 2026-11-02, hexmesh e54faae; `section:circle`)
-- ● [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; last run 2026-11-18, hexmesh c7a64b9+local; `section:circle`)
-- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-28, hexmesh f4f6796; `section:circle`)
-- ● [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; last run 2026-10-28, hexmesh 91c897a; `section:circle`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `section:circle`, `section:rect`, `transition`)
-- ● [Laminar Hagen–Poiseuille pipe](../../validation/poiseuille/README.md) (V1, accepted; last run 2026-10-26, hexmesh 4ba565b; `section:circle`)
-- ● [Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)](../../validation/rect_duct/README.md) (V1, accepted; last run 2026-11-04, hexmesh 61d760c; `section:rect`)
-- ● [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; last run 2026-11-06, hexmesh 42357ca+local; `section:rect`)
-- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-11-27, hexmesh c5790d9; `section:circle`)
-- ● [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; last run 2026-10-31, hexmesh 2ca8836; `section:circle`)
-- ◐ [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; last run 2026-12-11, hexmesh 646bfdc; `section:circle`)
-- ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `section:circle`)
-- ● [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; last run 2026-11-06, hexmesh 42357ca+local; `section:circle`)
-- ● [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; last run 2026-10-30, hexmesh 75e9f27; `section:circle`)
-- ○ [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `section:rect`)
+- ✅ [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; `section:circle`)
+- ✅ [Solid rod with uniform heat generation](../../validation/heated_rod/README.md) (V1, accepted; `section:circle`)
+- ✅ [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; `section:circle`)
+- ⚠️ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; `section:circle`)
+- ✅ [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; `section:circle`)
+- ✅ [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; `section:circle`, `section:rect`, `transition`)
+- ✅ [Laminar Hagen–Poiseuille pipe](../../validation/poiseuille/README.md) (V1, accepted; `section:circle`)
+- ✅ [Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)](../../validation/rect_duct/README.md) (V1, accepted; `section:rect`)
+- ✅ [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; `section:rect`)
+- ✅ [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; `section:circle`)
+- ✅ [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; `section:circle`)
+- 🔄 [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; `section:circle`)
+- 🔄 [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; `section:circle`)
+- ✅ [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; `section:circle`)
+- ✅ [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; `section:circle`)
+- 📋 [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `section:rect`)
 
 **Export checks:**
 
-- ● [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `section:circle`)
-- ● [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `section:circle`)
-- ● [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `section:circle`)
+- ✅ [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `section:circle`)
+- ✅ [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `section:circle`)
+- ✅ [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `section:circle`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -430,9 +430,9 @@ What surrounds the flow: a pipe wall, insulation, lagging, each its own region f
 
 **Validated by** (tags `layers`, `stack-changes`):
 
-- ● [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; last run 2026-10-31, hexmesh d1baada+local; `layers`)
-- ● [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; last run 2026-10-28, hexmesh 91c897a; `layers`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `layers`, `stack-changes`)
+- ✅ [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; `layers`)
+- ✅ [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; `layers`)
+- ✅ [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; `layers`, `stack-changes`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -704,28 +704,28 @@ Fittings join in any order and any orientation: a network is a sequence of `add`
 
 **Validated by** (tags `straight`, `closure`):
 
-- ● [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; last run 2026-10-31, hexmesh d1baada+local; `straight`)
-- ● [Solid rod with uniform heat generation](../../validation/heated_rod/README.md) (V1, accepted; last run 2026-11-02, hexmesh e54faae; `straight`)
-- ● [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; last run 2026-11-18, hexmesh c7a64b9+local; `straight`)
-- ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-28, hexmesh f4f6796; `straight`)
-- ● [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; last run 2026-10-28, hexmesh 91c897a; `straight`)
-- ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `straight`)
-- ● [Laminar Hagen–Poiseuille pipe](../../validation/poiseuille/README.md) (V1, accepted; last run 2026-10-26, hexmesh 4ba565b; `straight`)
-- ● [Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)](../../validation/rect_duct/README.md) (V1, accepted; last run 2026-11-04, hexmesh 61d760c; `straight`)
-- ● [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; last run 2026-11-06, hexmesh 42357ca+local; `straight`)
-- ● [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; last run 2026-11-27, hexmesh c5790d9; `straight`)
-- ● [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; last run 2026-10-31, hexmesh 2ca8836; `straight`)
-- ◐ [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; last run 2026-12-11, hexmesh 646bfdc; `straight`)
-- ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `straight`)
-- ● [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; last run 2026-11-06, hexmesh 42357ca+local; `straight`)
-- ● [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; last run 2026-10-30, hexmesh 75e9f27; `straight`)
-- ○ [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `straight`)
+- ✅ [Heated multi-layer pipe with laminar flow (full CHT)](../../validation/heated_pipe/README.md) (V1, accepted; `straight`)
+- ✅ [Solid rod with uniform heat generation](../../validation/heated_rod/README.md) (V1, accepted; `straight`)
+- ✅ [Laminar flow in a helical pipe (the SIET coil)](../../validation/helical_pipe/README.md) (V3, accepted; `straight`)
+- ⚠️ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; `straight`)
+- ✅ [Conduction through a heated multi-layer cylinder](../../validation/layered_conduction/README.md) (V1, accepted; `straight`)
+- ✅ [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; `straight`)
+- ✅ [Laminar Hagen–Poiseuille pipe](../../validation/poiseuille/README.md) (V1, accepted; `straight`)
+- ✅ [Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)](../../validation/rect_duct/README.md) (V1, accepted; `straight`)
+- ✅ [Laminar flow in a 90° square-duct bend, Re 790](../../validation/square_bend/README.md) (V3, accepted; `straight`)
+- ✅ [Smooth cosine constriction, Re = 500](../../validation/stenosis/README.md) (V2, accepted; `straight`)
+- ✅ [Pulsatile flow through the cosine constriction (Varghese et al., Part 2)](../../validation/stenosis_pulsatile/README.md) (V2, accepted; `straight`)
+- 🔄 [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; `straight`)
+- 🔄 [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; `straight`)
+- ✅ [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; `straight`)
+- ✅ [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; `straight`)
+- 📋 [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `straight`)
 
 **Export checks:**
 
-- ● [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `straight`)
-- ● [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `straight`)
-- ● [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `straight`)
+- ✅ [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `straight`)
+- ✅ [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `straight`)
+- ✅ [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `straight`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|

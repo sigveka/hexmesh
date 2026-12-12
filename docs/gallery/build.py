@@ -1195,8 +1195,10 @@ CATEGORIES_V = {
     "V3": "experiment",
     "V4": "correlation or standard",
 }
-STATUS_MARK = {"accepted": "●", "missed": "⚠", "in progress": "◐", "planned": "○",
-               "passes": "●", "fails": "✗"}
+#: one mark per status on every page, as the README's tables have it (task
+#: 0235 B3: a "●" at the start of a list item read as a second bullet)
+STATUS_ICON = {"accepted": "✅", "missed": "⚠️", "in progress": "🔄", "planned": "📋",
+               "passes": "✅", "fails": "❌"}
 
 
 def case_schema() -> dict:
@@ -1268,22 +1270,22 @@ def planned_cases(done_tasks: set[str]) -> list[dict]:
 
 def coverage_md(cases: list[tuple[str, dict]], planned: list[dict],
                 level: int = 3) -> list[str]:
-    """Features down, cases across (existing, then planned); a mark per
-    feature a case exercises, by status.  Empty rows are what isn't
-    validated yet."""
+    """A row per feature, with the cases that exercise it (existing, then
+    planned), each marked by status.  Two columns, so it reads on a phone
+    and doesn't widen as cases are added (task 0235 B5).  Rows marked
+    *(none)* are what isn't validated yet."""
     features = case_schema()["properties"]["tags"]["properties"]["features"]["items"]["enum"]
     cols = [(c, m["category"], m["status"], set(m["tags"]["features"])) for c, m in cases]
-    cols += [(f"{p['task']}", p["category"], "planned", set(p["features"])) for p in planned]
-    head = "| Feature | " + " | ".join(f"{name}<br>{cat}" for name, cat, _, _ in cols) + " |"
-    rows = [head, "|---|" + "---|" * len(cols)]
+    cols += [(f"task {p['task']}", p["category"], "planned", set(p["features"])) for p in planned]
+    rows = ["| Feature | Cases |", "|---|---|"]
     for f in features:
-        marks = [STATUS_MARK[st] if f in fs else "" for _, _, st, fs in cols]
-        label = f"`{f}`" if any(marks) else f"`{f}` (none)"
-        rows.append(f"| {label} | " + " | ".join(marks) + " |")
-    legend = ", ".join(f"{m} {s}" for s, m in STATUS_MARK.items())
+        hits = [f"{STATUS_ICON[st]} {name} ({cat})" for name, cat, st, fs in cols if f in fs]
+        label = f"`{f}`" if hits else f"`{f}` (none)"
+        rows.append(f"| {label} | " + (" · ".join(hits) or "—") + " |")
+    legend = ", ".join(f"{m} {s}" for s, m in STATUS_ICON.items()
+                       if s not in ("passes", "fails"))
     return [f"{'#' * level} Coverage", "",
-            "Which hexmesh features each case exercises (decision 0012's list, "
-            "extended by decision 0050). "
+            "Which hexmesh features each case exercises. "
             f"Marks: {legend}; planned cases are named by task.  Rows marked "
             "*(none)* have no validation case, existing or planned.", "",
             *rows, ""]
@@ -1304,9 +1306,9 @@ def validation_md(val: str = "../../validation/", tasks: str = "../tasks/") -> s
     """The Validation page's body; *val* and *tasks* are the paths from the
     page to ``validation/`` and ``docs/tasks/``."""
     out = [
-        "Meshes from hexmesh solved with OpenFOAM and compared with a reference "
-        "(decision 0012); each case is judged by grid convergence against gates "
-        "set in advance (decision 0015).  Cases are grouped by their reference: "
+        "Meshes from hexmesh solved with OpenFOAM and compared with a reference.  "
+        "Each case is judged by grid convergence against gates set in advance.  "
+        "Cases are grouped by their reference: "
         "V1 exact solutions (code verification), V2 high-fidelity simulations, "
         "V3 experiments, V4 correlations and standards.",
         "",
@@ -1335,10 +1337,9 @@ def validation_md(val: str = "../../validation/", tasks: str = "../tasks/") -> s
                              + ("" if r["role"] == "primary" else " (secondary)")
                              for r in m["references"])
             run = last_run(name)
-            stamp = (f"  **Last run:** {run['date']}, hexmesh {run.get('hexmesh', '?')}."
-                     if run else "")
+            stamp = f"  **Last run:** {run['date']}." if run else ""
             out += [f"### {m['title']}", "",
-                    f"**Status:** {m['status']} (task {m['task']}).  **Reference:** {refs}."
+                    f"**Status:** {STATUS_ICON[m['status']]} {m['status']}.  **Reference:** {refs}."
                     + stamp, "",
                     "Tags: " + ", ".join(f"`{t}`" for t in tag_list) + ".", ""]
             if m["gates"]:
@@ -1364,6 +1365,11 @@ def validation_md(val: str = "../../validation/", tasks: str = "../tasks/") -> s
                       for p in later), ""]
     out += exports_md(val)
     out += coverage_md(cases, planned, level=2)
+    # task 0235 C1: the project's records once, at the end, not in the text
+    out += ["*Background:* [decision 0012](../decisions/0012-openfoam-validation-cases.md) "
+            "(the cases) · [decision 0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md) "
+            "(grid convergence) · [decision 0057](../decisions/0057-two-kinds-validation-and-export-checks.md) "
+            "(export checks) · [decision 0050](../decisions/0050-documents-as-units.md) (this page).", ""]
     return "\n".join(out)
 
 
@@ -1381,7 +1387,7 @@ def exports_md(val: str = "../../validation/") -> list[str]:
     out = ["## Export checks", "",
            "Does a mesh arrive intact and usable in another code?  One consumer per "
            "export format, coarse to medium meshes, exact-answer problems only; each "
-           "check passes or fails, with no V-category (decision 0057).  Each lives in "
+           "check passes or fails, with no V-category.  Each lives in "
            "`validation/exports/<consumer>/`.", ""]
     if not checks:
         return out + ["_No export checks yet._", ""]
@@ -1391,14 +1397,14 @@ def exports_md(val: str = "../../validation/") -> list[str]:
         out.append(f"| [{m['title']}]({val}{_sub(name)}/README.md) | {format_text(m)} "
                    f"| {m['consumer']['name']} {m['consumer']['version']} "
                    f"| import: {c['import']}; exact: {c['exact']}; order: {c['order']} "
-                   f"| {STATUS_MARK[m['status']]} {m['status']} |")
+                   f"| {STATUS_ICON[m['status']]} {m['status']} |")
     out.append("")
     for name, m in checks:
         d = where.path(name, ROOT)
         run = last_run(name)
         out += [f"### {m['title']}", ""]
         if run:
-            out += [f"**Last run:** {run['date']}, hexmesh {run.get('hexmesh', '?')}.", ""]
+            out += [f"**Last run:** {run['date']}.", ""]
         if name in validation_cases():
             first = load_case(name).meshes()[0][0]
             if (d / "img" / f"{first}.png").exists():
@@ -1423,8 +1429,6 @@ BIB = ROOT / "docs" / "references.bib"
 README_EXAMPLE = "sections.insulated_tee"
 #: a reference's kind when its source doesn't start with one
 KIND_V = {"V1": "exact", "V2": "simulation", "V3": "experiment", "V4": "correlation"}
-STATUS_ICON = {"accepted": "✅", "missed": "⚠️", "in progress": "🔄", "planned": "📋",
-               "passes": "✅", "fails": "❌"}
 
 
 def readme_block(text: str, name: str, body: str) -> str:
@@ -1589,22 +1593,20 @@ def validated_by(tags: list[str], cases: list[tuple[str, dict]], planned: list[d
         hit = [t for t in m["tags"]["features"] if t in tags]
         if not hit:
             continue
-        run = last_run(name)
-        when = f"; last run {run['date']}, hexmesh {run.get('hexmesh', '?')}" if run else ""
-        items.append(f"{STATUS_MARK[m['status']]} [{m['title']}]({val}{name}/README.md) "
-                     f"({m['category']}, {m['status']}{when}; "
+        items.append(f"{STATUS_ICON[m['status']]} [{m['title']}]({val}{name}/README.md) "
+                     f"({m['category']}, {m['status']}; "
                      + ", ".join(f"`{t}`" for t in hit) + ")")
     for p in planned:
         hit = [t for t in p["features"] if t in tags]
         if hit:
-            items.append(f"{STATUS_MARK['planned']} [task {p['task']}]({tasks}{p['file']}) "
+            items.append(f"{STATUS_ICON['planned']} [task {p['task']}]({tasks}{p['file']}) "
                          f"({p['category']}, planned; " + ", ".join(f"`{t}`" for t in hit) + ")")
     tag_text = ", ".join(f"`{t}`" for t in tags)
     exported = []
     for name, m in checks:
         hit = [t for t in m["tags"]["features"] if t in tags]
         if hit:
-            exported.append(f"{STATUS_MARK[m['status']]} [{m['title']}]({val}{_sub(name)}/README.md) "
+            exported.append(f"{STATUS_ICON[m['status']]} [{m['title']}]({val}{_sub(name)}/README.md) "
                             f"({format_text(m)} in {m['consumer']['name']}, {m['status']}; "
                             + ", ".join(f"`{t}`" for t in hit) + ")")
     also = (["", "**Export checks:**", "", *(f"- {i}" for i in exported)] if exported else [])
@@ -1726,9 +1728,9 @@ def landing_md(metrics: dict, meta: dict, cases: list[tuple[str, dict]],
     by_status = Counter(m["status"] for _, m in cases)
     by_check = Counter(m["status"] for _, m in checks)
     lines += ["", "## Validation", "",
-              "Cases by status: " + ", ".join(f"{STATUS_MARK[s]} {n} {s}"
+              "Cases by status: " + ", ".join(f"{STATUS_ICON[s]} {n} {s}"
                                                for s, n in by_status.items()) + ".  "
-              + ("Export checks: " + ", ".join(f"{STATUS_MARK[s]} {n} {s}"
+              + ("Export checks: " + ", ".join(f"{STATUS_ICON[s]} {n} {s}"
                                                for s, n in by_check.items()) + ".  "
                  if checks else "")
               + "[The Validation page](gallery/VALIDATION.md) has each case, the export "

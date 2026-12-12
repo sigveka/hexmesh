@@ -56,7 +56,8 @@ def truth(build):
 def page_facts(validation: str) -> dict:
     """The Validation page's cases (heading, then **Status:**) and export
     checks (the table's rows), title → status."""
-    cases = dict(re.findall(r"^### (.+)\n\n\*\*Status:\*\* (.+?) \(task \d{4}\)", validation, re.M))
+    # "**Status:** ✅ accepted." (task 0235: the README's marks, no task number)
+    cases = dict(re.findall(r"^### (.+)\n\n\*\*Status:\*\* \S+ ([a-z ]+?)\.", validation, re.M))
     checks = dict(re.findall(r"^\| \[(.+?)\]\(\S+/README\.md\) \|.*\| \S+ (\w+) \|$",
                              validation, re.M))
     return {"cases": cases, "checks": checks}

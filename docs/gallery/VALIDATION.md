@@ -1,6 +1,6 @@
 # Validation cases
 
-Meshes from hexmesh solved with OpenFOAM and compared with a reference (decision 0012); each case is judged by grid convergence against gates set in advance (decision 0015).  Cases are grouped by their reference: V1 exact solutions (code verification), V2 high-fidelity simulations, V3 experiments, V4 correlations and standards.
+Meshes from hexmesh solved with OpenFOAM and compared with a reference.  Each case is judged by grid convergence against gates set in advance.  Cases are grouped by their reference: V1 exact solutions (code verification), V2 high-fidelity simulations, V3 experiments, V4 correlations and standards.
 
 Each case lives in `validation/<case>/`: `case.json` gives its category, references, tags, status and gates; `README.md` describes it; `RESULTS.md` holds the measurements; an optional `figure.png` is shown here.
 
@@ -8,7 +8,7 @@ Each case lives in `validation/<case>/`: `case.json` gives its category, referen
 
 ### Heated multi-layer pipe with laminar flow (full CHT)
 
-**Status:** accepted (task 0035).  **Reference:** exact: fully developed $\mathrm{Nu} = 48/11$ (uniform flux), radial conduction through the shells.  **Last run:** 2026-10-31, hexmesh d1baada+local.
+**Status:** ✅ accepted.  **Reference:** exact: fully developed $\mathrm{Nu} = 48/11$ (uniform flux), radial conduction through the shells.  **Last run:** 2026-10-31.
 
 Tags: `laminar`, `flow`, `cht`, `section:circle`, `layers`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -22,7 +22,7 @@ Case: `validation/heated_pipe/`: [README.md](../../validation/heated_pipe/README
 
 ### Solid rod with uniform heat generation
 
-**Status:** accepted (task 0033).  **Reference:** exact: $T(r) = T_w + \dfrac{S_u\,(R^2 - r^2)}{4\,D_T}$.  **Last run:** 2026-11-02, hexmesh e54faae.
+**Status:** ✅ accepted.  **Reference:** exact: $T(r) = T_w + \dfrac{S_u\,(R^2 - r^2)}{4\,D_T}$.  **Last run:** 2026-11-02.
 
 Tags: `conduction`, `section:circle`, `straight`, `OpenFOAM v1912 (native)`.
 
@@ -36,7 +36,7 @@ Case: `validation/heated_rod/`: [README.md](../../validation/heated_rod/README.m
 
 ### Conduction through a heated multi-layer cylinder
 
-**Status:** accepted (task 0034).  **Reference:** exact: piecewise radial conduction through rod, steel and insulation.  **Last run:** 2026-10-28, hexmesh 91c897a.
+**Status:** ✅ accepted.  **Reference:** exact: piecewise radial conduction through rod, steel and insulation.  **Last run:** 2026-10-28.
 
 Tags: `conduction`, `section:circle`, `layers`, `straight`, `OpenFOAM v1912 (native)`.
 
@@ -50,7 +50,7 @@ Case: `validation/layered_conduction/`: [README.md](../../validation/layered_con
 
 ### Manufactured solutions for conduction on every fitting
 
-**Status:** accepted (task 0074).  **Reference:** manufactured: $T_m = \sin(a x + 0.3)\,\sin(b y + 0.7)\,\sin(c z + 1.1)$, source $S = (a^2 + b^2 + c^2)\,T_m$.  **Last run:** 2026-11-23, hexmesh 367b7e6.
+**Status:** ✅ accepted.  **Reference:** manufactured: $T_m = \sin(a x + 0.3)\,\sin(b y + 0.7)\,\sin(c z + 1.1)$, source $S = (a^2 + b^2 + c^2)\,T_m$.  **Last run:** 2026-11-23.
 
 Tags: `conduction`, `section:circle`, `section:rect`, `layers`, `straight`, `bend`, `miter`, `spline`, `profiled-reducer`, `transition`, `tee`, `duct-tap`, `wye`, `stack-changes`, `projection`, `OpenFOAM v2406 (docker)`.
 
@@ -64,7 +64,7 @@ Case: `validation/mms/`: [README.md](../../validation/mms/README.md), [RESULTS.m
 
 ### Laminar Hagen–Poiseuille pipe
 
-**Status:** accepted (task 0020).  **Reference:** exact: $u = 2\bar{U}\left(1 - r^2/R^2\right)$, $\Delta p = 32\,\mu \bar{U} L / D^2$.  **Last run:** 2026-10-26, hexmesh 4ba565b.
+**Status:** ✅ accepted.  **Reference:** exact: $u = 2\bar{U}\left(1 - r^2/R^2\right)$, $\Delta p = 32\,\mu \bar{U} L / D^2$.  **Last run:** 2026-10-26.
 
 Tags: `laminar`, `flow`, `section:circle`, `straight`, `OpenFOAM v1912 (native)`.
 
@@ -78,7 +78,7 @@ Case: `validation/poiseuille/`: [README.md](../../validation/poiseuille/README.m
 
 ### Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)
 
-**Status:** accepted (task 0071).  **Reference:** exact: Fourier series for fully developed flow in a rectangle; $f\,\mathrm{Re}$ checked against Shah & London (1978).  **Last run:** 2026-11-04, hexmesh 61d760c.
+**Status:** ✅ accepted.  **Reference:** exact: Fourier series for fully developed flow in a rectangle; $f\,\mathrm{Re}$ checked against Shah & London (1978).  **Last run:** 2026-11-04.
 
 Tags: `laminar`, `flow`, `section:rect`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -92,7 +92,7 @@ Case: `validation/rect_duct/`: [README.md](../../validation/rect_duct/README.md)
 
 ### Womersley flow (pulsatile laminar pipe flow)
 
-**Status:** accepted (task 0067).  **Reference:** exact: Womersley profile and pressure gradient, the inlet of `varghese_and_frankel_etal_2007b` eq. 2.1 ($\alpha = 7.5$, $A = 0.667$, $\mathrm{Re} = 600$); inlet waveform and phases $t/T = 0.09 + k/6$ [`varghese_and_frankel_etal_2007b`] (secondary).  **Last run:** 2026-10-30, hexmesh 75e9f27.
+**Status:** ✅ accepted.  **Reference:** exact: Womersley profile and pressure gradient, the inlet of `varghese_and_frankel_etal_2007b` eq. 2.1 ($\alpha = 7.5$, $A = 0.667$, $\mathrm{Re} = 600$); inlet waveform and phases $t/T = 0.09 + k/6$ [`varghese_and_frankel_etal_2007b`] (secondary).  **Last run:** 2026-10-30.
 
 Tags: `laminar`, `transient`, `flow`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -108,7 +108,7 @@ Case: `validation/womersley/`: [README.md](../../validation/womersley/README.md)
 
 ### Smooth cosine constriction, Re = 500
 
-**Status:** accepted (task 0032).  **Reference:** DNS, Part 1: centreline velocity and reattachment (Purdue CFD Lab database) [`varghese_and_frankel_etal_2007`].  **Last run:** 2026-11-27, hexmesh c5790d9.
+**Status:** ✅ accepted.  **Reference:** DNS, Part 1: centreline velocity and reattachment (Purdue CFD Lab database) [`varghese_and_frankel_etal_2007`].  **Last run:** 2026-11-27.
 
 Tags: `laminar`, `flow`, `section:circle`, `straight`, `profiled-reducer`, `OpenFOAM v2406 (docker)`.
 
@@ -122,7 +122,7 @@ Case: `validation/stenosis/`: [README.md](../../validation/stenosis/README.md), 
 
 ### Pulsatile flow through the cosine constriction (Varghese et al., Part 2)
 
-**Status:** accepted (task 0068).  **Reference:** DNS, Part 2: axial velocity profiles at six phases, x/D -2 ... 15 (Purdue CFD Lab database, Axi_puls) [`varghese_and_frankel_etal_2007b`].  **Last run:** 2026-10-31, hexmesh 2ca8836.
+**Status:** ✅ accepted.  **Reference:** DNS, Part 2: axial velocity profiles at six phases, x/D -2 ... 15 (Purdue CFD Lab database, Axi_puls) [`varghese_and_frankel_etal_2007b`].  **Last run:** 2026-10-31.
 
 Tags: `laminar`, `transient`, `flow`, `section:circle`, `straight`, `profiled-reducer`, `OpenFOAM v2406 (docker)`.
 
@@ -138,7 +138,7 @@ Case: `validation/stenosis_pulsatile/`: [README.md](../../validation/stenosis_pu
 
 ### Fully developed turbulent pipe flow, k-ω SST
 
-**Status:** accepted (task 0049).  **Reference:** el_khoury_and_schlatter_etal_2013 (data: el_khoury_and_schlatter_etal_2013_data); mckeon_and_zagarola_etal_2005 (secondary).  **Last run:** 2026-11-06, hexmesh 42357ca+local.
+**Status:** ✅ accepted.  **Reference:** el_khoury_and_schlatter_etal_2013 (data: el_khoury_and_schlatter_etal_2013_data); mckeon_and_zagarola_etal_2005 (secondary).  **Last run:** 2026-11-06.
 
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -160,7 +160,7 @@ Planned:
 
 ### Laminar flow in a helical pipe (the SIET coil)
 
-**Status:** accepted (task 0075).  **Reference:** deamicis_and_cammi_etal_2014 (the SIET coil; Ito (1959) as their eq. 2; Fig. 12 digitised in data/).  **Last run:** 2026-11-18, hexmesh c7a64b9+local.
+**Status:** ✅ accepted.  **Reference:** deamicis_and_cammi_etal_2014 (the SIET coil; Ito (1959) as their eq. 2; Fig. 12 digitised in data/).  **Last run:** 2026-11-18.
 
 Tags: `laminar`, `flow`, `section:circle`, `straight`, `spline`, `OpenFOAM v2406 (docker)`.
 
@@ -174,7 +174,7 @@ Case: `validation/helical_pipe/`: [README.md](../../validation/helical_pipe/READ
 
 ### Equal-diameter 90° tee: loss coefficients, k-ω SST
 
-**Status:** missed (task 0162).  **Reference:** stigler_and_klas_etal_2014 (digitised: validation/junction_loss/reference/stigler_2014.csv).  **Last run:** 2026-11-28, hexmesh f4f6796.
+**Status:** ⚠️ missed.  **Reference:** stigler_and_klas_etal_2014 (digitised: validation/junction_loss/reference/stigler_2014.csv).  **Last run:** 2026-11-28.
 
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
 
@@ -190,7 +190,7 @@ Case: `validation/junction_loss/`: [README.md](../../validation/junction_loss/RE
 
 ### Laminar flow in a 90° square-duct bend, Re 790
 
-**Status:** accepted (task 0072).  **Reference:** taylor_and_whitelaw_etal_1981 (NASA CR-3367, Table I).  **Last run:** 2026-11-06, hexmesh 42357ca+local.
+**Status:** ✅ accepted.  **Reference:** taylor_and_whitelaw_etal_1981 (NASA CR-3367, Table I).  **Last run:** 2026-11-06.
 
 Tags: `laminar`, `flow`, `section:rect`, `straight`, `bend`, `OpenFOAM v2406 (docker)`.
 
@@ -204,7 +204,7 @@ Case: `validation/square_bend/`: [README.md](../../validation/square_bend/README
 
 ### Taylor bubble rising in stagnant liquid
 
-**Status:** in progress (task 0079).  **Reference:** PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness [`nogueira_and_riethmuller_etal_2004`]; the Froude-number correlation for U_B, shown beside [`viana_and_pardo_etal_2003`] (secondary).  **Last run:** 2026-12-11, hexmesh 646bfdc.
+**Status:** 🔄 in progress.  **Reference:** PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness [`nogueira_and_riethmuller_etal_2004`]; the Froude-number correlation for U_B, shown beside [`viana_and_pardo_etal_2003`] (secondary).  **Last run:** 2026-12-11.
 
 Tags: `laminar`, `transient`, `vof`, `flow`, `multiphase`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -216,7 +216,7 @@ Case: `validation/taylor_bubble/`: [README.md](../../validation/taylor_bubble/RE
 
 ### Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA
 
-**Status:** in progress (task 0050).  **Reference:** straka_and_koglin_etal_2020 (LDA, PTB Berlin; the profiles as ekat_and_weissenbrunner_etal_2023 Fig. 3 gives them); ekat_and_weissenbrunner_etal_2023 (secondary).  **Last run:** 2026-11-21, hexmesh 1ca7fe8.
+**Status:** 🔄 in progress.  **Reference:** straka_and_koglin_etal_2020 (LDA, PTB Berlin; the profiles as ekat_and_weissenbrunner_etal_2023 Fig. 3 gives them); ekat_and_weissenbrunner_etal_2023 (secondary).  **Last run:** 2026-11-21.
 
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `bend`, `OpenFOAM v2406 (docker)`.
 
@@ -234,17 +234,17 @@ _No cases yet._
 
 ## Export checks
 
-Does a mesh arrive intact and usable in another code?  One consumer per export format, coarse to medium meshes, exact-answer problems only; each check passes or fails, with no V-category (decision 0057).  Each lives in `validation/exports/<consumer>/`.
+Does a mesh arrive intact and usable in another code?  One consumer per export format, coarse to medium meshes, exact-answer problems only; each check passes or fails, with no V-category.  Each lives in `validation/exports/<consumer>/`.
 
 | Check | Format | Consumer | Checks | Status |
 |---|---|---|---|---|
-| [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) | `.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) | code_saturne 9.2.0 | import: the preprocessor's cells and hexa8 equal cell_count(), every group by name with its size: the equal tee and each Poiseuille level (recheck); groups, cell types and counts on the written file (tests/io_formats/test_unv.py); exact: laminar Poiseuille at Re 100: dp/dx between 15 D and 25 D within 2 % of 32 nu U_b / D^2 at the finest level; order: the Δp error's order over k = 1, 2, 3 reported (Richardson) | ● passes |
-| [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) | `.msh` 4.1 (Hex8, Hex27) | FEniCSx (dolfinx) v0.11.0 | import: dolfinx's cell count equals cell_count() at every level (recheck); cell types and group names on the written file (tests/io_formats/test_export_formats.py); exact: the manufactured solution: relative L2 and H1 errors reported per level; no absolute tolerance, the order gate is on these errors; order: L2 order of Q2 on the Hex27 mesh, Dirichlet and Neumann, every pair of levels: >= 2.7 on straight, bend and tee | ● passes |
-| [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) | `.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) | SU2 v8.6.0 | import: SU2's hexahedra equal cell_count(), every boundary group a marker by name, every volume element correctly oriented, at each level (recheck); markers, cell types and counts on the written file (tests/io_formats/test_export_formats.py); exact: laminar Poiseuille at Re 100: Δp between 15 D and 25 D, and u on the axis at 20 D, each within 2 % of Poiseuille at U_b at the finest level; order: the errors' order over k = 1, 2, 3 reported (Richardson) | ● passes |
+| [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) | `.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) | code_saturne 9.2.0 | import: the preprocessor's cells and hexa8 equal cell_count(), every group by name with its size: the equal tee and each Poiseuille level (recheck); groups, cell types and counts on the written file (tests/io_formats/test_unv.py); exact: laminar Poiseuille at Re 100: dp/dx between 15 D and 25 D within 2 % of 32 nu U_b / D^2 at the finest level; order: the Δp error's order over k = 1, 2, 3 reported (Richardson) | ✅ passes |
+| [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) | `.msh` 4.1 (Hex8, Hex27) | FEniCSx (dolfinx) v0.11.0 | import: dolfinx's cell count equals cell_count() at every level (recheck); cell types and group names on the written file (tests/io_formats/test_export_formats.py); exact: the manufactured solution: relative L2 and H1 errors reported per level; no absolute tolerance, the order gate is on these errors; order: L2 order of Q2 on the Hex27 mesh, Dirichlet and Neumann, every pair of levels: >= 2.7 on straight, bend and tee | ✅ passes |
+| [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) | `.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) | SU2 v8.6.0 | import: SU2's hexahedra equal cell_count(), every boundary group a marker by name, every volume element correctly oriented, at each level (recheck); markers, cell types and counts on the written file (tests/io_formats/test_export_formats.py); exact: laminar Poiseuille at Re 100: Δp between 15 D and 25 D, and u on the axis at 20 D, each within 2 % of Poiseuille at U_b at the finest level; order: the errors' order over k = 1, 2, 3 reported (Richardson) | ✅ passes |
 
 ### code_saturne: the .unv export checked end to end
 
-**Last run:** 2026-11-20, hexmesh 56a5cf9.
+**Last run:** 2026-11-20.
 
 <p><img src="../../validation/exports/code_saturne/img/pipe.png" width="68%"> <img src="../../validation/exports/code_saturne/img/pipe_section.png" width="29%"></p>
 
@@ -254,7 +254,7 @@ Check: `validation/exports/code_saturne/`: [README.md](../../validation/exports/
 
 ### FEniCSx: second-order export checked end to end
 
-**Last run:** 2026-11-23, hexmesh 367b7e6.
+**Last run:** 2026-11-23.
 
 <p><img src="../../validation/exports/fenicsx/img/tee.png" width="68%"> <img src="../../validation/exports/fenicsx/img/tee_section.png" width="29%"></p>
 
@@ -264,7 +264,7 @@ Check: `validation/exports/fenicsx/`: [README.md](../../validation/exports/fenic
 
 ### SU2: the .su2 export checked end to end
 
-**Last run:** 2026-11-23, hexmesh 367b7e6.
+**Last run:** 2026-11-23.
 
 <p><img src="../../validation/exports/su2/img/pipe.png" width="68%"> <img src="../../validation/exports/su2/img/pipe_section.png" width="29%"></p>
 
@@ -274,28 +274,30 @@ Check: `validation/exports/su2/`: [README.md](../../validation/exports/su2/READM
 
 ## Coverage
 
-Which hexmesh features each case exercises (decision 0012's list, extended by decision 0050). Marks: ● accepted, ⚠ missed, ◐ in progress, ○ planned, ● passes, ✗ fails; planned cases are named by task.  Rows marked *(none)* have no validation case, existing or planned.
+Which hexmesh features each case exercises. Marks: ✅ accepted, ⚠️ missed, 🔄 in progress, 📋 planned; planned cases are named by task.  Rows marked *(none)* have no validation case, existing or planned.
 
-| Feature | heated_pipe<br>V1 | heated_rod<br>V1 | helical_pipe<br>V3 | junction_loss<br>V3 | layered_conduction<br>V1 | mms<br>V1 | poiseuille<br>V1 | rect_duct<br>V1 | square_bend<br>V3 | stenosis<br>V2 | stenosis_pulsatile<br>V2 | taylor_bubble<br>V3 | turbulent_bend<br>V3 | turbulent_pipe<br>V2 | womersley<br>V1 | 0180<br>V2 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `section:circle` | ● | ● | ● | ⚠ | ● | ● | ● |  |  | ● | ● | ◐ | ◐ | ● | ● |  |
-| `section:rect` |  |  |  |  |  | ● |  | ● | ● |  |  |  |  |  |  | ○ |
-| `layers` | ● |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |
-| `straight` | ● | ● | ● | ⚠ | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | ● | ○ |
-| `bend` |  |  |  |  |  | ● |  |  | ● |  |  |  | ◐ |  |  |  |
-| `elbow` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `miter` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `spline` |  |  | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `reducer` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `profiled-reducer` |  |  |  |  |  | ● |  |  |  | ● | ● |  |  |  |  |  |
-| `transition` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `switch` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `tee` |  |  |  | ⚠ |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `duct-tap` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `wye` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `closure` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `stack-changes` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `projection` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
+| Feature | Cases |
+|---|---|
+| `section:circle` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · 🔄 taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · ✅ womersley (V1) |
+| `section:rect` | ✅ mms (V1) · ✅ rect_duct (V1) · ✅ square_bend (V3) · 📋 task 0180 (V2) |
+| `layers` | ✅ heated_pipe (V1) · ✅ layered_conduction (V1) · ✅ mms (V1) |
+| `straight` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ rect_duct (V1) · ✅ square_bend (V3) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · 🔄 taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · ✅ womersley (V1) · 📋 task 0180 (V2) |
+| `bend` | ✅ mms (V1) · ✅ square_bend (V3) · 🔄 turbulent_bend (V3) |
+| `elbow` (none) | — |
+| `miter` | ✅ mms (V1) |
+| `spline` | ✅ helical_pipe (V3) · ✅ mms (V1) |
+| `reducer` (none) | — |
+| `profiled-reducer` | ✅ mms (V1) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) |
+| `transition` | ✅ mms (V1) |
+| `switch` (none) | — |
+| `tee` | ⚠️ junction_loss (V3) · ✅ mms (V1) |
+| `duct-tap` | ✅ mms (V1) |
+| `wye` | ✅ mms (V1) |
+| `closure` (none) | — |
+| `stack-changes` | ✅ mms (V1) |
+| `projection` | ✅ mms (V1) |
+
+*Background:* [decision 0012](../decisions/0012-openfoam-validation-cases.md) (the cases) · [decision 0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md) (grid convergence) · [decision 0057](../decisions/0057-two-kinds-validation-and-export-checks.md) (export checks) · [decision 0050](../decisions/0050-documents-as-units.md) (this page).
 
 ---
 
