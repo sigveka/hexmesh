@@ -177,3 +177,100 @@ def test_concepts_eight_times_table_is_the_tees_count():
         assert int(cells.replace(" ", "")) == asm.refined(int(k)).cell_count()
         assert int(times) == int(k) ** 3
     assert f"| {asm.cell_count():,} |".replace(",", " ") in text     # What you get
+
+
+# --- sentences (task 0235 step 5): a ratchet, as the lint's (task 0209) ------
+
+SENTENCE_LIMIT = 40   # words in one sentence on a reader page
+SLACK = 1.0           # a page this far under its ceiling: lower the ceiling
+
+#: words a sentence, on average, at most (task 0235's sweep, 2026-12-12, plus
+#: 0.5 for small edits).  Lower a ceiling when a page improves; never raise
+#: one without a reason in the task that does.
+CEILING = {
+    "README.md": 14.2,
+    "docs/WHY.md": 12.6,
+    "docs/GUIDE.md": 14.8,
+    "validation/README.md": 15.4,
+    "docs/guide/cli.md": 18.3,
+    "docs/guide/concepts.md": 11.0,
+    "docs/guide/examples.md": 10.6,
+    "docs/guide/first-network.md": 12.9,
+    "docs/guide/first-simulation.md": 14.1,
+    "docs/guide/glossary.md": 10.0,
+    "docs/guide/install.md": 10.4,
+    "docs/guide/limitations.md": 14.9,
+    "docs/guide/networks.md": 12.3,
+    "docs/guide/pcf-without-code.md": 14.3,
+    "docs/guide/plant-data.md": 15.0,
+    "docs/guide/sections.md": 16.4,
+    "docs/guide/solvers.md": 14.0,
+    "docs/guide/studies.md": 13.7,
+    "docs/guide/what-to-watch.md": 15.9,
+}
+
+_ITEM = re.compile(r"^(\s*)([-*+] |\d+\. )(.*)$")
+_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z*(`_\[])")
+
+
+def list_items(text: str) -> list[str]:
+    """Each list item's text, its continuation lines joined; pictures,
+    HTML and table rows left out."""
+    out, cur, fence = [], None, None
+    for line in [*text.split("\n"), ""]:
+        m = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if fence:
+            if m:
+                fence = None
+            continue
+        item = _ITEM.match(line)
+        if m or item or not (cur is not None and line.strip() and line.startswith(" ")
+                             and not line.strip().startswith(("|", "!", "<"))):
+            if cur:
+                out.append(cur)
+            cur = item.group(3) if item and not m else None
+            fence = m.group(1) if m else None
+            continue
+        cur += " " + line.strip()
+    return [x for x in out if not x.startswith(("![", "<", "|"))]
+
+
+def sentences(page: str) -> list[list[str]]:
+    """The words of each sentence a reader reads: prose paragraphs and list
+    items; not headings, tables, code, quotes or pictures' alt text."""
+    text = text_of(page)
+    out = []
+    for unit in [p for _, p in paragraphs(text)] + list_items(text):
+        unit = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", unit)
+        out += [w for w in (words(s) for s in _SENTENCE.split(unit)) if len(w) > 2]
+    return out
+
+
+def average(page: str) -> float:
+    found = sentences(page)
+    return sum(map(len, found)) / len(found)
+
+
+@pytest.mark.parametrize("page", sorted(CEILING))
+def test_no_sentence_is_too_long(page):
+    long = [" ".join(s[:8]) + " …" for s in sentences(page) if len(s) > SENTENCE_LIMIT]
+    assert not long, f"{page}: sentences over {SENTENCE_LIMIT} words: {long}"
+
+
+@pytest.mark.parametrize("page", sorted(CEILING))
+def test_sentences_stay_short_on_average(page):
+    got = average(page)
+    assert got <= CEILING[page], (f"{page}: {got:.1f} words a sentence, over its ceiling "
+                                  f"{CEILING[page]}: split the new long sentences")
+    assert CEILING[page] - got <= SLACK, (f"{page}: {got:.1f} words a sentence: lower its "
+                                          f"ceiling from {CEILING[page]} to {got + 0.5:.1f}")
+
+
+def test_the_sentence_measure_reads_lists_and_skips_pictures():
+    text = ("Intro sentence here.\n\n- one two three.  Four five six seven\n  eight.\n"
+            "- ![alt text that is long](x.png)\n\n| a b c | d e f |\n")
+    items = list_items(text)
+    assert items == ["one two three.  Four five six seven eight."]
+    split = [words(s) for s in _SENTENCE.split(items[0])]
+    assert [len(w) for w in split] == [3, 5]
+

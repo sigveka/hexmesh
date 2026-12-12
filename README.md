@@ -382,14 +382,18 @@ what to do.
   In 1.x a name, argument or code may be added, never removed or
   renamed.  A name may be deprecated (it warns) and is removed in 2.0
   at the earliest.
-- **Importable but not promised:** everything else.  Named here because
-  they are easy to reach: `hexmesh.sections` (the face builders),
-  `hexmesh.io.writers` (use `hexmesh.io`), `hexmesh.assembly.fittings`
-  (use `hexmesh` or `hexmesh.assembly`), the shapes' outline methods
-  (`corner`, `ring_corner`, `extent`, `period`, …), the junctions'
-  block-layout methods (`layout`, `skeleton`, `wall`), the constructors
-  of `Interface` and `FillResult`, and any module or name starting with
-  `_`.  The network document isn't in 1.0.
+- **Importable but not promised:** everything else.  These are easy to
+  reach, so they are named here:
+  - `hexmesh.sections` (the face builders);
+  - `hexmesh.io.writers` (use `hexmesh.io`);
+  - `hexmesh.assembly.fittings` (use `hexmesh` or `hexmesh.assembly`);
+  - the shapes' outline methods (`corner`, `ring_corner`, `extent`,
+    `period`, …);
+  - the junctions' block-layout methods (`layout`, `skeleton`, `wall`);
+  - the constructors of `Interface` and `FillResult`;
+  - any module or name starting with `_`.
+
+  The network document isn't in 1.0.
 - **Saved descriptions** (`Assembly.save`, `to_dict`) carry a format
   version.  An older one either loads, migrated on load (version 1's
   `rot` in radians is converted to degrees), or fails with

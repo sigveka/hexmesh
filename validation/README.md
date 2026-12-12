@@ -248,11 +248,14 @@ level's bundle locally; there is no download:
 python3 -m validation bundle poiseuille --level coarse     # into bundles/ (git-ignored)
 ```
 
-The bundle holds the mesh in five formats (gmsh MSH 2.2 and 4.1, UNV,
-SU2, CGNS where gmsh has it), the problem in physical terms
-(`problem.json`), the reference, example samples and a README with each
-boundary condition in four codes' terms.  It can be large (the bend's is
-305 MB): delete it when you are done.
+The bundle holds:
+- the mesh in five formats (gmsh MSH 2.2 and 4.1, UNV, SU2, and CGNS
+  where gmsh has it);
+- the problem in physical terms (`problem.json`);
+- the reference and example samples;
+- a README with each boundary condition in four codes' terms.
+
+It can be large (the bend's is 305 MB): delete it when you are done.
 
 Run the problem, write the [samples](GLOSSARY.md#samples "The numbers a
 solver hands to the evaluation") the README names, one directory per
