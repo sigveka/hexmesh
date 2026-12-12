@@ -1,13 +1,16 @@
 # 0202 — Validation: the Vattenfall T-junction, stage (b): the LES by a volunteer, and the comparison
 
 - **Status:** ready (after 0120; the LES needs a volunteer or the
-  maintainer's hardware)
+  maintainer's hardware; 1.x, not before 1.0: decision 0074)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md);
   [0044](../decisions/0044-volunteer-runs.md);
-  [0042](../decisions/0042-road-to-1-0.md) note 2026-11-28 (before 1.0)
+  [0042](../decisions/0042-road-to-1-0.md) note 2026-11-28;
+  [0074](../decisions/0074-vattenfall-les-not-a-1-0-criterion.md) (not a
+  1.0 criterion)
 - **Depends on:** 0120 (the case, mesh, data, card, and the gates design
   fixes from its *Questions for design*).
-- **Blocks:** 1.0.
+- **Blocks:** none (decision 0074: 1.0 ships with the case `in
+  progress`).
 
 Ground rules for all tasks: [README](README.md#ground-rules).
 
@@ -15,8 +18,10 @@ Ground rules for all tasks: [README](README.md#ground-rules).
 before 1.0.  The LES is too heavy for this machine (0120).
 
 **Do.**
-1. **Offer the card**, once design has fixed the gates.  List it in
-   `VOLUNTEERS.md`, tag `volunteer-vattenfall-1` with the user's OK, and
+1. **Offer the card** (moved to task 0120 by decision 0074, item 1:
+   it is offered before 1.0, after k1 has tested its path; here only
+   check that it is listed), once design has fixed the gates.  List it in
+   `VOLUNTEERS.md`, under the shared tag (`volunteer-5`, task 0206's rule), and
    tell the user, who may run it on their own hardware.
 2. **Check the contribution** with `python3 -m validation.volunteer
    check` (decision 0044): the machine record, the solver time, the

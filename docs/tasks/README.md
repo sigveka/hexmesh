@@ -196,7 +196,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0199](0199-case-sheets-plots-glossary.md) | Case sheets, standard plots (gate band, convergence, time history, flow pictures), a glossary and a scorecard for every case | in progress (before 1.0; steps 1–3, 5–7 done, the tee's flow picture waits for its k2 rerun) | 0060 |
 | [0200](0200-validation-bundles-compare.md) | Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee | ready (questions answered by 0063; the tee after 0186, 0187; before 1.0) | 0060, 0063 |
 | [0201](0201-validation-stages-remaining.md) | The remaining validation cases on stages, with bundles | ready (after 1.0) | 0060 |
-| [0202](0202-validation-vattenfall-stage-b-les.md) | Validation: the Vattenfall T-junction, stage (b): the LES by a volunteer, and the comparison | ready (after 0120; before 1.0) | 0012, 0044, 0042 |
+| [0202](0202-validation-vattenfall-stage-b-les.md) | Validation: the Vattenfall T-junction, stage (b): the LES by a volunteer, and the comparison | ready (after 0120; 1.x, not before 1.0: decision 0074) | 0012, 0044, 0042, 0074 |
 | [0203](0203-validation-cli.md) | The validation command: one front door (`doctor`, `list`, `show`, `run`, `check`, `dev`), Markdown output, a next step after each command; "levels open to volunteers" | done (2026-11-29) | 0061, 0060 |
 | [0204](0204-hexmesh-cli.md) | The `hexmesh` command for people: a start-here screen, real help, `doctor`, `study`, `check`; Markdown by default, `--json` for agents | done (2026-11-29) | 0061, 0040 |
 | [0205](0205-guide-split.md) | The user guide split into chapters (`docs/guide/`), `GUIDE.md` as a one-screen entry with a learning path and an "I want to…" index; tightened, no fact lost | done | 0049, 0061 |
@@ -277,9 +277,10 @@ waits on a long run or on the user.
    card).  **0188** (hints) finishes after 0187.
 3. **New validation cases before 1.0**, one at a time, the long runs
    under CLAUDE.md's shared-machine and disk rules:
-   **0180** (KTH ducts) → **0079** (Taylor bubble) → **0120** →
-   **0202** (Vattenfall, stages (a) and (b)).  **0189** (Nek export
-   check, with its stop rule) can go in between.
+   **0180** (KTH ducts) → **0079** (Taylor bubble) → **0120**
+   (Vattenfall, stage (a)).  **0202** (stage (b), the volunteer's LES)
+   isn't before 1.0 (decision 0074).  **0189** (Nek export check, with
+   its stop rule) can go in between.
 4. **Small, any time:** **0170** (validation setups in the docs),
    **0179** (a card for every case).
 5. **The docs site and CI (decision 0066):** **0216** (the docs

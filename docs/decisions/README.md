@@ -88,6 +88,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0071](0071-ci-docs-tier.md) | CI: a *docs* tier (records and user pages only) runs lint, the docs tests on one runner and the site build, which its gate includes; amends 0066 | accepted |
 | [0072](0072-api-reference-readable.md) | The API reference readable at a glance: short headings with the generated signature below (amends 0064), one entry shape (parameter tables, limits tables, *Details*, *Background*), pages by area under `docs/api/`, figures for geometric entries; 0070's rule extends to it | accepted |
 | [0073](0073-missed-before-volunteer-level-and-gate-references.md) | A validation case may be `missed` before its volunteer level when every stored level misses and refinement moves away; a quantity is gated only against a reference that resolves the gate, else reported (task 0079's U_B); amends 0012 | accepted |
+| [0074](0074-vattenfall-les-not-a-1-0-criterion.md) | The Vattenfall LES (task 0202) doesn't hold 1.0: the case ships `in progress` with k1 reported and the card offered; stage (a), task 0120, still does; amends 0042 and 0059 | accepted |
 
 ## Future expansions
 

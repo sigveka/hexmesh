@@ -117,6 +117,8 @@ open (below).  It's recorded as a note on 0042 once settled.
 1. ~~E's scope before 1.0.~~  **Settled (2026-11-28, the user: "Yes I
    want them before 1.0"):** all three cases with results, the
    Vattenfall LES by a volunteer (task 0202).  Note on 0042.
+   *Amended 2026-12-12 (decision 0074):* the Vattenfall LES no longer
+   holds 1.0; stage (a) (task 0120) still does.
 2. ~~The docs site before 1.0.~~  **Settled (the user: "Doc site will be
    updated"):** on the next Essens release.  Note on 0042.
 3. **A (reach)** isn't placed: PyPI, 0032's network interchange.  The
