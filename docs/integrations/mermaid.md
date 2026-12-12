@@ -27,7 +27,28 @@ the page; the docs site draws them at build time with `mmdc`
 
 **The config** (`docs/site.py`, `mermaid_config`): `theme: base` and
 `themeVariables` from decision 0065's palette, once for light and once
-for dark.  `flowchart.htmlLabels: false`.
+for dark.  `htmlLabels: false` at the top level, and in `flowchart`.
+
+**Labels were clipped on the site** (mmdc 11.12.0, Mermaid 11; design
+session, 2026-12-12, task 0235 B2).
+- **Found:** on the live site, every box of `guide/cli.md`'s loop lost its
+  last letters ("check net.jsor", "estimat").
+- **Cause:** with only `flowchart.htmlLabels: false`, Mermaid 11 still
+  wrote each node label as HTML in a `<foreignObject>`, sized to the width
+  the drawing browser measured.  CI's runner measured in a narrower font
+  than readers have: its box for "check net.json" was 162 px against 167
+  px here.  So the reader's text overflowed the foreignObject and was cut.
+- **Reproduced here:** the diagram drawn with a narrow font (PT Sans Narrow),
+  then shown in the site's font stack, clipped the same way.  More
+  `flowchart.padding` (15 → 30) didn't help: the clip is the text's
+  measured width, not the box's.
+- **Fix:** `htmlLabels: false` at the config's top level.  The labels are
+  then SVG `<text>` (no foreignObject in the output), and the same
+  narrow-measured drawing shows every label whole.
+- **Also:** a wide `LR` diagram shrinks with the column.  The loop was
+  1577 px wide, so its text was about 8 px at 780 px.  Its labels are
+  now the command names only (1069 px), and the exact commands are in
+  the code block below it.
 
 **Light and dark.**  Each diagram is drawn twice: `<key>-light.svg` and
 `<key>-dark.svg` in `_static/diagrams/`.  The page shows them with

@@ -11,12 +11,12 @@ write it in, check again, build.
 flowchart LR
   accTitle: The hexmesh command's loop
   accDescr: check a network description, estimate its cells, advise a resolution from inputs.json into table.json, apply the table into net-resolved.json, check that again, then build the mesh.
-  check[check net.json] --> estimate[estimate]
-  estimate --> advise[advise --inputs inputs.json]
-  advise -->|table.json| apply[apply --table]
-  apply -->|net-resolved.json| check2[check net-resolved.json]
+  check[check] --> estimate[estimate]
+  estimate --> advise[advise]
+  advise -->|table| apply[apply]
+  apply -->|resolved| check2[check again]
   check2 -->|errors: fix| apply
-  check2 --> build[build --out mesh.msh]
+  check2 --> build[build]
 ```
 
 ## The commands

@@ -343,8 +343,11 @@ _FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, 
 
 
 def mermaid_config(scheme: str) -> dict:
-    # labels as SVG text, not HTML in a foreignObject: an <img> draws them
-    return {"theme": "base", "flowchart": {"htmlLabels": False},
+    # labels as SVG text, not HTML in a foreignObject: an <img> draws them,
+    # and a foreignObject has the width CI's fonts measured, so a reader's
+    # wider font is clipped (task 0235 B2).  Mermaid 11 reads the top-level
+    # key; flowchart.htmlLabels alone no longer takes effect.
+    return {"theme": "base", "htmlLabels": False, "flowchart": {"htmlLabels": False},
             "themeVariables": {**_THEMES[scheme], "fontFamily": _FONT}}
 
 

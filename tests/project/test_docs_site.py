@@ -396,3 +396,12 @@ def test_the_readme_has_no_contents_list():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "\n## Contents\n" not in readme
     assert "](#contents)" not in readme
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_diagram_labels_are_svg_text(scheme):
+    # task 0235 B2: Mermaid 11 reads htmlLabels at the top level; with only
+    # flowchart.htmlLabels it wrote labels into a foreignObject as wide as
+    # CI's fonts measured, and readers' wider fonts were clipped
+    config = _site().mermaid_config(scheme)
+    assert config["htmlLabels"] is False and config["flowchart"]["htmlLabels"] is False
