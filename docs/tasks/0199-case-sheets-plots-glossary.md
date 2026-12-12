@@ -1,6 +1,7 @@
 # 0199 — Case sheets, standard plots, a glossary and a scorecard for every validation case
 
-- **Status:** in progress (steps 1–3 and 5–7 done; step 4's tee picture waits for the tee's k2 rerun on better hardware)
+- **Status:** in progress (steps 1–3 and 5–7 done; step 4's tee picture
+  from a steady fixed-wall level-1 run, decision 0075)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   points 1 and 2
 - **Depends on:** none: it works from the stored `results.json`.  The flow
@@ -263,3 +264,11 @@ again from the start on better hardware).
     axis, and three planes give exactly −0.439: the newcomer read it as
     a weak gate.  A question for design, not a wording fix;
   - the measurement uncertainty of the V3 references on their sheets.
+
+## Design note (2026-12-12): the tee's picture at level 1
+
+Decision [0075](../decisions/0075-no-runs-beyond-this-machine-before-1-0.md), item 4: the tee's flow picture comes from a steady
+fixed-wall level-1 run (0186's `fixed_div_a_q0.6_k1`; minutes), made as
+step 4's other pictures were: to scratch, its numbers checked against the
+stored ones, sliced, then deleted.  The caption says the level.  Don't
+wait for level 2.

@@ -1,6 +1,7 @@
 # 0186 — The tee benchmark with the wall cell fixed: is its order 1.9 a mesh convergence?
 
-- **Status:** in progress (2026-12-04: level 2 stopped at 1.22
+- **Status:** in progress, 1.x (2026-12-12, decision 0075: not before
+  1.0; 2026-12-04: level 2 stopped at 1.22
   flow-throughs, 84.5 h; its state deleted; rerun from t = 0 on other
   hardware after 0213 ports the tee, sized from its first chunk, Q6;
   2026-11-30: Q5 answered, level 2 runs here
@@ -11,8 +12,8 @@
   judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md);
   follows task 0162
 - **Depends on:** 0050 (its fixed-wall family, the way the levels are built).
-- **Blocks:** 0187; 1.0 (decision 0058, 2026-11-21: it is the tee's
-  ladder step 1).
+- **Blocks:** 0187.  Not 1.0: decision [0075](../decisions/0075-no-runs-beyond-this-machine-before-1-0.md)
+  (the level-2 rerun needs more hardware than the project has; 1.x).
 
 Ground rules for all tasks: [README](README.md#ground-rules).
 

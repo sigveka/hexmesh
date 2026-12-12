@@ -1,11 +1,12 @@
 # 0187 — The tee's miss, diagnosed: setup, a second code (code_saturne SST), a second model
 
-- **Status:** ready (after 0186, which is the ladder's step 1)
+- **Status:** ready (after 0186, which is the ladder's step 1; 1.x,
+  decision 0075)
 - **Decision:** [0058](../decisions/0058-diagnosis-ladder-and-user-hints.md)
   rules 1–2
 - **Depends on:** 0186 (the fixed-wall levels: this task runs at its
   mid level); 0181 (code_saturne set-up).
-- **Blocks:** 1.0 (decision 0058 rule 4).
+- **Blocks:** none.  Not 1.0: decision [0075](../decisions/0075-no-runs-beyond-this-machine-before-1-0.md).
 
 Ground rules for all tasks: [README](README.md#ground-rules).
 

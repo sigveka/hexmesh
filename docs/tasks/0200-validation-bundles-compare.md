@@ -1,10 +1,12 @@
 # 0200 — Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee
 
-- **Status:** in progress (steps 6–9, decision 0063; the tee after 0186 and 0187)
+- **Status:** in progress (steps 6–9, decision 0063; the tee on its
+  fixed-wall level 1, decision 0075)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   point 4; [0063](../decisions/0063-gates-at-realised-conditions-compare-series.md)
-- **Depends on:** 0198 (the stages and formats).  0186/0187 for the tee,
-  whose runs are in flight on today's driver.
+- **Depends on:** 0198 (the stages and formats).  The tee's bundle and
+  `compare` use 0186's fixed-wall level 1 (decision [0075](../decisions/0075-no-runs-beyond-this-machine-before-1-0.md));
+  level 2 and 0187 are 1.x.
 - **Blocks:** none.  Before 1.0.
 
 Ground rules for all tasks: [README](README.md#ground-rules).

@@ -139,3 +139,12 @@ Today:
   - that Nek5000 or NekRS builds and runs on CPU here, and reads
     gmsh's Hex27 through `gmsh2nek` (0189 checks first, with a stop
     rule).
+
+## Note (2026-12-12): the tee's steps 2–4 after 1.0
+
+Decision [0075](0075-no-runs-beyond-this-machine-before-1-0.md): the
+tee's ladder runs at 0186's level 2, which needs more hardware than the
+project has, so its steps 2–4 (task 0187) move to 1.x.  Rule 4's 1.0
+list becomes: the tee's step 1 reported at level 1 and open at level 2;
+the bend reported; the Nek export check (0189); the hints (0188).  The
+ladder still applies to every case.

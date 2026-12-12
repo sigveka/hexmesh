@@ -180,9 +180,9 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0183](0183-export-check-su2.md) | Export check: `.su2` in SU2 (format test, Poiseuille with its order) | done | 0057 |
 | [0184](0184-stamp-environment-at-run-start.md) | `results.json` records the code that ran: the environment taken at the start of a run (drivers, volunteer `prepare`/`collect`, FEniCSx) | done | — |
 | [0185](0185-level-run-length.md) | Every level in `results.json` records how long its run took (`wall_s`; `cores` and `solve_s` where known) | done | 0044 |
-| [0186](0186-tee-fixed-wall-cell.md) | The tee benchmark with the wall cell fixed: is 0162's order 1.9 a mesh convergence? (y⁺ fell as 1/k) | in progress (level 2 stopped at 1.22 flow-throughs, 84.5 h; rerun on other hardware, sized from its first chunk, Q6; Q4 answered, the stop rule: ξ_MGb gated, ξ_PG reported; level 3 by volunteers; before 1.0, decision 0058) | 0012, 0015, 0058 |
-| [0187](0187-tee-diagnosis-ladder.md) | The tee's miss, diagnosed: setup sensitivity, code_saturne SST on the same mesh, k-ε on the fixed-wall level | ready (after 0186; before 1.0) | 0058 |
-| [0188](0188-hints-from-validation.md) | Hints from validation: a GUIDE section, docstrings at the traps, `lessons` for agents | in progress (first pass done; before 1.0) | 0058 |
+| [0186](0186-tee-fixed-wall-cell.md) | The tee benchmark with the wall cell fixed: is 0162's order 1.9 a mesh convergence? (y⁺ fell as 1/k) | in progress (fixed-wall level 1 stored; level 2 needs more hardware than the project has: 1.x, decision 0075) | 0012, 0015, 0058 |
+| [0187](0187-tee-diagnosis-ladder.md) | The tee's miss, diagnosed: setup sensitivity, code_saturne SST on the same mesh, k-ε on the fixed-wall level | ready (after 0186; 1.x, decision 0075) | 0058 |
+| [0188](0188-hints-from-validation.md) | Hints from validation: a GUIDE section, docstrings at the traps, `lessons` for agents | in progress (first pass done; before 1.0, without 0187's tee hint: decision 0075) | 0058 |
 | [0189](0189-export-check-nek.md) | Export check: Hex27 in Nek5000 or NekRS (the ladder's higher-order step), with a stop rule | ready (before 1.0) | 0058, 0057, 0034 |
 | [0190](0190-bend-level-3-volunteer-card.md) | The bend's level 3 as a volunteer card (resumable transient, mapFields from level 2); `ddtCorr` off to test the algorithm spread | done | 0044, 0055, 0058 |
 | [0191](0191-gallery-in-step-with-cases.md) | The gallery in step with the cases: regenerate, fix the printed path, a stale test | done | — |
@@ -193,8 +193,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0196](0196-bend-volunteer-empty-history.md) | Volunteer runs under NumPy 2 write `np.float64(…)` into OpenFOAM dictionaries (all drivers); the bend then crashes on an empty history; resume, `volunteer-bend-2` | done | 0044, 0055 |
 | [0197](0197-volunteer-cards-stenosis.md) | Volunteer cards for the two stenosis cases: steady k5/k6 (the series is oscillatory), pulsatile k4 (k1 is outside the asymptotic range) | done | 0044, 0055 |
 | [0198](0198-validation-stage-pipeline.md) | The validation stage pipeline (mesh, setup, run, extract, evaluate, plot), `problem.json`, `samples.csv`, stamps; proved on Poiseuille | done | 0060 |
-| [0199](0199-case-sheets-plots-glossary.md) | Case sheets, standard plots (gate band, convergence, time history, flow pictures), a glossary and a scorecard for every case | in progress (before 1.0; steps 1–3, 5–7 done, the tee's flow picture waits for its k2 rerun) | 0060 |
-| [0200](0200-validation-bundles-compare.md) | Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee | ready (questions answered by 0063; the tee after 0186, 0187; before 1.0) | 0060, 0063 |
+| [0199](0199-case-sheets-plots-glossary.md) | Case sheets, standard plots (gate band, convergence, time history, flow pictures), a glossary and a scorecard for every case | in progress (before 1.0; steps 1–3, 5–7 done, the tee's flow picture from fixed-wall level 1: decision 0075) | 0060 |
+| [0200](0200-validation-bundles-compare.md) | Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee | ready (questions answered by 0063; the tee on fixed-wall level 1, decision 0075; before 1.0) | 0060, 0063 |
 | [0201](0201-validation-stages-remaining.md) | The remaining validation cases on stages, with bundles | ready (after 1.0) | 0060 |
 | [0202](0202-validation-vattenfall-stage-b-les.md) | Validation: the Vattenfall T-junction, stage (b): the LES by a volunteer, and the comparison | ready (after 0120; 1.x, not before 1.0: decision 0074) | 0012, 0044, 0042, 0074 |
 | [0203](0203-validation-cli.md) | The validation command: one front door (`doctor`, `list`, `show`, `run`, `check`, `dev`), Markdown output, a next step after each command; "levels open to volunteers" | done (2026-11-29) | 0061, 0060 |
@@ -228,6 +228,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0231](0231-api-reference-readable.md) | The API reference readable at a glance: short headings, one entry shape, pages under `docs/api/`, figures | done | 0072 |
 | [0232](0232-essens-toc-marking.md) | The docs site on Essens's own current-entry marking: `toc.js` goes, the stable selector restyled; old `API.md` anchors checked (Essens 2086157) | ready (after an Essens release with it) | 0049, 0065 |
 | [0233](0233-api-reference-review-fixes.md) | The API reference after review: the wye figure mirrored, the API's port names, dense list items, unnamed names, a missing folder's error | ready | 0072, 0070 |
+| [0234](0234-readme-contents-and-site-github-link.md) | The README without its *Contents* list; a GitHub link in the site's header | ready | 0070, 0065 |
+| [0235](0235-documentation-sweep-before-1-0.md) | The documentation before 1.0: the tee's convergence claim, stale limits, the site's banner and clipped diagram, process notes on reader pages, readability page by page | ready (before 1.0) | 0070, 0075, 0042 |
 
 ### Validation
 
@@ -271,10 +273,11 @@ waits on a long run or on the user.
      20 GB).  The tee's parts wait for track 2;
    - then **0191** (the gallery in step with the cases) and **0197**
      (stenosis volunteer cards).  Both use 0199's tools.
-2. **The tee chain** (the longest path to 1.0, mostly waiting on runs):
-   **0186** (level 2, capped at 100 h) → **0187** (diagnosis ladder) →
-   the tee in **0213** (14/14) and **0200** → **0168** (its volunteer
-   card).  **0188** (hints) finishes after 0187.
+2. **The tee chain is 1.x** (decision 0075: level 2 needs more
+   hardware than the project has): **0186** (level 2) → **0187**
+   (diagnosis ladder) → **0168** (its volunteer card).  Before 1.0, the
+   tee's parts of **0199** and **0200** use fixed-wall level 1, and
+   **0188** finishes without 0187.
 3. **New validation cases before 1.0**, one at a time, the long runs
    under CLAUDE.md's shared-machine and disk rules:
    **0180** (KTH ducts) → **0079** (Taylor bubble) → **0120**

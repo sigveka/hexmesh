@@ -1,11 +1,13 @@
 # 0188 — Hints from validation: what to watch, where users look
 
-- **Status:** in progress (first pass done 2026-11-21; finished after
-  0050, 0186 and 0187 report)
+- **Status:** in progress (first pass done 2026-11-21; finished for 1.0
+  without 0186's level 2 and 0187, decision 0075; their hint added when
+  they land)
 - **Decision:** [0058](../decisions/0058-diagnosis-ladder-and-user-hints.md)
   rule 3
 - **Depends on:** none for the first pass.  0050, 0186, 0187 for the rest.
-- **Blocks:** 1.0 (decision 0058 rule 4).
+- **Blocks:** 1.0 (decision 0058 rule 4, as amended by [0075](../decisions/0075-no-runs-beyond-this-machine-before-1-0.md): the tee's
+  hint from what is reported at level 1, and its open question).
 
 Ground rules for all tasks: [README](README.md#ground-rules).
 

@@ -464,6 +464,29 @@ session's earlier report (2026-12-05) that fences would be drawn by
   (`<img width>`, `<picture>`, tables) reads as before.  A side effect:
   Essens's history re-derives `.md` versions once (tree format 5).
   *Planned, not verified:* task 0232 checks it on the release archive.
+- **Verified on the local build** `0.1.6+dev.2086157a1509` (design
+  session, 2026-12-12; the commit is now pushed to Essens, not released).
+  The commands were `essens render --to html --fragment <page> -o <file>`
+  on the three pages with old anchors and HTML:
+  - **every old anchor lands:** `docs/GUIDE.md` 20 of 20 and `API.md` 87
+    of 87 `<a id>` are `<span id="…"></span>` in the output;
+  - **`<picture>` and `<img>` are kept** (README: one `<picture>`, 12
+    `<img>`);
+  - **`<sub>` is plain text, with a warning** (`HtmlNotRead`, README lines
+    39 and 125, the hero's caption and the metrics' note).  The README is
+    the only user page with `<sub>`.  The release's renderer already
+    showed those captions at full size, so nothing changes on the site.
+    `docs/site.py` fails on errors only, so the warnings don't stop the
+    build;
+  - **`<sup>` and `<details>`** have no Essens form either (the Essens
+    session).  No user page uses `<sup>`; `<details>` is the section
+    below;
+  - **not checked here:** the table of contents marking (`aria-current`),
+    which needs the whole site built.  The site build is heavy and
+    waited for the coding session's long run.  Task 0232 checks it on
+    the release.
+  - A single render reads Essens's history from git first ("715 new
+    commits").
 
 ## `<details>` is not folded (0.1.6 release, 2026-12-09, task 0231)
 
