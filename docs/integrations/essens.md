@@ -456,6 +456,14 @@ session's earlier report (2026-12-05) that fences would be drawn by
   `HtmlNotRead` naming the Essens form.  hexmesh has no `.ess` files
   (`git ls-files '*.ess'`: none), so only the `.md` side matters here.
   Not scheduled; the release is the Essens user's call.
+- **Built, not released** (the Essens session, 2026-12-12; Essens commit
+  2086157, not pushed): in `.md` files `<a id="x"></a>` and
+  `<a name="x">` render as `<span id="x"></span>`, ids kept as written
+  (`Mesh.load`, `fn-parse_mesh`); lint's `BrokenLink` counts them; an
+  `<a id href>` keeps both.  Everything else hexmesh's `.md` uses
+  (`<img width>`, `<picture>`, tables) reads as before.  A side effect:
+  Essens's history re-derives `.md` versions once (tree format 5).
+  *Planned, not verified:* task 0232 checks it on the release archive.
 
 ## `<details>` is not folded (0.1.6 release, 2026-12-09, task 0231)
 

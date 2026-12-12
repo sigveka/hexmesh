@@ -1,4 +1,4 @@
-# 0232 — The docs site on Essens's own current-entry marking: `toc.js` goes
+# 0232 — The docs site on Essens's own current-entry marking: `toc.js` goes; old anchors checked
 
 - **Status:** ready (after an Essens release with TOC marking: `gh release list --repo Essens-lang/essens`, and its notes)
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md),
@@ -34,11 +34,23 @@ hexmesh's script can go.
 5. **Check in a browser,** light and dark, as task 0230 did: the
    sections page, a validation sheet and RESEARCH.  Include a jump
    past several headings, and the page's end.
+6. **Old anchors** (added 2026-12-12), if the release also has Essens
+   commit 2086157 (`<a id>` in `.md` read as a span; the Essens note):
+   - a link to an old `API.md` anchor (a long signature anchor, e.g.
+     `API.html#tee-run_length-…`) and to one of the GUIDE's hidden
+     anchors lands on the site;
+   - the build's link check counts them (one test link each, then
+     removed, or a test that builds a page with one);
+   - decision 0072's "every old anchor still lands" then holds on the
+     site too: say so in 0231's follow-up line in the Essens note.
+   If the release has only one of the two changes, do the part it has
+   and leave this task `ready` for the other.
 
 **Accept.**
 - No hexmesh TOC script; the current entry is marked by Essens and
   styled by `hexmesh.css`.
 - The browser checks pass; the site builds on the release archive.
+- With 2086157: old `API.md` and GUIDE anchors land on the site.
 
 **Out of scope.**  Essens's code highlighting (a draft; task 0228's
 Pygments stays).
