@@ -534,6 +534,19 @@ def colour_code(text: str, pyg) -> tuple[str, int]:
     return _CODE.sub(one, text), done
 
 
+#: the README's ASCII banner: on GitHub it is the logo; on the site the
+#: header carries the logo, and the banner would be a code box with a Copy
+#: button, cut off on phones (task 0235 B1).  No "<" inside, so it can't
+#: reach past its own block.
+BANNER = re.compile(r'<pre><code class="language-text">[^<]*structured all-hex '
+                    r'meshes for pipe networks[^<]*</code></pre>\s*')
+
+
+def drop_banner(text: str) -> str:
+    """The README's page without its ASCII banner (the first match only)."""
+    return BANNER.sub("", text, count=1)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "site")
@@ -583,7 +596,10 @@ def main(argv=None) -> int:
                     .replace("@@NAV@@", nav_html(titles, page))
                     .replace("@@SOURCE@@", html.escape(f"{blob}/{src}"))
                     .replace("@@SOURCE_PATH@@", html.escape(src))
-                    .replace("@@COMMIT@@", commit[:10]))
+                    .replace("@@COMMIT@@", commit[:10])
+                    .replace("@@REPO@@", html.escape(args.repo_url)))
+        if src == "README.md":
+            text = drop_banner(text)
         text = diagrams.apply(text, root, html.escape(f"{blob}/{src}"))
         text, n = colour_code(text, pyg)
         coloured += n

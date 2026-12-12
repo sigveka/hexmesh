@@ -356,3 +356,43 @@ def test_the_workflow_pins_pygments_and_requires_it():
     assert re.search(r'PYGMENTS_VERSION: "\d+\.\d+\.\d+"', flow)
     assert 'pip install "pygments==${PYGMENTS_VERSION}"' in flow
     assert "--require-pygments" in flow
+
+
+def test_the_header_links_the_repository():
+    # task 0234: every page's header links the repository, from REPO_URL
+    # through @@REPO@@; the mark is inline (no outside request, task 0223)
+    # and alone on phones, where the tagline goes so the header is one line
+    layout = LAYOUT.read_text(encoding="utf-8")
+    header = layout[layout.index('<header class="site-header"'):layout.index("</header>")]
+    assert header.count('<a class="site-repo" href="@@REPO@@" aria-label="hexmesh on GitHub">') == 1
+    assert '<svg class="site-repo-mark"' in header and 'aria-hidden="true"' in header
+    assert "<img" not in header.split("site-repo", 1)[1]
+    site = _site()
+    assert '.replace("@@REPO@@", html.escape(args.repo_url))' in (ROOT / "docs" / "site.py").read_text(
+        encoding="utf-8")
+    assert site.REPO_URL.startswith("https://github.com/")
+    css = PROFILE.read_text(encoding="utf-8")
+    start = css.index("@media (max-width: 50rem)")
+    phone = css[start:css.index("@media", start + 1)]
+    assert ".site-tag, .site-repo-word { display: none; }" in phone
+
+
+def test_the_front_page_has_no_ascii_banner():
+    # task 0235 B1: the README's banner is the logo on GitHub; the site's
+    # header has the logo, so the front page leaves the banner out, and
+    # only the banner: the next code block stays
+    site = _site()
+    banner = ('<pre><code class="language-text">   _.--._\n  |  &#39;  |  structured all-hex '
+              'meshes for pipe networks\n</code></pre>\n')
+    other = '<pre><code class="language-text">structured all-hex meshes for pipe networks</code></pre>'
+    page = '<h1 id="hexmesh">hexmesh</h1>\n' + banner + "<p>text</p>\n" + other
+    out = site.drop_banner(page)
+    assert "_.--._" not in out and out.startswith('<h1 id="hexmesh">hexmesh</h1>\n<p>text</p>')
+    assert out.endswith(other)
+
+
+def test_the_readme_has_no_contents_list():
+    # task 0234: the site's On this page and GitHub's outline list the headings
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "\n## Contents\n" not in readme
+    assert "](#contents)" not in readme

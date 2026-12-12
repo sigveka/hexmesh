@@ -73,6 +73,15 @@ body { background: var(--c-parchment); }
 }
 .site-title img { background: #FFFFFF; border-radius: 50%; padding: 1px; }
 .site-tag { color: #AEB8C4; font-size: 0.9rem; }
+/* the repository, at the header's right (task 0234): the header's ink, no outside request */
+.site-repo {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 0.4rem;
+  color: var(--header-text); text-decoration: none; font-size: 0.95rem;
+  padding: 0.2rem 0.45rem; border-radius: 0.3rem;
+}
+.site-repo:visited { color: var(--header-text); }
+.site-repo:hover { background: rgb(255 255 255 / 0.1); }
+.site-repo:focus-visible { outline: 2px solid var(--header-text); outline-offset: 2px; }
 
 .site-body {
   display: grid; grid-template-columns: 16rem minmax(0, 1fr) 14rem;
@@ -145,6 +154,9 @@ body { background: var(--c-parchment); }
   .site-toc { display: none; }
 }
 @media (max-width: 50rem) {
+  /* one header line on a phone: the logo, and the repository's mark alone */
+  .site-header { flex-wrap: nowrap; }
+  .site-tag, .site-repo-word { display: none; }
   .site-body { display: block; padding: 0 1rem; }
   .site-nav { position: static; max-height: none; border-right: none; padding: 0.6rem 0;
               border-bottom: 1px solid var(--c-parchment-dark); }
