@@ -75,23 +75,6 @@ cell quality and the code that made it:
 | [![A wye: a pipe splitting into two at 60 degrees, all hexahedra](docs/gallery/img/wye.png)](docs/gallery/FEATURES.md) | [![An idealised aorta: the arch with its three branches](docs/gallery/img/idealised_aorta.png)](docs/gallery/APPLICATIONS.md#idealised_aorta) | [![The stenosis case: reattachment length against the DNS](validation/stenosis/figure.png)](docs/gallery/VALIDATION.md) | [![Nine bends of a parameter sweep, with the same cells in each](docs/gallery/img/study_bend_sweep.png)](docs/guide/studies.md) |
 | bends, reducers, junctions, ducts, layers | an aorta, ventilation, a PCF line, cooling channels | each case's mesh, gates and result | one mesh topology, many variants |
 
-## Contents
-
-- [Get started](#get-started)
-- [Ten lines, one checked mesh](#ten-lines-one-checked-mesh)
-- [From plant data (PCF)](#from-plant-data-pcf)
-- [With an agent](#with-an-agent)
-- [Validated, with the numbers](#validated-with-the-numbers)
-- [Install](#install):
-  [use hexmesh](#use-hexmesh) ·
-  [validate or volunteer](#validate-or-volunteer) ·
-  [develop](#develop) ·
-  [platforms](#platforms) ·
-  [stability](#stability)
-- [Documentation](#documentation)
-- [Licence](#licence)
-- [Citing](#citing)
-
 ---
 
 ## Ten lines, one checked mesh
@@ -215,7 +198,7 @@ Python ≥ 3.11 and gmsh ≥ 4.12 for all three.  `pip` brings gmsh, numpy
 and scipy.  An existing gmsh installation (e.g. from your system's
 package manager) is used as is.  Tested with gmsh 4.12.1 (the reference
 the gallery and validation cases use) and with the version `pip install`
-gives (4.15.2 on 2026-11-11).
+gives today; CI runs both.
 
 The commands below are written for Linux and macOS (`python3`).  **On
 Windows (PowerShell)**, write `python` (or `py`) for `python3`, and
@@ -229,7 +212,6 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install https://github.com/sigveka/hexmesh/releases/download/v0.8.0/hexmesh-0.8.0-py3-none-any.whl
                               # this release's wheel: no git needed
 pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.8.0"   # or: this release, from git
-pip install hexmesh           # once it is on PyPI (not yet)
 ```
 
 **You get** the `hexmesh` package:
@@ -354,13 +336,6 @@ and `show <case>` its sheet.
   that OneDrive has synced, and `prepare` deletes and remakes its case.
 - Keep a laptop from sleeping during a run.  Sleep pauses Docker and
   the solver.
-- **Fixed in 0.8.0:** with an older tag, `prepare` on native Windows
-  fails with `FileNotFoundError` after meshing.  gmsh replaced the
-  process's `PATH`, so `docker` was no longer found.  With
-  such a tag, use WSL 2 with Docker Desktop's *WSL integration*, and
-  follow the Linux commands there.
-
-*Background:* [task 0173](docs/tasks/0173-windows-volunteer-run.md)
 
 ### Develop
 
@@ -383,7 +358,7 @@ hook, the docs site and the rules for a pull request are in
 | | Linux | macOS | Windows |
 |---|---|---|---|
 | meshing | yes | yes | yes |
-| studies and validation, OpenFOAM in Docker | yes | yes | yes (Docker Desktop or Rancher Desktop; before 0.8.0, WSL 2 only) |
+| studies and validation, OpenFOAM in Docker | yes | yes | yes (Docker Desktop or Rancher Desktop) |
 | studies and validation, installed OpenFOAM | yes | — | WSL only |
 
 ### Stability
@@ -432,7 +407,7 @@ what to do.
   gallery example is checked.  A change that moves nodes is noted in
   the CHANGELOG.
 
-*Background:* [decision 0032](docs/decisions/0032-network-interchange.md)
+*Background:* [decision 0042](docs/decisions/0042-road-to-1-0.md) (the promise) · [decision 0032](docs/decisions/0032-network-interchange.md) (saved descriptions)
 
 ---
 

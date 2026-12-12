@@ -23,7 +23,6 @@ pip install https://github.com/sigveka/hexmesh/releases/download/v0.8.0/hexmesh-
 - **Windows (PowerShell):** `python` for `python3`, and
   `.\.venv\Scripts\Activate.ps1` to activate.
 - **From git instead:** `pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.8.0"`.
-- **From PyPI:** `pip install hexmesh`, once it is there (not yet).
 
 ## Check it: `hexmesh doctor`
 
@@ -88,7 +87,7 @@ pip install -e ".[gallery]"       # + vtk, Pillow, jsonschema: docs/gallery/buil
 | | Tested | Notes |
 |---|---|---|
 | Python | 3.11, 3.12 and the newest | 3.11 or newer; CI runs the oldest and the newest |
-| gmsh | 4.12.1 and the one `pip` gives (4.15.2 on 2026-11-11) | CI runs both |
+| gmsh | 4.12.1 and the one `pip` gives | CI runs both |
 | OpenCASCADE | 7.6.3 (gmsh 4.12.1), 7.8.1 | tee, lateral and wye meshes agree to about 1e-4 of the network's size; duct taps to 0.8 % |
 
 `hexmesh.__version__` gives the version.  The quality checks hold with
