@@ -2,7 +2,7 @@
 
 **Status: accepted** on the Cartesian control (task 0071; gates of
 decision 0015 amendment 2) and on hexmesh's **H section**, the accepted
-hexmesh result (task 0084): it passes the same gates at every aspect
+hexmesh result: it passes the same gates at every aspect
 ratio.  The hexmesh O-H levels are reported, not gated: their f·Re error
 falls at order well below 2, and on the square it is still +1.16 % at
 138k cells.
@@ -23,7 +23,7 @@ unlike the pipe.
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The H section's f·Re and centreline errors for each aspect ratio.">
 
@@ -290,3 +290,5 @@ python3 validation/rect_duct/run.py --json out.json      # every mesh, ~100 min 
 python3 validation/rect_duct/run.py --meshes h --np 2     # the H series, ~20 min
 python3 -m pytest -m openfoam tests/validation_suite/test_validation.py -k rect_duct
 ```
+
+*Background:* [task 0084](../../docs/tasks/0084-h-section-layout-and-sweeps.md).

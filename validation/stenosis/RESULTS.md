@@ -6,7 +6,7 @@ doesn't converge on this case: `docs/integrations/openfoam.md`).
 
 Run 2026-11-27: hexmesh c5790d9, gmsh 4.12.1, OpenFOAM v2406
 (`opencfd/openfoam-default:2406` in Docker), 4 MPI processes
-(`decomposePar` method simple), from rest (task 0197).  The first run,
+(`decomposePar` method simple), from rest.  The first run,
 2026-10-29/30 on a native v1912, gave the same results: see *v1912 and
 v2406* below.
 Reference: Purdue database, `Axi_stdy/Re500/vel.dat`: DNS peak centreline
@@ -17,7 +17,7 @@ stations).
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="Reattachment and centreline differences from the DNS against cell size.">
 
@@ -144,3 +144,5 @@ levels extend a series made on the version they run.  **They agree**:
 The series' convergence is still oscillatory (u_peak 4.7038, 4.7237,
 4.7168; τ_w reattachment 11.123, 11.405, 11.402), and the gates' verdicts
 are unchanged.
+
+*Background:* [task 0197](../../docs/tasks/0197-volunteer-cards-stenosis.md).

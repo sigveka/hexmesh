@@ -13,7 +13,7 @@ Nu = 48/11 = 4.3636, dT_b/dx = 16.000 K/m, ΔT steel 0.058343 K,
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The Nusselt number and the solid temperature differences against cell size.">
 

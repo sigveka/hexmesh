@@ -1009,8 +1009,9 @@ def draw(case: str) -> list[tuple[str, str]]:
 
 def graphs_md(graphs) -> str:
     lines = [GRAPHS_START, "## Graphs", "",
-             "_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit "
-             "between the markers._", ""]
+             # a note for maintainers, not readers (task 0235 C1)
+             "<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit "
+             "between the markers. -->", ""]
     for rel, sentence in graphs:
         lines += [f'<img src="{rel}" width="100%" alt="{sentence}">', "", sentence, ""]
     return "\n".join(lines + [GRAPHS_END])

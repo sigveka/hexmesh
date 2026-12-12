@@ -10,13 +10,12 @@ k = 4 ran on 4 MPI processes.  Error = T − T_m at the cell centres; the
 field's amplitude is 1.  The numbers below are recomputed from
 `results.json` by `python3 -m validation.tools.recheck mms`.
 The tee, tee_shells and duct-tap levels, with their `_loc`, `_lsq`,
-`_skew` and `_lim` series, were rerun on 2026-11-23 at hexmesh 367b7e6
-(task 0178): the tee's mesh had changed since (tasks 0122, 0145, 0135).
+`_skew` and `_lim` series, were rerun on 2026-11-23 at hexmesh 367b7e6: the tee's mesh had changed since (tasks 0122, 0145, 0135).
 
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The L2 error of the manufactured solution on every fitting against cell size.">
 
@@ -253,3 +252,5 @@ orientation test would have turned inside out:
 
 Without the option, those levels failed `checkMesh`.  See
 `docs/integrations/openfoam.md`.
+
+*Background:* [task 0178](../../docs/tasks/0178-ci-without-openfoam-local-check.md).

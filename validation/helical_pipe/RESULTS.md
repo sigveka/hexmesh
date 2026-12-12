@@ -2,7 +2,7 @@
 
 **Status: accepted** (2026-11-18, task 0075).  Every gate passes at
 n_arc 24 (see *Gates*).  Re 3000's n_arc 24 level, the last one, was a
-volunteer run on Windows (task 0173).
+volunteer run on Windows.
 - Design moved the convergence study to n_arc 12, 16, 24 (Q3), because
   n_arc 8 is too coarse at these Dean numbers.
 - **n_arc 24 at Re 1800 and 2400 is done** (2026-11-07/08, the restartable
@@ -42,7 +42,7 @@ volunteer run on Windows (task 0173).
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The friction factor's difference from Ito's correlation per level.">
 
@@ -125,3 +125,5 @@ to 10⁻⁶.
   above the points' mean.
 - That is inside the points' error bars, and similar to the paper's own
   OpenFOAM result (2.56 % RMS against the data, Table 7).
+
+*Background:* [task 0173](../../docs/tasks/0173-windows-volunteer-run.md).

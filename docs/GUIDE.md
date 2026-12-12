@@ -88,5 +88,3 @@ validation-grade run · [examples](guide/examples.md) by family ·
 
 <a id="why-structured-hex"></a> <a id="installation"></a> <a id="quick-start"></a> <a id="the-hexmesh-command"></a> <a id="how-it-works"></a> <a id="fittings"></a> <a id="cross-section-specification"></a> <a id="resolution-and-cell-count"></a> <a id="one-density-per-network"></a> <a id="from-our-validation-what-to-watch"></a> <a id="physical-groups"></a> <a id="other-solvers-experimental"></a> <a id="inlet-and-outlet-runs"></a> <a id="starting-at-a-drum-nozzle"></a> <a id="saving-a-network"></a> <a id="running-studies"></a> <a id="reading-plant-data"></a> <a id="how-ends-are-connected-the-snap-tolerance"></a> <a id="examples"></a> <a id="current-limitations"></a>
 
-*Old links to this page's sections land here: each is now a chapter, in
-the tables above.*

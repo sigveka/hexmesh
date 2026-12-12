@@ -7,7 +7,7 @@ fixed them.
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="Δp and u_max errors fall with refinement; u_max at second order, Δp below it.">
 

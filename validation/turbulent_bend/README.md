@@ -58,7 +58,7 @@ More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in you
 
 <!-- sheet:end -->
 
-The first turbulent case with a fitting (decision 0012, task 0050): k-ω
+The first turbulent case with a fitting: k-ω
 SST with Spalding wall functions through a 90° bend of curvature radius
 1.425 D, against the LDA measurements of Straka et al. (2020) at PTB
 Berlin as Ekat et al. (2023) report them: the axial velocity on the
@@ -102,3 +102,5 @@ validation.volunteer info turbulent_bend`.
 
 **Not compared:** the profiles normal to the bend plane.  The paper
 publishes only the horizontal line (its Fig. 3).
+
+*Background:* [decision 0012](../../docs/decisions/0012-openfoam-validation-cases.md) · [task 0050](../../docs/tasks/0050-validation-turbulent-bend.md).

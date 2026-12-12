@@ -7,7 +7,7 @@ visibly lower: order 2.0 on the bend, 2.3–2.6 on the straight and tee.
 Run on 2026-11-10 and 11 with dolfinx v0.11.0 (Docker, pinned by
 digest) and gmsh 4.12.1, at hexmesh f91e22b and 5952340 (the second
 changed docs only: identical meshes).  The tee was rerun on 2026-11-23
-at hexmesh 367b7e6 (task 0178): its mesh had changed since (tasks 0122
+at hexmesh 367b7e6: its mesh had changed since (tasks 0122
 and 0145); its errors moved in the third digit and its orders not at
 all.  The numbers below are recomputed
 from `results.json` by `python3 -m validation.tools.recheck
@@ -16,7 +16,7 @@ fenicsx_second_order`.
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The relative L2 error of the manufactured solution against cell size, per mesh and element.">
 
@@ -102,3 +102,5 @@ README's *Method* fixed it without changing the results
   type 17.
 - Flow (Stokes, Navier–Stokes) and a cross-check of task 0074's
   OpenFOAM results: proposed follow-ups (task 0077's *Outcome*).
+
+*Background:* [task 0178](../../../docs/tasks/0178-ci-without-openfoam-local-check.md).

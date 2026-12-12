@@ -20,7 +20,7 @@ al.'s (2003) correlation [viana_and_pardo_etal_2003] is shown beside it.
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The rise speed's and the film thickness's difference from the measured per level, for the two gated viscosities.">
 

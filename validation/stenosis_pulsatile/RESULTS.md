@@ -14,7 +14,7 @@ MPI processes (`decomposePar` method simple).  Reference: the DNS of
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The throat peak's difference from the DNS against cell size.">
 

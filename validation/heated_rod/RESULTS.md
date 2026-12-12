@@ -1,6 +1,6 @@
 # Heated rod: results
 
-hexmesh `faddea0`, gmsh 4.12.1, OpenFOAM v1912, 2026-10-27 (task 0033).
+hexmesh `faddea0`, gmsh 4.12.1, OpenFOAM v1912, 2026-10-27.
 Exact centre excess ΔT₀ = 1 K.  Errors are relative to ΔT₀, signed where
 marked.  Judged per decision 0015 as amended 2026-10-27: on O-H sections
 the observed order is reported, not gated.
@@ -8,7 +8,7 @@ the observed order is reported, not gated.
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The centre excess ΔT₀ of both series against cell size.">
 
@@ -99,3 +99,5 @@ end to end on v2406 (`opencfd/openfoam-default:2406` in Docker,
 conversion included), 2026-10-31.  **The results agree with v1912** to
 the digits reported: ΔT₀ errors −1.3772 % (uniform) and −1.7155 % (graded), the same L2 and max errors, and energy balance 1.2e-14 / 5.0e-14.  The v1912 results above stay the
 recorded ones.
+
+*Background:* [task 0033](../../docs/tasks/0033-validation-heated-rod.md).

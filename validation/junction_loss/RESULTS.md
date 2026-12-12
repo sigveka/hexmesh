@@ -1,6 +1,6 @@
 # Results: equal-diameter 90° tee, loss coefficients, k-ω SST
 
-**Status: missed** (task 0162; decision 0012's note of 2026-11-18).  One
+**Status: missed**.  One
 point run, Div a at q = 0.6, at three mesh levels.  ξ_MGb passes its
 gate; ξ_PG misses it, at every level.  Whether the miss is the model
 and set-up's or the mesh's is open: the three levels split the wall
@@ -22,7 +22,7 @@ cell, so y⁺ fell as 1/k (see *What the miss means*).
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="ξ_PG and ξ_MGb at Div a, q = 0.6, against cell size: the measurement, its gate, their CFD and ours.">
 
@@ -110,3 +110,5 @@ the run would most likely have reproduced the steady value.  In its
 place, the steady k-ε run was repeated with the transient set-up's wall
 function (`nutkWallFunction`): ξ_PG 0.567 against 0.575 with Spalding's.
 It settles as well (its samples agree to 10⁻⁵).
+
+*Background:* [task 0162](../../docs/tasks/0162-validation-junction-flow-stigler.md) · [decision 0012](../../docs/decisions/0012-openfoam-validation-cases.md).

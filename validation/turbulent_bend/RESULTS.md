@@ -24,7 +24,7 @@ at hexmesh 618e166.  The gate and K numbers below are recomputed from
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="The axial velocity across the bend plane at the six LDA planes: the measurements, each level, and the paper's own k-ω SST.">
 

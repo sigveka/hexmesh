@@ -12,7 +12,7 @@ at 3680ced).  The numbers below are recomputed from
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
 <img src="figure.png" width="100%" alt="SU2's Δp and u_max errors, and the inlet's flux deficit, against cell size.">
 
