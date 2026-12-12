@@ -1,7 +1,7 @@
 # 0180 — Validation (V2): turbulent rectangular ducts against the KTH DNS, with a volunteer card
 
-- **Status:** blocked (2026-12-08: set A's model, *Questions for
-  design* Q1; the data, the mesh and the stages are in place)
+- **Status:** ready (2026-12-12: Q1 answered: set A is SST, with a
+  bounded LienCubicKE trial; then set B)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md)
   (V2); judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md);
   [0044](../decisions/0044-volunteer-runs.md) and
@@ -196,5 +196,38 @@ gives no unique converged state in the duct.  Options:
 
 Recommendation: (a) now, so that the card (set B) can go ahead; (c) as
 a bounded follow-up (say a day of trials), recorded whatever it gives.
+
+**Answer (the design session, 2026-12-12; the user: "SST + a
+LienCubicKE trial").  (a) now, and a bounded trial of a model not listed:
+`LienCubicKE`, instead of (c).**
+- **Why LienCubicKE.**  v2406 ships it (incompressible RAS, checked
+  2026-12-12 in `opencfd/openfoam-default:2406`).  It is Lien, Chen &
+  Leschziner's (1996) cubic, non-linear, low-Re k-ε:
+  - its damping functions are for wall-resolved meshes, the task's
+    y⁺ < 1;
+  - its cubic stress-strain terms give the normal-stress anisotropy that
+    drives the corner secondary flow, which a linear model (SST) can't.
+  - So unlike SST it can test the corner cells, and unlike SSG it is
+    made for this mesh.  `ShihQuadraticKE` is high-Re (wall functions),
+    so it doesn't fit.
+- **Set A, now: SST** on three levels, GCI on Cf and U_c/U_b, the
+  secondary flow reported as none.  The card (set B) goes ahead on it.
+  Tags `rans:kOmegaSST` (and `rans:LienCubicKE` if step 2 below
+  succeeds).
+- **The trial, bounded to about a day of runs** (AR 1, k = 1 first):
+  1. from SST's converged field, steady simpleFoam, the settings
+     recorded;
+  2. if it converges at k = 1 and k = 2 from two different starts to
+     the same state (Cf and the secondary peak within 1 %), run k = 3:
+     GCI on Cf and the secondary-flow peak, reported beside SST.  That
+     makes set A a test of the corner cells;
+  3. otherwise, record what it gave (the table above gains rows) and
+     stop.  The secondary flow is then judged by set B only.
+  - Record its behaviour in `docs/integrations/openfoam.md` either way.
+  - EBRSM's (c) and (d) are not pursued.
+- **Reported, not gated,** whatever the model (step 2's rule, and
+  decision 0073 rule 2 doesn't apply: there is no gate).
+- **Then step 3 (set B),** and its proposed gates under *Questions for
+  design*, as the task says.
 
 ## Outcome
