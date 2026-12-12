@@ -154,7 +154,7 @@ Planned:
 
 | Task | Status |
 |---|---|
-| [0180: Validation (V2): turbulent rectangular ducts against the KTH DNS, with a volunteer card](../tasks/0180-validation-kth-duct-dns.md) | blocked (2026-12-08: set A's model, *Questions for design* Q1; the data, the mesh and the stages are in place) |
+| [0180: Validation (V2): turbulent rectangular ducts against the KTH DNS, with a volunteer card](../tasks/0180-validation-kth-duct-dns.md) | ready (2026-12-12: Q1 answered: set A is SST, with a bounded LienCubicKE trial; then set B) |
 
 ## V3: experiment
 

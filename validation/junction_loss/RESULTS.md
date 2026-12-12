@@ -2,8 +2,9 @@
 
 **Status: missed** (task 0162; decision 0012's note of 2026-11-18).  One
 point run, Div a at q = 0.6, at three mesh levels.  ξ_MGb passes its
-gate; ξ_PG misses it.  The mesh has converged, so the miss is the
-model and set-up's: refining further won't close it.
+gate; ξ_PG misses it, at every level.  Whether the miss is the model
+and set-up's or the mesh's is open: the three levels split the wall
+cell, so y⁺ fell as 1/k (see *What the miss means*).
 
 - **Runs:** 2026-11-16 to 2026-11-18, with OpenFOAM v2406 (Docker
   `opencfd/openfoam-default:2406`) and gmsh 4.12.1, on 3 MPI processes;
@@ -44,9 +45,15 @@ moves away from the measurement as the mesh is refined.
 
 ## What the miss means
 
-- **Not the mesh.**  ξ_PG converges monotonically at order 1.9, and its
+- **The mesh: open.**  ξ_PG changes monotonically at order 1.9, and its
   GCI at k = 3 (0.012) is about a tenth of the gap to the measurement
-  (0.096 extrapolated).
+  (0.096 extrapolated).  But `refined(k)` split the wall cell as well,
+  so y⁺ fell from about 30 to 10 and the wall function worked in a
+  different layer at each level.  The order mixes refinement with a
+  change of model, and doesn't show grid convergence.  Task 0186 reruns
+  the levels with the wall cell fixed: level 1 is stored (ξ_PG 0.653,
+  time-averaged, reported); level 2 needs more computer than the
+  project has, and comes after 1.0.
 - **Not the pressure method alone.**  With McKeon's gradient in place
   of the solution's own, ξ_PG is higher still (0.635 at k = 3).  The two
   methods approach each other as the mesh is refined: the own slopes

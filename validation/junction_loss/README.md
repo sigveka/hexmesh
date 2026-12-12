@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Verdict | **missed**: missed a gate; ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), grid-converged at 0.596 (GCI 0.012): the gap is the model and set-up |
+| Verdict | **missed**: missed a gate; ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open, since y+ fell with each level (task 0186) |
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Štigler, Klas & Šperka (2014)](https://doi.org/10.1051/epjconf/20146702110) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 5 checked from the stored results: 4 pass, 1 [miss](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
@@ -52,8 +52,12 @@ V3; task 0162).
 **Status: missed.**  At Div a, q = 0.6, the one point run, ξ_MGb passes
 its gate and ξ_PG misses it: 0.605, 0.105 from the measured 0.50,
 against a gate of 0.03.  The
-three mesh levels converge (order 1.9, GCI 0.012 on ξ_PG), so the gap is
-the model and set-up's, not the mesh's resolution.  The paper's own CFD
+three mesh levels change ξ_PG at order 1.9 (GCI 0.012), but they split
+the wall cell too, so y⁺ fell as 1/k and each level used its wall
+function in a different layer.  So it is open whether the gap is the
+model and set-up's or the mesh's.  The levels that answer it, with the
+wall cell fixed, need more computer than the project has: level 1 is
+stored, level 2 and the diagnosis come after 1.0 (task 0186).  The paper's own CFD
 (realizable k-ε, 2.3 M cells, transient) gave 0.48; ours with that model,
 steady, gives 0.575 with Spalding's wall function and 0.567 with
 `nutkWallFunction`.  Results and the reasons in [RESULTS.md](RESULTS.md).
