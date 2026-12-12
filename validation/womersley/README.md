@@ -89,13 +89,13 @@ At each of 48 samples per period (fields written every T/48 from t₀, so
 the six phases t/T = 0.09 + k/6 of the stenosis data are samples):
 
 - **Profile** on the mid plane's faces (face value = mean of the two
-  cells; the axial spacing is uniform): max and area-weighted RMS error
-  against the exact profile at the face centres, as % of u_c.
+  cells; the axial spacing is uniform).  The max and area-weighted RMS
+  error against the exact profile at the face centres, as % of u_c.
 - **Centreline velocity:** the mean of the four faces nearest the axis,
   against the exact profile at the same four points.
-- **Pressure gradient:** the area-mean pressures of the 4 D and 6 D planes;
-  over the last period, a least-squares fit c₀ + c₁ cos ωt + s₁ sin ωt
-  gives its amplitude and phase against the exact ones.
+- **Pressure gradient:** the area-mean pressures of the 4 D and 6 D
+  planes.  Over the last period, a least-squares fit c₀ + c₁ cos ωt + s₁
+  sin ωt gives its amplitude and phase against the exact ones.
 - **Inlet check:** the applied inlet face values in every written field
   against the formula.
 

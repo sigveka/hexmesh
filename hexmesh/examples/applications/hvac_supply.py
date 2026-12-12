@@ -19,8 +19,8 @@ building, and a square terminal.
 - A ``Transition`` takes the round fan outlet (Ø 0.3) to a 0.5 × 0.25
   duct.  Counts per side match (``n_arc`` = ``n_width`` = ``n_height``), so the
   two faces have the same mesh connectivity.
-- The duct rises with an easy-way bend (``roll=0``: across the height),
-  turns along the ceiling with a two-cut mitred hard-way bend
+- The duct rises with an easy-way bend (``roll=0``: across the height).
+  It turns along the ceiling with a two-cut mitred hard-way bend
   (``roll=90``: across the width, so its radius is checked against the
   half-width), and jogs sideways with a spline offset.
 - A ``Reducer`` (rectangle → rectangle: half_w and half_h change on the

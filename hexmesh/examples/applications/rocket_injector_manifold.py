@@ -42,7 +42,7 @@ feed tee's branch, built outward to the tank end, ``lox_inlet``.
   (1141 kg/m³), 11.2 L/s;
 - **the feed line** at the line velocity: 24.3 mm bore;
 - **the ring and the injector legs at a third of it** (the ring slow, so
-  the legs see the same pressure): a 29.7 mm ring, each half carrying
+  the legs see the same pressure).  A 29.7 mm ring, each half carrying
   half the flow, and 14.9 mm legs, each an eighth;
 - the venturi's throat at half the bore (β 0.5), the ring's 60 mm bend
   radius, the tees' 30 mm runs, the lengths of the feed line and legs;

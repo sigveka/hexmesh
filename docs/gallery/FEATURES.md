@@ -244,9 +244,9 @@ python3 -m hexmesh.examples.fittings.tee
 <p><img src="img/equal_tee.png" width="68%" alt="equal_tee"> <img src="img/equal_tee_section.png" width="29%" alt="equal_tee, inlet section"></p>
 
 A `Tee` whose `branch_radius` is the main's builds its junction
-around an oriented cube, square to all three pipes: a centre hex, a
-five-block column to each pipe, and one block on each of the other
-three sides, whose outer face is projected onto the wall.
+around an oriented cube, square to all three pipes.  The cube is a
+centre hex, a five-block column to each pipe, and one block on each of
+the other three sides, whose outer face is projected onto the wall.
 `run_length` is left out, so the tee resolves the length the cube
 needs.  (Limits: circular layers, square and centred, first order only.
 The crease where branch and main meet crosses the cube's faces beside
@@ -301,8 +301,9 @@ python3 -m hexmesh.examples.fittings.wye
 A junction's wall is not one smooth surface: the tee's is the union of two
 cylinders, the wye's the union of three tubes with a sharp crease at the
 crotch.  The OCC surfaces between the layout's exact wall curves are
-fillings: within 0.03 % of the radius for the tee (plates through wall
-points), but 16 % for a 60° wye and 77 % for this 30° one.  So
+fillings.  They are within 0.03 % of the radius for the tee (plates
+through wall points), but 16 % off for a 60° wye and 77 % for this 30°
+one.  So
 `Assembly.mesh()` meshes the surfaces, moves every junction wall node
 onto the analytic wall (`hexmesh.assembly.projection.TubeUnion`), then
 meshes the volumes from the moved nodes (decision 0029, task 0051).
@@ -636,8 +637,8 @@ network.  The tee's branch is bare beyond its first cell: its straight's
 `insulation_end` (decision 0006).  That is where the PCF reader places a
 bare leg's switch too (task 0054).
 
-Junction shells have limits, checked before GMSH (`API.md`): a wye with
-shells needs 40° or more, and its total shell thickness at most
+Junction shells have limits, checked before GMSH (`API.md`).  A wye
+with shells needs 40° or more, and its total shell thickness is at most
 $R \min\left(0.65 \tan(\theta/2),\ 0.55\right)$ for a wye of angle $\theta$:
 $0.375\,R$ at 60°; here $0.31\,R$.
 

@@ -76,9 +76,9 @@ splitMeshRegions -cellZonesOnly -overwrite   # multi-material (CHT) only
 
 Each material becomes a cellZone, and after the split a [region](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions")
 with `mappedWall` [interfaces](glossary.md#interface "The face two fittings share at a port, built once") to its neighbours.
-- **Use `-cellZonesOnly`, not `-cellZones`:** where a material is in
-  pieces, such as insulation stopped either side of a bare valve,
-  `-cellZones` makes each piece its own region, named `domain2`,
+- **Use `-cellZonesOnly`, not `-cellZones`.**  A material may be in
+  pieces, such as insulation stopped either side of a bare valve.
+  `-cellZones` then makes each piece its own region, named `domain2`,
   `domain3`… instead of after the material
   ([details](../integrations/openfoam.md#a-material-in-pieces-splitmeshregions--cellzones-names-each-piece-v2406-2026-12-06-task-0218)).
 - **`write_openfoam` leaves the `interface_*` groups out** of the file by

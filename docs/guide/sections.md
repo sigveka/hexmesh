@@ -117,8 +117,8 @@ PipeSpec(n_width=16, n_height=8).core("air", half_w=0.1, half_h=0.05, first_cell
   (a `Transition` ending on an H duct embeds one).
 - **Shoe taps.**  A duct tap whose branch leans downstream,
   `Tee(branch=…, angle=45)`, has its axis through the junction point on
-  the duct's centreline, so **the hole sits b·cot α downstream of that
-  point** (b: the tapped face's distance from the centreline).  On a
+  the duct's centreline.  So **the hole sits b·cot α downstream of that
+  point**, where b is the tapped face's distance from the centreline.  On a
   0.1 m-high duct's wide face that is 0.05 m at 45°, 0.087 m at 30°.
 
 The details (counts in a stack, the H face's grading, duct taps) are in
@@ -201,7 +201,7 @@ section as its hint.  Density changes are kept for later, as an
 additive feature.
 
 **A branch with its own wall cell.**  A tee's branch copies the main's
-`n_radial` and grading, so its wall cell scales with r/R: a `first_cell`
+`n_radial` and grading, so its wall cell scales with r/R.  A `first_cell`
 on the main is about halved on a branch at r/R 0.5.  A pipe tee takes
 the branch's own:
 
@@ -258,10 +258,10 @@ asm.add(Bend(radius=0.3, angle=90, n_layers=12, axial_grading=0.9))
 
 ### Convergence studies
 
-`asm.refined(k)` returns a copy at k× the resolution in every direction:
-`n_arc`, every `n_radial` and every axial count × k, and every grading
-ratio replaced by its k-th root, so each coarse cell splits into k cells
-of the same growth.  It has **k³× the cells**; the original is unchanged.
+`asm.refined(k)` returns a copy at k× the resolution in every direction.
+`n_arc`, every `n_radial` and every axial count are multiplied by k.
+Every grading ratio is replaced by its k-th root, so each coarse cell
+splits into k cells of the same growth.  It has **k³× the cells**; the original is unchanged.
 
 ```python
 levels = [asm, asm.refined(2), asm.refined(4)]   # 1×, 8×, 64× the cells

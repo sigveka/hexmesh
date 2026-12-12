@@ -29,7 +29,7 @@ Every layer is a region of its own, with an interface to the next, so a
 conjugate heat-transfer case can give each its conductivity.
 
 **Typical values, not checked against the standard's table** (EN 253's
-dimension table is not open): a DN 100 service pipe, 114.3 mm × 3.6 mm
+dimension table is not open).  A DN 100 service pipe, 114.3 mm × 3.6 mm
 steel, in a 200 mm casing (a manufacturer's insulation series 1) with a
 3.2 mm wall.
 
@@ -42,9 +42,9 @@ steel, in a 200 mm casing (a manufacturer's insulation series 1) with a
 
 **The pair waits for a design.**  Real networks lay a supply and a
 return pipe side by side, hot and cold.  Two pipes in one block of soil
-is a section with two cores, decision 0035 stage B, whose first case
-this is (the user, 2026-11-12): each pipe in its square of near soil,
-the two squares side by side, and the far soil around both.  The far
+is a section with two cores (a later stage of the project; this is its
+first case).  Each pipe sits in its square of near soil, the two squares
+side by side, and the far soil goes around both.  The far
 layer then also carries the depth: thinner above the pair than below.
 
 **Colours** mean something here: water red, steel grey, PUR yellow,

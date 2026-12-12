@@ -7,8 +7,9 @@ onto the analytic walls after surface meshing.
 A junction's wall is not one smooth surface: the tee's is the union of two
 cylinders, the wye's the union of three tubes with a sharp crease at the
 crotch.  The OCC surfaces between the layout's exact wall curves are
-fillings: within 0.03 % of the radius for the tee (plates through wall
-points), but 16 % for a 60° wye and 77 % for this 30° one.  So
+fillings.  They are within 0.03 % of the radius for the tee (plates
+through wall points), but 16 % off for a 60° wye and 77 % for this 30°
+one.  So
 ``Assembly.mesh()`` meshes the surfaces, moves every junction wall node
 onto the analytic wall (``hexmesh.assembly.projection.TubeUnion``), then
 meshes the volumes from the moved nodes (decision 0029, task 0051).

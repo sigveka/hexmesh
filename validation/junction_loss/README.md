@@ -112,18 +112,17 @@ Inlet cross-sections, left to right: the 90° tee, k = 2.
 
 ξ_PG (their eq. 15) and ξ_MGb (eq. 16, p_a = 0).  Each branch's static
 pressure is area-averaged per axial cell layer at stations 10–18 D from
-the junction centre, and carried back to the centre along the solution's
-own friction gradient (a line through the stations), as the paper does
-for its CFD (§3).  The experiment's way, McKeon's developed gradient in
+the junction centre.  It is carried back to the centre along the
+solution's own friction gradient (a line through the stations), as the
+paper does for its CFD (§3).  The experiment's way, McKeon's developed gradient in
 place of a measured one, is stored beside it (`*_mckeon`) and never
 gated.
 
 ## Gates (fixed before the first run; `case.json`)
 
-Each value within u_measured + T of the measurement, where T is the
-largest miss of the paper's own CFD for that configuration and
-coefficient over the five q: for Div a, T = 0.02 (ξ_PG) and 0.015
-(ξ_MGb).  That is: as close to the experiment as their CFD.  And mesh
+Each value within u_measured + T of the measurement.  T is the largest
+miss of the paper's own CFD for that configuration and coefficient over
+the five q: for Div a, T = 0.02 (ξ_PG) and 0.015 (ξ_MGb).  That is: as close to the experiment as their CFD.  And mesh
 convergence by Richardson at q = 0.6.
 
 ## Data

@@ -10,11 +10,14 @@ python3 -m hexmesh.examples.fittings.smooth_bend
 ```
 
 **[The gallery](../GALLERY.md)** shows them with images, cell counts and
-quality numbers, on three pages: the
-**[features](../gallery/FEATURES.md)** by family, with the API sections
-for their parameters and the validation cases that cover them; the
-**[applications](../gallery/APPLICATIONS.md)**, with the [fittings](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") each
-uses; and the **[validation cases](../gallery/VALIDATION.md)**.
+quality numbers, on three pages:
+- **[features](../gallery/FEATURES.md)**, by family, with the API
+  sections for their parameters and the validation cases that cover them;
+- **[applications](../gallery/APPLICATIONS.md)**, with the
+  [fittings](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …")
+  each uses;
+- the **[validation cases](../gallery/VALIDATION.md)**.
+
 Regenerate it with `python3 docs/gallery/build.py` (needs `vtk`).
 
 | Family | Examples (`hexmesh.examples.…`) |

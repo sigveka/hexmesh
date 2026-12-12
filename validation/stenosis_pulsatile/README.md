@@ -10,7 +10,7 @@
 | Reference | [V2](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): DNS, Part 2: axial velocity profiles at six phases, x/D -2 ... 15 (Purdue CFD Lab database, Axi_puls) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 2 checked from the stored results: 2 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
-**Note.** Inlet: eq. 2.1 of the paper (Womersley), as stated.  The database's own x = -2D profiles differ from it by up to 0.145 u_c at the phases their flow rates give, so the station-by-station profile RMS is reported, not gated (design answer to task 0068's Q1-Q2).
+**Note.** Inlet: eq. 2.1 of the paper (Womersley), as stated.  The database's own x = -2D profiles differ from it by up to 0.145 u_c at the phases their flow rates give.  So the station-by-station profile RMS is reported, not gated.
 
 <img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
 
@@ -72,9 +72,10 @@ never committed.  Cases go to `validation/stenosis_pulsatile/work/`
 steady case's 981 504-cell mesh.  Over coarse, k2 and k3 the throat
 peak's observed order is 1.05 against the schemes' 2: the coarse level
 is outside the asymptotic range.  k4 gives k2–k4, three levels without
-it.  Its run solves k2 from rest to periodic (3 periods, about 3 h),
-maps that onto k4 with `mapFields`, and runs k4 period by period until
-it is periodic: about 25–30 h a period on 4 cores, so 2–3 days in all.
+it.  Its run solves k2 from rest to periodic (3 periods, about 3 h) and
+maps that onto k4 with `mapFields`.  Then it runs k4 period by period
+until it is periodic: about 25–30 h a period on 4 cores, so 2–3 days in
+all.
 
 ## Case
 
@@ -107,9 +108,9 @@ rate to 0.3 %):
 | `vel_p6.dat` | 0.923 | 0.892 |
 
 The run writes at both sets of phases.  The comparison uses the
-flow-rate phases (design answer, task 0068): at the nominal ones p4 and
-p6 differ from the DNS by up to 0.36 and 0.40 u_c, at the flow-rate
-ones by up to 0.08 and 0.09 (k2).
+flow-rate phases.  At the nominal phases, p4 and p6 differ from the DNS
+by up to 0.36 and 0.40 u_c; at the flow-rate phases, by up to 0.08 and
+0.09 (k2).
 
 ## Measurement
 
@@ -133,8 +134,8 @@ Richardson extrapolation of the throat peak over the three levels
 The DNS's own x = −2 D profiles differ from the Womersley inlet by
 0.03–0.145 u_c (max), at the phases their flow rates give; ours by 0.004–0.013
 u_c at k3, falling with refinement.  At peak flow the DNS centreline
-(1.696 u_c) exceeds the waveform's maximum at any phase (1.663), and the
-paper's §3.1 reports upstream centreline velocities below 0.3 u_c at
+(1.696 u_c) exceeds the waveform's maximum at any phase (1.663).  And
+the paper's §3.1 reports upstream centreline velocities below 0.3 u_c at
 minimum flow, below eq. 2.1's minimum of 0.337.  No single scale, A or α
 fits the six files.  So the DNS's upstream flow swings wider than the
 stated inlet; whether through an unstated inlet, upstream influence or a

@@ -4,9 +4,9 @@ Equal tee: a branch as wide as the main.
     python3 -m hexmesh.examples.fittings.equal_tee # writes equal_tee.msh
 
 A ``Tee`` whose ``branch_radius`` is the main's builds its junction
-around an oriented cube, square to all three pipes: a centre hex, a
-five-block column to each pipe, and one block on each of the other
-three sides, whose outer face is projected onto the wall.
+around an oriented cube, square to all three pipes.  The cube is a
+centre hex, a five-block column to each pipe, and one block on each of
+the other three sides, whose outer face is projected onto the wall.
 ``run_length`` is left out, so the tee resolves the length the cube
 needs.  (Limits: circular layers, square and centred, first order only.
 The crease where branch and main meet crosses the cube's faces beside

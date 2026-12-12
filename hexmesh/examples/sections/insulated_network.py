@@ -12,8 +12,8 @@ network.  The tee's branch is bare beyond its first cell: its straight's
 ``insulation_end`` (decision 0006).  That is where the PCF reader places a
 bare leg's switch too (task 0054).
 
-Junction shells have limits, checked before GMSH (``API.md``): a wye with
-shells needs 40° or more, and its total shell thickness at most
+Junction shells have limits, checked before GMSH (``API.md``).  A wye
+with shells needs 40° or more, and its total shell thickness is at most
 $R \min\left(0.65 \tan(\theta/2),\ 0.55\right)$ for a wye of angle $\theta$:
 $0.375\,R$ at 60°; here $0.31\,R$.
 """

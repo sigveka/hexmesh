@@ -2,10 +2,11 @@
 
 Networks closer to a real model, built from the [features](FEATURES.md).  Each lists the fittings it uses, linked to their family.  [The gallery](../GALLERY.md) explains the numbers.
 
-Networks starting at equipment nozzles, ventilation ducting, cooling
-channels, an idealised aorta, a rocket engine's oxidiser manifold, a
-lipid-nanoparticle micromixer, a subsea pipeline read from a seabed survey
-and a buried district-heating pipe: the examples closest to a real model.
+The examples closest to a real model.  They are networks starting at
+equipment nozzles, ventilation ducting, cooling channels, an idealised
+aorta, a rocket engine's oxidiser manifold, a lipid-nanoparticle
+micromixer, a subsea pipeline read from a seabed survey and a buried
+district-heating pipe.
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -55,8 +56,8 @@ python3 -m hexmesh.examples.applications.drum_nozzle
 - A `Transition` takes the round fan outlet (Ø 0.3) to a 0.5 × 0.25
   duct.  Counts per side match (`n_arc` = `n_width` = `n_height`), so the
   two faces have the same mesh connectivity.
-- The duct rises with an easy-way bend (`roll=0`: across the height),
-  turns along the ceiling with a two-cut mitred hard-way bend
+- The duct rises with an easy-way bend (`roll=0`: across the height).
+  It turns along the ceiling with a two-cut mitred hard-way bend
   (`roll=90`: across the width, so its radius is checked against the
   half-width), and jogs sideways with a spline offset.
 - A `Reducer` (rectangle → rectangle: half_w and half_h change on the
@@ -89,11 +90,11 @@ python3 -m hexmesh.examples.applications.hvac_supply
 - A `Transition` takes the round fan outlet (Ø 0.3) to a 0.5 × 0.25
   duct.  Every section has `N` cells per side, which the duct taps need
   too: a tap keeps the main's counts, so its port is class 0.
-- Three duct taps (decision 0033): a rectangular tap on the top (wide)
-  face and a round tap on the bottom, each pillowed into its face
-  (`add()` resolves the layout's tunables and the run length), and a
-  full-width tap on the side (narrow) face, as tall as the duct, whose
-  walls are all planes.  A pillowed tap on the narrow face of a 2:1 duct
+- Three duct taps.  A rectangular tap on the top (wide) face and a round
+  tap on the bottom are each pillowed into their face (`add()`
+  resolves the layout's tunables and the run length).  A full-width tap
+  on the side (narrow) face is as tall as the duct, and its walls are
+  all planes.  A pillowed tap on the narrow face of a 2:1 duct
   predicts a corner scaled Jacobian below 0.3 at any size and warns.
 - The main turns sideways, away from the side tap, with a hard-way bend
   (its radius is checked against the half-width), and ends at `main_end`.
@@ -187,10 +188,10 @@ python3 -m hexmesh.examples.applications.pcf_line
 
 <p><img src="img/idealised_aorta_cutaway.png" width="60%" alt="idealised_aorta, cut away"></p>
 
-A lumen-only model built from hexmesh's ordinary fittings: a `Reducer`
-for the ascending aorta, `SplinePipe` pieces along a slightly
-non-planar arch, three `Tee`s for the arch branches, `Reducer`s for
-the taper, and a `Wye` for the iliac fork.  No patient data.
+A lumen-only model built from hexmesh's ordinary fittings.  A
+`Reducer` makes the ascending aorta, `SplinePipe` pieces a slightly
+non-planar arch, three `Tee`s the arch branches, `Reducer`s the
+taper, and a `Wye` the iliac fork.  No patient data.
 
 **Where each number comes from** (metres in the code; the sources'
 centimetres here):
@@ -218,13 +219,13 @@ centimetres here):
 - the arch's centreline shape: a half-ellipse above the arch's start,
   bowed out of plane by the sagitta of R over the arch's width;
 - **the arch is 1.2 × the cited W and H** (9.54 × 4.87).  At the cited
-  size it can't carry three branches from straight tees: each needs
-  about two branch diameters of straight run, and the spline joining
-  two tees then turns tighter than the aorta's own radius, which
+  size it can't carry three branches from straight tees.  Each needs
+  about two branch diameters of straight run, and the spline joining two
+  tees then turns tighter than the aorta's own radius, which
   `SplinePipe` rejects.  1.2 is the smallest scale tried (in steps of
   0.1) that builds;
 - **the left common carotid and left subclavian move downstream** to
-  10.96 and 14.14 from the STJ (cited 9.30 and 12.74): a branch's tee
+  10.96 and 14.14 from the STJ (cited 9.30 and 12.74).  A branch's tee
   starts at least half an arch diameter of curved arch after the
   previous one (`GAP`), so the spline between them can turn.  The
   brachiocephalic stays at its cited 7.62.  `PLACED` holds the
@@ -248,10 +249,10 @@ centimetres here):
   diameter in a `Reducer` each: a stand-in for a fork with unequal
   daughters.
 
-**Quality** (`n_arc` 8): the three arch tees warn (predicted min SJ
-0.20, 0.14 and 0.15: small branch ratios, r/R 0.37–0.56), the left
-common carotid's turn block also on non-orthogonality (70.6°), and the
-wye on its crotch's non-orthogonality (79°), as every wye does.  No cell
+**Quality** (`n_arc` 8): the three arch tees warn, predicting min SJ
+0.20, 0.14 and 0.15 (small branch ratios, r/R 0.37–0.56).  The left
+common carotid's turn block also warns on non-orthogonality (70.6°), and
+the wye on its crotch's (79°), as every wye does.  No cell
 is inverted.
 
 Inlet `aortic_root`; outlets `brachiocephalic`,
@@ -306,7 +307,7 @@ feed tee's branch, built outward to the tank end, `lox_inlet`.
   (1141 kg/m³), 11.2 L/s;
 - **the feed line** at the line velocity: 24.3 mm bore;
 - **the ring and the injector legs at a third of it** (the ring slow, so
-  the legs see the same pressure): a 29.7 mm ring, each half carrying
+  the legs see the same pressure).  A 29.7 mm ring, each half carrying
   half the flow, and 14.9 mm legs, each an eighth;
 - the venturi's throat at half the bore (β 0.5), the ring's 60 mm bend
   radius, the tees' 30 mm runs, the lengths of the feed line and legs;
@@ -486,7 +487,7 @@ Every layer is a region of its own, with an interface to the next, so a
 conjugate heat-transfer case can give each its conductivity.
 
 **Typical values, not checked against the standard's table** (EN 253's
-dimension table is not open): a DN 100 service pipe, 114.3 mm × 3.6 mm
+dimension table is not open).  A DN 100 service pipe, 114.3 mm × 3.6 mm
 steel, in a 200 mm casing (a manufacturer's insulation series 1) with a
 3.2 mm wall.
 
@@ -499,9 +500,9 @@ steel, in a 200 mm casing (a manufacturer's insulation series 1) with a
 
 **The pair waits for a design.**  Real networks lay a supply and a
 return pipe side by side, hot and cold.  Two pipes in one block of soil
-is a section with two cores, decision 0035 stage B, whose first case
-this is (the user, 2026-11-12): each pipe in its square of near soil,
-the two squares side by side, and the far soil around both.  The far
+is a section with two cores (a later stage of the project; this is its
+first case).  Each pipe sits in its square of near soil, the two squares
+side by side, and the far soil goes around both.  The far
 layer then also carries the depth: thinner above the pair than below.
 
 **Colours** mean something here: water red, steel grey, PUR yellow,

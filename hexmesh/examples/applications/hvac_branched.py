@@ -19,11 +19,11 @@ three taps, and a bend at the end of the run.
 - A ``Transition`` takes the round fan outlet (Ø 0.3) to a 0.5 × 0.25
   duct.  Every section has ``N`` cells per side, which the duct taps need
   too: a tap keeps the main's counts, so its port is class 0.
-- Three duct taps (decision 0033): a rectangular tap on the top (wide)
-  face and a round tap on the bottom, each pillowed into its face
-  (``add()`` resolves the layout's tunables and the run length), and a
-  full-width tap on the side (narrow) face, as tall as the duct, whose
-  walls are all planes.  A pillowed tap on the narrow face of a 2:1 duct
+- Three duct taps.  A rectangular tap on the top (wide) face and a round
+  tap on the bottom are each pillowed into their face (``add()``
+  resolves the layout's tunables and the run length).  A full-width tap
+  on the side (narrow) face is as tall as the duct, and its walls are
+  all planes.  A pillowed tap on the narrow face of a 2:1 duct
   predicts a corner scaled Jacobian below 0.3 at any size and warns.
 - The main turns sideways, away from the side tap, with a hard-way bend
   (its radius is checked against the half-width), and ends at ``main_end``.

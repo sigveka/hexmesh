@@ -133,10 +133,10 @@ are unchanged.  `python3 -m validation run poiseuille --level coarse
    - **realised** (gated, decision 0063): Poiseuille on radius R at the
      flow the run carried, Δp_q = 32 ν U_q L / D² and u_max,q = 2 U_q,
      with U_q = Q / πR² and Q the measured outlet flow.  The problem
-     states the flow (`problem.json`'s `flow`); how a code imposes it
-     (here a uniform velocity on the meshed inlet, which carries Ū times
-     the meshed area) is divided out, so every solver is judged on the
-     problem it solved.  The flow's error against the stated one and Re
+states the flow (`problem.json`'s `flow`).  How a code imposes it is
+divided out: here a uniform velocity on the meshed inlet, which carries
+Ū times the meshed area.  So every solver is judged on the problem it
+solved.  The flow's error against the stated one and Re
      are reported, not gated: Δp/Δp_q and u_max/u_max,q don't depend on
      Re;
    - **intended:** the exact solution at the stated Ū, below (reported);

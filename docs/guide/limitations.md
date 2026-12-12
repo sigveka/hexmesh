@@ -50,15 +50,15 @@ What hexmesh doesn't do yet, and what to do instead.
     is about 0.1.  Every wye warns of a predicted
     [non-orthogonality](glossary.md#non-orthogonality "The angle between a face's normal and the line joining the two cell centres")
     of 72–82° at the crotch.
-  - The wall nodes are exact, but the faces between them miss the wall
-    by about 2 % of R at `n_arc` 8 at the inlet–daughter crease
+  - The wall nodes are exact, but the faces between them miss the wall.
+    At `n_arc` 8 the gap is about 2 % of R at the inlet–daughter crease
     (60°–120°), and 2–3 % at the crotch of wyes under 45°.  Both fall
     with `n_arc` (first order).  A layout with the creases on block
     edges is planned.
   - Default wyes are reliable to about `n_radial` 6.  At 120° with
     `n_radial` 12, only `n_split` 3 is safe.
-  - *Grid studies stop at k = 2:* `refined(k)` may fold a wye beyond
-    k = 2 (`mesh()` says so, naming the wye), and the wall error at the
+  - *Grid studies stop at k = 2.*  `refined(k)` may fold a wye beyond
+    k = 2, and `mesh()` says so, naming the wye.  The wall error at the
     knee (3–6 % of R) doesn't fall with `n_arc`.
 - **Rectangular ducts.**
   - No elbow for ducts.

@@ -16,10 +16,10 @@ descending and abdominal aorta, and the iliac bifurcation.
 
     python3 -m hexmesh.examples.applications.idealised_aorta # writes idealised_aorta.msh
 
-A lumen-only model built from hexmesh's ordinary fittings: a ``Reducer``
-for the ascending aorta, ``SplinePipe`` pieces along a slightly
-non-planar arch, three ``Tee``s for the arch branches, ``Reducer``s for
-the taper, and a ``Wye`` for the iliac fork.  No patient data.
+A lumen-only model built from hexmesh's ordinary fittings.  A
+``Reducer`` makes the ascending aorta, ``SplinePipe`` pieces a slightly
+non-planar arch, three ``Tee``s the arch branches, ``Reducer``s the
+taper, and a ``Wye`` the iliac fork.  No patient data.
 
 **Where each number comes from** (metres in the code; the sources'
 centimetres here):
@@ -47,13 +47,13 @@ centimetres here):
 - the arch's centreline shape: a half-ellipse above the arch's start,
   bowed out of plane by the sagitta of R over the arch's width;
 - **the arch is 1.2 × the cited W and H** (9.54 × 4.87).  At the cited
-  size it can't carry three branches from straight tees: each needs
-  about two branch diameters of straight run, and the spline joining
-  two tees then turns tighter than the aorta's own radius, which
+  size it can't carry three branches from straight tees.  Each needs
+  about two branch diameters of straight run, and the spline joining two
+  tees then turns tighter than the aorta's own radius, which
   ``SplinePipe`` rejects.  1.2 is the smallest scale tried (in steps of
   0.1) that builds;
 - **the left common carotid and left subclavian move downstream** to
-  10.96 and 14.14 from the STJ (cited 9.30 and 12.74): a branch's tee
+  10.96 and 14.14 from the STJ (cited 9.30 and 12.74).  A branch's tee
   starts at least half an arch diameter of curved arch after the
   previous one (``GAP``), so the spline between them can turn.  The
   brachiocephalic stays at its cited 7.62.  ``PLACED`` holds the
@@ -77,10 +77,10 @@ centimetres here):
   diameter in a ``Reducer`` each: a stand-in for a fork with unequal
   daughters.
 
-**Quality** (``n_arc`` 8): the three arch tees warn (predicted min SJ
-0.20, 0.14 and 0.15: small branch ratios, r/R 0.37–0.56), the left
-common carotid's turn block also on non-orthogonality (70.6°), and the
-wye on its crotch's non-orthogonality (79°), as every wye does.  No cell
+**Quality** (``n_arc`` 8): the three arch tees warn, predicting min SJ
+0.20, 0.14 and 0.15 (small branch ratios, r/R 0.37–0.56).  The left
+common carotid's turn block also warns on non-orthogonality (70.6°), and
+the wye on its crotch's (79°), as every wye does.  No cell
 is inverted.
 
 Inlet ``aortic_root``; outlets ``brachiocephalic``,
