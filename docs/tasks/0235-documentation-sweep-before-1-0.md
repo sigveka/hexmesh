@@ -1,6 +1,6 @@
 # 0235 — The documentation before 1.0: correctness, the rendered site, and readability page by page
 
-- **Status:** in progress (A5 waits on task 0079; step 4's full screenshot set)
+- **Status:** done (2026-12-13)
 - **Decision:** [0070](../decisions/0070-docs-visual-first-reader-grouping.md)
   (visual first, the form test); [0075](../decisions/0075-no-runs-beyond-this-machine-before-1-0.md)
   item 3 (the tee's open question); [0042](../decisions/0042-road-to-1-0.md)
@@ -243,7 +243,10 @@ So far (design session, branch `design-0235`, landed 2026-12-13):
   go down).  C5 went to task 0233 as its step 11.  B2's cause: Mermaid
   11 reads the label setting under a new name, so labels were sized by
   CI's fonts (`docs/integrations/mermaid.md`).
-- **Left:** A5, after task 0079 changes the Taylor bubble's rows.
+- **A5** (2026-12-13, after task 0079 at 59921ee): the README's row
+  and the gallery's entry read ⚠️ missed and cite Nogueira et al. 2006,
+  with the 2004 conference paper as the secondary reference.  Nothing to
+  change.
 - **Step 4** (2026-12-13, the site built at c48b956, 405 pages, links
   and anchors checked):
   - all nine diagrams in light and dark: no label clipped;

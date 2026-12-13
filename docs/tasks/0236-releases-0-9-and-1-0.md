@@ -94,6 +94,9 @@ of 2026-11-16).
 10. **The DOI** (decision 0077 item 6): the user connects Zenodo to the
     repository (zenodo.org, log in with GitHub, switch the repository
     on) before creating the 1.0.0 release, so the release gets a DOI.
+    **Done by the user on 2026-12-13:** the GitHub integration is on
+    for `sigveka/hexmesh`.  After 1.0.0, check the Zenodo record's
+    title, author and licence (it reads `CITATION.cff`).
     After it: the DOI in `CITATION.cff` (`doi:`) and a DOI badge in the
     README (a local image, task 0223), in a follow-up commit.
 11. **The announcement:** tell the design session the tag is out, for

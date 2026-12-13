@@ -953,7 +953,7 @@ objects abort on the local OpenFOAM build (`docs/integrations/openfoam.md`).
 | Laminar helical pipe | De Amicis et al. 2014; Manlapaz & Churchill 1980 (§7.9) | `SplinePipe` | task 0075 |
 | FDA benchmark nozzle | three-laboratory PIV (Hariharan et al. 2011; §7.9) | flow restrictions (decision 0021 stage 1), stack changes | planned, after stage 1 |
 | Symmetric bifurcation (Zhao & Lieber 1994) | LDA, Re 518–2089 (§7.9) | `Wye` with unequal daughters | planned, after the wye redesign |
-| Taylor bubble, stagnant liquid (VOF) | Nogueira et al. 2004 (UB, δ); Viana et al. 2003 correlation (§7.10) | straight pipe, closed end; interface on an O-H mesh | task 0079 |
+| Taylor bubble, stagnant liquid (VOF) | Nogueira et al. 2006, Table 1 (UB, δ; the 2004 conference paper has the same values); Viana et al. 2003 correlation (§7.10) | straight pipe, closed end; interface on an O-H mesh | task 0079 |
 | Vertical bubbly pipe (Euler–Euler) | Hibiki et al. 2001; HZDR MT-Loop (§7.10) | straight pipe; tests closures more than the mesh | planned, later |
 | Gas–liquid phase split at a tee | Conte 2000 and others (§7.10) | `Tee` | planned, later |
 | Laminar 90° square bend, Re 790 | LDA profiles (Taylor, Whitelaw & Yianneskis 1982; §7.8) | duct bends | task 0072 |
@@ -1986,6 +1986,52 @@ had been stored this way.
 - a tee warning when `branch_length` leaves the branch run much shorter
   than `n_branch` cells of the section's size;
 - the 1.6 D profile figure (0202).
+
+### 7.19 A Taylor bubble rising in stagnant liquid (task 0079)
+
+interFoam (OpenFOAM v2406) on a 20 D closed tube (D = 32 mm), the
+bubble started as a 5 D cylinder with a hemispherical nose; levels
+`refined(k)` from n_arc 8 at k = 1 (128 000 cells) to k = 2 (1.02 M).
+The reference is Nogueira et al. 2006, Table 1 (U_B and δ in stagnant
+glycerol–water), with Viana et al.'s 2003 correlation beside it.  Done
+2026-12-13.  Details are in `validation/taylor_bubble/RESULTS.md`.
+
+**The verdict: `missed` on U_B at k = 2** (decision 0073, rule 1).
+
+| case | U_B at k = 2 | δ at k = 2 | U_B, k = 1 → 2 |
+|---|---|---|---|
+| μ = 0.200 Pa s | −9.7 % (gate 5 %): miss | −3.1 % (gate 10 %): pass | falls 0.5 % |
+| μ = 0.043 Pa s | −8.1 %: miss | +0.0 %: pass | falls 1.4 % |
+
+- Axisymmetry passes (0.22 cells against one); the liquid volume drifts
+  less than 4 × 10⁻⁶; the mesh's min scaled Jacobian is 0.74–0.77.
+- **No k = 3, no GCI.**  k = 3 (8.19 M cells) would take about 200 h
+  and 18 GB on 4 cores per case.  U_B moves away from the measured value
+  under refinement, so 0073 records the miss without the volunteer
+  level, and no card is offered.
+- **Against Viana's correlation** (reported): −0.9 % (μ = 0.200) and
+  −3.7 % (μ = 0.043) at k = 2; the latter moved from −2.4 % at k = 1.
+  The simulation sits near the correlation without converging onto it.
+
+**The reference doesn't resolve the gate.**  Table 1 gives
+U_B = 0.197 m/s for every stagnant run from μ = 0.002 to 0.111 Pa s,
+where Viana's correlation falls about 5 % over that range, and the paper
+gives no uncertainty for U_B.  A 5 % gate asks more than the measurement
+shows.  The gate stays (decision 0015), and the finding is recorded with
+the miss.  A per-run U_B with an uncertainty would reopen the case.
+
+**Other levels** (k = 1 only, reported): μ = 0.109 Pa s, U_B −9.4 %,
+δ −3.2 %; μ = 1.5 Pa s, U_B −37.6 % (Viana −39.7 %), still creeping up
+about 1 % at t = 1 s.
+
+**Cost.**  k = 1: 19–44 min of solver time on 4 cores; k = 2: 10.0–10.7
+h, 2.3 GB peak.  Meshing and setup add 1–2 min (k = 1) and 6–8 min
+(k = 2).
+
+**Reference housekeeping.**  The 2006 journal paper is now the primary
+reference (`nogueira_and_riethmuller_etal_2006`).  Its Table 1 agrees
+with every value the case holds except T for μ = 0.200 (20.4 °C against
+2004's 20.0 °C).  T is recorded, not used, so no result changed.
 
 ## 8. Proposed hexmesh actions
 
