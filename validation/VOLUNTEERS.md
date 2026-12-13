@@ -10,16 +10,19 @@ Each validation case has levels: most run here, and some need more computer than
 
 ## The open levels
 
-Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-4`.  Each level's section below has its card in full.
+Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-5`.  Each level's section below has its card in full.
+
+> **The tag `volunteer-5` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
 
 | case | level | cores | wall time | memory | disk | cells |
 |---|---|--:|--:|--:|--:|--:|
 | `stenosis` | `k5` | 4 | ~20 h | 2.4 GB | ~1.2 GB | 1,917,000 |
 | `stenosis` | `k6` | 4 | ~50 h | 4.1 GB | ~2 GB | 3,312,576 |
 | `stenosis_pulsatile` | `k4` | 4 | ~60 h | 1.5 GB | ~3.2 GB | 981,504 |
+| `vattenfall_tee` | `k2` | 4 | ~120 h | ~3 GB | ~1.5 GB | 1,389,312 |
 | `turbulent_bend` | `transient_fixed_k3` | 4 | ~150 h | ~3 GB | 3.6 GB | 1,491,840 |
 
-Started from an older tag (`volunteer-3`, `volunteer-bend-2`, `volunteer-helical-*`)?  Its own instructions still work, and `check` accepts its contributions.
+Started from an older tag (`volunteer-4`, `volunteer-3`, `volunteer-bend-2`, `volunteer-helical-*`)?  Its own instructions still work, and `check` accepts its contributions.
 
 ## Step by step
 
@@ -29,10 +32,12 @@ Started from an older tag (`volunteer-3`, `volunteer-bend-2`, `volunteer-helical
 
 In a folder of your choice.  **Keep run folders outside OneDrive, Dropbox or iCloud:** syncing slows a run, uploads gigabytes and can lock files (`doctor` warns).  On Windows, a folder such as `C:\hexmesh-runs` will do.
 
+> **The tag `volunteer-5` is being prepared;** until it exists, clone `main` (`git clone https://github.com/sigveka/hexmesh`) and use the same commands.
+
 Linux and macOS:
 
 ```bash
-git clone --branch volunteer-4 https://github.com/sigveka/hexmesh
+git clone --branch volunteer-5 https://github.com/sigveka/hexmesh
 cd hexmesh
 python3 -m venv .venv
 source .venv/bin/activate
@@ -42,7 +47,7 @@ pip install -e . jsonschema
 Windows (PowerShell):
 
 ```powershell
-git clone --branch volunteer-4 https://github.com/sigveka/hexmesh
+git clone --branch volunteer-5 https://github.com/sigveka/hexmesh
 cd hexmesh
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -168,7 +173,7 @@ The general guide to running validation cases is [validation/README.md](README.m
 Steady laminar flow at Re 500 through a pipe narrowed to half its radius (a 75 % area reduction) by a smooth cosine constriction, meshed by hexmesh, against direct numerical simulation.  Three mesh levels are done (0.12, 0.41 and 0.98 million cells) and pass their gates: the peak velocity in the throat and where the flow reattaches after it.  But the three converge oscillatorily, up and down, so they give no order of convergence and no error band.  A fourth and a fifth level (1.9 and 3.3 million cells) test whether the series turns monotone; each needs most of a day or two on 4 cores, which our one desktop can't spare.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
-- **hexmesh:** the tag `volunteer-4` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
+- **hexmesh:** the tag `volunteer-5` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
 - **gmsh:** 4.12.1 (the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1)
 
 ### Level `k5`: the fourth mesh level (1.9 million cells), from rest to a steady flow
@@ -217,7 +222,7 @@ python3 -m validation run stenosis --level k6 --contribute --name "Your Name"
 Pulsating laminar flow (a Womersley inflow, α 7.5) through the same smooth 75 % constriction as the steady case, meshed by hexmesh, against direct numerical simulation at twelve moments in the cycle.  Three mesh levels are done (15 000, 120 000 and 410 000 cells) and pass their gates, but their observed order of convergence is 1.05 against the schemes' 2: the coarsest level is outside the range where the error shrinks as the order predicts.  A fourth level (0.98 million cells) gives three levels without it; it needs two to three days on 4 cores, which our one desktop can't spare.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
-- **hexmesh:** the tag `volunteer-4` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
+- **hexmesh:** the tag `volunteer-5` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
 - **gmsh:** 4.12.1 (the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1)
 
 ### Level `k4`: the fourth mesh level (0.98 million cells), mapped from a periodic second level
@@ -249,7 +254,7 @@ python3 -m validation run stenosis_pulsatile --level k4 --contribute --name "You
 Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by hexmesh, with k-ω SST and wall functions, against laser-Doppler measurements at six planes after the bend.  Two mesh levels are done (60 k and 450 k cells): the velocity profiles pass at the second, and the bend's loss coefficient is 0.262, against 0.263 from Ito's correlation.  The steady solvers stall on these meshes, so each level runs time-accurately until the flow stops changing; the third level (1.5 M cells) needs days on 4 cores, which our one desktop can't spare.  It decides whether the loss coefficient and the profiles have converged.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
-- **hexmesh:** the tag `volunteer-4` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run started from an older tag is best finished on that tag: check accepts its contribution); mesh fingerprint format 2
+- **hexmesh:** the tag `volunteer-5` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run started from an older tag is best finished on that tag: check accepts its contribution); mesh fingerprint format 2
 - **gmsh:** 4.12.1 (the version our meshes were made with; other versions aren't checked for this case yet, so if the mesh check fails, install gmsh 4.12.1)
 
 ### Level `transient_fixed_k3`: the third mesh level (1.5 million cells), time-accurate to a steady flow
@@ -276,3 +281,36 @@ python3 -m validation run turbulent_bend --level transient_fixed_k3 --contribute
 - reported, not gated: the bend's loss coefficient K with GCI (k = 1, 2, 3); the peak $w$ at 2.43 D and 10.7 D with GCI; Ekat et al.'s own k-ω SST RMS per plane beside ours: reported
 
 **Sent back:** one file, `turbulent_bend-transient_fixed_k3.contrib.json`, about 150 kB
+
+## Thermal mixing in a T-junction (Vattenfall benchmark) (`vattenfall_tee`)
+
+Cold water (9 l/s, 19 °C) along a 140 mm pipe meets hot water (6 l/s, 36 °C) from a 100 mm branch on top, in the T-junction of the OECD/NEA–Vattenfall benchmark.  The mesh is hexmesh's tee, the turbulence is resolved by large-eddy simulation (WALE, with wall functions), and the hot water's buoyancy is included (Boussinesq).  The run is compared with Vattenfall's measurements: the mean and fluctuating velocity 1.6 and 4.6 diameters after the tee (PIV) and the mean and fluctuating wall temperature at 24 thermocouples up to 20 diameters downstream (21 of them readable in the published figures).  Thirty seconds of flow, averaged over the last 25, take about five days on 4 cores, which our one desktop can't spare.
+
+- **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
+- **hexmesh:** the tag `volunteer-5` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
+- **gmsh:** 4.12.1 (the version our meshes were made with)
+
+### Level `k2`: the second mesh level (1.39 million cells), 30 s of flow
+
+The run starts from the bulk flow in each pipe, settles for 5 s (about one and a half passages of the 3.5 m rig), then averages the velocity and temperature for 25 s, as Kuczaj & Komen's 4 mm run.  It runs in 0.5 s chunks and keeps the latest state, so it can be stopped and started again, losing at most one chunk.
+
+```bash
+python3 -m validation run vattenfall_tee --level k2 --contribute --name "Your Name"
+```
+
+| requirement | value | basis | where it comes from |
+|---|---|---|---|
+| cores (MPI processes) | 4 | measured | our timing used 4 processes on one 8-thread desktop (4 physical cores); any count from 1 works, more is faster |
+| wall time at 4 cores | 120 h | estimated | measured at 4 processes (desktop, 2026-12-12): 6.38 s per step over 36 repeated 104-step chunks from t = 0.2 s (spread ±0.6 %), 6.57 s over the first 624 steps, at a time step of 4.8e-4 s (Courant 0.8); chunk overhead 18 s.  30 s at 4.5e-4 to 4.8e-4 s is 63 000 to 67 000 steps, 112 to 119 h, plus 18 min of overhead.  At k1 the time step held at 8.2e-4 to 8.5e-4 s through all 30 s (2026-12-13), so the start's step is used |
+| time to prepare (one core, no MPI) | 10 min | measured | the mesh stage (5.4 min) and the setup stage (conversion, checkMesh, the inlet profiles: 4.2 min) on the desktop, 2026-12-12 |
+| peak memory | 3 GB | estimated | 2.24 GB in the solver's container at t = 0.2 s (one docker stats reading, desktop, 2026-12-12); the averaging adds four fields from 5 s on, so 3 GB leaves room |
+| peak disk | 1.5 GB | estimated | the case measured 0.9 GB during a chunk (mesh, the start and latest times, the per-process copies; desktop, 2026-12-12), before the averaged fields exist; they roughly double each written time's size |
+| cells | 1,389,312 | measured | the level's exact count |
+
+**Pass/fail limits** (fixed before any run; a result is reported whether it passes or not):
+
+- G1: mean U at 1.6 D, horizontal and vertical lines, at k = 2: at least 80 % of the points on each line within 2 × their plotted bar
+- G2: mean T* at the readable thermocouples, at k = 2: at least 80 % within 2 × the plotted bar (±0.06; ±0.09 at 180°)
+- G3: RMS T* where the measured RMS is at least 5 × its bar (18 of 19), at k = 2: at least 80 % within a factor 2 of the measured
+
+**Sent back:** one file, `vattenfall_tee-k2.contrib.json`, about 100 kB (estimated: the samples are 8 lines of 101 points and 24 thermocouples, plus the solver log's last 200 lines)

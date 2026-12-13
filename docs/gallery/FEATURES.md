@@ -197,6 +197,7 @@ Where a network branches: a tee puts a side branch on a pipe, a wye splits one p
 
 - ⚠ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; last run 2026-11-28, hexmesh f4f6796; `tee`)
 - ● [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; last run 2026-11-23, hexmesh 367b7e6; `tee`, `duct-tap`, `wye`, `projection`)
+- ◐ [Thermal mixing in a T-junction (Vattenfall)](../../validation/vattenfall_tee/README.md) (V3, in progress; last run 2026-12-13, hexmesh f805074; `tee`)
 
 **Export checks:**
 
@@ -348,6 +349,7 @@ The shape of the pipe: round, or a rectangular duct, and the fittings that chang
 - ◐ [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; last run 2026-12-11, hexmesh 646bfdc; `section:circle`)
 - ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `section:circle`)
 - ● [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; last run 2026-11-06, hexmesh 42357ca+local; `section:circle`)
+- ◐ [Thermal mixing in a T-junction (Vattenfall)](../../validation/vattenfall_tee/README.md) (V3, in progress; last run 2026-12-13, hexmesh f805074; `section:circle`)
 - ● [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; last run 2026-10-30, hexmesh 75e9f27; `section:circle`)
 - ○ [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `section:rect`)
 
@@ -718,6 +720,7 @@ Fittings join in any order and any orientation: a network is a sequence of `add`
 - ◐ [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; last run 2026-12-11, hexmesh 646bfdc; `straight`)
 - ◐ [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; last run 2026-11-21, hexmesh 1ca7fe8; `straight`)
 - ● [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; last run 2026-11-06, hexmesh 42357ca+local; `straight`)
+- ◐ [Thermal mixing in a T-junction (Vattenfall)](../../validation/vattenfall_tee/README.md) (V3, in progress; last run 2026-12-13, hexmesh f805074; `straight`)
 - ● [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; last run 2026-10-30, hexmesh 75e9f27; `straight`)
 - ○ [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `straight`)
 

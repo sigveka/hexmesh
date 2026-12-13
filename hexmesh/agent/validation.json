@@ -442,6 +442,33 @@
    "task": "0049",
    "title": "Fully developed turbulent pipe flow, k-ω SST"
   },
+  "vattenfall_tee": {
+   "case": "vattenfall_tee",
+   "category": "V3",
+   "cells": [
+    288432,
+    288432
+   ],
+   "gates": [
+    {
+     "limit": "at least 80 % of the points on each line within 2 × their plotted bar",
+     "quantity": "G1: mean U at 1.6 D, horizontal and vertical lines, at k = 2"
+    },
+    {
+     "limit": "at least 80 % within 2 × the plotted bar (±0.06; ±0.09 at 180°)",
+     "quantity": "G2: mean T* at the readable thermocouples, at k = 2"
+    },
+    {
+     "limit": "at least 80 % within a factor 2 of the measured",
+     "quantity": "G3: RMS T* where the measured RMS is at least 5 × its bar (18 of 19), at k = 2"
+    }
+   ],
+   "lessons": [],
+   "levels": 1,
+   "status": "in progress",
+   "task": "0120",
+   "title": "Thermal mixing in a T-junction (Vattenfall)"
+  },
   "womersley": {
    "case": "womersley",
    "category": "V1",
@@ -619,6 +646,7 @@
    "taylor_bubble",
    "turbulent_bend",
    "turbulent_pipe",
+   "vattenfall_tee",
    "womersley"
   ],
   "section:rect": [
@@ -648,11 +676,13 @@
    "taylor_bubble",
    "turbulent_bend",
    "turbulent_pipe",
+   "vattenfall_tee",
    "womersley"
   ],
   "tee": [
    "junction_loss",
-   "mms"
+   "mms",
+   "vattenfall_tee"
   ],
   "transition": [
    "mms"

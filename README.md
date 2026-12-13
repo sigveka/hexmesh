@@ -183,6 +183,7 @@ convergence against gates set in advance.
 | Laminar flow in a 90° square-duct bend, Re 790 | experiment (V3), Taylor et al. 1981 | peak velocity at the measured position at six stations; peak U/V_c converging (GCI ≤ 0.05 %) | ✅ accepted |
 | Laminar flow in a helical pipe (the SIET coil) | experiment (V3), De Amicis et al. 2014 | f within 0.6 % of Ito at n_arc 24 (Re 1800 to 3000), converging at order 1.8 to 1.9; GCI at most 1.4 % | ✅ accepted |
 | Taylor bubble rising in stagnant liquid | experiment (V3), Nogueira et al. 2004 | film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation | 🔄 in progress |
+| Thermal mixing in a T-junction (Vattenfall) | experiment (V3), OECD Nuclear Energy Agency 2009 | k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a volunteer run (task 0202) | 🔄 in progress |
 | Equal-diameter 90° tee: loss coefficients, k-ω SST | experiment (V3), Štigler et al. 2014 | ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), grid-converged at 0.596 (GCI 0.012): the gap is the model and set-up | ⚠️ missed |
 | Turbulent rectangular ducts against the KTH DNS, with a volunteer card | simulation (V2) | | 📋 planned |
 
@@ -313,7 +314,7 @@ validation…` fails with `ModuleNotFoundError: No module named 'validation'`.
 
 ```bash
 git clone https://github.com/sigveka/hexmesh && cd hexmesh
-#   to volunteer: git clone --branch volunteer-4 …, the one tag every
+#   to volunteer: git clone --branch volunteer-5 …, the one tag every
 #   open level runs from
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e . jsonschema   # hexmesh from this clone, with gmsh, numpy, scipy;

@@ -470,6 +470,31 @@ All v1912, gmsh 4.12.1, 2026-10-25.
     region needs another OpenFOAM build.
   - Scripts: the coding session's scratchpad, `0035d/` (`make.py`,
     `cht2406.py`).
+- **v2406 `buoyantPimpleFoam` with the `Boussinesq` equation of state
+  diverges in 3 steps unless `dpdt no;`** (`opencfd/openfoam-default:2406`,
+  task 0120, 2026-12-12).  The Vattenfall tee: water, `heRhoThermo`,
+  `hConst`, `Boussinesq`, 288 k cells, the run started from the bulk
+  velocity at Δt ≈ 1e-5 s.
+  - **Symptom:** the `h` residual is about 1 at every step, continuity
+    error grows 10⁴× at step 3, the Courant number jumps from 0.03 to 80,
+    and the solver dies in GAMG (`sigFpe`, `Foam::divide`).
+  - **Ruled out:** WALE (laminar diverges the same), gravity (g = 0
+    diverges the same), the mesh and inflow (incompressible `pimpleFoam`,
+    same mesh, fields and schemes: runs).
+  - **Fix:** `dpdt no;` at the top of `thermophysicalProperties`: the
+    same case then runs step for step with `pimpleFoam`, and to 1 s at
+    Courant 0.8.  The energy equation's ∂p/∂t takes the start's pressure
+    transients at Δt ≈ 1e-5 s.  A Boussinesq liquid has no pressure work,
+    so the term should be off anyway.
+  - **v1912** (native) blows up at step 2 in the same case: the
+    non-orthogonal-mesh defect above.
+- **v2406 `postProcess -dict <file>` doesn't load fields for a `sets`
+  function object: give `-fields '(…)'`** (task 0120, 2026-12-12).
+  Without it the log says "Cannot find registered field matching 2(U T)"
+  and nothing is written, with exit status 0.  With `-fields '(U T)'`,
+  each set is written as `postProcessing/sample/<time>/<set>_<fields>.csv`,
+  with the header `x,y,z,T,U_0,U_1,U_2`: the scalars first, then the
+  vectors by component.  Set names may contain a dot (`h_1.6`).
 - **`faceZones` format differs, v1912 vs v2406** (task 0067, 2026-10-30).
   v1912 writes each zone name on its own line; v2406 opens the list on the
   first name (`(planeA`) and adds a `meta { names … }` header entry.

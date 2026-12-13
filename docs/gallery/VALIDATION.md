@@ -154,7 +154,7 @@ Planned:
 
 | Task | Status |
 |---|---|
-| [0180: Validation (V2): turbulent rectangular ducts against the KTH DNS, with a volunteer card](../tasks/0180-validation-kth-duct-dns.md) | blocked (2026-12-08: set A's model, *Questions for design* Q1; the data, the mesh and the stages are in place) |
+| [0180: Validation (V2): turbulent rectangular ducts against the KTH DNS, with a volunteer card](../tasks/0180-validation-kth-duct-dns.md) | ready (2026-12-12: Q1 answered: set A is SST, with a bounded LienCubicKE trial; then set B) |
 
 ## V3: experiment
 
@@ -228,6 +228,18 @@ Gates: axial velocity $w/W_{vol}$ on the horizontal line through the axis, at th
 
 Case: `validation/turbulent_bend/`: [README.md](../../validation/turbulent_bend/README.md), [RESULTS.md](../../validation/turbulent_bend/RESULTS.md), [case.json](../../validation/turbulent_bend/case.json).
 
+### Thermal mixing in a T-junction (Vattenfall)
+
+**Status:** in progress (task 0120).  **Reference:** the benchmark specification: geometry, flow rates, the measured inlet profiles [`oecdnea_2009`]; the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures [`smith_and_mahaffy_etal_2011`]; the mesh resolution, the set-up and the run length [`kuczaj_and_komen_2008`] (secondary).  **Last run:** 2026-12-13, hexmesh f805074.
+
+Tags: `transient`, `les:WALE`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
+
+Gates: G1: mean U at 1.6 D, horizontal and vertical lines, at k = 2: at least 80 % of the points on each line within 2 × their plotted bar; G2: mean T* at the readable thermocouples, at k = 2: at least 80 % within 2 × the plotted bar (±0.06; ±0.09 at 180°); G3: RMS T* where the measured RMS is at least 5 × its bar (18 of 19), at k = 2: at least 80 % within a factor 2 of the measured.
+
+<img src="../../validation/vattenfall_tee/figure.png" width="70%">
+
+Case: `validation/vattenfall_tee/`: [README.md](../../validation/vattenfall_tee/README.md), [RESULTS.md](../../validation/vattenfall_tee/RESULTS.md), [case.json](../../validation/vattenfall_tee/case.json).
+
 ## V4: correlation or standard
 
 _No cases yet._
@@ -276,26 +288,26 @@ Check: `validation/exports/su2/`: [README.md](../../validation/exports/su2/READM
 
 Which hexmesh features each case exercises (decision 0012's list, extended by decision 0050). Marks: ● accepted, ⚠ missed, ◐ in progress, ○ planned, ● passes, ✗ fails; planned cases are named by task.  Rows marked *(none)* have no validation case, existing or planned.
 
-| Feature | heated_pipe<br>V1 | heated_rod<br>V1 | helical_pipe<br>V3 | junction_loss<br>V3 | layered_conduction<br>V1 | mms<br>V1 | poiseuille<br>V1 | rect_duct<br>V1 | square_bend<br>V3 | stenosis<br>V2 | stenosis_pulsatile<br>V2 | taylor_bubble<br>V3 | turbulent_bend<br>V3 | turbulent_pipe<br>V2 | womersley<br>V1 | 0180<br>V2 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `section:circle` | ● | ● | ● | ⚠ | ● | ● | ● |  |  | ● | ● | ◐ | ◐ | ● | ● |  |
-| `section:rect` |  |  |  |  |  | ● |  | ● | ● |  |  |  |  |  |  | ○ |
-| `layers` | ● |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |
-| `straight` | ● | ● | ● | ⚠ | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | ● | ○ |
-| `bend` |  |  |  |  |  | ● |  |  | ● |  |  |  | ◐ |  |  |  |
-| `elbow` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `miter` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `spline` |  |  | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `reducer` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `profiled-reducer` |  |  |  |  |  | ● |  |  |  | ● | ● |  |  |  |  |  |
-| `transition` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `switch` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `tee` |  |  |  | ⚠ |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `duct-tap` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `wye` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `closure` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| `stack-changes` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
-| `projection` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |
+| Feature | heated_pipe<br>V1 | heated_rod<br>V1 | helical_pipe<br>V3 | junction_loss<br>V3 | layered_conduction<br>V1 | mms<br>V1 | poiseuille<br>V1 | rect_duct<br>V1 | square_bend<br>V3 | stenosis<br>V2 | stenosis_pulsatile<br>V2 | taylor_bubble<br>V3 | turbulent_bend<br>V3 | turbulent_pipe<br>V2 | vattenfall_tee<br>V3 | womersley<br>V1 | 0180<br>V2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `section:circle` | ● | ● | ● | ⚠ | ● | ● | ● |  |  | ● | ● | ◐ | ◐ | ● | ◐ | ● |  |
+| `section:rect` |  |  |  |  |  | ● |  | ● | ● |  |  |  |  |  |  |  | ○ |
+| `layers` | ● |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |
+| `straight` | ● | ● | ● | ⚠ | ● | ● | ● | ● | ● | ● | ● | ◐ | ◐ | ● | ◐ | ● | ○ |
+| `bend` |  |  |  |  |  | ● |  |  | ● |  |  |  | ◐ |  |  |  |  |
+| `elbow` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `miter` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |
+| `spline` |  |  | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |
+| `reducer` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `profiled-reducer` |  |  |  |  |  | ● |  |  |  | ● | ● |  |  |  |  |  |  |
+| `transition` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |
+| `switch` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `tee` |  |  |  | ⚠ |  | ● |  |  |  |  |  |  |  |  | ◐ |  |  |
+| `duct-tap` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |
+| `wye` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |
+| `closure` (none) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| `stack-changes` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |
+| `projection` |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |
 
 ---
 
