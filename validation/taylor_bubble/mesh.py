@@ -9,7 +9,7 @@ falls as 1/k.  Cells across the film (2.40 mm at μ = 0.043, 3.84 mm at
 0.200): 5 and 6 at k = 1 (measured 2026-12-09), so 10 and 12 at k = 2,
 20 and 24 at k = 4.
 
-**Cases** (Nogueira et al. 2004, Table 1, stagnant liquid): μ, ρ and the
+**Cases** (Nogueira et al. 2006, Table 1, stagnant liquid): μ, ρ and the
 measured U_B and δ; σ from the glycerol fraction (``sigma``).
 """
 from __future__ import annotations
@@ -37,10 +37,12 @@ FIRST_CELL = 2e-4         # the wall cell at k = 1 [m]
 N_LAYERS = 400            # D/20 axially at k = 1
 G = 9.81
 
-#: Nogueira et al. (2004) Table 1, stagnant: μ [Pa s], ρ [kg/m³], T [°C],
-#: U_B [m/s], δ [m]; gated or reported (task 0079), levels
+#: Nogueira et al. (2006) Table 1, stagnant: μ [Pa s], ρ [kg/m³], T [°C],
+#: U_B [m/s], δ [m]; gated or reported (task 0079), levels.  The conference
+#: version (2004) has the same values but T = 20.0 °C for μ = 0.200; T is
+#: recorded, not used (the properties come from μ and ρ)
 CASES = {
-    "mu0200": dict(mu=0.200, rho=1232.8, T=20.0, ub=0.188, delta=3.84e-3, gated=True,
+    "mu0200": dict(mu=0.200, rho=1232.8, T=20.4, ub=0.188, delta=3.84e-3, gated=True,
                    levels=(1, 2, 3)),
     "mu0043": dict(mu=0.043, rho=1199.9, T=21.3, ub=0.197, delta=2.40e-3, gated=True,
                    levels=(1, 2, 3)),

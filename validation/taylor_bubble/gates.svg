@@ -268,7 +268,7 @@ z
     <text style="fill: #0072b2; font: 6.5px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="116.06" y="101.731429" transform="rotate(-0 116.06 101.731429)">2.40 mm, +0.0%</text>
    </g>
    <g id="text_19">
-    <text style="font: 8px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="110.06" y="16.56" transform="rotate(-0 110.06 16.56)">in progress: 4 of 6 gates met (4 with a numeric limit shown)</text>
+    <text style="font: 8px 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start" x="110.06" y="16.56" transform="rotate(-0 110.06 16.56)">missed: 4 of 6 gates met (4 with a numeric limit shown)</text>
    </g>
   </g>
  </g>

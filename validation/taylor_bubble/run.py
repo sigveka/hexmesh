@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 A Taylor bubble rising in stagnant liquid (VOF, interFoam), against
-Nogueira et al. (2004) and Viana et al.'s (2003) correlation (task 0079).
+Nogueira et al. (2006) and Viana et al.'s (2003) correlation (task 0079).
 
 Run as stages (task 0213):
 

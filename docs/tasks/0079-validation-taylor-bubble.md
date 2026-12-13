@@ -1,6 +1,6 @@
 # 0079 — Validation (V3): a Taylor bubble rising in stagnant liquid (VOF)
 
-- **Status:** ready (2026-12-12: questions answered by decision 0073: record the case `missed` on U_B at k = 2, no k = 3 card; *Steps after the answers*)
+- **Status:** done (2026-12-13: recorded `missed` on U_B at k = 2, decision 0073)
 - **Decision:** [0012 — OpenFOAM validation cases](../decisions/0012-openfoam-validation-cases.md) (V3; `multiphase` tag, amendment 2026-11-01); judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md) as amended; [0073](../decisions/0073-missed-before-volunteer-level-and-gate-references.md) (`missed` before the volunteer level)
 - **Category:** V3 (experiment: Nogueira et al. 2004; V4 correlation, Viana et al. 2003, secondary)
 - **Features:** `section:circle`, `straight`
@@ -365,4 +365,35 @@ physics tag and the `vof` regime tag to `validation/case.schema.json`.
 
 ## Outcome
 
-_Not done._
+Done 2026-12-13: the case is `missed` on U_B at k = 2 (decision 0073
+rule 1), with the reference finding and the Viana comparison.  The
+steps after the answers:
+1. **`case.json`:** status `missed`; the primary reference is the 2006
+   paper (Table 1), the 2004 conference paper secondary.  RESULTS.md and
+   the README: the status; the gates at k = 2 with their verdicts (and
+   the misses as `recheck` names them, which the meta test requires of
+   a `missed` case); the reference finding, citing the 2006 paper; the
+   Viana comparison as reported (−0.9 %, −3.7 %; −2.4 % at k = 1 for
+   μ = 0.043); why no k = 3 and no GCI, with the k = 1 → 2 change.  The
+   README's volunteer paragraph for k = 3 is gone.
+2. **`docs/references.bib`:** `nogueira_and_riethmuller_etal_2006`
+   (*Chem. Eng. Sci.* 61(2), 845–857), title and authors from the
+   paper's first page.
+   - **Checked against its Table 1:** every value `mesh.CASES` holds
+     (μ, ρ, U_B, δ for the four cases) agrees, except T for μ = 0.200:
+     20.4 °C in 2006, 20.0 °C in 2004.  `CASES` now carries 20.4; T is
+     recorded, not used (the properties come from μ and ρ), so no
+     result changes.
+3. **`validation/case.schema.json`:** `missed` reads "run to the end or
+   before a volunteer level (decision 0073)".
+4. **Generated:** the sheet, the figure (caption: "Missed: …; no k = 3"),
+   `gates.svg`, the sketch (it hashes `mesh.py`), `validation/README.md`,
+   the README's case table, the gallery (⚠️ 2 missed, 🔄 2 in progress),
+   `hexmesh/agent/validation.json`.
+5. **Disk:** no trial scratch is left on this machine (searched the
+   session scratchpads and job folders); the numbers are in
+   `results.json`.
+
+**Tests:** validation suite 600 passed; the README, docs-form, gallery
+and checkout tests 155 passed.  ruff and mypy clean.
+

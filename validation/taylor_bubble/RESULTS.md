@@ -1,10 +1,11 @@
 # Results: Taylor bubble rising in stagnant liquid
 
-**Status: in progress** (task 0079).  k = 1 and k = 2 are stored; k = 3
-(8.19 M cells) is a volunteer level.  At k = 2 the film thickness passes
-its gate in both gated cases and the rise speed misses its gate in both,
-8–10 % slow.  The rise speed moves away from the measured value under
-refinement.  The gates are as the task set them, not tuned to the result.
+**Status: missed** (task 0079, decision 0073).  At k = 2, the finest
+level run, the film thickness passes its gate in both gated cases and
+the rise speed misses its gate in both, 8–10 % slow.  The rise speed
+moves away from the measured value from k = 1 to 2, so the case is
+recorded `missed` before a k = 3 (0073 rule 1).  The gates are as the
+task set them, not tuned to the result.
 
 Run 2026-12-09/11: hexmesh 646bfdc, gmsh 4.12.1, OpenFOAM v2406
 (`opencfd/openfoam-default:2406` in Docker), interFoam on 4 MPI
@@ -13,9 +14,12 @@ The levels' run stage was made by the task's trial script, with
 mesh and case inputs byte-identical to the driver's.  The driver's own
 extract and evaluate stages computed the stored values (task 0079,
 *Agent notes*).
-Reference: Nogueira et al. (2004) [nogueira_and_riethmuller_etal_2004],
-measured U_B and δ in stagnant glycerol–water, D = 32 mm.  Viana et
-al.'s (2003) correlation [viana_and_pardo_etal_2003] is shown beside it.
+Reference: Nogueira et al. (2006) [nogueira_and_riethmuller_etal_2006],
+Table 1, measured U_B and δ in stagnant glycerol–water, D = 32 mm (the
+conference version, 2004 [nogueira_and_riethmuller_etal_2004], has the
+same values).  Viana et al.'s (2003) correlation
+[viana_and_pardo_etal_2003] is shown beside it, as a reported
+comparison.
 
 <!-- graphs:start -->
 ## Graphs
@@ -56,7 +60,7 @@ the names inlet and outlet).
 - **Liquid volume:** drifts by less than 4e-6 of the total at every level.
 - **Mesh:** min scaled Jacobian 0.773 (k = 1) and 0.741 (k = 2).
 
-## Gates (finest stored level, k = 2)
+## Gates (the finest level run, k = 2)
 
 | Case | Quantity | Gate | Value | Verdict |
 |---|---|---|---|---|
@@ -67,8 +71,30 @@ the names inlet and outlet).
 | μ = 0.043 Pa s | δ | within 10 % of the measured | 2.40 mm, +0.0 % | pass |
 | μ = 0.043 Pa s | axisymmetry | spread below one radial cell | 0.22 cells | pass |
 
-The task's gates apply at the finest level, k = 3.  These are k = 2's
-values.  No GCI yet: it needs three levels.
+The misses, as `recheck` names them: `mu0200: U_B (mu0200_k2)` and
+`mu0043: U_B (mu0043_k2)`.
+
+**Why no k = 3 and no GCI.**  k = 3 (8.19 M cells) would take about
+200 h and 18 GB on 4 cores per case, as a volunteer level.  Both gated
+cases already miss U_B at k = 1 and k = 2, and the value moves away
+under refinement: from k = 1 to 2, U_B falls by 0.5 % (μ = 0.200) and
+1.4 % (μ = 0.043).  Decision 0073 records such a case `missed` without
+the volunteer level, and no k = 3 card is offered.  A GCI needs three
+levels, so the k = 1 → 2 change stands in for it.
+
+**The reference doesn't resolve the gate** (decision 0073).  Nogueira et
+al.'s Table 1 (2006) gives U_B = 0.197 m/s for every stagnant run from
+μ = 0.002 to 0.111 Pa s, while Viana's correlation falls by about 5 %
+over that range.  The paper gives no uncertainty for U_B.  So a 5 % gate
+on these values asks for more than the measurement shows.  The gate
+stays as set (decision 0015: no re-gating), and the miss is recorded
+with this finding.  A per-run U_B with an uncertainty would reopen the
+case.
+
+**Against Viana's correlation** (reported, not gated): at k = 2, U_B is
+−0.9 % (μ = 0.200) and −3.7 % (μ = 0.043) of the correlation.  At
+μ = 0.043 it moved from −2.4 % at k = 1, so the simulation agrees with
+the correlation without converging onto it.
 
 ## Findings
 

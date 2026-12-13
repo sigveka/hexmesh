@@ -81,7 +81,7 @@
         }
       }
     },
-    "status": {"description": "A validation case: planned, in progress, accepted, or missed (run to the end, at least one gate missed, the miss explained in RESULTS.md and README; decision 0012 note, 2026-11-18).  An export check: passes or fails, with the reason (decision 0057 rule 2).", "enum": ["planned", "in progress", "accepted", "missed", "passes", "fails"]},
+    "status": {"description": "A validation case: planned, in progress, accepted, or missed (run to the end or before a volunteer level (decision 0073), at least one gate missed, the miss explained in RESULTS.md and README; decision 0012 note, 2026-11-18).  An export check: passes or fails, with the reason (decision 0057 rule 2).", "enum": ["planned", "in progress", "accepted", "missed", "passes", "fails"]},
     "gates": {
       "type": "array",
       "items": {

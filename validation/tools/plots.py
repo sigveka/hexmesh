@@ -985,9 +985,9 @@ def taylor_bubble(data, out):
                            "h": _h(lv), "err": _col(lv, f"{key}_err")})
         convergence(ax[0, j], series, ylabel=f"|{label} − measured| (% of the measured)",
                     slopes=False, band=(tol, f"gate: within {tol:.0%}"))
-    return [_finish(fig, "taylor_bubble", "In progress: k = 3 (8.2 M cells) not yet run.  "
+    return [_finish(fig, "taylor_bubble", "Missed: U_B misses at k = 1 and 2, moving away; no k = 3 (decision 0073).  "
                     "Against Nogueira et al.'s measured rise speed U_B (left) and film thickness "
-                    "δ (right).  Gates at the finest level: U_B within 5 %, δ within 10 %.  No "
+                    "δ (right).  Gates at the finest level run: U_B within 5 %, δ within 10 %.  No "
                     "reference slopes: a measurement is not an exact solution.",
                     out / "figure.png"),
             "The rise speed's and the film thickness's difference from the measured per level, "

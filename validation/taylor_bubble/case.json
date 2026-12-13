@@ -20,9 +20,14 @@
   "category": "V3",
   "references": [
     {
-      "key": "nogueira_and_riethmuller_etal_2004",
-      "source": "PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness",
+      "key": "nogueira_and_riethmuller_etal_2006",
+      "source": "PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness (Table 1)",
       "role": "primary"
+    },
+    {
+      "key": "nogueira_and_riethmuller_etal_2004",
+      "source": "the conference version of the same measurements",
+      "role": "secondary"
     },
     {
       "key": "viana_and_pardo_etal_2003",
@@ -50,7 +55,7 @@
       "conversion": "gmshToFoam, with -keepOrientation when the worst scaled Jacobian is positive (task 0108)"
     }
   },
-  "status": "in progress",
+  "status": "missed",
   "task": "0079",
   "gates": [
     {

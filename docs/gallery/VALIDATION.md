@@ -204,7 +204,7 @@ Case: `validation/square_bend/`: [README.md](../../validation/square_bend/README
 
 ### Taylor bubble rising in stagnant liquid
 
-**Status:** 🔄 in progress.  **Reference:** PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness [Nogueira et al. 2004]; the Froude-number correlation for U_B, shown beside [Viana et al. 2003] (secondary).  **Last run:** 2026-12-11.
+**Status:** ⚠️ missed.  **Reference:** PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness (Table 1) [Nogueira et al. 2006]; the conference version of the same measurements [Nogueira et al. 2004] (secondary); the Froude-number correlation for U_B, shown beside [Viana et al. 2003] (secondary).  **Last run:** 2026-12-11.
 
 Tags: `laminar`, `transient`, `vof`, `flow`, `multiphase`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -290,10 +290,10 @@ Which hexmesh features each case exercises. Marks: ✅ accepted, ⚠️ missed, 
 
 | Feature | Cases |
 |---|---|
-| `section:circle` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · 🔄 taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · 🔄 vattenfall_tee (V3) · ✅ womersley (V1) |
+| `section:circle` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · ⚠️ taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · 🔄 vattenfall_tee (V3) · ✅ womersley (V1) |
 | `section:rect` | ✅ mms (V1) · ✅ rect_duct (V1) · ✅ square_bend (V3) · 📋 task 0180 (V2) |
 | `layers` | ✅ heated_pipe (V1) · ✅ layered_conduction (V1) · ✅ mms (V1) |
-| `straight` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ rect_duct (V1) · ✅ square_bend (V3) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · 🔄 taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · 🔄 vattenfall_tee (V3) · ✅ womersley (V1) · 📋 task 0180 (V2) |
+| `straight` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ rect_duct (V1) · ✅ square_bend (V3) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · ⚠️ taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · 🔄 vattenfall_tee (V3) · ✅ womersley (V1) · 📋 task 0180 (V2) |
 | `bend` | ✅ mms (V1) · ✅ square_bend (V3) · 🔄 turbulent_bend (V3) |
 | `elbow` (none) | — |
 | `miter` | ✅ mms (V1) |

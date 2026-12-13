@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**Validation: the Taylor bubble is recorded *missed*** (task 0079,
+decision 0073).  At k = 2 the film thickness passes and the rise speed
+misses its 5 % gate in both gated cases (−9.7 %, −8.1 %), moving away
+under refinement.  The measurement (Nogueira et al. 2006, Table 1)
+gives one U_B for every viscosity up to 0.111 Pa s, with no
+uncertainty; against Viana's correlation U_B is −0.9 % and −3.7 %.  No
+k = 3 is offered.
+
 ## 0.9.0 (2026-12-13)
 
 The last release before 1.0 (task 0236).  It removes what decision 0068

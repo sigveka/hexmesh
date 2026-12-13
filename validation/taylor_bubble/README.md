@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| Verdict | **in progress**: not judged yet; film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation |
-| Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness; the Froude-number correlation for U_B, shown beside (secondary) |
+| Verdict | **missed**: missed a gate; film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation |
+| Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness (Table 1); the conference version of the same measurements (secondary); the Froude-number correlation for U_B, shown beside (secondary) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 6 checked from the stored results: 4 pass, 2 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
 <img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
@@ -43,7 +43,7 @@ More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
 
 A long air bubble rising through a closed vertical tube of glycerol–water
 mixture, meshed by hexmesh as one straight tube and solved with interFoam
-(VOF).  It is compared with Nogueira et al.'s (2004) measured rise speed
+(VOF).  It is compared with Nogueira et al.'s (2006) measured rise speed
 U_B and film thickness δ, with Viana et al.'s (2003) correlation beside
 them (task 0079).
 
@@ -62,17 +62,20 @@ default; `--openfoam` or `HEXMESH_OPENFOAM` choose another runner.  Cases
 go to `validation/taylor_bubble/work/<level>/` (git-ignored), or to
 `--work DIR`.
 
-**Status: in progress** ([RESULTS.md](RESULTS.md)): at k = 2 the film
-thickness is within 3.1 % of the measured value in both gated cases.
-The rise speed is 8–10 % slow, against a 5 % gate, and it moves away
-from the measured value under refinement.  Viana's correlation is also
-slow against the measurement, by 4.6–8.9 %.
+**Status: missed** ([RESULTS.md](RESULTS.md), decision 0073).  At
+k = 2, the finest level run, the film thickness is within 3.1 % of the
+measured value in both gated cases.  The rise speed is 8–10 % slow,
+against a 5 % gate, and it moves away from the measured value under
+refinement.  The measurement doesn't resolve that gate: Nogueira's
+Table 1 gives 0.197 m/s for every stagnant run up to 0.111 Pa s, with
+no uncertainty, while Viana's correlation falls by about 5 % over that
+range.  Against the correlation, U_B is −0.9 % and −3.7 % at k = 2
+(reported).
 
-**For volunteers, later: `mu0200_k3` and `mu0043_k3`.**  The gates
-apply at k = 3 (8.19 M cells), with a GCI over k = 1, 2, 3.  Each level
-is a transient run of about 16 000–18 000 time steps, estimated at
-180–200 h and 18 GB on 4 cores.  Before they are offered, the run must
-be able to resume after a stop: it writes its fields only at the end.
+**No k = 3, no GCI.**  Both gated cases miss at k = 1 and 2, moving
+away, so the case is recorded without the volunteer level (about 200 h
+and 18 GB on 4 cores per case); RESULTS.md gives the k = 1 → 2 change
+instead of a GCI.  A per-run U_B with an uncertainty would reopen it.
 
 ## Case
 
@@ -91,9 +94,11 @@ be able to resume after a stop: it writes its fields only at the end.
 
 ## Reference
 
-- Nogueira, Riethmuller, Campos & Pinto (2004): PIV and shadowgraphy of
-  Taylor bubbles in stagnant glycerol–water in a 32 mm tube; U_B and δ
-  per mixture [nogueira_and_riethmuller_etal_2004].
+- Nogueira, Riethmuller, Campos & Pinto (2006), *Chem. Eng. Sci.* 61,
+  845–857: PIV and shadowgraphy of Taylor bubbles in stagnant
+  glycerol–water in a 32 mm tube; U_B and δ per mixture in its Table 1
+  [nogueira_and_riethmuller_etal_2006].  The conference version (2004)
+  has the same values [nogueira_and_riethmuller_etal_2004].
 - Viana, Pardo, Yánez, Trallero & Joseph (2003): a correlation for the
   Froude number Fr = U_B / √(gD) over Eötvös and the buoyancy Reynolds
   number [viana_and_pardo_etal_2003], in `correlation.py`.
