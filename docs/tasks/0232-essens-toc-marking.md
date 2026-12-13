@@ -1,6 +1,6 @@
 # 0232 — The docs site on Essens's own current-entry marking: `toc.js` goes; old anchors checked
 
-- **Status:** ready (after an Essens release with TOC marking: `gh release list --repo Essens-lang/essens`, and its notes)
+- **Status:** ready (Essens v0.1.7, released 2026-12-12, has both the TOC marking and the `<a id>` reading of 2086157: do steps 1–6)
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md),
   [0065](../decisions/0065-docs-site-visual-profile.md)
 - **Depends on:** an Essens release containing commit cc45017 or its
