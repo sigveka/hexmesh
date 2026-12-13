@@ -1231,8 +1231,8 @@ def _try_section(tag: str) -> list[str]:
         "- the numbers agree with each other;",
         f"- {ref['quantity']} agrees with our reference within {ref['rel_tol']:g} of "
         f"itself.", "",
-        f"Nothing is left to send: a file to send takes `--contribute`, on a "
-        f"level open to volunteers (step 5).", "",
+        "Nothing is left to send: a file to send takes `--contribute`, on a "
+        "level open to volunteers (step 5).", "",
         "### 4. Choose a level", "",
         *_both(["python3 -m validation list --open"], ["python -m validation list --open"]),
         "The table above, with each level's command.  `python3 -m validation show "
