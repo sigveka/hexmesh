@@ -816,6 +816,9 @@ XML PolyData, inline base64 with UInt64 headers, uncompressed
     call.
   Task 0020 records what a single-region case needs.  A follow-up task
   should come from that outcome.
+  - **Removed** 2026-12-13 (decision 0068, task 0236 part A, release
+    0.9.0): the module is gone.  Write the case as *Your first
+    simulation* shows (`docs/guide/first-simulation.md`).
 
 ## A material in pieces: `splitMeshRegions -cellZones` names each piece (v2406, 2026-12-06, task 0218)
 

@@ -17,12 +17,12 @@ your system's package manager, say) is used as it is.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install https://github.com/sigveka/hexmesh/releases/download/v0.8.0/hexmesh-0.8.0-py3-none-any.whl
+pip install https://github.com/sigveka/hexmesh/releases/download/v0.9.0/hexmesh-0.9.0-py3-none-any.whl
 ```
 
 - **Windows (PowerShell):** `python` for `python3`, and
   `.\.venv\Scripts\Activate.ps1` to activate.
-- **From git instead:** `pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.8.0"`.
+- **From git instead:** `pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.9.0"`.
 
 ## Check it: `hexmesh doctor`
 
@@ -32,7 +32,7 @@ pip install https://github.com/sigveka/hexmesh/releases/download/v0.8.0/hexmesh-
 | check      | status | detail                                                 |
 |------------|--------|--------------------------------------------------------|
 | Python     | ok     | 3.12.3                                                 |
-| hexmesh    | ok     | 0.8.0                                                  |
+| hexmesh    | ok     | 0.9.0                                                  |
 | gmsh       | ok     | 4.12.1 (supported: 4.12 and newer)                     |
 | matplotlib | ok     | found: `preview` draws with it                         |
 | psutil     | ok     | found: `study` checks for other runs with it off Linux |
@@ -64,7 +64,7 @@ example`.
 | OpenFOAM | the solver | converting and running cases ([solvers](solvers.md)) |
 
 With the wheel, an extra is
-`pip install "hexmesh[bathymetry] @ https://github.com/sigveka/hexmesh/releases/download/v0.8.0/hexmesh-0.8.0-py3-none-any.whl"`.
+`pip install "hexmesh[bathymetry] @ https://github.com/sigveka/hexmesh/releases/download/v0.9.0/hexmesh-0.9.0-py3-none-any.whl"`.
 
 ## From a clone
 

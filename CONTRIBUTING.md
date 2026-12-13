@@ -52,7 +52,7 @@ One package per line, with the module to open first:
 | `hexmesh/interchange` | `model.py` | the format-neutral network model; `importers/` read files, `_build.py` makes an `Assembly` |
 | `hexmesh/study` | `definition.py` | the study file; `stages.py` runs its stages |
 | `hexmesh/agent` | `cli.py` | the `hexmesh` command, on the public API only |
-| `hexmesh/io` | `writers/openfoam.py` | an OpenFOAM case's scaffolding beside the mesh |
+| `hexmesh/io` | `writers/openfoam_boundary.py` | the boundary roles: OpenFOAM's patch types from the mesh's groups |
 
 `errors.py` (the coded errors every package shares) and `session.py` (the
 gmsh session) sit at the top of the package.  `validation/` is not part

@@ -214,7 +214,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0217](0217-docs-paths-install-first-chapter.md) | Paths to first use: one install story, the README's *Get started*, a slimmer *Your first network*, a user glossary | done (2026-12-06) | 0067 |
 | [0218](0218-docs-first-simulation-and-pcf-without-code.md) | Two guide pages: *Your first simulation* (mesh to a converged OpenFOAM run and ParaView) and *From an isometric, without code* | done (2026-12-06) | 0067 |
 | [0219](0219-docs-diagrams-and-cross-section-picture.md) | Diagrams in Mermaid (paths, pipeline, network graph, mesh to solver, CLI loop) and the annotated cross-section picture | done (2026-12-06) | 0067, 0065 |
-| [0220](0220-deprecate-write-openfoam-case.md) | Deprecate `write_openfoam_case`, drop it from the 1.0 promise; remove it before 1.0 | in progress (steps 1–3, 5 done 2026-12-06; step 4, the removal, in the last release before 1.0) | 0068 |
+| [0220](0220-deprecate-write-openfoam-case.md) | Deprecate `write_openfoam_case`, drop it from the 1.0 promise; remove it before 1.0 | done (2026-12-13; removed in 0.9.0) | 0068 |
 | [0221](0221-cli-openfoam-and-strict-specs.md) | `hexmesh build --openfoam`, strict spec files, and the CLI bugs from the PCF page (*Next:*, error text, warning text) | done (2026-12-06; step 2's `hexmesh retype` proposed under *Questions for design*) | 0069 |
 | [0222](0222-openfoam-helpers-promised-cellzonesonly.md) | Five OpenFOAM helpers the guide teaches enter the 1.0 promise; `split_regions` uses `-cellZonesOnly` | done (2026-12-06) | 0069 |
 | [0223](0223-site-local-badges-phone-nav.md) | The docs site: local badge files (no request leaves the site, with a build check), and the sidebar folded on phones | done | 0049, 0065 |
@@ -230,7 +230,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0233](0233-api-reference-review-fixes.md) | The API reference after review: the wye figure mirrored, the API's port names, dense list items, unnamed names, a missing folder's error | ready | 0072, 0070 |
 | [0234](0234-readme-contents-and-site-github-link.md) | The README without its *Contents* list; a GitHub link in the site's header | done | 0070, 0065 |
 | [0235](0235-documentation-sweep-before-1-0.md) | The documentation before 1.0: the tee's convergence claim, stale limits, the site's banner and clipped diagram, process notes on reader pages, readability page by page | in progress (A5 after 0079) | 0070, 0075, 0042 |
-| [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | ready (part A now; part B after 0079, 0188, 0189, 0199, 0200, 0232, 0233, 0235) | 0042, 0068, 0076 |
+| [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | in progress (part A: 0.9.0 under way) | 0042, 0068, 0076 |
 
 ### Validation
 

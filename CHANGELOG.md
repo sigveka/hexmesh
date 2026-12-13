@@ -2,6 +2,88 @@
 
 ## Unreleased
 
+## 0.9.0 (2026-12-13)
+
+The last release before 1.0 (task 0236).  It removes what decision 0068
+promised to remove, and from here to 1.0 the public surface changes by
+fixes only.  Since 0.8.0: the `hexmesh` command prints Markdown for
+people, the public API is typed, five OpenFOAM helpers are promised,
+the user docs are rewritten visual first and published as a website,
+and the validation has a front door, a sheet per case and a new case,
+the Vattenfall T-junction.
+
+**Breaking:** `hexmesh.io.write_openfoam_case` is removed; the CLI
+prints Markdown unless given `--json` (or `HEXMESH_OUTPUT=json`); spec
+files are read strictly, so an unknown key is an error; `convert`'s
+`split_regions` and `keep_orientation` and `foam`'s `log` and `mounts`
+are keyword-only.  Saved descriptions are still version 4.  Meshes are
+unchanged except in two cases: a route over a gridded seabed (up to
+2.0e-3 m in `subsea_pipeline`), and a core given `first_cell` in a spec
+file, which is now graded where it was ignored.
+
+**Breaking: `hexmesh.io.write_openfoam_case` is removed** (decision
+0068, task 0236).  It was deprecated in this release cycle (below): it
+wrote a case skeleton no solver runs.  Write the case as *Your first
+simulation* shows (`docs/guide/first-simulation.md`);
+`Assembly.write_openfoam` and `hexmesh.study.openfoam.convert` are
+unchanged.
+
+**Validation: the Vattenfall T-junction** (task 0120, decisions 0074
+and 0075).  A new case, in progress: hot and cold water mixing in a
+tee, as a large-eddy simulation on OpenFOAM v2406, against the
+OECD/NEA–Vattenfall benchmark's measured velocity and wall temperature.
+k1 (0.29 M cells, about 14 h on 4 cores) is stored and reported: the
+wall temperature's mean and RMS pass their gates, the mean velocity
+1.6 D after the tee misses.  The gates are judged at k2, open to
+volunteers.
+
+**Validation: results since 0.8.0.**
+- The tee's loss coefficients (`junction_loss`, task 0162): *missed*.
+  ξ_MGb passes, ξ_PG misses (0.605 against 0.500 ± 0.030), with the
+  mesh converged (order 1.9, GCI 0.012).
+- The turbulent 90° bend (`turbulent_bend`, task 0050): reported with
+  two levels; all twelve gates pass at level 2.
+
+**Volunteers: more levels open, one new tag** (tasks 0190, 0197, 0120).
+The turbulent bend's level 3, the steady stenosis's k5 and k6, the
+pulsatile stenosis's k4 and the Vattenfall tee's k2.  Every card runs
+from the tag `volunteer-5`; contributions from `volunteer-4` and older
+tags are still accepted.
+
+**Fixed: a level stored by `python3 -m validation run --store` got a
+wall time of about 0 s** (task 0120).  The store was made after the
+stages; it now records the stages' own time.  No level stored before
+was affected.  Also: the case summary read a "≥ 80 %" gate from the
+value's smallest number, so a share of "100% of 18" showed as 4.4 × the
+band.
+
+**Fixed: the code_saturne export check runs again** (task 0229).  The
+MMS case's split (task 0213) had moved what it used.  Likewise the
+stenosis's quick check: `validation/stenosis/run.py --end-time` is back
+(task 0236).
+
+**Docs: the API reference, readable at a glance** (task 0231, decision
+0072).  `API.md` is an index with a figure; each part has its page
+under `docs/api/`.  Entries are headed by their names, with the typed
+signature below and one parameter table shape.
+
+**Docs: visual first** (task 0225, decision 0070).  A *Concepts* page,
+the sidebar by reader, a figure or table in every chapter, and no
+paragraph over 60 words on the user pages.  The README is shorter, and
+has no *Contents* list (task 0234).
+
+**Docs: the website** (tasks 0223, 0224, 0226, 0228, 0230, 0234,
+0235).  Badges as local files, so no request leaves the site; Essens
+0.1.6 with one shared `assets/`; the animated hero; code blocks coloured
+at build time; *On this page* marks the section being read; a GitHub
+link in the header; every reader page fits a phone.
+
+**Development** (tasks 0195, 0210, 0212, 0227).  CONTRIBUTING opens
+with a reading map; the six longest geometry functions are split into
+named steps (every mesh fingerprint unchanged); a *docs* tier in CI
+gated on the site build; the local check leaves no empty temporary
+directory.
+
 **Docs: diagrams, and an annotated cross-section** (task 0219, decision 0067).
 - Five diagrams in the guide: which page to start with, the pipeline, a
   network as a graph, mesh to simulation, and the command's loop.
@@ -27,7 +109,7 @@ writes what `Assembly.write_openfoam` writes: MSH 2.2 and
 `NAME.roles.json` beside it.  The result names both files (`roles`).
 Without the option `build` is unchanged.  The PCF page uses it.
 
-**Behaviour: spec files are read strictly** (task 0221).
+**Breaking: spec files are read strictly** (task 0221).
 `PipeSpec.from_dict`, and so `--spec`, takes every keyword of `core()`
 and `shell()`: `first_cell` in a core used to be dropped without a word,
 and now grades it.  A key that isn't known, or a required one missing,
@@ -48,8 +130,8 @@ a saved description now fails where it was ignored.
 `convert`, `check_mesh`, `foam` and `would_invert`, the five the guide
 teaches.  They are in `docs/api-1.0.json`; the rest of the module stays
 unpromised.  Before freezing them:
-- `convert`'s `split_regions` and `keep_orientation`, and `foam`'s
-  `log` and `mounts`, are keyword-only now: `foam(cmd, case,
+- **Breaking:** `convert`'s `split_regions` and `keep_orientation`, and
+  `foam`'s `log` and `mounts`, are keyword-only now: `foam(cmd, case,
   log="log.x")`.  Pass them by name.  Decision 0053 allows two
   positional arguments.
 - Paths may be strings.

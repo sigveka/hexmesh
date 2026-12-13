@@ -172,12 +172,3 @@ def test_openfoam_cht_split(gmsh_session, tmp_path, interfaces):
     kept = "interface_fluid_steel" in zones and "interface_steel_insulation" in zones
     assert kept == interfaces
 
-
-def test_write_openfoam_case_is_deprecated(tmp_path):
-    """Decision 0068: it writes a skeleton no solver runs, so it warns, names
-    the guide page that replaces it, and isn't promised for 1.0."""
-    import hexmesh.io
-    with pytest.warns(DeprecationWarning, match="removed before 1.0.*first-simulation"):
-        hexmesh.io.write_openfoam_case(tmp_path / "case", regions=["fluid"])
-    assert "write_openfoam_case" not in hexmesh.io.__all__
-    assert (tmp_path / "case" / "system" / "controlDict").exists()      # it still works

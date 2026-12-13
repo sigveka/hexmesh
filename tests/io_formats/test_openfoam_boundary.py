@@ -157,8 +157,8 @@ def test_retyped_boundary_has_lf_line_endings_on_any_platform(tmp_path, monkeypa
     """Decision 0039: OpenFOAM reads the boundary file hexmesh rewrites, so
     it is written with ``newline="\\n"``.  Simulate Windows text mode
     (``\\n`` → ``\\r\\n`` unless the caller passes *newline*) and check the
-    bytes.  (Moved here from ``write_openfoam_case``, deprecated by
-    decision 0068.)"""
+    bytes.  (Moved here from the case-skeleton writer, removed by decision
+    0068.)"""
     import os
     real = os.fdopen
 

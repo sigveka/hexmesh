@@ -17,7 +17,7 @@
 ![Python ≥ 3.11](docs/badges/python.svg)
 ![gmsh 4.12](docs/badges/gmsh.svg)
 ![OpenFOAM v1912 · v2406](docs/badges/openfoam.svg)
-![version 0.8.0](docs/badges/version.svg)
+![version 0.9.0](docs/badges/version.svg)
 ![BSD 3-Clause](docs/badges/licence.svg)
 
 **Structured all-hex meshes for pipe and duct networks, junctions included.**
@@ -52,7 +52,7 @@ validation result; rebuilt by <code>docs/gallery/hero_run.py</code>.</sub>
 ## Get started
 
 ```bash
-pip install https://github.com/sigveka/hexmesh/releases/download/v0.8.0/hexmesh-0.8.0-py3-none-any.whl
+pip install https://github.com/sigveka/hexmesh/releases/download/v0.9.0/hexmesh-0.9.0-py3-none-any.whl
 hexmesh estimate example      # the exact cell count of a shipped network, per fitting
 ```
 
@@ -210,9 +210,9 @@ activate a venv with `.\.venv\Scripts\Activate.ps1` in place of
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install https://github.com/sigveka/hexmesh/releases/download/v0.8.0/hexmesh-0.8.0-py3-none-any.whl
+pip install https://github.com/sigveka/hexmesh/releases/download/v0.9.0/hexmesh-0.9.0-py3-none-any.whl
                               # this release's wheel: no git needed
-pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.8.0"   # or: this release, from git
+pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.9.0"   # or: this release, from git
 ```
 
 **You get** the `hexmesh` package:

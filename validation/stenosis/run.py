@@ -154,7 +154,11 @@ def setup(lv) -> None:
 def run(lv) -> None:
     def measure(probe, time):
         return qty.state(probe, time, st.read_samples)
-    foam_.run(lv.dir, PROBLEM, lv.n_proc, st.write_samples, measure, qty.change, house.tidy,
+    problem = PROBLEM
+    if lv.args.get("max_time") is not None:      # --end-time: a shorter march (the quick check)
+        stop = {**PROBLEM["time"]["stop"], "max_time": lv.args["max_time"]}
+        problem = {**PROBLEM, "time": {**PROBLEM["time"], "stop": stop}}
+    foam_.run(lv.dir, problem, lv.n_proc, st.write_samples, measure, qty.change, house.tidy,
               march_.march)
 
 
@@ -290,6 +294,9 @@ def main(argv=None) -> dict:
                     help="folder for each level's directory (default: validation/stenosis/work/, not committed); a level's directory is deleted once its results are stored, unless --keep-work")
     ap.add_argument("--np", type=int, default=1, dest="n_proc",
                     help="MPI processes for pimpleFoam (levels other than coarse)")
+    ap.add_argument("--end-time", type=float, default=None,
+                    help="stop the march at this time, steady or not "
+                         "(default: problem.json's max_time)")
     stored.add_arguments(ap, HERE)
     stored.add_openfoam_argument(ap, V2406)
     args = ap.parse_args(argv)
@@ -310,6 +317,9 @@ def main(argv=None) -> dict:
             "reattachment": reference_reattachment(ref),
             "centre": {str(z): v["centre"] for z, v in sorted(ref.items())}})
     rows = []
+    if args.end_time is not None:                # enters the stamps: a different run
+        for name in args.levels:
+            LEVEL_ARGS[name]["max_time"] = args.end_time
     for name in args.levels:
         r = drv_.run_level(_self(), store, name, args.work, args.keep_work,
                            n_proc=1 if name == "coarse" else args.n_proc)

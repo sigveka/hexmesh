@@ -1,6 +1,6 @@
 # 0220 — Deprecate `write_openfoam_case`, drop it from the 1.0 promise, remove it before 1.0
 
-- **Status:** in progress (steps 1–3 and 5 done 2026-12-06; step 4, the removal, goes in the last release before 1.0: `docs/RELEASING.md`'s checklist)
+- **Status:** done (2026-12-13: step 4 in release 0.9.0, task 0236)
 - **Decision:** [0068](../decisions/0068-write-openfoam-case-out-of-1-0.md)
 - **Depends on:** — (the removal, step 4, goes in the last release
   before 1.0)
@@ -87,3 +87,14 @@ before 1.0.**
 - **Checklist and CHANGELOG:** RELEASING's new last section lists the
   removal with what to delete; the CHANGELOG has *Deprecated*.
 - Nothing else in the repository calls it.
+
+**Step 4 done (2026-12-13, task 0236 part A, release 0.9.0).**
+`hexmesh/io/writers/openfoam.py` is deleted (the function and its
+helpers: nothing else used them), with its re-exports in
+`hexmesh/io/__init__.py` and `hexmesh/io/writers/__init__.py` and the
+warning test.  `docs/api-1.0.json` is unchanged (the function was
+already out of `__all__`).  A test docstring that named it is reworded,
+so `grep -rn write_openfoam_case hexmesh tests` finds nothing.
+CONTRIBUTING's package table names `writers/openfoam_boundary.py` for
+`hexmesh/io` instead.  RELEASING's box is ticked; the CHANGELOG has it
+under **Breaking**.

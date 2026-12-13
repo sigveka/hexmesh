@@ -1,6 +1,6 @@
 # 0236 — Releases 0.9.0 and 1.0.0: the exit criteria checked, the last removal, the tags
 
-- **Status:** ready (part A now; part B after the tasks under *Depends on*)
+- **Status:** in progress (part A: steps 1–3 done 2026-12-13; step 4 under way)
 - **Decision:** [0042](../decisions/0042-road-to-1-0.md) (the exit
   criteria and its notes), [0068](../decisions/0068-write-openfoam-case-out-of-1-0.md)
   (the removal), [0074](../decisions/0074-vattenfall-les-not-a-1-0-criterion.md),
@@ -100,6 +100,68 @@ of 2026-11-16).
 1.0).  The 1.x tasks named above.
 
 ## Agent notes
+
+**Part A, 2026-12-13 (coding session, from `main` = c48b956).**
+- **A1, the removal:** `hexmesh/io/writers/openfoam.py` deleted (only
+  the function and its private helpers were in it), with the two
+  re-exports and the warning test.  A test docstring named it and is
+  reworded, so `grep -rn write_openfoam_case hexmesh tests` finds
+  nothing.  `docs/api-1.0.json` is unchanged: the function was already
+  out of `__all__` (0220).  CONTRIBUTING's package table named the
+  module for `hexmesh/io`; it names `writers/openfoam_boundary.py` now.
+  RELEASING's box ticked; 0220 done.
+- **A2, the surface since v0.8.0:** 40 changed paths in
+  `docs/api-1.0.json`, all from the seven commits the task lists.
+  - CLI (0204, decision 0061): `--json` and `--debug` on every command,
+    `check` and `doctor` added, the invocation with `--json`, help texts,
+    `validate`'s result "the same as check".  (0221, decision 0069):
+    `build --openfoam`, `build`'s result gains `roles`, the network
+    argument's help names `--spec`.
+  - Codes added, none retired: `part_position_missing` and
+    `openfoam_output_unparsable` (0211, decision 0062), `spec_key_invalid`
+    (0221).
+  - Python: `hexmesh.types` and `Fitting` (0214, decision 0064);
+    `hexmesh.study.openfoam`'s five names (0222, decision 0069);
+    `hexmesh.io.write_openfoam_case` gone (0220, decision 0068).
+  - No signature of a name promised at v0.8.0 changed.  Nothing to put
+    under *Questions for design*.
+- **A3, the CHANGELOG:** *Unreleased* is 0.9.0 with a summary and a
+  **Breaking:** paragraph.  Breaking, found against v0.8.0 in a worktree:
+  the removal; the CLI's Markdown (already marked); spec files read
+  strictly (was *Behaviour*: an unknown key that was ignored now fails);
+  `convert`'s and `foam`'s keyword-only arguments (0222; the module
+  wasn't promised at v0.8.0, but the arguments moved).  No code retired,
+  no other public name gone; the saved description is still version 4.
+  Meshes move only over a gridded seabed (0171) and for a core given
+  `first_cell` in a spec file (0221); the summary says so.
+  - **About twenty finished tasks had no entry** (0050, 0120, 0162,
+    0190, 0195, 0197, 0210, 0212, 0223–0231, 0234): added as eleven
+    grouped entries at the top of 0.9.0.
+- **A4, so far:** the version is 0.9.0 in `pyproject.toml`,
+  `CITATION.cff` (released 2026-12-13), the badges (`tools/badges.py`),
+  the README's badge and install lines, and `docs/guide/install.md`'s
+  install lines.
+  - **Quick validation checks** (§4), native OpenFOAM v1912: all 21
+    in one detached run (the user's OK), `-n 2`, nothing else heavy
+    running: 20 passed, 1 error, 53 min.  The error was the test, not
+    the flow: `test_stenosis_coarse` passes `--end-time 10`, which the
+    stenosis driver lost when it was split into stages (task 0213,
+    fd00000).  `--end-time` is back in `validation/stenosis/run.py`, as
+    a level argument (it enters the stamps) that caps `problem.json`'s
+    `max_time`; the stored levels' arguments are unchanged.  Rerun
+    alone: passed (85 s).  So 21 of 21.
+  - **Fast suite** (foreground batches, `-n 8`, on d76eccf plus these
+    edits): validation 600 + interchange 115; agent and core 670;
+    fittings 483; project 527 + examples 54; io_formats 149 and 33 of
+    35 example round trips (plus rocket_injector_manifold alone);
+    assembly 2 398 passed, 14 skipped.  Not run here: the
+    subsea_pipeline round trip and `test_second_order.py`, each over 10
+    minutes (CI runs both; nothing they exercise changed).  ruff and
+    mypy clean.
+  - **Gallery** (§5): no rebuild.  The only meshes that moved since
+    0.8.0 are `subsea_pipeline`'s (0171), whose pictures that commit
+    rebuilt (744a94f), and a spec file's graded core (0221), which no
+    example uses.
 
 ## Questions for design
 

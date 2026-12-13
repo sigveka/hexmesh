@@ -206,7 +206,7 @@ Removals promised before 1.0, each by a decision.  Do them in the last
 release before 1.0 (a breaking change belongs there, not after), and
 tick them here:
 
-- [ ] **`write_openfoam_case` removed** (decision 0068, task 0220 step
+- [x] **`write_openfoam_case` removed** (0.9.0, task 0236) (decision 0068, task 0220 step
   4): the function and its helpers in `hexmesh/io/writers/openfoam.py`,
   its re-exports in `hexmesh/io/__init__.py` and
   `hexmesh/io/writers/__init__.py`, and its deprecation test in
