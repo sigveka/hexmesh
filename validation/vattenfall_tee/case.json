@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "title": "Thermal mixing in a T-junction (Vattenfall)",
+  "headline": "k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a volunteer run (task 0202)",
+  "question": "Does hexmesh's 90° tee, with a large-eddy simulation, reproduce the measured mixing of hot and cold water: the mean velocity after the junction and the mean and fluctuating wall temperature downstream?",
+  "conditions": [
+    {
+      "where": "main pipe",
+      "what": "D = 140 mm, from 3 D upstream of the branch axis to 22 D downstream; cold water, 9.0 l/s at 19 °C, with the measured inlet profile."
+    },
+    {
+      "where": "branch",
+      "what": "D = 100 mm on top, from 3.1 D above the main axis; hot water, 6.0 l/s at 36 °C, with the measured inlet profile."
+    },
+    {
+      "where": "wall",
+      "what": "No slip with Spalding's wall function, adiabatic."
+    },
+    {
+      "where": "fluid",
+      "what": "Water, constant properties at the mixed 25.8 °C, Boussinesq buoyancy, gravity down the branch."
+    }
+  ],
+  "category": "V3",
+  "references": [
+    {
+      "key": "oecdnea_2009",
+      "source": "the benchmark specification: geometry, flow rates, the measured inlet profiles",
+      "role": "primary"
+    },
+    {
+      "key": "smith_and_mahaffy_etal_2011",
+      "source": "the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures",
+      "role": "primary"
+    },
+    {
+      "key": "kuczaj_and_komen_2008",
+      "source": "the mesh resolution, the set-up and the run length",
+      "role": "secondary"
+    }
+  ],
+  "tags": {
+    "regime": [
+      "transient",
+      "les:WALE"
+    ],
+    "physics": [
+      "flow"
+    ],
+    "features": [
+      "section:circle",
+      "straight",
+      "tee"
+    ],
+    "toolchain": {
+      "openfoam": "v2406",
+      "runner": "docker",
+      "conversion": "gmshToFoam, with -keepOrientation when the worst scaled Jacobian is positive (task 0108)"
+    }
+  },
+  "status": "in progress",
+  "task": "0120",
+  "gates": [
+    {
+      "quantity": "G1: mean U at 1.6 D, horizontal and vertical lines, at k = 2",
+      "limit": "at least 80 % of the points on each line within 2 × their plotted bar"
+    },
+    {
+      "quantity": "G2: mean T* at the readable thermocouples, at k = 2",
+      "limit": "at least 80 % within 2 × the plotted bar (±0.06; ±0.09 at 180°)"
+    },
+    {
+      "quantity": "G3: RMS T* where the measured RMS is at least 5 × its bar (18 of 19), at k = 2",
+      "limit": "at least 80 % within a factor 2 of the measured"
+    }
+  ]
+}

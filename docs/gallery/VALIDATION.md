@@ -128,7 +128,7 @@ Tags: `laminar`, `transient`, `flow`, `section:circle`, `straight`, `profiled-re
 
 Gates: throat centreline velocity at peak flow (p2, $x = 0$): within 5 % of the DNS, and above $3.65\,u_c$; flow features of the paper's §3.1 (jet in acceleration, post-stenotic separation in late deceleration, upstream separation at $-1\,D$ and $-2\,D$, no permanent recirculation, laminar and axisymmetric): present, as in the DNS.
 
-**Note:** Inlet: eq. 2.1 of the paper (Womersley), as stated.  The database's own x = -2D profiles differ from it by up to 0.145 u_c at the phases their flow rates give, so the station-by-station profile RMS is reported, not gated (design answer to task 0068's Q1-Q2).
+**Note:** Inlet: eq. 2.1 of the paper (Womersley), as stated.  The database's own x = -2D profiles differ from it by up to 0.145 u_c at the phases their flow rates give.  So the station-by-station profile RMS is reported, not gated.
 
 <p><img src="../../validation/stenosis_pulsatile/img/coarse.png" width="68%"> <img src="../../validation/stenosis_pulsatile/img/coarse_section.png" width="29%"></p>
 
@@ -228,6 +228,18 @@ Gates: axial velocity $w/W_{vol}$ on the horizontal line through the axis, at th
 
 Case: `validation/turbulent_bend/`: [README.md](../../validation/turbulent_bend/README.md), [RESULTS.md](../../validation/turbulent_bend/RESULTS.md), [case.json](../../validation/turbulent_bend/case.json).
 
+### Thermal mixing in a T-junction (Vattenfall)
+
+**Status:** 🔄 in progress.  **Reference:** the benchmark specification: geometry, flow rates, the measured inlet profiles [`oecdnea_2009`]; the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures [`smith_and_mahaffy_etal_2011`]; the mesh resolution, the set-up and the run length [`kuczaj_and_komen_2008`] (secondary).  **Last run:** 2026-12-13.
+
+Tags: `transient`, `les:WALE`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
+
+Gates: G1: mean U at 1.6 D, horizontal and vertical lines, at k = 2: at least 80 % of the points on each line within 2 × their plotted bar; G2: mean T* at the readable thermocouples, at k = 2: at least 80 % within 2 × the plotted bar (±0.06; ±0.09 at 180°); G3: RMS T* where the measured RMS is at least 5 × its bar (18 of 19), at k = 2: at least 80 % within a factor 2 of the measured.
+
+<img src="../../validation/vattenfall_tee/figure.png" width="70%">
+
+Case: `validation/vattenfall_tee/`: [README.md](../../validation/vattenfall_tee/README.md), [RESULTS.md](../../validation/vattenfall_tee/RESULTS.md), [case.json](../../validation/vattenfall_tee/case.json).
+
 ## V4: correlation or standard
 
 _No cases yet._
@@ -278,10 +290,10 @@ Which hexmesh features each case exercises. Marks: ✅ accepted, ⚠️ missed, 
 
 | Feature | Cases |
 |---|---|
-| `section:circle` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · 🔄 taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · ✅ womersley (V1) |
+| `section:circle` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · 🔄 taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · 🔄 vattenfall_tee (V3) · ✅ womersley (V1) |
 | `section:rect` | ✅ mms (V1) · ✅ rect_duct (V1) · ✅ square_bend (V3) · 📋 task 0180 (V2) |
 | `layers` | ✅ heated_pipe (V1) · ✅ layered_conduction (V1) · ✅ mms (V1) |
-| `straight` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ rect_duct (V1) · ✅ square_bend (V3) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · 🔄 taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · ✅ womersley (V1) · 📋 task 0180 (V2) |
+| `straight` | ✅ heated_pipe (V1) · ✅ heated_rod (V1) · ✅ helical_pipe (V3) · ⚠️ junction_loss (V3) · ✅ layered_conduction (V1) · ✅ mms (V1) · ✅ poiseuille (V1) · ✅ rect_duct (V1) · ✅ square_bend (V3) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) · 🔄 taylor_bubble (V3) · 🔄 turbulent_bend (V3) · ✅ turbulent_pipe (V2) · 🔄 vattenfall_tee (V3) · ✅ womersley (V1) · 📋 task 0180 (V2) |
 | `bend` | ✅ mms (V1) · ✅ square_bend (V3) · 🔄 turbulent_bend (V3) |
 | `elbow` (none) | — |
 | `miter` | ✅ mms (V1) |
@@ -290,7 +302,7 @@ Which hexmesh features each case exercises. Marks: ✅ accepted, ⚠️ missed, 
 | `profiled-reducer` | ✅ mms (V1) · ✅ stenosis (V2) · ✅ stenosis_pulsatile (V2) |
 | `transition` | ✅ mms (V1) |
 | `switch` (none) | — |
-| `tee` | ⚠️ junction_loss (V3) · ✅ mms (V1) |
+| `tee` | ⚠️ junction_loss (V3) · ✅ mms (V1) · 🔄 vattenfall_tee (V3) |
 | `duct-tap` | ✅ mms (V1) |
 | `wye` | ✅ mms (V1) |
 | `closure` (none) | — |

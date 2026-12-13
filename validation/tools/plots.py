@@ -52,7 +52,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = ("poiseuille", "heated_rod", "layered_conduction", "heated_pipe", "womersley",
          "stenosis", "stenosis_pulsatile", "rect_duct", "mms", "turbulent_pipe", "square_bend",
          "helical_pipe", "junction_loss", "turbulent_bend",
-         "fenicsx_second_order", "code_saturne_poiseuille", "su2_poiseuille", "taylor_bubble")
+         "fenicsx_second_order", "code_saturne_poiseuille", "su2_poiseuille", "taylor_bubble",
+         "vattenfall_tee")
 
 SIZE, DPI = (8.0, 5.0), 200          # 1600 × 1000 px
 GRAPHS_START, GRAPHS_END = "<!-- graphs:start -->", "<!-- graphs:end -->"
@@ -991,6 +992,45 @@ def taylor_bubble(data, out):
                     out / "figure.png"),
             "The rise speed's and the film thickness's difference from the measured per level, "
             "for the two gated viscosities."]
+
+
+def vattenfall_tee(data, out):
+    """Mean and RMS T* along the pipe at the four angles: each stored
+    level as lines, the measured as markers with their bars."""
+    fig, ax = _figure(1, 2, sharex=True)
+    angles = (0, 90, 180, 270)
+    marks = {0: "o", 90: "s", 180: "^", 270: "D"}
+    levels = sorted((lv for lv in data["levels"] if lv["name"] != "k1_smoke"),
+                    key=lambda lv: lv["cells"])
+    for j, (q, label) in enumerate((("Tmean", "mean T*"), ("Trms", "RMS T*"))):
+        a = ax[0, j]
+        for i, ang in enumerate(angles):
+            colour = f"C{i}"
+            meas = sorted((t for t in levels[-1]["temperature"]
+                           if t["quantity"] == q and t["angle_deg"] == ang), key=lambda t: t["x_D"])
+            a.errorbar([t["x_D"] for t in meas], [t["measured"] for t in meas],
+                       yerr=[t["bar"] for t in meas], fmt=marks[ang], color=colour, ms=4,
+                       capsize=2, lw=0.8, label=f"{ang}°, measured")
+            for lv in levels:
+                mine = sorted((t for t in lv["temperature"]
+                               if t["quantity"] == q and t["angle_deg"] == ang),
+                              key=lambda t: t["x_D"])
+                a.plot([t["x_D"] for t in mine], [t["ours"] for t in mine], "-", color=colour,
+                       lw=1.0 if lv is levels[-1] else 0.6, alpha=1.0 if lv is levels[-1] else 0.5)
+        a.set_xlabel("x / D downstream of the branch axis")
+        a.set_ylabel(label)
+        a.grid(alpha=0.3)
+        if j == 0:
+            a.legend(fontsize=6.5, ncol=2)
+    names = ", ".join(lv["name"] for lv in levels)
+    return [_finish(fig, "vattenfall_tee",
+                    f"In progress: the gates are judged at k = 2, a volunteer run (task 0202).  "
+                    f"Stored: {names} (lines; the finest bold).  Markers: the thermocouples "
+                    "1 mm from the wall, digitised from Smith et al. (2011), with their plotted "
+                    "bars; only the readable stations.  0° is the top.",
+                    out / "figure.png"),
+            "Mean and RMS wall temperature T* along the pipe at the four thermocouple angles, "
+            "ours against the measured."]
 
 
 def draw(case: str) -> list[tuple[str, str]]:

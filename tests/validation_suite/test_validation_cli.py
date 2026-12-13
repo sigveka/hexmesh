@@ -557,3 +557,19 @@ def test_compare_a_series_that_misses_a_gate_fails(run, tmp_path):
     failed = {g[0] for g in got["gates"] if g[2] == "fail"}
     assert {"dp, fine |error|", "dp, extrapolated"} <= failed
     assert not any(n.startswith("u_max") for n in failed)
+
+
+def test_a_stored_level_s_wall_time_is_its_stages(tmp_path):
+    """``run --store`` makes its store after the stages, so the store's
+    clock would give about 0 s (task 0120: k1's 13.8 h stored as 0.0002 s).
+    The wall time is the stamped stages' seconds; none stamped, none."""
+    from types import SimpleNamespace
+    st = vol.driver_interface().st
+    lv = SimpleNamespace(dir=tmp_path)
+    assert vcli._stages_s(st, lv, ("mesh", "run")) is None
+    (tmp_path / "stamps").mkdir()
+    for name, s in (("mesh", 84.25), ("run", 48000.0)):
+        (tmp_path / "stamps" / f"{name}.json").write_text(json.dumps({"seconds": s}),
+                                                          encoding="utf-8")
+    (tmp_path / "stamps" / "plot.json").write_text("{}", encoding="utf-8")
+    assert vcli._stages_s(st, lv, ("mesh", "setup", "run", "plot")) == 48084.2

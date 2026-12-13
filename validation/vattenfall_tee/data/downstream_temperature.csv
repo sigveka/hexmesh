@@ -1,0 +1,53 @@
+# Thermocouples 1 mm from the wall: T* = (T - 19 C)/(36 C - 19 C), mean and RMS over 300 s
+# (Vattenfall R&D's data, as plotted in NEA/CSNI/R(2011)5, Figs. 30-37), read per station
+# 2026-12-11 for task 0120: see README.md.  Angle 0 = top (z = +70 mm), counter-clockwise looking
+# downstream.  Empty value: no data point readable there.
+quantity,angle_deg,x_D,value,bar_half,read_from,figure
+Tmean,0,2,0.595,,half circle at the frame,30
+Tmean,0,4,0.5275,0.029,circle and bar,30
+Tmean,0,6,0.543,0.03,bar (circle hidden),30
+Tmean,0,8,0.4733,0.03,circle and bar,30
+Tmean,0,10,,,not readable (S20's star covers it),30
+Tmean,0,15,0.461,,"circle among markers, no bar seen (uncertain)",30
+Tmean,0,20,0.4225,0.029,circle and bar (at the frame),30
+Tmean,90,2,0.109,,half circle at the frame,31
+Tmean,90,4,0.3734,0.03,circle and bar,31
+Tmean,90,6,,,not readable (S20's star covers it),31
+Tmean,90,8,0.437,0.029,bar (circle hidden),31
+Tmean,90,10,0.4405,0.03,circle and bar,31
+Tmean,180,2,0.005,,half circle at the frame,32
+Tmean,180,4,0.0781,0.044,circle and bar,32
+Tmean,180,6,0.2562,0.044,circle and bar,32
+Tmean,180,8,0.29,0.044,circle and bar,32
+Tmean,180,10,0.3231,0.044,circle and bar,32
+Tmean,180,15,0.3625,0.044,circle and bar,32
+Tmean,180,20,0.379,0.044,bar (circle at the frame),32
+Tmean,270,2,0.0903,,half circle at the frame,33
+Tmean,270,4,0.3237,0.029,circle and bar,33
+Tmean,270,6,0.3866,0.03,circle and bar,33
+Tmean,270,8,,,not readable (S20's star covers it),33
+Tmean,270,10,0.4072,0.031,circle and bar,33
+Trms,0,2,0.1453,,circle at the frame; bar within the circle,34
+Trms,0,4,0.0983,,circle; bar within the circle,34
+Trms,0,6,0.072,,circle; bar within the circle,34
+Trms,0,8,0.0558,,circle; bar within the circle,34
+Trms,0,10,,,not readable (S20's star covers it),34
+Trms,0,15,,,not readable (S20's star covers it),34
+Trms,0,20,,,not readable (markers at the frame),34
+Trms,90,2,0.1544,,half circle at the frame,35
+Trms,90,4,0.1771,0.0049,circle and bar,35
+Trms,90,6,,,not readable (S20's star covers it),35
+Trms,90,8,0.074,0.0065,circle and bar,35
+Trms,90,10,0.0615,0.0049,circle and bar,35
+Trms,180,2,0.0021,0.0036,bar at the frame,36
+Trms,180,4,0.1169,0.0055,circle and bar,36
+Trms,180,6,0.1286,0.0055,circle and bar,36
+Trms,180,8,0.0911,0.0057,circle and bar (S20's star above it),36
+Trms,180,10,0.0698,0.0055,circle and bar,36
+Trms,180,15,0.0417,0.0042,"circle under a square, bar (uncertain)",36
+Trms,180,20,0.0281,0.0055,circle and bar (at the frame),36
+Trms,270,2,0.1453,0.0055,circle and bar,37
+Trms,270,4,0.1915,0.0055,"circle under a square, and bar",37
+Trms,270,6,0.1299,0.0055,bar (circle hidden),37
+Trms,270,8,,,not readable (S20's star covers it),37
+Trms,270,10,0.069,0.0063,circle and bar,37

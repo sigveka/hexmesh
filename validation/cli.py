@@ -694,6 +694,15 @@ def _reproduce(drv, case: str, level: str, values: dict,
     return ok, rows, gates
 
 
+def _stages_s(st, lv, names) -> float | None:
+    """The seconds the level's stamped stages took, mesh to the last one
+    stamped (``evaluate``'s own stamp is written after the store); None
+    if none is stamped."""
+    secs = [s.get("seconds") for s in (st.read_stamp(lv, n) for n in names) if s]
+    secs = [x for x in secs if isinstance(x, (int, float))]
+    return round(sum(secs), 1) if secs else None
+
+
 def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
     """``run <case> --level L [--stage S | --from S --to S]``: the level's
     stages in its directory, each skipped when its stamp is current; with
@@ -757,7 +766,9 @@ def _run_stages(args, c: dict, drv, level: str) -> tuple[bool, dict, out.Doc]:
         if args.store:
             stored = vol.results_module()
             store = stored.Store(vol.VALIDATION / args.case / "results.json", args.case)
-            store.put(level, values, cores=lv.n_proc)
+            # the store is made after the stages, so its clock would count
+            # only the storing: the level's wall time is its stages' stamps
+            store.put(level, values, cores=lv.n_proc, wall_s=_stages_s(st, lv, names))
             doc.p(f"Stored in `{store.path.relative_to(vol.ROOT).as_posix()}`.")
     elif args.store:
         raise CliError("--store needs the evaluate stage", "run through evaluate",

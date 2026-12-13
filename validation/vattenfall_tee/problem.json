@@ -1,0 +1,90 @@
+{
+ "format": "hexmesh.validation.problem",
+ "version": 1,
+ "case": "vattenfall_tee",
+ "geometry": {
+  "main_D": 0.14,
+  "branch_D": 0.1,
+  "cold_inlet_x": -0.42,
+  "hot_inlet_z": 0.31,
+  "outlet_x": 3.08,
+  "note": "origin where the centrelines cross; x downstream along the main, z up the branch (the specification's A4.2); the inlets at the LDV planes (-3 D2, -3.1 D1), the outlet 22 D2 downstream, as Kuczaj & Komen (2008)"
+ },
+ "inlets": {
+  "cold": {
+   "flow_l_s": 9.0,
+   "T_C": 19.0,
+   "profile": "data/inco_ldv.csv"
+  },
+  "hot": {
+   "flow_l_s": 6.0,
+   "T_C": 36.0,
+   "profile": "data/inho_ldv_u.csv"
+  }
+ },
+ "water": {
+  "source": "specification Table A2, linear between its rows at the fully mixed 25.8 C (T* = 0.40 by the flow rates; the report says about 0.38)",
+  "rho": 997.0,
+  "mu": 0.000876,
+  "k": 0.609,
+  "cp": 4179,
+  "beta": 0.000266,
+  "T_ref_C": 25.8
+ },
+ "stations": {
+  "velocity_x_D": [
+   1.6,
+   2.6,
+   3.6,
+   4.6
+  ],
+  "thermocouple_from_wall": 0.001,
+  "thermocouples": {
+   "2": [
+    0,
+    90,
+    180,
+    270
+   ],
+   "4": [
+    0,
+    90,
+    180,
+    270
+   ],
+   "6": [
+    0,
+    90,
+    180,
+    270
+   ],
+   "8": [
+    0,
+    90,
+    180,
+    270
+   ],
+   "10": [
+    0,
+    90,
+    180,
+    270
+   ],
+   "15": [
+    0,
+    180
+   ],
+   "20": [
+    0,
+    180
+   ]
+  },
+  "thermocouple_note": "specification Table A5: 0 deg the top, counter-clockwise looking along +x (so 90 deg is +y)"
+ },
+ "time": {
+  "courant": 0.8,
+  "settle_s": 5.0,
+  "average_s": 25.0,
+  "note": "30 s physical time in all, as the task asks (Kuczaj & Komen 2008 found 7 s of averaging enough)"
+ }
+}

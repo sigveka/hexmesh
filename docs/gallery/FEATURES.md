@@ -197,6 +197,7 @@ Where a network branches: a tee puts a side branch on a pipe, a wye splits one p
 
 - ⚠️ [Equal-diameter 90° tee: loss coefficients, k-ω SST](../../validation/junction_loss/README.md) (V3, missed; `tee`)
 - ✅ [Manufactured solutions for conduction on every fitting](../../validation/mms/README.md) (V1, accepted; `tee`, `duct-tap`, `wye`, `projection`)
+- 🔄 [Thermal mixing in a T-junction (Vattenfall)](../../validation/vattenfall_tee/README.md) (V3, in progress; `tee`)
 
 **Export checks:**
 
@@ -349,6 +350,7 @@ The shape of the pipe: round, or a rectangular duct, and the fittings that chang
 - 🔄 [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; `section:circle`)
 - 🔄 [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; `section:circle`)
 - ✅ [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; `section:circle`)
+- 🔄 [Thermal mixing in a T-junction (Vattenfall)](../../validation/vattenfall_tee/README.md) (V3, in progress; `section:circle`)
 - ✅ [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; `section:circle`)
 - 📋 [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `section:rect`)
 
@@ -719,6 +721,7 @@ Fittings join in any order and any orientation: a network is a sequence of `add`
 - 🔄 [Taylor bubble rising in stagnant liquid](../../validation/taylor_bubble/README.md) (V3, in progress; `straight`)
 - 🔄 [Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA](../../validation/turbulent_bend/README.md) (V3, in progress; `straight`)
 - ✅ [Fully developed turbulent pipe flow, k-ω SST](../../validation/turbulent_pipe/README.md) (V2, accepted; `straight`)
+- 🔄 [Thermal mixing in a T-junction (Vattenfall)](../../validation/vattenfall_tee/README.md) (V3, in progress; `straight`)
 - ✅ [Womersley flow (pulsatile laminar pipe flow)](../../validation/womersley/README.md) (V1, accepted; `straight`)
 - 📋 [task 0180](../tasks/0180-validation-kth-duct-dns.md) (V2, planned; `straight`)
 

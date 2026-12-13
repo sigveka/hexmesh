@@ -1,0 +1,71 @@
+{
+  "format": "hexmesh.validation.volunteer-card",
+  "version": 1,
+  "case": "vattenfall_tee",
+  "title": "Thermal mixing in a T-junction (Vattenfall benchmark)",
+  "summary": "Cold water (9 l/s, 19 °C) along a 140 mm pipe meets hot water (6 l/s, 36 °C) from a 100 mm branch on top, in the T-junction of the OECD/NEA–Vattenfall benchmark.  The mesh is hexmesh's tee, the turbulence is resolved by large-eddy simulation (WALE, with wall functions), and the hot water's buoyancy is included (Boussinesq).  The run is compared with Vattenfall's measurements: the mean and fluctuating velocity 1.6 and 4.6 diameters after the tee (PIV) and the mean and fluctuating wall temperature at 24 thermocouples up to 20 diameters downstream (21 of them readable in the published figures).  Thirty seconds of flow, averaged over the last 25, take about five days on 4 cores, which our one desktop can't spare.",
+  "openfoam": {
+    "version": "v2406",
+    "image": "opencfd/openfoam-default:2406"
+  },
+  "hexmesh": {
+    "tag": "volunteer-5",
+    "note": "clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours",
+    "fingerprint": 2
+  },
+  "gmsh": {
+    "version": "4.12.1",
+    "note": "the version our meshes were made with"
+  },
+  "returns": "one file, `vattenfall_tee-k2.contrib.json`, about 100 kB (estimated: the samples are 8 lines of 101 points and 24 thermocouples, plus the solver log's last 200 lines)",
+  "levels": {
+    "k2": {
+      "title": "the second mesh level (1.39 million cells), 30 s of flow",
+      "what": "The run starts from the bulk flow in each pipe, settles for 5 s (about one and a half passages of the 3.5 m rig), then averages the velocity and temperature for 25 s, as Kuczaj & Komen's 4 mm run.  It runs in 0.5 s chunks and keeps the latest state, so it can be stopped and started again, losing at most one chunk.",
+      "requirements": {
+        "cores": {
+          "label": "cores (MPI processes)",
+          "value": 4,
+          "unit": "",
+          "basis": "measured",
+          "how": "our timing used 4 processes on one 8-thread desktop (4 physical cores); any count from 1 works, more is faster"
+        },
+        "wall_time": {
+          "label": "wall time at 4 cores",
+          "value": 120,
+          "unit": "h",
+          "basis": "estimated",
+          "how": "measured at 4 processes (desktop, 2026-12-12): 6.38 s per step over 36 repeated 104-step chunks from t = 0.2 s (spread ±0.6 %), 6.57 s over the first 624 steps, at a time step of 4.8e-4 s (Courant 0.8); chunk overhead 18 s.  30 s at 4.5e-4 to 4.8e-4 s is 63 000 to 67 000 steps, 112 to 119 h, plus 18 min of overhead.  At k1 the time step held at 8.2e-4 to 8.5e-4 s through all 30 s (2026-12-13), so the start's step is used"
+        },
+        "prepare_time": {
+          "label": "time to prepare (one core, no MPI)",
+          "value": 0.16,
+          "unit": "h",
+          "basis": "measured",
+          "how": "the mesh stage (5.4 min) and the setup stage (conversion, checkMesh, the inlet profiles: 4.2 min) on the desktop, 2026-12-12"
+        },
+        "peak_memory": {
+          "label": "peak memory",
+          "value": 3,
+          "unit": "GB",
+          "basis": "estimated",
+          "how": "2.24 GB in the solver's container at t = 0.2 s (one docker stats reading, desktop, 2026-12-12); the averaging adds four fields from 5 s on, so 3 GB leaves room"
+        },
+        "peak_disk": {
+          "label": "peak disk",
+          "value": 1.5,
+          "unit": "GB",
+          "basis": "estimated",
+          "how": "the case measured 0.9 GB during a chunk (mesh, the start and latest times, the per-process copies; desktop, 2026-12-12), before the averaged fields exist; they roughly double each written time's size"
+        },
+        "cells": {
+          "label": "cells",
+          "value": 1389312,
+          "unit": "",
+          "basis": "measured",
+          "how": "the level's exact count"
+        }
+      }
+    }
+  }
+}

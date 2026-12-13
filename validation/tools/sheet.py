@@ -248,7 +248,8 @@ def used(gate: str, value: str) -> float | None:
     - "within A of B": |value − B| / A;
     - "≤ X", "<= X", "< X", "|e| <= X": |value| / X (a percentage if the
       gate's X is one);
-    - "≥ X", ">= X": X / value (the smallest value);
+    - "≥ X", ">= X": X / value (the smallest value; a percentage if the
+      gate's X is one);
     - "≈ C (± T)", "near C (± T)": the largest |value − C| / T."""
     g, v = (gate or "").replace("−", "-"), (value or "").replace("−", "-")
     m = re.match(rf"(?:≈|near)\s*({_NUM})\s*\(±\s*({_NUM})\)", g)
@@ -269,9 +270,10 @@ def used(gate: str, value: str) -> float | None:
         pct = m.group(2) == "%"
         vals = [float(x) for x in re.findall(rf"({_NUM})\s*%", v)] if pct else _nums(v)
         return max(abs(x) for x in vals) / float(m.group(1)) if vals else None
-    m = re.match(rf"(?:≥|>=)\s*({_NUM})", g)
+    m = re.match(rf"(?:≥|>=)\s*({_NUM})\s*(%?)", g)
     if m:
-        vals = _nums(v)
+        pct = m.group(2) == "%"     # "≥ 80 % of the points": the value's share
+        vals = [float(x) for x in re.findall(rf"({_NUM})\s*%", v)] if pct else _nums(v)
         return float(m.group(1)) / min(vals) if vals and min(vals) > 0 else None
     return None
 

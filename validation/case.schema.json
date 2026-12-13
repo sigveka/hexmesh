@@ -42,9 +42,9 @@
       "additionalProperties": false,
       "properties": {
         "regime": {
-          "description": "Empty for solid conduction (no flow).  vof: an interface-resolving volume-of-fluid model (task 0079).",
+          "description": "Empty for solid conduction (no flow).  vof: an interface-resolving volume-of-fluid model (task 0079).  les:<model>: a large-eddy simulation and its sub-grid model (task 0120).",
           "type": "array",
-          "items": {"type": "string", "pattern": "^(laminar|transient|transitional|vof|rans:[A-Za-z0-9-]+)$"},
+          "items": {"type": "string", "pattern": "^(laminar|transient|transitional|vof|rans:[A-Za-z0-9-]+|les:[A-Za-z0-9-]+)$"},
           "uniqueItems": true
         },
         "physics": {
