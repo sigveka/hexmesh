@@ -230,7 +230,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0233](0233-api-reference-review-fixes.md) | The API reference after review: the wye figure mirrored, the API's port names, dense list items, unnamed names, a missing folder's error | ready | 0072, 0070 |
 | [0234](0234-readme-contents-and-site-github-link.md) | The README without its *Contents* list; a GitHub link in the site's header | done | 0070, 0065 |
 | [0235](0235-documentation-sweep-before-1-0.md) | The documentation before 1.0: the tee's convergence claim, stale limits, the site's banner and clipped diagram, process notes on reader pages, readability page by page | in progress (A5 after 0079) | 0070, 0075, 0042 |
-| [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | in progress (part A: 0.9.0 under way) | 0042, 0068, 0076 |
+| [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | in progress (part A done: v0.9.0 released 2026-12-13; part B after its dependencies) | 0042, 0068, 0076 |
 
 ### Validation
 

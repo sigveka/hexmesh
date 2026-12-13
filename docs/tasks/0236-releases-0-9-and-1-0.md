@@ -1,6 +1,6 @@
 # 0236 — Releases 0.9.0 and 1.0.0: the exit criteria checked, the last removal, the tags
 
-- **Status:** in progress (part A: steps 1–3 done 2026-12-13; step 4 under way)
+- **Status:** in progress (part A done 2026-12-13: v0.9.0 released; part B after the tasks under *Depends on*)
 - **Decision:** [0042](../decisions/0042-road-to-1-0.md) (the exit
   criteria and its notes), [0068](../decisions/0068-write-openfoam-case-out-of-1-0.md)
   (the removal), [0074](../decisions/0074-vattenfall-les-not-a-1-0-criterion.md),
@@ -166,3 +166,27 @@ of 2026-11-16).
 ## Questions for design
 
 ## Outcome
+
+**Part A done, 2026-12-13: v0.9.0.**
+- **Release commit:** aa46ff3 (`main`; CI run 49121501118, the full
+  matrix, gate green; promoted with `tools/promote.py`).
+- **Tag and release** (the user's OK): `v0.9.0`, annotated, on aa46ff3;
+  the GitHub release's notes are the CHANGELOG's 0.9.0 section (no
+  relative links to rewrite).
+  <https://github.com/sigveka/hexmesh/releases/tag/v0.9.0>
+- **Release workflow** (run 49131219350): built and checked the wheel
+  and sdist, attached both (`hexmesh-0.9.0-py3-none-any.whl`,
+  `hexmesh-0.9.0.tar.gz`), and installed the wheel by URL on Linux,
+  macOS and Windows: all green.
+- **The git install line** (RELEASING §7), in a fresh venv outside the
+  checkout: `hexmesh @ git+…@v0.9.0` imports 0.9.0 from the venv;
+  `hexmesh estimate pcf_line.pcf --spec sizes.json --insulation` (the
+  sizes from *A PCF file without code*) gives 35 712 cells, as in 0.8.0.
+  The venv was deleted.
+- **Acceptance, part A:** `grep -rn write_openfoam_case hexmesh tests`
+  finds nothing; `test_api_inventory.py` passes; v0.9.0 is a GitHub
+  release with a wheel and sdist that install by URL.  Met.
+- **Surprise:** about twenty finished tasks had no CHANGELOG line (A3);
+  a release task is where that shows.  And the stenosis quick check had
+  been broken since its driver's split (fd00000, 2026-12-01): CI doesn't
+  run OpenFOAM, and no release ran the quick checks in between.
