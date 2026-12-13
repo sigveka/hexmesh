@@ -230,7 +230,13 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0233](0233-api-reference-review-fixes.md) | The API reference after review: the wye figure mirrored, the API's port names, dense list items, unnamed names, a missing folder's error | ready | 0072, 0070 |
 | [0234](0234-readme-contents-and-site-github-link.md) | The README without its *Contents* list; a GitHub link in the site's header | done | 0070, 0065 |
 | [0235](0235-documentation-sweep-before-1-0.md) | The documentation before 1.0: the tee's convergence claim, stale limits, the site's banner and clipped diagram, process notes on reader pages, readability page by page | in progress (A5 after 0079) | 0070, 0075, 0042 |
-| [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | in progress (part A done: v0.9.0 released 2026-12-13; part B after its dependencies) | 0042, 0068, 0076 |
+| [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | in progress (part A done: v0.9.0 released 2026-12-13; part B after its dependencies, among them 0077's 0237, 0239, 0240 and 0242) | 0042, 0068, 0076, 0077 |
+| [0237](0237-issue-forms-and-discussions.md) | Issue forms (bug, "my network won't mesh", feature), Discussions, a code of conduct | ready (before 1.0) | 0077 |
+| [0238](0238-pypi-publishing.md) | hexmesh on PyPI: trusted publishing from the release workflow; `pip install hexmesh` | blocked (on the user's PyPI account) | 0077, 0042 |
+| [0239](0239-try-it-notebook.md) | A try-it notebook that opens in Colab: the insulated tee, its cell count, a picture | ready (before 1.0) | 0077 |
+| [0240](0240-dark-pictures.md) | Pictures in dark mode: a dark version of every generated picture; sketches on transparent backgrounds | ready (before 1.0) | 0077, 0065 |
+| [0241](0241-launch-posts.md) | Announcing 1.0: posts for CFD Online, r/CFD and LinkedIn (drafts in the task; the user posts) | ready (at the 1.0 tag) | 0077 |
+| [0242](0242-release-guards.md) | Two release guards: the quick checks' options, and a CHANGELOG line for every done task | ready (before 1.0) | 0042 |
 
 ### Validation
 
@@ -295,9 +301,13 @@ waits on a long run or on the user.
    simulation, PCF without code) first, as it closes the main audience's
    gap; **0217** (paths, install, first chapter, glossary); **0219**
    (diagrams and the cross-section picture).
-7. **The releases:** **0236**.  Part A (0.9.0, with 0220's removal)
-   can go now; part B (1.0.0) after the tasks above.
-8. **After 1.0:** **0201** (the other cases on stages), **0133**,
+7. **Reach (decision 0077), before 1.0:** **0237** (issue forms),
+   **0239** (the notebook), **0240** (dark pictures), **0242** (release
+   guards); **0238** (PyPI) when the user's account exists; **0241**
+   (the posts) at the tag.
+8. **The releases:** **0236**.  Part A (0.9.0) is done; part B (1.0.0)
+   after the tasks above.
+9. **After 1.0:** **0201** (the other cases on stages), **0133**,
    **0180** (KTH ducts).
 
 Runs that write more than ~1 GB follow CLAUDE.md's disk rule.  Long

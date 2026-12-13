@@ -145,3 +145,9 @@ open (below).  It's recorded as a note on 0042 once settled.
 Decision [0076](0076-kth-duct-not-a-1-0-criterion.md): the KTH duct
 (0180) moves to 1.x.  Theme E's cases before 1.0 are the Taylor bubble
 (0079) and the Vattenfall T-junction's stage (a) (0120).
+
+## Note (2026-12-13): part of theme A before 1.0
+
+Decision [0077](0077-reach-at-1-0.md) moves PyPI (tried again), the
+issue forms, the notebook and the announcement before 1.0.  A JOSS paper
+and conda-forge stay in theme A, after 1.0.

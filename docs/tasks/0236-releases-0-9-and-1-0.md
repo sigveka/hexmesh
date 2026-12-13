@@ -11,7 +11,11 @@
   [0199](0199-case-sheets-plots-glossary.md),
   [0200](0200-validation-bundles-compare.md),
   [0232](0232-essens-toc-marking.md), [0233](0233-api-reference-review-fixes.md),
-  [0235](0235-documentation-sweep-before-1-0.md), and part A.
+  [0235](0235-documentation-sweep-before-1-0.md),
+  [0237](0237-issue-forms-and-discussions.md), [0239](0239-try-it-notebook.md),
+  [0240](0240-dark-pictures.md), [0242](0242-release-guards.md) (decision
+  [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
+  outcome, not its success.
 - **Blocks:** 1.0.
 
 Ground rules for all tasks: [README](README.md#ground-rules).
@@ -87,6 +91,13 @@ of 2026-11-16).
 8. **Release 1.0.0** as in step 4, with the user's OK for the tag.
 9. **After the tag:** the README's install line and the site show 1.0.0;
    open a `## Unreleased` for 1.x.
+10. **The DOI** (decision 0077 item 6): the user connects Zenodo to the
+    repository (zenodo.org, log in with GitHub, switch the repository
+    on) before creating the 1.0.0 release, so the release gets a DOI.
+    After it: the DOI in `CITATION.cff` (`doi:`) and a DOI badge in the
+    README (a local image, task 0223), in a follow-up commit.
+11. **The announcement:** tell the design session the tag is out, for
+    task 0241's drafts.
 
 **Accept.**
 - Part A: `grep -rn write_openfoam_case hexmesh tests` finds nothing;
@@ -94,10 +105,11 @@ of 2026-11-16).
   wheel and sdist that install by URL.
 - Part B: every row of the table is met or out by a decision; v1.0.0 is
   a GitHub release on a commit `main` carries, CI's gate green, its
-  wheel installs by URL, and the site shows 1.0.0.
+  wheel installs by URL, and the site shows 1.0.0; the release has a
+  Zenodo DOI, in `CITATION.cff`.
 
-**Out of scope.**  PyPI and conda-forge (0042 criterion 6: not for
-1.0).  The 1.x tasks named above.
+**Out of scope.**  conda-forge (0042 criterion 6; 1.x).  PyPI is task
+0238 (decision 0077), which 1.0 doesn't wait on.  The 1.x tasks named above.
 
 ## Agent notes
 

@@ -91,6 +91,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0074](0074-vattenfall-les-not-a-1-0-criterion.md) | The Vattenfall LES (task 0202) doesn't hold 1.0: the case ships `in progress` with k1 reported and the card offered; stage (a), task 0120, still does; amends 0042 and 0059 | accepted |
 | [0075](0075-no-runs-beyond-this-machine-before-1-0.md) | No run beyond the project's machine (about two days on 4 cores) holds 1.0: the tee's fixed-wall level 2 (0186) and its diagnosis (0187) move to 1.x; the tee ships as reported with its open question stated, its picture and bundle on level 1; amends 0042 and 0058 | accepted |
 | [0076](0076-kth-duct-not-a-1-0-criterion.md) | The KTH duct (task 0180) doesn't hold 1.0: it ships `planned` and lands in 1.x; 1.0's new cases are 0079 and 0120; amends 0042 and 0075 | accepted |
+| [0077](0077-reach-at-1-0.md) | Reach at 1.0: issue forms and Discussions, PyPI tried again, a try-it notebook, dark pictures, a Zenodo DOI, posts at the tag; a JOSS paper after; amends 0042 and 0059 | accepted |
 
 ## Future expansions
 
