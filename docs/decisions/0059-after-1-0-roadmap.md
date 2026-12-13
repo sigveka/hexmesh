@@ -151,3 +151,11 @@ Decision [0076](0076-kth-duct-not-a-1-0-criterion.md): the KTH duct
 Decision [0077](0077-reach-at-1-0.md) moves PyPI (tried again), the
 issue forms, the notebook and the announcement before 1.0.  A JOSS paper
 and conda-forge stay in theme A, after 1.0.
+
+## Note (2026-12-13): theme G first after 1.0
+
+Decision [0078](0078-after-1-0-flexibility-modularity-studies.md): a new
+theme G, studies you can trust (convergence assessment by decision
+0015's rules in `hexmesh.study`, and caching by mesh fingerprint), comes
+first after 1.0.  Then this record's order: F → C → B → 2.0 → D.
+Standard datasets stay in D.
