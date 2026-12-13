@@ -1,7 +1,8 @@
 # 0180 — Validation (V2): turbulent rectangular ducts against the KTH DNS, with a volunteer card
 
-- **Status:** ready (2026-12-12: Q1 answered: set A is SST, with a
-  bounded LienCubicKE trial; then set B)
+- **Status:** ready (1.x, decision [0076](../decisions/0076-kth-duct-not-a-1-0-criterion.md);
+  2026-12-12: Q1 answered: set A is SST, with a bounded LienCubicKE
+  trial; then set B)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md)
   (V2); judged per [0015](../decisions/0015-exact-straight-slabs-and-convergence-studies.md);
   [0044](../decisions/0044-volunteer-runs.md) and
@@ -13,7 +14,7 @@
   (decision 0036)
 - **Depends on:** 0176 (card format).  The periodic set-up of
   `validation/turbulent_pipe/` (cyclic and `meanVelocityForce`).
-- **Blocks:** none.  Not a 1.0 criterion.
+- **Blocks:** none.  Not a 1.0 criterion (decision 0076).
 
 Ground rules for all tasks: [README](README.md#ground-rules).
 

@@ -139,3 +139,9 @@ open (below).  It's recorded as a note on 0042 once settled.
   could perhaps be done additively, with a new signature kind beside the
   O-H one.  The 2.0 decision checks this first.  If it can be additive,
   the general section moves into 1.x and 2.0 has no driver yet.
+
+## Note (2026-12-13): theme E without the KTH duct
+
+Decision [0076](0076-kth-duct-not-a-1-0-criterion.md): the KTH duct
+(0180) moves to 1.x.  Theme E's cases before 1.0 are the Taylor bubble
+(0079) and the Vattenfall T-junction's stage (a) (0120).

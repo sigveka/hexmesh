@@ -230,6 +230,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0233](0233-api-reference-review-fixes.md) | The API reference after review: the wye figure mirrored, the API's port names, dense list items, unnamed names, a missing folder's error | ready | 0072, 0070 |
 | [0234](0234-readme-contents-and-site-github-link.md) | The README without its *Contents* list; a GitHub link in the site's header | done | 0070, 0065 |
 | [0235](0235-documentation-sweep-before-1-0.md) | The documentation before 1.0: the tee's convergence claim, stale limits, the site's banner and clipped diagram, process notes on reader pages, readability page by page | in progress (A5 after 0079) | 0070, 0075, 0042 |
+| [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | ready (part A now; part B after 0079, 0188, 0189, 0199, 0200, 0232, 0233, 0235) | 0042, 0068, 0076 |
 
 ### Validation
 
@@ -254,7 +255,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0120](0120-validation-vattenfall-tjunction-stage-a.md) | Validation: the Vattenfall T-junction (thermal mixing), stage (a): case, mesh, data and volunteer card | V3 | done (2026-12-13; tag `volunteer-5`) | 0012, 0044 |
 | [0108](0108-gmshtofoam-inversion-audit.md) | Audit the validation cases for gmshToFoam's silent inversions | V1 | done | 0012 |
 | [0109](0109-mms-wall-slope.md) | MMS: does the order track the wall slope? | V1 | done | 0012 |
-| [0180](0180-validation-kth-duct-dns.md) | Validation: turbulent rectangular ducts against the KTH DNS (Reynolds-stress RANS here; wall-resolved LES as a volunteer card) | V2 | ready (Q1 answered: SST, a bounded LienCubicKE trial, then set B; before 1.0) | 0012, 0015, 0044, 0055 |
+| [0180](0180-validation-kth-duct-dns.md) | Validation: turbulent rectangular ducts against the KTH DNS (Reynolds-stress RANS here; wall-resolved LES as a volunteer card) | V2 | ready (Q1 answered: SST, a bounded LienCubicKE trial, then set B; 1.x, decision 0076) | 0012, 0015, 0044, 0055 |
 | [0162](0162-validation-junction-flow-stigler.md) | Validation: loss coefficients of equal-diameter tees and laterals (Štigler et al. 2014) | V3 | done (missed: ξ_PG 0.605 against 0.50, grid-converged; k–ε 0.575, with nutkWallFunction 0.567) | 0042, 0012, 0015 |
 
 
@@ -279,10 +280,10 @@ waits on a long run or on the user.
    tee's parts of **0199** and **0200** use fixed-wall level 1, and
    **0188** finishes without 0187.
 3. **New validation cases before 1.0**, one at a time, the long runs
-   under CLAUDE.md's shared-machine and disk rules:
-   **0180** (KTH ducts) → **0079** (Taylor bubble) → **0120**
-   (Vattenfall, stage (a)).  **0202** (stage (b), the volunteer's LES)
-   isn't before 1.0 (decision 0074).  **0189** (Nek export check, with
+   under CLAUDE.md's shared-machine and disk rules: **0079** (Taylor
+   bubble); **0120** (Vattenfall, stage (a)) is done.  **0202** (stage
+   (b), the volunteer's LES) isn't before 1.0 (decision 0074), nor is
+   **0180** (KTH ducts, decision 0076).  **0189** (Nek export check, with
    its stop rule) can go in between.
 4. **Small, any time:** **0170** (validation setups in the docs),
    **0179** (a card for every case).
@@ -294,7 +295,10 @@ waits on a long run or on the user.
    simulation, PCF without code) first, as it closes the main audience's
    gap; **0217** (paths, install, first chapter, glossary); **0219**
    (diagrams and the cross-section picture).
-7. **After 1.0:** **0201** (the other cases on stages), **0133**.
+7. **The releases:** **0236**.  Part A (0.9.0, with 0220's removal)
+   can go now; part B (1.0.0) after the tasks above.
+8. **After 1.0:** **0201** (the other cases on stages), **0133**,
+   **0180** (KTH ducts).
 
 Runs that write more than ~1 GB follow CLAUDE.md's disk rule.  Long
 OpenFOAM runs follow its shared-machine rule (`pgrep -af pytest` first).

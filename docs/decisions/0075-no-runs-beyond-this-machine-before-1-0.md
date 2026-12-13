@@ -117,3 +117,9 @@ stays open and matters.  Dropping it would hide it.
   - level 1's bundle reproduces its stored values;
   - 0180's set A fits two days here (its trial is bounded to about a
     day; the three SST levels haven't been timed).
+
+## Note (2026-12-13): 0180 leaves the list
+
+Decision [0076](0076-kth-duct-not-a-1-0-criterion.md) takes the KTH duct
+(0180) out of 1.0.  What's left for 1.0 is now: 0079, 0189, 0188, 0199,
+0200, 0220 step 4, and the documentation tasks (0120 is done).

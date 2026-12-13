@@ -1931,6 +1931,62 @@ study, and "missed" a failed gate; neither is true.  The headline says
 "two levels; level 3 left for volunteers".  Decision 0058's 1.0
 criterion ("reported") is met by RESULTS.md, not by the status word.
 
+### 7.18 Thermal mixing in the Vattenfall T-junction, stage (a) (task 0120)
+
+The OECD/NEA–Vattenfall benchmark: cold water, 9.0 l/s at 19 °C, in a
+140 mm pipe meets hot water, 6.0 l/s at 36 °C, from a 100 mm branch on
+top (r/R 0.714).  Wall-function LES (WALE) in `buoyantPimpleFoam`
+(v2406) with Boussinesq buoyancy; the measured inlet profiles; 5 s to
+settle and 25 s averaged.  Done 2026-12-13.  Details are in
+`validation/vattenfall_tee/RESULTS.md`.
+
+**The status is "in progress"** (decisions 0074, 0075).  The gates are
+judged at k2 (1.39 M cells), a volunteer run (task 0202, about 120 h on
+4 cores).  k1 is stored and reported, not judged.  One level can't make
+the case `missed` (decision 0074, item 4).
+
+**k1 (288 432 cells, wall cell 0.6 mm, y⁺ ≈ 30), against the gates:**
+
+| gate | k1 | |
+|---|---|---|
+| G1 mean U, 1.6 D, horizontal | 75 % of 36 within 2 × their bar | miss |
+| G1 mean U, 1.6 D, vertical | 56 % of 34 | miss |
+| G2 mean T* | 90 % of 21 (both misses at 2 D: 0° cool, 90° warm) | pass |
+| G3 RMS T* | 100 % of 18 (0° is 1.4–1.6 × the measured, 2–8 D) | pass |
+
+- At 4.6 D (reported only), the mean U is within 2 × the bar at 100 %
+  (horizontal) and 93 % (vertical) of the points.  k1's velocity
+  misses are at 1.6 D only.  Whether k2 closes them is 0202's question.
+- RMS T* at 2 D, 180° is 0.032 against 0.002 measured.
+- Where along the 1.6 D lines the misses sit isn't recorded:
+  `results.json` keeps each line's summary.  A profile figure is
+  proposed for 0202, with k2.
+
+**Cost.**  36 190 steps at Courant 0.8 (mean Δt 8.3 × 10⁻⁴ s, steady at
+8.2–8.5 × 10⁻⁴ through the developed mixing, so the k2 card's
+start-of-run step holds); 1.34 s per step; 13.8 h of wall time on 4
+processes, including mesh and setup.  k2 measured 6.4–6.6 s per step at
+4 processes, hence its 120 h estimate.  The job scratch peaked at about
+1.5 GB.
+
+**Tool findings** (in `docs/integrations/openfoam.md`):
+- `buoyantPimpleFoam` with Boussinesq needs `dpdt no;` (v2406);
+- `postProcess -dict` needs `-fields`;
+- v1912's buoyant solvers diverge on these non-orthogonal meshes, so the
+  case needs v2406.
+
+**A fix found by the first stored run.**  `python3 -m validation run
+--store` stored after the stages, so its clock gave k1 a wall time of
+0.0002 s.  It now stores the stamped stages' seconds.  No earlier level
+had been stored this way.
+
+**Proposed follow-ups** (from the task):
+- the volunteer tool's peak-memory meter, moved where timing runs
+  outside the tool can use it;
+- a tee warning when `branch_length` leaves the branch run much shorter
+  than `n_branch` cells of the section's size;
+- the 1.6 D profile figure (0202).
+
 ## 8. Proposed hexmesh actions
 
 | Area | Action | Source |
