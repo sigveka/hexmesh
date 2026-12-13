@@ -1046,8 +1046,8 @@ def cmd_info(args) -> int:
 #: too.  Older tags' own instructions still work, and check accepts them
 OLD_TAGS = ("volunteer-4", "volunteer-3", "volunteer-bend-2", "volunteer-helical-*")
 #: False until the cards' tag exists, and the page says what to do
-#: meanwhile (volunteer-5: the Vattenfall tee's card, task 0120)
-TAG_READY = False
+#: meanwhile (volunteer-5, on main 5be3845 2026-12-13: task 0120)
+TAG_READY = True
 
 
 def _tag_pending(tag: str) -> list[str]:

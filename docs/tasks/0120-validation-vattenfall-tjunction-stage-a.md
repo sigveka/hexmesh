@@ -1,6 +1,6 @@
 # 0120 — Validation: the Vattenfall T-junction (thermal mixing), stage (a): case, mesh, data and volunteer card
 
-- **Status:** in progress (2026-12-13: k1 stored, the card listed; left: the push and the tag `volunteer-5`, with the user's OK)
+- **Status:** done (2026-12-13)
 - **Decision:** [0012](../decisions/0012-openfoam-validation-cases.md), amendment 2026-11-09; [0044 — Volunteer runs](../decisions/0044-volunteer-runs.md)
 - **Depends on:** 0119 (the volunteer tool).  Category V3.
 
@@ -285,9 +285,10 @@ coarse comparison if design wants a pair.
 ## Outcome
 
 k1 is stored and compared with G1–G3 (reported; the gates are judged
-at k2).  The k2 card is offered.  Left: the push, and the tag
-`volunteer-5` on the `main` commit that carries this, with the user's
-OK; then `TAG_READY` is set True.
+at k2).  The k2 card is offered.  Done 2026-12-13: commit 839afbd;
+the tag `volunteer-5` is on 5be3845 (`main`, CI's gate passed: 839afbd
+with task 0234/0235's text changes to the cards and the page), with the
+user's OK, and `TAG_READY` is True.
 
 **k1** (2026-12-12/13, `python3 -m validation run vattenfall_tee
 --level k1 --np 4 --store --runner docker:opencfd/openfoam-default:2406`,
