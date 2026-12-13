@@ -3,7 +3,7 @@
   "version": 1,
   "case": "vattenfall_tee",
   "title": "Thermal mixing in a T-junction (Vattenfall benchmark)",
-  "summary": "Cold water (9 l/s, 19 °C) along a 140 mm pipe meets hot water (6 l/s, 36 °C) from a 100 mm branch on top, in the T-junction of the OECD/NEA–Vattenfall benchmark.  The mesh is hexmesh's tee, the turbulence is resolved by large-eddy simulation (WALE, with wall functions), and the hot water's buoyancy is included (Boussinesq).  The run is compared with Vattenfall's measurements: the mean and fluctuating velocity 1.6 and 4.6 diameters after the tee (PIV) and the mean and fluctuating wall temperature at 24 thermocouples up to 20 diameters downstream (21 of them readable in the published figures).  Thirty seconds of flow, averaged over the last 25, take about five days on 4 cores, which our one desktop can't spare.",
+  "summary": "Cold water (9 l/s, 19 °C) along a 140 mm pipe meets hot water (6 l/s, 36 °C) from a 100 mm branch on top, in the T-junction of the OECD/NEA–Vattenfall benchmark.  The mesh is hexmesh's tee, the turbulence is resolved by large-eddy simulation (WALE, with wall functions), and the hot water's buoyancy is included (Boussinesq).  The run is compared with Vattenfall's measurements.  Velocity: the mean and fluctuating values 1.6 and 4.6 diameters after the tee (PIV).  Wall temperature: the mean and fluctuating values at 24 thermocouples up to 20 diameters downstream (21 of them readable in the published figures).  Thirty seconds of flow, averaged over the last 25, take about five days on 4 cores, which our one desktop can't spare.",
   "openfoam": {
     "version": "v2406",
     "image": "opencfd/openfoam-default:2406"
@@ -21,7 +21,7 @@
   "levels": {
     "k2": {
       "title": "the second mesh level (1.39 million cells), 30 s of flow",
-      "what": "The run starts from the bulk flow in each pipe, settles for 5 s (about one and a half passages of the 3.5 m rig), then averages the velocity and temperature for 25 s, as Kuczaj & Komen's 4 mm run.  It runs in 0.5 s chunks and keeps the latest state, so it can be stopped and started again, losing at most one chunk.",
+      "what": "The run starts from the bulk flow in each pipe and settles for 5 s (about one and a half passages of the 3.5 m rig).  It then averages the velocity and temperature for 25 s, as Kuczaj & Komen's 4 mm run.  It runs in 0.5 s chunks and keeps the latest state, so it can be stopped and started again, losing at most one chunk.",
       "requirements": {
         "cores": {
           "label": "cores (MPI processes)",

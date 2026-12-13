@@ -192,6 +192,7 @@ CEILING = {
     "docs/WHY.md": 12.6,
     "docs/GUIDE.md": 14.8,
     "validation/README.md": 15.4,
+    "validation/VOLUNTEERS.md": 17.4,
     "docs/guide/cli.md": 18.3,
     "docs/guide/concepts.md": 11.0,
     "docs/guide/examples.md": 10.6,

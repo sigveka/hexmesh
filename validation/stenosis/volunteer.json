@@ -3,7 +3,7 @@
   "version": 1,
   "case": "stenosis",
   "title": "Laminar flow through an axisymmetric stenosis",
-  "summary": "Steady laminar flow at Re 500 through a pipe narrowed to half its radius (a 75 % area reduction) by a smooth cosine constriction, meshed by hexmesh, against direct numerical simulation.  Three mesh levels are done (0.12, 0.41 and 0.98 million cells) and pass their gates: the peak velocity in the throat and where the flow reattaches after it.  But the three converge oscillatorily, up and down, so they give no order of convergence and no error band.  A fourth and a fifth level (1.9 and 3.3 million cells) test whether the series turns monotone; each needs most of a day or two on 4 cores, which our one desktop can't spare.",
+  "summary": "Steady laminar flow at Re 500 through a pipe narrowed to half its radius (a 75 % area reduction) by a smooth cosine constriction, meshed by hexmesh, against direct numerical simulation.  Three mesh levels are done (0.12, 0.41 and 0.98 million cells) and pass their gates: the peak velocity in the throat and where the flow reattaches after it.  But the three converge oscillatorily, up and down, so they give no order of convergence and no error band.  A fourth and a fifth level (1.9 and 3.3 million cells) test whether the series turns monotone.  Each needs most of a day or two on 4 cores, which our one desktop can't spare.",
   "openfoam": {
     "version": "v2406",
     "image": "opencfd/openfoam-default:2406"
@@ -25,7 +25,7 @@
   "levels": {
     "k5": {
       "title": "the fourth mesh level (1.9 million cells), from rest to a steady flow",
-      "what": "The run starts from rest and marches time-accurately in chunks of 5 time units (pipe diameters over the bulk velocity) until the centreline velocity and both reattachment measures change by less than 0.1 % over a chunk; the three levels done stopped at 20.  It stops at 60 if that never happens.  The state is saved after every chunk, so the run can be stopped and started again.",
+      "what": "The run starts from rest and marches time-accurately in chunks of 5 time units (pipe diameters over the bulk velocity).  It stops when the centreline velocity and both reattachment measures change by less than 0.1 % over a chunk.  The three levels done stopped at 20.  It stops at 60 if that never happens.  The state is saved after every chunk, so the run can be stopped and started again.",
       "requirements": {
         "cores": {
           "label": "cores (MPI processes)",

@@ -4,7 +4,7 @@
 
 Each validation case has levels: most run here, and some need more computer than we have.  Those are open to volunteers.  If you have the computer, one command runs a level from start to verdict, says beforehand what it costs, and leaves one small file to send back.  We check that file mechanically: the mesh must be ours and the numbers must agree with each other.  The result is then judged against the case's pass/fail limits, fixed before any run, and reported whether it passes or not.  Contributed results are under the project's BSD-3 licence, and you are credited in the case's results.
 
-**You need a clone of the repository at the card's tag**, not only `pip install hexmesh`: the cases' drivers and reference data live in the repository's `validation/` folder, which isn't in the package, and a contribution's mesh is checked against the exact code of that tag.  Step 1 below makes the clone; every command after it runs from the clone's top folder.  On Windows, the steps give the PowerShell form (`python` for `python3`).
+**You need a clone of the repository at the card's tag**, not only `pip install hexmesh`.  The cases' drivers and reference data live in the repository's `validation/` folder, which isn't in the package.  A contribution's mesh is also checked against the exact code of that tag.  Step 1 below makes the clone; every command after it runs from the clone's top folder.  On Windows, the steps give the PowerShell form (`python` for `python3`).
 
 **This is a trial.**  The volunteer framework is new: a test of whether people with more computing power can take the validation cases beyond what the maintainer can run on one desktop.  Expect rough edges, and tell us what went wrong (an issue) as well as what worked.
 
@@ -100,7 +100,14 @@ Start here.  The try-out runs every stage of a volunteer run on a small case: th
 A try-out: nothing to send.
 ```
 
-**Accepted** means the run's record (kept in its run folder, which `run` then deletes) has the right form, the mesh is ours (its fingerprint matches the one `check` makes: the same elements and groups, and nodes within 1e-9 of the mesh's size, on any platform), the numbers agree with each other, and dp agrees with our reference within 1e-05 of itself.  Nothing is left to send: a file to send takes `--contribute`, on a level open to volunteers (step 5).
+**Accepted** means four things:
+
+- the run's record (kept in its run folder, which `run` then deletes) has the right form;
+- the mesh is ours: its fingerprint matches the one `check` makes (the same elements and groups, and nodes within 1e-9 of the mesh's size, on any platform);
+- the numbers agree with each other;
+- dp agrees with our reference within 1e-05 of itself.
+
+Nothing is left to send: a file to send takes `--contribute`, on a level open to volunteers (step 5).
 
 ### 4. Choose a level
 
@@ -164,13 +171,20 @@ Its message names the problem and the next command; `doctor` first.  If that isn
 - **Stopping and resuming:** the run saves its state every 50 solver steps.  Run the same command again after a stop (a time limit, Ctrl-C); it continues from the last save.
 - **Keep the machine awake** during a run: sleep pauses Docker and the solver.
 - **Moving a run folder** (out of a synced folder, say): stop the run, move the folder, and run the same command with `--dir <new place>`; it continues there.
-- **What is sent back:** the level's numbers, the versions used, the mesh's fingerprint and check, cores, wall time, solver time and peak memory, the machine (OS, CPU model and count, memory; for Docker the engine's CPUs and memory; on a cluster the Slurm node and task counts), and the last 200 lines of the solver log.  No host name, user name or paths; no fields, no mesh: well under 1 MB.  `--no-machine` leaves the machine out.
+- **What is sent back,** well under 1 MB:
+  - the level's numbers and the versions used;
+  - the mesh's fingerprint and check;
+  - cores, wall time, solver time and peak memory;
+  - the machine: OS, CPU model and count, memory (for Docker the engine's CPUs and memory; on a cluster the Slurm node and task counts).  `--no-machine` leaves it out;
+  - the last 200 lines of the solver log.
+
+  No host name, user name or paths; no fields, no mesh.
 
 The general guide to running validation cases is [validation/README.md](README.md).
 
 ## Laminar flow through an axisymmetric stenosis (`stenosis`)
 
-Steady laminar flow at Re 500 through a pipe narrowed to half its radius (a 75 % area reduction) by a smooth cosine constriction, meshed by hexmesh, against direct numerical simulation.  Three mesh levels are done (0.12, 0.41 and 0.98 million cells) and pass their gates: the peak velocity in the throat and where the flow reattaches after it.  But the three converge oscillatorily, up and down, so they give no order of convergence and no error band.  A fourth and a fifth level (1.9 and 3.3 million cells) test whether the series turns monotone; each needs most of a day or two on 4 cores, which our one desktop can't spare.
+Steady laminar flow at Re 500 through a pipe narrowed to half its radius (a 75 % area reduction) by a smooth cosine constriction, meshed by hexmesh, against direct numerical simulation.  Three mesh levels are done (0.12, 0.41 and 0.98 million cells) and pass their gates: the peak velocity in the throat and where the flow reattaches after it.  But the three converge oscillatorily, up and down, so they give no order of convergence and no error band.  A fourth and a fifth level (1.9 and 3.3 million cells) test whether the series turns monotone.  Each needs most of a day or two on 4 cores, which our one desktop can't spare.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
 - **hexmesh:** the tag `volunteer-5` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
@@ -178,7 +192,7 @@ Steady laminar flow at Re 500 through a pipe narrowed to half its radius (a 75 %
 
 ### Level `k5`: the fourth mesh level (1.9 million cells), from rest to a steady flow
 
-The run starts from rest and marches time-accurately in chunks of 5 time units (pipe diameters over the bulk velocity) until the centreline velocity and both reattachment measures change by less than 0.1 % over a chunk; the three levels done stopped at 20.  It stops at 60 if that never happens.  The state is saved after every chunk, so the run can be stopped and started again.
+The run starts from rest and marches time-accurately in chunks of 5 time units (pipe diameters over the bulk velocity).  It stops when the centreline velocity and both reattachment measures change by less than 0.1 % over a chunk.  The three levels done stopped at 20.  It stops at 60 if that never happens.  The state is saved after every chunk, so the run can be stopped and started again.
 
 ```bash
 python3 -m validation run stenosis --level k5 --contribute --name "Your Name"
@@ -219,7 +233,7 @@ python3 -m validation run stenosis --level k6 --contribute --name "Your Name"
 
 ## Pulsatile flow through an axisymmetric stenosis (`stenosis_pulsatile`)
 
-Pulsating laminar flow (a Womersley inflow, α 7.5) through the same smooth 75 % constriction as the steady case, meshed by hexmesh, against direct numerical simulation at twelve moments in the cycle.  Three mesh levels are done (15 000, 120 000 and 410 000 cells) and pass their gates, but their observed order of convergence is 1.05 against the schemes' 2: the coarsest level is outside the range where the error shrinks as the order predicts.  A fourth level (0.98 million cells) gives three levels without it; it needs two to three days on 4 cores, which our one desktop can't spare.
+Pulsating laminar flow (a Womersley inflow, α 7.5) through the same smooth 75 % constriction as the steady case, meshed by hexmesh, against direct numerical simulation at twelve moments in the cycle.  Three mesh levels are done (15 000, 120 000 and 410 000 cells) and pass their gates.  But their observed order of convergence is 1.05 against the schemes' 2: the coarsest level is outside the range where the error shrinks as the order predicts.  A fourth level (0.98 million cells) gives three levels without it; it needs two to three days on 4 cores, which our one desktop can't spare.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
 - **hexmesh:** the tag `volunteer-5` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
@@ -227,7 +241,7 @@ Pulsating laminar flow (a Womersley inflow, α 7.5) through the same smooth 75 %
 
 ### Level `k4`: the fourth mesh level (0.98 million cells), mapped from a periodic second level
 
-The run first solves the second level (120 000 cells) from rest until the flow repeats from one cycle to the next (3 cycles, about 3 h), maps that state onto the fourth level, and runs there cycle by cycle until two cycles agree to 0.5 % of the centreline peak at every measured moment (at most 10).  Mapping saves the fourth level the cycles from rest.  The state is saved at every measured moment, so a stopped run starts again from the last one.
+The run first solves the second level (120 000 cells) from rest until the flow repeats from one cycle to the next (3 cycles, about 3 h).  It maps that state onto the fourth level and runs there cycle by cycle, at most 10.  It stops when two cycles agree to 0.5 % of the centreline peak at every measured moment.  Mapping saves the fourth level the cycles from rest.  The state is saved at every measured moment, so a stopped run starts again from the last one.
 
 ```bash
 python3 -m validation run stenosis_pulsatile --level k4 --contribute --name "Your Name"
@@ -251,7 +265,7 @@ python3 -m validation run stenosis_pulsatile --level k4 --contribute --name "You
 
 ## Turbulent flow in a 90° bend (`turbulent_bend`)
 
-Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by hexmesh, with k-ω SST and wall functions, against laser-Doppler measurements at six planes after the bend.  Two mesh levels are done (60 k and 450 k cells): the velocity profiles pass at the second, and the bend's loss coefficient is 0.262, against 0.263 from Ito's correlation.  The steady solvers stall on these meshes, so each level runs time-accurately until the flow stops changing; the third level (1.5 M cells) needs days on 4 cores, which our one desktop can't spare.  It decides whether the loss coefficient and the profiles have converged.
+Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by hexmesh, with k-ω SST and wall functions, against laser-Doppler measurements at six planes after the bend.  Two mesh levels are done (60 k and 450 k cells): the velocity profiles pass at the second, and the bend's loss coefficient is 0.262, against 0.263 from Ito's correlation.  The steady solvers stall on these meshes, so each level runs time-accurately until the flow stops changing.  The third level (1.5 M cells) needs days on 4 cores, which our one desktop can't spare.  It decides whether the loss coefficient and the profiles have converged.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
 - **hexmesh:** the tag `volunteer-5` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours.  A run started from an older tag is best finished on that tag: check accepts its contribution); mesh fingerprint format 2
@@ -259,7 +273,7 @@ Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by he
 
 ### Level `transient_fixed_k3`: the third mesh level (1.5 million cells), time-accurate to a steady flow
 
-The run first solves the second level (450 k cells) from rest to a steady flow, maps it onto the third level, and continues there until, over the last flow-through (12.8 s of flow), the loss coefficient moves by less than 1e-4 of itself and the velocity at every measurement point by less than 0.1 % of the bulk velocity.  It stops at 12 flow-throughs if that never happens.  The state is saved every 50 time steps, so the run can be stopped and started again.
+The run first solves the second level (450 k cells) from rest to a steady flow, then maps it onto the third level and continues there.  It stops when, over the last flow-through (12.8 s of flow), the loss coefficient moves by less than 1e-4 of itself.  The velocity at every measurement point must also move by less than 0.1 % of the bulk velocity.  It stops at 12 flow-throughs if that never happens.  The state is saved every 50 time steps, so the run can be stopped and started again.
 
 ```bash
 python3 -m validation run turbulent_bend --level transient_fixed_k3 --contribute --name "Your Name"
@@ -284,7 +298,7 @@ python3 -m validation run turbulent_bend --level transient_fixed_k3 --contribute
 
 ## Thermal mixing in a T-junction (Vattenfall benchmark) (`vattenfall_tee`)
 
-Cold water (9 l/s, 19 °C) along a 140 mm pipe meets hot water (6 l/s, 36 °C) from a 100 mm branch on top, in the T-junction of the OECD/NEA–Vattenfall benchmark.  The mesh is hexmesh's tee, the turbulence is resolved by large-eddy simulation (WALE, with wall functions), and the hot water's buoyancy is included (Boussinesq).  The run is compared with Vattenfall's measurements: the mean and fluctuating velocity 1.6 and 4.6 diameters after the tee (PIV) and the mean and fluctuating wall temperature at 24 thermocouples up to 20 diameters downstream (21 of them readable in the published figures).  Thirty seconds of flow, averaged over the last 25, take about five days on 4 cores, which our one desktop can't spare.
+Cold water (9 l/s, 19 °C) along a 140 mm pipe meets hot water (6 l/s, 36 °C) from a 100 mm branch on top, in the T-junction of the OECD/NEA–Vattenfall benchmark.  The mesh is hexmesh's tee, the turbulence is resolved by large-eddy simulation (WALE, with wall functions), and the hot water's buoyancy is included (Boussinesq).  The run is compared with Vattenfall's measurements.  Velocity: the mean and fluctuating values 1.6 and 4.6 diameters after the tee (PIV).  Wall temperature: the mean and fluctuating values at 24 thermocouples up to 20 diameters downstream (21 of them readable in the published figures).  Thirty seconds of flow, averaged over the last 25, take about five days on 4 cores, which our one desktop can't spare.
 
 - **OpenFOAM:** v2406 (image `opencfd/openfoam-default:2406`)
 - **hexmesh:** the tag `volunteer-5` (clone this tag with git clone --branch, as in step 1: the mesh check needs the same meshing code as ours); mesh fingerprint format 2
@@ -292,7 +306,7 @@ Cold water (9 l/s, 19 °C) along a 140 mm pipe meets hot water (6 l/s, 36 °C) f
 
 ### Level `k2`: the second mesh level (1.39 million cells), 30 s of flow
 
-The run starts from the bulk flow in each pipe, settles for 5 s (about one and a half passages of the 3.5 m rig), then averages the velocity and temperature for 25 s, as Kuczaj & Komen's 4 mm run.  It runs in 0.5 s chunks and keeps the latest state, so it can be stopped and started again, losing at most one chunk.
+The run starts from the bulk flow in each pipe and settles for 5 s (about one and a half passages of the 3.5 m rig).  It then averages the velocity and temperature for 25 s, as Kuczaj & Komen's 4 mm run.  It runs in 0.5 s chunks and keeps the latest state, so it can be stopped and started again, losing at most one chunk.
 
 ```bash
 python3 -m validation run vattenfall_tee --level k2 --contribute --name "Your Name"

@@ -1079,9 +1079,9 @@ def render() -> str:
            "reported whether it passes or not.  Contributed results are under the "
            "project's BSD-3 licence, and you are credited in the case's results.", "",
            "**You need a clone of the repository at the card's tag**, not only `pip install "
-           "hexmesh`: the cases' drivers and reference data live in the repository's "
-           "`validation/` folder, which isn't in the package, and a contribution's mesh is "
-           "checked against the exact code of that tag.  Step 1 below makes the clone; every "
+           "hexmesh`.  The cases' drivers and reference data live in the repository's "
+           "`validation/` folder, which isn't in the package.  A contribution's mesh is "
+           "also checked against the exact code of that tag.  Step 1 below makes the clone; every "
            "command after it runs from the clone's top folder.  On Windows, the steps give "
            "the PowerShell form (`python` for `python3`).", "",
            "**This is a trial.**  The volunteer framework is new: a test of whether people "
@@ -1113,12 +1113,16 @@ def render() -> str:
            "- **Keep the machine awake** during a run: sleep pauses Docker and the solver.",
            "- **Moving a run folder** (out of a synced folder, say): stop the run, move the "
            "folder, and run the same command with `--dir <new place>`; it continues there.",
-           "- **What is sent back:** the level's numbers, the versions used, the mesh's "
-           "fingerprint and check, cores, wall time, solver time and peak memory, the "
-           "machine (OS, CPU model and count, memory; for Docker the engine's CPUs and "
-           "memory; on a cluster the Slurm node and task counts), and the last 200 lines "
-           "of the solver log.  No host name, user name or paths; no fields, no mesh: well "
-           "under 1 MB.  `--no-machine` leaves the machine out.", "",
+           "- **What is sent back,** well under 1 MB:",
+           "  - the level's numbers and the versions used;",
+           "  - the mesh's fingerprint and check;",
+           "  - cores, wall time, solver time and peak memory;",
+           "  - the machine: OS, CPU model and count, memory (for Docker the engine's CPUs "
+           "and memory; on a cluster the Slurm node and task counts).  `--no-machine` "
+           "leaves it out;",
+           "  - the last 200 lines of the solver log.",
+           "",
+           "  No host name, user name or paths; no fields, no mesh.", "",
            "The general guide to running validation cases is "
            "[validation/README.md](README.md).", ""]
     for case, c in cards().items():
@@ -1218,13 +1222,16 @@ def _try_section(tag: str) -> list[str]:
         f"- {ref['quantity']} … vs the card's reference …: … (tolerance {ref['rel_tol']:g})",
         "- a try-out: no pass/fail limits, nothing is stored", "",
         "A try-out: nothing to send.", "```", "",
-        f"**Accepted** means the run's record (kept in its run folder, which `run` then "
-        f"deletes) has the right form, the mesh is ours (its "
-        f"fingerprint matches the one `check` makes: the same elements and groups, and "
-        f"nodes within {TOL_TEXT} of the mesh's size, on any platform), the numbers agree "
-        f"with each other, "
-        f"and {ref['quantity']} agrees with our reference within {ref['rel_tol']:g} of "
-        f"itself.  Nothing is left to send: a file to send takes `--contribute`, on a "
+        "**Accepted** means four things:", "",
+        "- the run's record (kept in its run folder, which `run` then deletes) has the "
+        "right form;",
+        f"- the mesh is ours: its fingerprint matches the one `check` makes (the same "
+        f"elements and groups, and nodes within {TOL_TEXT} of the mesh's size, on any "
+        f"platform);",
+        "- the numbers agree with each other;",
+        f"- {ref['quantity']} agrees with our reference within {ref['rel_tol']:g} of "
+        f"itself.", "",
+        f"Nothing is left to send: a file to send takes `--contribute`, on a "
         f"level open to volunteers (step 5).", "",
         "### 4. Choose a level", "",
         *_both(["python3 -m validation list --open"], ["python -m validation list --open"]),

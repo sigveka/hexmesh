@@ -3,7 +3,7 @@
   "version": 1,
   "case": "turbulent_bend",
   "title": "Turbulent flow in a 90° bend",
-  "summary": "Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by hexmesh, with k-ω SST and wall functions, against laser-Doppler measurements at six planes after the bend.  Two mesh levels are done (60 k and 450 k cells): the velocity profiles pass at the second, and the bend's loss coefficient is 0.262, against 0.263 from Ito's correlation.  The steady solvers stall on these meshes, so each level runs time-accurately until the flow stops changing; the third level (1.5 M cells) needs days on 4 cores, which our one desktop can't spare.  It decides whether the loss coefficient and the profiles have converged.",
+  "summary": "Water at Re 50 000 through a 90° bend of curvature radius 1.425 D, meshed by hexmesh, with k-ω SST and wall functions, against laser-Doppler measurements at six planes after the bend.  Two mesh levels are done (60 k and 450 k cells): the velocity profiles pass at the second, and the bend's loss coefficient is 0.262, against 0.263 from Ito's correlation.  The steady solvers stall on these meshes, so each level runs time-accurately until the flow stops changing.  The third level (1.5 M cells) needs days on 4 cores, which our one desktop can't spare.  It decides whether the loss coefficient and the profiles have converged.",
   "openfoam": {
     "version": "v2406",
     "image": "opencfd/openfoam-default:2406"
@@ -25,7 +25,7 @@
   "levels": {
     "transient_fixed_k3": {
       "title": "the third mesh level (1.5 million cells), time-accurate to a steady flow",
-      "what": "The run first solves the second level (450 k cells) from rest to a steady flow, maps it onto the third level, and continues there until, over the last flow-through (12.8 s of flow), the loss coefficient moves by less than 1e-4 of itself and the velocity at every measurement point by less than 0.1 % of the bulk velocity.  It stops at 12 flow-throughs if that never happens.  The state is saved every 50 time steps, so the run can be stopped and started again.",
+      "what": "The run first solves the second level (450 k cells) from rest to a steady flow, then maps it onto the third level and continues there.  It stops when, over the last flow-through (12.8 s of flow), the loss coefficient moves by less than 1e-4 of itself.  The velocity at every measurement point must also move by less than 0.1 % of the bulk velocity.  It stops at 12 flow-throughs if that never happens.  The state is saved every 50 time steps, so the run can be stopped and started again.",
       "requirements": {
         "cores": {
           "label": "cores (MPI processes)",
