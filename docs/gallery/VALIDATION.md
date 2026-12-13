@@ -92,7 +92,7 @@ Case: `validation/rect_duct/`: [README.md](../../validation/rect_duct/README.md)
 
 ### Womersley flow (pulsatile laminar pipe flow)
 
-**Status:** ✅ accepted.  **Reference:** exact: Womersley profile and pressure gradient, the inlet of `varghese_and_frankel_etal_2007b` eq. 2.1 ($\alpha = 7.5$, $A = 0.667$, $\mathrm{Re} = 600$); inlet waveform and phases $t/T = 0.09 + k/6$ [`varghese_and_frankel_etal_2007b`] (secondary).  **Last run:** 2026-10-30.
+**Status:** ✅ accepted.  **Reference:** exact: Womersley profile and pressure gradient, the inlet of Varghese et al. 2007 eq. 2.1 ($\alpha = 7.5$, $A = 0.667$, $\mathrm{Re} = 600$); inlet waveform and phases $t/T = 0.09 + k/6$ [Varghese et al. 2007] (secondary).  **Last run:** 2026-10-30.
 
 Tags: `laminar`, `transient`, `flow`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -108,7 +108,7 @@ Case: `validation/womersley/`: [README.md](../../validation/womersley/README.md)
 
 ### Smooth cosine constriction, Re = 500
 
-**Status:** ✅ accepted.  **Reference:** DNS, Part 1: centreline velocity and reattachment (Purdue CFD Lab database) [`varghese_and_frankel_etal_2007`].  **Last run:** 2026-11-27.
+**Status:** ✅ accepted.  **Reference:** DNS, Part 1: centreline velocity and reattachment (Purdue CFD Lab database) [Varghese et al. 2007].  **Last run:** 2026-11-27.
 
 Tags: `laminar`, `flow`, `section:circle`, `straight`, `profiled-reducer`, `OpenFOAM v2406 (docker)`.
 
@@ -122,7 +122,7 @@ Case: `validation/stenosis/`: [README.md](../../validation/stenosis/README.md), 
 
 ### Pulsatile flow through the cosine constriction (Varghese et al., Part 2)
 
-**Status:** ✅ accepted.  **Reference:** DNS, Part 2: axial velocity profiles at six phases, x/D -2 ... 15 (Purdue CFD Lab database, Axi_puls) [`varghese_and_frankel_etal_2007b`].  **Last run:** 2026-10-31.
+**Status:** ✅ accepted.  **Reference:** DNS, Part 2: axial velocity profiles at six phases, x/D -2 ... 15 (Purdue CFD Lab database, Axi_puls) [Varghese et al. 2007].  **Last run:** 2026-10-31.
 
 Tags: `laminar`, `transient`, `flow`, `section:circle`, `straight`, `profiled-reducer`, `OpenFOAM v2406 (docker)`.
 
@@ -138,7 +138,7 @@ Case: `validation/stenosis_pulsatile/`: [README.md](../../validation/stenosis_pu
 
 ### Fully developed turbulent pipe flow, k-ω SST
 
-**Status:** ✅ accepted.  **Reference:** el_khoury_and_schlatter_etal_2013 (data: el_khoury_and_schlatter_etal_2013_data); mckeon_and_zagarola_etal_2005 (secondary).  **Last run:** 2026-11-06.
+**Status:** ✅ accepted.  **Reference:** El Khoury et al. 2013 (data on Zenodo, doi:10.5281/zenodo.7352880); McKeon et al. 2005 (secondary).  **Last run:** 2026-11-06.
 
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -160,7 +160,7 @@ Planned:
 
 ### Laminar flow in a helical pipe (the SIET coil)
 
-**Status:** ✅ accepted.  **Reference:** deamicis_and_cammi_etal_2014 (the SIET coil; Ito (1959) as their eq. 2; Fig. 12 digitised in data/).  **Last run:** 2026-11-18.
+**Status:** ✅ accepted.  **Reference:** De Amicis et al. 2014 (the SIET coil; Ito (1959) as their eq. 2; Fig. 12 digitised in data/).  **Last run:** 2026-11-18.
 
 Tags: `laminar`, `flow`, `section:circle`, `straight`, `spline`, `OpenFOAM v2406 (docker)`.
 
@@ -174,7 +174,7 @@ Case: `validation/helical_pipe/`: [README.md](../../validation/helical_pipe/READ
 
 ### Equal-diameter 90° tee: loss coefficients, k-ω SST
 
-**Status:** ⚠️ missed.  **Reference:** stigler_and_klas_etal_2014 (digitised: validation/junction_loss/reference/stigler_2014.csv).  **Last run:** 2026-11-28.
+**Status:** ⚠️ missed.  **Reference:** Štigler et al. 2014.  **Last run:** 2026-11-28.
 
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
 
@@ -190,7 +190,7 @@ Case: `validation/junction_loss/`: [README.md](../../validation/junction_loss/RE
 
 ### Laminar flow in a 90° square-duct bend, Re 790
 
-**Status:** ✅ accepted.  **Reference:** taylor_and_whitelaw_etal_1981 (NASA CR-3367, Table I).  **Last run:** 2026-11-06.
+**Status:** ✅ accepted.  **Reference:** Taylor et al. 1981 (NASA CR-3367, Table I).  **Last run:** 2026-11-06.
 
 Tags: `laminar`, `flow`, `section:rect`, `straight`, `bend`, `OpenFOAM v2406 (docker)`.
 
@@ -204,7 +204,7 @@ Case: `validation/square_bend/`: [README.md](../../validation/square_bend/README
 
 ### Taylor bubble rising in stagnant liquid
 
-**Status:** 🔄 in progress.  **Reference:** PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness [`nogueira_and_riethmuller_etal_2004`]; the Froude-number correlation for U_B, shown beside [`viana_and_pardo_etal_2003`] (secondary).  **Last run:** 2026-12-11.
+**Status:** 🔄 in progress.  **Reference:** PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness [Nogueira et al. 2004]; the Froude-number correlation for U_B, shown beside [Viana et al. 2003] (secondary).  **Last run:** 2026-12-11.
 
 Tags: `laminar`, `transient`, `vof`, `flow`, `multiphase`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
@@ -216,7 +216,7 @@ Case: `validation/taylor_bubble/`: [README.md](../../validation/taylor_bubble/RE
 
 ### Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA
 
-**Status:** 🔄 in progress.  **Reference:** straka_and_koglin_etal_2020 (LDA, PTB Berlin; the profiles as ekat_and_weissenbrunner_etal_2023 Fig. 3 gives them); ekat_and_weissenbrunner_etal_2023 (secondary).  **Last run:** 2026-11-21.
+**Status:** 🔄 in progress.  **Reference:** Straka et al. 2020 (LDA, PTB Berlin; the profiles as Ekat et al. 2023 Fig. 3 gives them); Ekat et al. 2023 (secondary).  **Last run:** 2026-11-21.
 
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `bend`, `OpenFOAM v2406 (docker)`.
 
@@ -230,7 +230,7 @@ Case: `validation/turbulent_bend/`: [README.md](../../validation/turbulent_bend/
 
 ### Thermal mixing in a T-junction (Vattenfall)
 
-**Status:** 🔄 in progress.  **Reference:** the benchmark specification: geometry, flow rates, the measured inlet profiles [`oecdnea_2009`]; the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures [`smith_and_mahaffy_etal_2011`]; the mesh resolution, the set-up and the run length [`kuczaj_and_komen_2008`] (secondary).  **Last run:** 2026-12-13.
+**Status:** 🔄 in progress.  **Reference:** the benchmark specification: geometry, flow rates, the measured inlet profiles [OECD Nuclear Energy Agency 2009]; the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures [Smith et al. 2011]; the mesh resolution, the set-up and the run length [Kuczaj and Komen 2008] (secondary).  **Last run:** 2026-12-13.
 
 Tags: `transient`, `les:WALE`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
 

@@ -1334,7 +1334,8 @@ def validation_md(val: str = "../../validation/", tasks: str = "../tasks/") -> s
                         (f"OpenFOAM {tags['toolchain']['openfoam']}" if "openfoam" in tags["toolchain"]
                          else f"FEniCSx {tags['toolchain']['fenicsx']}")
                         + f" ({tags['toolchain']['runner']})"]
-            refs = "; ".join((f"{r['source']} [`{r['key']}`]" if "key" in r else r["source"])
+            refs = "; ".join(_cited(r["source"])
+                             + (f" [{cite(r['key']) or r['key']}]" if "key" in r else "")
                              + ("" if r["role"] == "primary" else " (secondary)")
                              for r in m["references"])
             run = last_run(name)
@@ -1467,6 +1468,18 @@ def cite(key: str) -> str | None:
     who = last[0] if len(last) == 1 else (f"{last[0]} and {last[1]}" if len(last) == 2
                                          else f"{last[0]} et al.")
     return f"{who} {year.group(1)}"
+
+
+_BIB_KEY = re.compile(r"`?\b([a-z]+(?:_[a-z]+)*_\d{4}[a-z]?(?:_data)?)\b`?")
+
+
+def _cited(text: str) -> str:
+    """*text* with each references.bib key in it ("stigler_and_klas_etal_2014",
+    bare or in backticks) as its citation ("Štigler et al. 2014"), and
+    without a "(digitised: <path>)" note.  A key that isn't in the
+    bibliography stays as written."""
+    text = re.sub(r"\s*\(digitised: [^)]*\)", "", text)   # as the case sheet: a maintainer's path
+    return _BIB_KEY.sub(lambda m: cite(m.group(1)) or m.group(0), text)
 
 
 def reference_md(meta: dict) -> str:

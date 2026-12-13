@@ -243,12 +243,30 @@ So far (design session, branch `design-0235`, landed 2026-12-13):
   go down).  C5 went to task 0233 as its step 11.  B2's cause: Mermaid
   11 reads the label setting under a new name, so labels were sized by
   CI's fonts (`docs/integrations/mermaid.md`).
-- **Left:** A5, after task 0079 changes the Taylor bubble's rows.  Step
-  4 in full: so far the site was built (405 pages, links and anchors
-  checked) and shot in light at 1280 px for 15 reader pages and all
-  nine diagrams, plus the front page at 1366 and 390 px in both
-  schemes.  No diagram label is clipped.  The 390 px and dark shots of
-  every *Start*, *Use* and *Evidence* page are still to do.
+- **Left:** A5, after task 0079 changes the Taylor bubble's rows.
+- **Step 4** (2026-12-13, the site built at c48b956, 405 pages, links
+  and anchors checked):
+  - all nine diagrams in light and dark: no label clipped;
+  - all 79 *Start*, *Use* and *Evidence* pages in dark at 1366 px
+    (contact sheets in the scratchpad, not committed), and measured at
+    a 390 px viewport (a headless browser can't open a window that
+    narrow, so each page ran in a 390 px frame, and a script listed
+    anything past the right edge outside a scroll box);
+  - **fixed:** three pages were wider than a phone.  Two API headings
+    (`hexmesh.interchange.importers`) and the gallery's VALIDATION page,
+    whose *Reference* lines printed raw BibTeX keys
+    (`stigler_and_klas_etal_2014`, 26 characters, no break).  Now
+    `.site-main > article { overflow-wrap: break-word; }` in
+    `hexmesh.css`; `docs/gallery/build.py` writes "Štigler et al. 2014"
+    for every key and drops the "(digitised: <path>)" note, as the case
+    sheet already did; `validation/turbulent_pipe/case.json` names its
+    data set by DOI (the `_data` BibTeX entry has no year).  After: all
+    79 pages fit 390 px.
+  - **seen, for follow-ups:** in dark, every plot, sketch and mesh
+    picture is a light PNG in a white panel (the diagrams have dark
+    variants; the pictures don't).  The case pages' prose and the
+    RESULTS pages still cite as `[varghese_and_frankel_etal_2007b]`
+    (hand-written, about 20 places).
 - **Words a sentence**, before (main at f805074) and after, with the
   count of sentences over 40 words:
 

@@ -88,6 +88,8 @@ body { background: var(--c-parchment); }
   gap: 2rem; max-width: 92rem; margin: 0 auto; padding: 0 1.25rem;
 }
 .site-main { min-width: 0; padding-bottom: 3rem; }
+/* a long name, key or path wraps on a phone, not the page (task 0235 step 4) */
+.site-main > article { overflow-wrap: break-word; }
 /* Essens's article is a sheet of paper; on the site it is the page itself */
 .site-main > article {
   --paper-width: 100%;
