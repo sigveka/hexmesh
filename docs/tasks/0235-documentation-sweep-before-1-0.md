@@ -1,6 +1,6 @@
 # 0235 — The documentation before 1.0: correctness, the rendered site, and readability page by page
 
-- **Status:** ready
+- **Status:** in progress (A5 waits on task 0079; step 4's full screenshot set)
 - **Decision:** [0070](../decisions/0070-docs-visual-first-reader-grouping.md)
   (visual first, the form test); [0075](../decisions/0075-no-runs-beyond-this-machine-before-1-0.md)
   item 3 (the tee's open question); [0042](../decisions/0042-road-to-1-0.md)
@@ -235,3 +235,47 @@ nothing found.  *Measured*: only the numbers checked, not read.
 ## Questions for design
 
 ## Outcome
+
+So far (design session, branch `design-0235`, landed 2026-12-13):
+- **Done:** A1–A4, B1–B5, C1–C5, and step 5's ratchet
+  (`tests/project/test_docs_form.py`: no sentence over 40 words on a
+  reader page; a per-page ceiling on words a sentence, which may only
+  go down).  C5 went to task 0233 as its step 11.  B2's cause: Mermaid
+  11 reads the label setting under a new name, so labels were sized by
+  CI's fonts (`docs/integrations/mermaid.md`).
+- **Left:** A5, after task 0079 changes the Taylor bubble's rows.  Step
+  4 in full: so far the site was built (405 pages, links and anchors
+  checked) and shot in light at 1280 px for 15 reader pages and all
+  nine diagrams, plus the front page at 1366 and 390 px in both
+  schemes.  No diagram label is clipped.  The 390 px and dark shots of
+  every *Start*, *Use* and *Evidence* page are still to do.
+- **Words a sentence**, before (main at f805074) and after, with the
+  count of sentences over 40 words:
+
+| Page | Before | After |
+|---|---|---|
+| `README.md` | 14.2 (1) | 13.7 (0) |
+| `docs/GUIDE.md` | 14.7 (0) | 14.3 (0) |
+| `docs/WHY.md` | 12.1 (0) | 12.1 (0) |
+| `docs/guide/cli.md` | 17.8 (0) | 17.8 (0) |
+| `docs/guide/concepts.md` | 10.5 (0) | 10.5 (0) |
+| `docs/guide/examples.md` | 16.8 (1) | 10.1 (0) |
+| `docs/guide/first-network.md` | 12.4 (0) | 12.4 (0) |
+| `docs/guide/first-simulation.md` | 13.6 (0) | 13.6 (0) |
+| `docs/guide/glossary.md` | 9.5 (0) | 9.5 (0) |
+| `docs/guide/install.md` | 9.9 (0) | 9.9 (0) |
+| `docs/guide/limitations.md` | 20.0 (2) | 14.4 (0) |
+| `docs/guide/networks.md` | 11.8 (0) | 11.8 (0) |
+| `docs/guide/pcf-without-code.md` | 13.8 (0) | 13.8 (0) |
+| `docs/guide/plant-data.md` | 14.5 (0) | 14.5 (0) |
+| `docs/guide/sections.md` | 16.6 (1) | 15.9 (0) |
+| `docs/guide/solvers.md` | 13.7 (0) | 13.5 (0) |
+| `docs/guide/studies.md` | 13.2 (0) | 13.2 (0) |
+| `docs/guide/what-to-watch.md` | 15.4 (0) | 15.4 (0) |
+| `validation/README.md` | 15.5 (1) | 14.9 (0) |
+| `validation/VOLUNTEERS.md` | 19.1 (7) | 16.8 (0) |
+
+  Also split, outside the ratchet: five case pages and 13 example
+  descriptions the gallery prints.
+- The fast suite passes on the merged branch (the subsea pipeline's two
+  example-meshing tests left to CI); ruff and mypy are clean.

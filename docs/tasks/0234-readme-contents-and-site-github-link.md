@@ -1,6 +1,6 @@
 # 0234 — The README without its *Contents* list; a GitHub link in the site's header
 
-- **Status:** ready
+- **Status:** done (2026-12-13)
 - **Decision:** [0070](../decisions/0070-docs-visual-first-reader-grouping.md)
   point 7 (the README as a front page);
   [0065](../decisions/0065-docs-site-visual-profile.md) (the site's
@@ -56,3 +56,20 @@ is the footer's "Rendered from README.md", which opens one file.
 ## Questions for design
 
 ## Outcome
+
+Done by the design session on branch `design-0235`, with task 0235
+(commits 3b6d9a6, 3124e94; landed 2026-12-13).
+- `## Contents` deleted from `README.md`; no page links `#contents`.
+- The header's GitHub link: inline SVG mark and "GitHub", its address
+  from `REPO_URL` through `@@REPO@@`; the mark alone with an
+  `aria-label` under the 50 rem fold.  The footer is unchanged.
+- Tests in `tests/project/test_docs_site.py`: one `REPO_URL` link in
+  every built page's header; no `## Contents` in the README.  The fast
+  suite passes (the subsea pipeline's two example-meshing tests left to
+  CI: over 10 min here).
+- Screenshots (scratchpad, not committed): `front-1366-light.png`,
+  `front-1366-dark.png`, `front-390-light.png`, `front-390-dark.png`.
+  The header is one line at both widths, in both schemes.
+- Seen in them, for a follow-up: in dark the hero's cross-section
+  picture sits in a white box (no dark variant), and "80 °C" breaks
+  between number and unit (wants a no-break space).
