@@ -106,3 +106,9 @@ the GraphQL API: `hasDiscussionsEnabled` is true and the default
 categories include *Q&A* with slug `q-a`, so the chooser's and README's
 links resolve.  To-do 2 (pruning categories) is optional; to-do 3 (the
 chooser) waits on main carrying 06ce740.
+
+**2026-12-14 (design), accept's first half:** with main at 935062e the
+user opened *Issues → New issue*: the three forms show, with no blank
+issue.  The chooser's three links come back from GitHub's API
+(`contactLinks`).  Every user to-do is done but the optional pruning of
+Discussions categories.
