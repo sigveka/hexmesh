@@ -11,7 +11,9 @@
   [0246](../tasks/0246-api-reference-before-1-0.md) (the API reference;
   third extension),
   [0247](../tasks/0247-volunteer-page-before-1-0.md) (the volunteer page;
-  fourth extension)
+  fourth extension),
+  [0248](../tasks/0248-cli-pages-before-1-0.md) (the `hexmesh` command;
+  fifth extension)
 - **Amends:** [0067](0067-docs-paths-to-first-use-and-diagrams.md)
   (the guide's entry page) and
   [0070](0070-docs-visual-first-reader-grouping.md) (the README as a
@@ -307,6 +309,53 @@ creating it; the design session then created it at the user's request
 ("you can create the label") and the API shows it; `config.yml` (blank issues off, three links); the three
 forms' labels; the send-back text in `VOLUNTEERS.md:142`,
 `validation/cli.py:876`, `validation/volunteer.py:754` and `:1250`.
+
+## Extension 5: the `hexmesh` command (2026-12-14)
+
+The user asked for the same review of the CLI pages (the user: "yes").
+The design session read `docs/guide/cli.md`, ran the start screen and
+the output and `--help` of `estimate`, `check`, `describe`, `advise` and
+`build`, and tried a typo, a missing file and `advise` without inputs.
+
+**What works, and stays:** the start screen; Markdown output that reads
+in a terminal and pastes as it is; a **Next:** block after every
+command and every error; errors with a code and a fix, `--debug` for
+the traceback; `--help` with examples; the same options everywhere and
+`--json` for agents; the agent session in the chapter, every number
+real.
+
+| Finding | Where | Kind |
+|---|---|---|
+| `advise`'s inputs file described nowhere a CLI user looks (`--help`: "the advisor's inputs (JSON)"); its error's fix names the missing file; code `cli_input_unreadable` for a missing option | `advise`, `cli.md` | unusable without the Python API |
+| No sample output in the chapter | `cli.md` | the tool's best feature unseen |
+| The chapter opens with the agents' loop and "the old names that still work" | `cli.md` | wrong reader first |
+| The shipped example's outlets: `port4`, `port5` | `example.json`, `describe` | generated names in the first thing a newcomer reads |
+| A typo gets argparse's raw choice list, old `validate` included | the parser | unhelpful |
+| `--spec`'s help unclear (file or JSON?); `[Errno 2]` in the missing-file error | help, errors | small |
+
+**Decided:**
+
+14. **The `hexmesh` command, before 1.0 (task 0248):** `advise`'s
+    inputs written down in the chapter, the help and the error;
+    the chapter for people first with real output, agents after; the
+    example's outlets named; "did you mean" for a mistyped command;
+    plain words in `--spec`'s help and the missing-file error.  Fixes
+    only: no command or option added (0042); an error code may be
+    added (0053).
+
+**Consequences (extension 5):** 0236 part B depends on 0248.  The
+example network's group names change (a CHANGELOG *Behaviour* line).
+`.py` files change, so the push takes the full CI run.  Future
+expansions: the agent SDK (0019) reads the manifest, which already
+describes the inputs; a written-down inputs format serves it too.
+
+**Checked (2026-12-14, at 443ef88, from the checkout):** the outputs
+and help quoted above; `advise example` without `--inputs` (the error
+and code quoted); `describe example` (`port4`, `port5`); the typo's
+argparse message; `inputs.json`'s only example, a Python dict in
+`docs/api/agent.md`; the example's file,
+`hexmesh/examples/networks/example.json`; golden outputs in
+`tests/data/cli/`.
 
 ## Verified vs. assumed
 
