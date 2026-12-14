@@ -38,10 +38,17 @@ cell, so y⁺ fell as 1/k (see *What the miss means*).
 | Div a xi_MGb q 0.6 (k = 3) | 0.459 | within 0.025 of 0.437 | pass |
 | Div a q 0.6 xi_PG (k = 1, 2, 3) | order 1.90, extrapolated 0.596, GCI 0.012 | Richardson converging | pass |
 | Div a q 0.6 xi_MGb (k = 1, 2, 3) | order 1.93, extrapolated 0.468, GCI 0.011 | Richardson converging | pass |
+| realised Re (div_a_q0.6_k3) | 100 000 (+0.00 %) | within 1 % of 10⁵ (decision 0063) | pass |
 
 The gates apply to the finest level.  ξ_MGb's extrapolated value, 0.468,
 lies 0.006 outside its gate's band: it passes at k = 3, narrowly, and
 moves away from the measurement as the mesh is refined.
+
+The realised Re is the flow the run carried, on the specified radius
+(decision 0063, task 0200).  Each velocity branch imposes its volume flow
+exactly (`flowRateInletVelocity`), so our levels carry Re 10⁵; a stored
+level without the ports' fluxes is read that way.  Another solver's run
+is read from its `ports.csv` fluxes.
 
 ## What the miss means
 

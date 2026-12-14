@@ -170,6 +170,15 @@ LEVEL_ARGS = {a["level"]: a for a in (
 #: level when these are within these relative tolerances (stored at full
 #: precision on v2406)
 REPRODUCE = {"xi_PG": 1e-6, "xi_MGb": 1e-6}
+#: the levels the gates are judged on (``compare`` judges them on the user's
+#: alone): the refined SST series at the convergence point, whose finest
+#: level carries the measured gates, and the fixed-wall family's
+#: time-accurate level (its precursor's f).  The *_rke levels and the
+#: steady fixed-wall level are comparisons and records, not gated
+GATE_LEVELS = ("div_a_q0.6_k1", "div_a_q0.6_k2", "div_a_q0.6_k3",
+               "transient_fixed_div_a_q0.6_k1")
+#: each level's values ``compare`` shows beside ours
+LEVEL_ERRORS = ("xi_PG", "xi_MGb", "flow.re_err_signed")
 MSH = mesh_.MSH
 _SAMPLES = tuple(f"samples/{s}.csv" for s in qty.PROBLEM["samples"])
 FILES = {
@@ -282,6 +291,7 @@ def recheck(data: dict) -> list[dict]:
     rows, out = measured(), []
     tol = tolerances(rows)
     levels = data["levels"]
+    gated: dict = {}                    # the levels a gate judges: their realised Re
     for config in CONFIGS:
         for coef in ("xi_PG", "xi_MGb"):
             n_pass = n = 0
@@ -293,6 +303,7 @@ def recheck(data: dict) -> list[dict]:
                 if not got:
                     continue
                 lv = max(got, key=lambda x: x["k"])
+                gated.setdefault(lv["name"], lv)
                 lim = r["u"] + tol[(config, coef)]
                 ok = abs(lv[coef] - r["measured"]) <= lim
                 n += 1
@@ -305,7 +316,9 @@ def recheck(data: dict) -> list[dict]:
                 out.append(stored.row(f"{LABEL[config]} {coef}: points passing",
                                       value=f"{n_pass} of {n}"))
     out += fixed_rows(levels, rows, tol,
-                      next(iter(data.get("extra", {}).get("cycle_check", {}).values()), {}))
+                      next(iter(data.get("extra", {}).get("cycle_check", {}).values()), {}),
+                      gated)
+    out += [re_row(lv) for lv in gated.values()]
     for name, rich in data.get("extra", {}).get("richardson", {}).items():
         for coef in ("xi_PG", "xi_MGb"):
             r = rich[coef]
@@ -338,8 +351,19 @@ def dt_range(checks: dict) -> str:
     return "k = 1 by Δt: " + ", ".join(parts)
 
 
+def re_row(lv: dict) -> dict:
+    """Level *lv*'s realised Re, gated within RE_LIMIT (decision 0063):
+    from its record, or for a level stored before, the imposed flow."""
+    fl = lv.get("flow") or qty.realised(CONFIGS[lv["config"]][0], lv["re"])
+    return stored.row(f"realised Re ({lv['name']})",
+                      gate=f"within {qty.RE_LIMIT:.0%} of {lv['re']:g} (decision 0063)",
+                      ok=abs(fl["re_err_signed"]) <= qty.RE_LIMIT,
+                      value=f"{fl['re']:.0f} ({fl['re_err_signed']:+.2%})",
+                      note=f"from {fl['from']}")
+
+
 def fixed_rows(levels: list[dict], rows: list[dict], tol: dict,
-               checks: dict | None = None) -> list[dict]:
+               checks: dict | None = None, gated: dict | None = None) -> list[dict]:
     """The fixed-wall family at FIXED_POINT (task 0186): its precursor's f
     per level (task 0049's gate), its coefficients against 0162's limits at
     its finest level, and their change between levels.  No GCI until a
@@ -381,6 +405,8 @@ def fixed_rows(levels: list[dict], rows: list[dict], tol: dict,
                     out.append(stored.row(name, value=f"{top[coef]:.3f}",
                                           note=note + f"gated at k = {FIXED_LEVELS[-1]}"))
                     continue
+                if gated is not None:
+                    gated.setdefault(top["name"], top)
                 out.append(stored.row(
                     name, gate=f"within {lim:.3f} of {r['measured']:.3f}",
                     ok=abs(top[coef] - r["measured"]) <= lim, value=f"{top[coef]:.3f}",

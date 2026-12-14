@@ -99,7 +99,7 @@ Each case's verdict, how many of its [gates](GLOSSARY.md#gate "A pass/fail limit
 | [turbulent_pipe](turbulent_pipe/README.md) | [V2](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | accepted | 8 of 8 | ▰▰▰▰▰▰▰▰▱▱ 80%: lowre_550 f (k = 4) |
 | [square_bend](square_bend/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | accepted | 8 of 8 | — |
 | [helical_pipe](helical_pipe/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | accepted | 7 of 7 | ▰▱▱▱▱▱▱▱▱▱ 11%: Re 3000: f (n_arc 24) |
-| [junction_loss](junction_loss/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | missed | 4 of 5 | ▰▰▰▰▰▰▰▰▰▰ 3.5× the band: Div a xi_PG q 0.6 (k = 3) |
+| [junction_loss](junction_loss/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | missed | 5 of 6 | ▰▰▰▰▰▰▰▰▰▰ 3.5× the band: Div a xi_PG q 0.6 (k = 3) |
 | [turbulent_bend](turbulent_bend/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | in progress | 16 of 16 | ▰▰▰▰▰▰▰▰▰▰ 96%: 30.82 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) |
 | [taylor_bubble](taylor_bubble/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | missed | 4 of 6 | ▰▰▰▰▰▰▰▰▰▰ 1.9× the band: mu0200: U_B (mu0200_k2) |
 | [vattenfall_tee](vattenfall_tee/README.md) | [V3](GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first") | in progress | 2 of 4 | ▰▰▰▰▰▰▰▰▰▰ 1.4× the band: G1 mean U, 1.6 D, vertical (k1) |

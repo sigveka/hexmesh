@@ -1118,8 +1118,13 @@ def extract(d: Path, args: dict, write_samples) -> None:
     setup_ = json.loads((d / "setup.json").read_text(encoding="utf-8"))
     case = d / ("transient" if args["accurate"] else "tee")
     g = geometry(case)
+    # each port's volume flow, out positive (a boundary face's phi points out)
+    last, bnd = of.latest_time(case), case / "constant/polyMesh/boundary"
+    flux = {b: float(np.sum(of.read_patch_values(last / "phi", PATCH[b],
+                                                 len(of.read_patch_faces(bnd, PATCH[b])))))
+            for b in BRANCHES}
     write_samples(d / "samples/ports.csv", cols["ports"],
-                  [(i, g["port"][b]["area"]) for i, b in enumerate(BRANCHES)])
+                  [(i, g["port"][b]["area"], flux[b]) for i, b in enumerate(BRANCHES)])
     window: list = []
     if args["accurate"]:
         p_mean = of.read_internal(_times(case)[-1] / "pMean", 1).ravel()

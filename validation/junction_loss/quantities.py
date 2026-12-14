@@ -58,6 +58,25 @@ TA_MAX = 8                # flow-throughs (design answer Q1)
 TA_CO = 1.0
 
 
+#: the realised Re's limit on the gated levels (decision 0063)
+RE_LIMIT = PROBLEM["flow"]["reynolds_limit"]
+
+
+def realised(total: str, re: float = RE, flux: dict | None = None) -> dict:
+    """The flow the branch *total* (the one carrying the total flow)
+    realised, and its Re on radius R (decision 0063).  From the ports'
+    *flux* when given; else our runs': each velocity branch's volume flow
+    is imposed exactly (flowRateInletVelocity), U π R²."""
+    q_set = U_TOTAL * math.pi * R ** 2
+    if flux is None:
+        q, how = q_set, "the imposed volume flow (flowRateInletVelocity)"
+    else:
+        q, how = abs(flux[total]), "the ports' samples"
+    re_got = q / (math.pi * R ** 2) * D / nu(re)
+    return {"q": q, "q_err_signed": q / q_set - 1, "re": re_got,
+            "re_err_signed": re_got / re - 1, "from": how}
+
+
 def nu(re: float = RE) -> float:
     return U_TOTAL * D / re
 
@@ -265,6 +284,7 @@ def read(d: Path, read_samples) -> dict:
     d = Path(d)
     ports = read_samples(d / "samples/ports.csv", _columns("ports"))
     areas = {BRANCHES[int(b)]: a for b, a in zip(ports["branch"], ports["area"])}
+    flux = {BRANCHES[int(b)]: f for b, f in zip(ports["branch"], ports["flux"])}
     lay = read_samples(d / "samples/layers.csv", _columns("layers"))
     sample = np.asarray(lay["sample"], dtype=float)
     window = []
@@ -279,7 +299,7 @@ def read(d: Path, read_samples) -> dict:
     for t, z, p in zip(st["t"], st["zone"], st["p"]):
         values[int(z)][t] = p
     pre = read_samples(d / "samples/precursor.csv", _columns("precursor"))["f"]
-    return {"areas": areas,
+    return {"areas": areas, "flux": flux,
             "mean": _layers(read_samples(d / "samples/layers_mean.csv", _columns("layers_mean"))),
             "window": window, "zones": zones, "stations": values,
             "f": pre[0] if pre else None}
@@ -350,6 +370,7 @@ def evaluate(d: Path, args: dict, read_samples, finite, f_ref=None) -> dict:
                   "profile": profile(got["mean"], flows, a["re"]), "finished": True}
     if pre is not None:
         values["precursor"] = pre
+    values["flow"] = realised(total, a["re"], got["flux"])
     values = finite(values)
     (d / "level.json").write_text(json.dumps(values), encoding="utf-8", newline="\n")
     return values

@@ -320,3 +320,21 @@ def test_a_mapped_starts_mesh_json_fits_the_schema(tmp_path, monkeypatch):
     assert source["n_arc"] == 4 and (tmp_path / source["files"]["gmsh2"]).is_file()
     mesh.mesh(tmp_path, 1800, 12)                  # not mapped: the record goes
     assert not (tmp_path / foam.SOURCE_JSON).exists()
+
+
+# --- the tee's realised flow (task 0200 step 7, decision 0063) --------------------
+
+def test_the_tee_s_realised_re_comes_from_the_ports_flux():
+    tq = _load("junction_loss_quantities", "validation/junction_loss/quantities.py")
+    q_set = tq.U_TOTAL * math.pi * tq.R ** 2
+    imposed = tq.realised("a")
+    assert imposed["re"] == pytest.approx(tq.RE) and imposed["q"] == pytest.approx(q_set)
+    assert "imposed" in imposed["from"]
+    # Div a: a carries the total, inflow (negative out); 2 % short
+    got = tq.realised("a", flux={"a": -0.98 * q_set, "b": 0.39 * q_set, "c": 0.59 * q_set})
+    assert got["re_err_signed"] == pytest.approx(-0.02) and "samples" in got["from"]
+    assert abs(got["re_err_signed"]) > tq.RE_LIMIT
+    run = _load("junction_loss_run", "validation/junction_loss/run.py")
+    row = run.re_row({"name": "x", "config": "div_a", "re": tq.RE, "flow": got})
+    assert row["verdict"] == "fail" and "-2.00%" in row["value"]
+    assert run.re_row({"name": "y", "config": "div_a", "re": tq.RE})["verdict"] == "pass"

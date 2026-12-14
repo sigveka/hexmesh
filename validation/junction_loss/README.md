@@ -8,7 +8,7 @@
 |---|---|
 | Verdict | **missed**: missed a gate; ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open, since y+ fell with each level (task 0186) |
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Štigler, Klas & Šperka (2014)](https://doi.org/10.1051/epjconf/20146702110) |
-| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 5 checked from the stored results: 4 pass, 1 [miss](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
+| [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 6 checked from the stored results: 5 pass, 1 [miss](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
 **Note.** ξ_MGb passes at the finest level, narrowly: its extrapolated value, 0.468, lies 0.006 outside the gate's band and moves away from the measurement as the mesh is refined.  Only the dividing flow at q = 0.6 is stored; the gates' other flow splits and the combining flow are still to run.
 
@@ -30,6 +30,7 @@
 | Div a xi_PG q 0.6 (k = 3) | within 0.030 of 0.500 | 0.605 | **miss** |
 | Div a xi_MGb q 0.6 (k = 3) | within 0.025 of 0.437 | 0.459 | pass |
 | fixed wall k = 1: precursor f against McKeon | within 5% | +1.91% | pass |
+| realised Re (div_a_q0.6_k3) | within 1% of 100000 (decision 0063) | 100000 (+0.00%) | pass |
 | Div a q 0.6 xi_PG (k = 1, 2, 3) | converging | — | pass |
 | Div a q 0.6 xi_MGb (k = 1, 2, 3) | converging | — | pass |
 

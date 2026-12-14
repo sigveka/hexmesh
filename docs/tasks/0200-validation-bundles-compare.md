@@ -1,7 +1,6 @@
 # 0200 — Bundles for other solvers and `validation compare`: Poiseuille, the bend and the tee
 
-- **Status:** in progress (steps 6–9, decision 0063; the tee on its
-  fixed-wall level 1, decision 0075)
+- **Status:** done (2026-12-14; the tee on its fixed-wall level 1, decision 0075)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   point 4; [0063](../decisions/0063-gates-at-realised-conditions-compare-series.md)
 - **Depends on:** 0198 (the stages and formats).  The tee's bundle and
@@ -335,3 +334,55 @@ and get the same verdict.
    why (a vertex-based code's inlet rim nodes are the wall's).
 
 ## Outcome
+
+Done 2026-12-14.  The tee was the open part (decision 0075: its bundle
+and `compare` on fixed-wall level 1); Poiseuille and the bend were done
+by 2026-12-08 (*Agent notes*).
+
+- **Step 7, the tee's realised flow and Re:**
+  - `problem.json` gains `flow` (Q = U π R² of the branch carrying the
+    total, Re 10⁵, `reynolds_limit` 0.01, with the note that our runs
+    impose each velocity branch's flow exactly);
+  - the `ports` set gains a `flux` column: each branch's volume flow,
+    out positive, the sum of its boundary faces' `phi` at the run's end.
+    `extract` writes it and `quantities.read` reads it;
+  - `quantities.realised(total, re, flux)`: from the ports' fluxes, or,
+    for a stored level without them, the imposed flow (0.00 %);
+    `evaluate` stores it as each level's `flow`;
+  - `recheck` gates the realised Re on every level a gate judges
+    (`re_row`): today one, div_a_q0.6_k3, Re 100 000 (+0.00 %), pass.
+    The sheet reads 5 of 6 gates met; RESULTS.md has the row and why.
+  - **`GATE_LEVELS`** (the refined SST series k = 1, 2, 3 and the
+    time-accurate fixed-wall level) and **`LEVEL_ERRORS`** (ξ_PG, ξ_MGb,
+    the realised Re's error): `compare` named every stored level as
+    needed before, the realizable k-ε comparisons included.
+- **The run (2026-12-14, the user's OK, detached):**
+  `fixed_div_a_q0.6_k1` again, to scratch, on the new extract.
+  - ξ_PG and ξ_MGb identical to the stored values, as in 0199's run.
+  - **The ports' fluxes:** a −7.85398e-3 m³/s (−πR², exact), c
+    +4.71239e-3 (0.6 of it, exact), b +3.14065e-3, the pressure outlet,
+    closing the balance to 0.01 % at the steady run's last iteration.
+    Realised Re 100 000 to 13 digits.
+  - Its samples (128 kB) are the bundle's example:
+    `validation/junction_loss/example_samples/fixed_div_a_q0.6_k1/`.
+  - **`compare junction_loss <those samples> --level
+    fixed_div_a_q0.6_k1`:** ξ_PG and ξ_MGb the same as ours (difference
+    0, tolerance 1e-6), "The same values as ours"; verdict *incomplete*,
+    naming the four gate levels.  As the decision expects: level 1
+    carries no gate of its own.
+  - The run (about 150 MB) and `compare`'s `runs/` output deleted.
+- **The bundle:** `bundle junction_loss --level fixed_div_a_q0.6_k1`:
+  the mesh in four formats (37 MB; no CGNS in this gmsh), `problem.json`,
+  the reference, the example samples, and the README with *What the
+  gates judge* and the `flux` column.  Built to scratch and deleted.
+- **Accept:** three bundles (Poiseuille, the bend, the tee); `compare`
+  gives the stored values from our samples (all three); Poiseuille
+  passes `compare` from SU2 and code_saturne; the bend's and the tee's
+  levels reproduce on the converted drivers (the tee's level 1 to every
+  digit, twice).
+- **Tests:** `test_validation_stages.py` gains the tee's realised Re
+  (the imposed flow, a 2 % short flux failing the 1 % gate, the row).
+  Validation suite and the README and gallery tests: 649 passed.  ruff
+  and mypy clean.
+- **Not here:** the tee's level 2 and the tee in code_saturne (0186,
+  0187: 1.x, decision 0075).

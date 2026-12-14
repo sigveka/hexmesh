@@ -55,6 +55,13 @@
     "velocity": 0,
     "note": "at rest, k from 5 % intensity at 1 m/s and omega from a 0.07 D mixing length"
   },
+  "flow": {
+    "rate": 0.007853981633974483,
+    "bulk_velocity": 1.0,
+    "reynolds": 100000,
+    "reynolds_limit": 0.01,
+    "note": "the branch carrying the total flow: Q = U π R², Re = U D / ν on the specified radius.  Our runs impose each velocity branch's volume flow exactly (flowRateInletVelocity, flowRateOutletVelocity), so they realise Re 10⁵; the coefficients depend on Re, so the realised Re, from the ports' fluxes, is gated within 1 % on the levels that carry a gate (decision 0063)"
+  },
   "time": {
     "kind": "steady",
     "stop": {
@@ -99,9 +106,10 @@
       "kind": "value",
       "columns": [
         "branch",
-        "area"
+        "area",
+        "flux"
       ],
-      "at": "one row per branch (0 a, 1 b, 2 c): the area of its end face (the group fluid_inlet, fluid_b, fluid_c)"
+      "at": "one row per branch (0 a, 1 b, 2 c): the area of its end face (the group fluid_inlet, fluid_b, fluid_c) and the volume flow through it, out of the domain positive (m³/s), at the end of the run"
     },
     "layers": {
       "kind": "volume",

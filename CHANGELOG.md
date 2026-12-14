@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Validation: the tee in your own solver** (task 0200, decisions 0063
+and 0075).  `python3 -m validation bundle junction_loss --level
+fixed_div_a_q0.6_k1` builds the tee's bundle with example samples, and
+`compare` judges another solver's tee.  The tee reports the flow each
+run realised (a new `flux` column in its `ports` samples) and gates its
+Re within 1 % on the gated level.
+
 **Validation: the tee's flow picture** (task 0199, decision 0075).  The
 tee's sheet shows the flow on the plane of its branches, from a steady
 level-1 run, beside the other four flow pictures.  Every case now has
