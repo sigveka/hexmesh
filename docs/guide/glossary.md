@@ -44,6 +44,10 @@ Neighbouring cells share whole faces and nodes, with no hanging nodes and nothin
 
 The core is the innermost material, usually the fluid.  Shells are the layers around it, inner first: a pipe wall, insulation.  In full: [Cross-section specification](sections.md#cross-section-specification).
 
+### Material interface
+
+The face two touching materials share: the core and its first shell, or two shells.  It is conformal, so both materials' cells meet node to node.  In OpenFOAM, after `splitMeshRegions`, it becomes a `mappedWall` pair, one patch in each region.  Not a fitting's [interface](#interface).  In full: [Physical groups](solvers.md#physical-groups).
+
 ### O-H face
 
 The cross-section's block layout: an O-grid ring of four patches round an H (Cartesian) square in the middle, five patches in all.  It keeps every cell a quadrilateral without a pole at the centre.  In full: [Cross-section specification](sections.md#cross-section-specification).

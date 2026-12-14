@@ -161,7 +161,7 @@ splitMeshRegions -cellZonesOnly -overwrite   # several materials only
   region per material: `fluid`, `steel`, `insulation`
   (`docs/integrations/openfoam.md`).
 - **Wall types:** every boundary is a plain `patch` after `gmshToFoam`.
-  The interfaces between materials are already coupled (`mappedWall`),
+  The [interfaces between materials](glossary.md#material-interface "The face two touching materials share, conformal; a mappedWall pair after splitMeshRegions") are already coupled (`mappedWall`),
   but the walls need `type wall;` for wall functions.  **This step needs
   Python** (one line; hexmesh has no command for it yet).  It reads
   `line.roles.json` and retypes the walls of every region:

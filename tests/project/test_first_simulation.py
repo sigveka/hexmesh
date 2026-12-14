@@ -61,6 +61,25 @@ def run_block(code: str, where: Path, monkeypatch) -> str:
     return out.getvalue()
 
 
+#: the same seven files, to copy (task 0243)
+CASE_DIR = ROOT / "docs" / "guide" / "first-simulation" / "elbow"
+
+
+def test_the_case_folder_is_the_pages_files_byte_for_byte():
+    """Each file in the folder equals the page's block (the fence
+    stripped), and the folder holds those seven and nothing else."""
+    held = sorted(p.relative_to(CASE_DIR).as_posix() for p in CASE_DIR.rglob("*") if p.is_file())
+    assert held == sorted(FILES)
+    for rel, text in case_files().items():
+        assert (CASE_DIR / rel).read_bytes() == text.encode("utf-8"), \
+            f"{rel}: the folder's file differs from the page's block"
+
+
+def test_the_fetch_loop_names_the_seven_files():
+    loop = re.search(r"^for f in (.*?); do$", PAGE.read_text(encoding="utf-8"), re.M | re.S)
+    assert loop and loop.group(1).replace("\\\n", " ").split() == FILES
+
+
 def test_the_page_shows_the_seven_files_in_order():
     assert list(case_files()) == FILES
 

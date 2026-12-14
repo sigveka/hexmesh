@@ -208,7 +208,7 @@ SLACK = 1.0           # a page this far under its ceiling: lower the ceiling
 CEILING = {
     "README.md": 14.2,
     "docs/WHY.md": 12.6,
-    "docs/GUIDE.md": 14.8,
+    "docs/GUIDE.md": 11.0,
     "validation/README.md": 15.4,
     "validation/VOLUNTEERS.md": 17.4,
     "docs/guide/cli.md": 18.3,
@@ -218,7 +218,7 @@ CEILING = {
     "docs/guide/first-simulation.md": 14.1,
     "docs/guide/glossary.md": 10.0,
     "docs/guide/install.md": 10.4,
-    "docs/guide/limitations.md": 14.9,
+    "docs/guide/limitations.md": 14.3,
     "docs/guide/networks.md": 12.3,
     "docs/guide/pcf-without-code.md": 14.3,
     "docs/guide/plant-data.md": 15.0,

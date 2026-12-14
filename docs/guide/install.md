@@ -110,3 +110,5 @@ in `hexmesh.types`: [API.md](../api/network.md#types-hexmeshtypes).
 ---
 
 **Next:** [Concepts](concepts.md) · [Your first network](first-network.md) · [Back to the guide](../GUIDE.md)
+
+Stuck? Ask in [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a); a network that won't mesh: [an issue](https://github.com/sigveka/hexmesh/issues/new/choose).

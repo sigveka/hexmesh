@@ -23,7 +23,9 @@
 **Structured all-hex meshes for pipe and duct networks, junctions included.**
 No tetrahedra, no pyramids, no hanging nodes: conformal by construction,
 with fluid, wall and insulation as separate regions for conjugate heat
-transfer.
+transfer.  A network with its junctions, walls and insulation takes a
+short script and seconds, where blocking one junction by hand takes
+hours ([Why hexmesh?](docs/WHY.md)).
 
 <p>
 <picture>
@@ -365,10 +367,9 @@ hook, the docs site and the rules for a pull request are in
 
 ### Stability
 
-**From 1.0, nothing promised breaks until 2.0.**  Until then (0.8 is the
-release candidate) a change is still possible, and every breaking
-change is marked **Breaking** in the [CHANGELOG](CHANGELOG.md), with
-what to do.
+**From 1.0, nothing promised breaks until 2.0.**  Before 1.0 a change
+to what is promised is still possible; every breaking change is marked
+**Breaking** in the [CHANGELOG](CHANGELOG.md), with what to do.
 
 - **What is promised** is listed in
   [`docs/api-1.0.json`](docs/api-1.0.json), generated from the code and

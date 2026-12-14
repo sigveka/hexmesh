@@ -8,6 +8,12 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: the user guide before 1.0** (task 0243, decision 0080).  The
+guide opens with what hexmesh saves and one learning path, with measured
+times; each path page ends with where to ask; *Your first simulation*'s
+seven case files are a folder to copy (`docs/guide/first-simulation/elbow/`);
+the glossary has *Material interface*.
+
 **Docs: the API reference after review** (task 0233).  The wye's figure
 is a true top view (it was mirrored), and the figures name the outlets
 as the API does (`run`/`branch`, `left`/`right`), looking downstream.

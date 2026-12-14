@@ -14,7 +14,8 @@ own steps by `docs/gallery/guide_figures.py`.*
 **What you need:**
 - hexmesh, installed as in [Installation](install.md);
 - OpenFOAM, either installed or in Docker.  hexmesh runs its commands
-  for you, in Docker with `docker pull opencfd/openfoam-default:2406`.
+  for you, in Docker with `docker pull opencfd/openfoam-default:2406`
+  (about 1.5 GB of disk on its first pull; 1.52 GB measured 2026-12-14).
   Any OpenFOAM version runs this case; buoyant and conjugate heat
   transfer solvers need v2406 or later ([solvers](solvers.md#openfoam));
 - [ParaView](https://www.paraview.org/download/) to look at the result.
@@ -54,6 +55,21 @@ the start, and their boundary values), `constant/` (the mesh and the
 fluid's properties) and `system/` (time stepping, schemes and solvers).
 Create these seven files under `elbow/`, as shown.  They are the whole
 case; the mesh is added in step 3.
+
+**Or copy them:** the same seven files are in the repository, in
+[`docs/guide/first-simulation/elbow/`](https://github.com/sigveka/hexmesh/tree/main/docs/guide/first-simulation/elbow).
+In your empty folder, this fetches them:
+
+```bash
+for f in system/controlDict system/fvSchemes system/fvSolution \
+         constant/transportProperties constant/turbulenceProperties 0/U 0/p; do
+  curl -fsSL --create-dirs -o "elbow/$f" \
+    "https://raw.githubusercontent.com/sigveka/hexmesh/main/docs/guide/first-simulation/elbow/$f"
+done
+```
+
+From a clone of the repository: `cp -r docs/guide/first-simulation/elbow .`
+in place of the loop.
 
 **`elbow/system/controlDict`**: run `simpleFoam` for at most 2000
 iterations.  It stops earlier, once converged (see `fvSolution`).
@@ -237,7 +253,7 @@ OpenFOAM.
 
 A mesh with walls and insulation, such as the README's insulated tee,
 has one cellZone per material.  `convert(…, split_regions=True)` splits
-it into [regions](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions") (`fluid`, `steel`, `insulation`) with coupled [interfaces](glossary.md#interface "The face two fittings share at a port, built once"),
+it into [regions](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions") (`fluid`, `steel`, `insulation`) with coupled [interfaces](glossary.md#material-interface "The face two touching materials share, conformal; a mappedWall pair after splitMeshRegions"),
 and retypes each region's walls.  `chtMultiRegionFoam` (v2406 or later)
 then needs per region:
 - the fields in `0/<region>/`;
@@ -258,3 +274,5 @@ formats.
 ---
 
 **Next:** [Building networks](networks.md) · [Parameter studies](studies.md) · [Back to the guide](../GUIDE.md)
+
+Stuck? Ask in [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a); a network that won't mesh: [an issue](https://github.com/sigveka/hexmesh/issues/new/choose).

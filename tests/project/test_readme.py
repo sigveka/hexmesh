@@ -446,7 +446,10 @@ def test_the_site_orders_every_guide_chapter():
     entry = (ROOT / "docs" / "GUIDE.md").read_text(encoding="utf-8")
     assert all(f"(guide/{c}.md)" in entry for c in chapters)
     assert len(entry.splitlines()) <= 150
-    # GUIDE names them in the sidebar's order: the path, then the rest (task 0225)
-    named = list(dict.fromkeys(re.findall(r"\(guide/([\w-]+)\.md\)",
-                                          entry[entry.index("## Learning path"):])))
+    # GUIDE names them in the sidebar's order: the path, then the chapters
+    # and the pages to look up (task 0225).  The "start where you are" table
+    # and "I want to…", between them since task 0243, point anywhere.
+    path = entry[entry.index("## Learning path"):entry.index("**Or start where you are:**")]
+    rest = entry[entry.index("## Chapters"):]
+    named = list(dict.fromkeys(re.findall(r"\(guide/([\w-]+)\.md\)", path + rest)))
     assert named == site.ORDER["docs/guide"]

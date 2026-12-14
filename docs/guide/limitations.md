@@ -43,8 +43,9 @@ What hexmesh doesn't do yet, and what to do instead.
 - **Wye (a prototype).**
   - Symmetric and coplanar, with equal daughters that take the inlet's
     spec; angle 30°–120°.
-  - Circular shells from 40°: total thickness up to 0.65 R·tan(angle/2),
-    and at most 0.55 R.
+  - Circular shells from 40°: their total thickness up to
+    0.65 R·tan(angle/2), and at most 0.55 R.  R is the core's radius.
+    The angle is the wye's, between the daughters.
   - Quality is measured, not yet bounded: the minimum
     [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded")
     is about 0.1.  Every wye warns of a predicted
@@ -56,7 +57,8 @@ What hexmesh doesn't do yet, and what to do instead.
     with `n_arc` (first order).  A layout with the creases on block
     edges is planned.
   - Default wyes are reliable to about `n_radial` 6.  At 120° with
-    `n_radial` 12, only `n_split` 3 is safe.
+    `n_radial` 12, only `n_split` 3 is safe (`n_split`: the axial cells
+    of each daughter's turning block, `Wye(n_split=…)`).
   - *Grid studies stop at k = 2.*  `refined(k)` may fold a wye beyond
     k = 2, and `mesh()` says so, naming the wye.  The wall error at the
     knee (3–6 % of R) doesn't fall with `n_arc`.
@@ -69,9 +71,10 @@ What hexmesh doesn't do yet, and what to do instead.
     short taps warn, very short ones fail.
   - Narrow-face taps on deep ducts (3:1) mesh poorly (min SJ about
     0.13, non-orthogonality up to 82°) and warn.  So do small-ratio
-    tees (r/R about 0.3).
+    tees (r/R about 0.3: the branch radius over the main's).
   - `validate()` predicts every junction's non-orthogonality before
-    gmsh, on the 70°/80° tiers, naming the block.  The prediction can
+    gmsh, naming the block.  Above 70° it warns: OpenFOAM's checkMesh
+    counts such faces as severe.  Above 80° it refuses.  The prediction can
     be up to 3.7° optimistic at r/R ≥ 0.6, so `mesh()` checks the
     meshed value too.
   - A tap costs about 1.6–2.3× the cells of a plain run of the same

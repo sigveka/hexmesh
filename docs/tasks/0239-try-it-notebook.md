@@ -58,6 +58,10 @@ mesh of a tee, with its cell count, in about a minute.
 
 ## Agent notes
 
+- (From task 0243, 2026-12-14.)  0243 ran before this task, so its step
+  8 is left here: when the notebook exists, put its *Open in Colab* badge
+  at the head of `docs/GUIDE.md`'s *Learning path*, as "no install".
+
 ## Questions for design
 
 ## Outcome

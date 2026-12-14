@@ -103,3 +103,5 @@ axis: **8× in all.**  The README's tee, `asm.refined(k)`:
 ---
 
 **Next:** [Your first network](first-network.md) · [Back to the guide](../GUIDE.md)
+
+Stuck? Ask in [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a); a network that won't mesh: [an issue](https://github.com/sigveka/hexmesh/issues/new/choose).

@@ -75,7 +75,7 @@ splitMeshRegions -cellZonesOnly -overwrite   # multi-material (CHT) only
 ```
 
 Each material becomes a cellZone, and after the split a [region](glossary.md#region "One material's cells as a mesh of its own, after splitMeshRegions")
-with `mappedWall` [interfaces](glossary.md#interface "The face two fittings share at a port, built once") to its neighbours.
+with `mappedWall` [interfaces](glossary.md#material-interface "The face two touching materials share, conformal; a mappedWall pair after splitMeshRegions") to its neighbours.
 - **Use `-cellZonesOnly`, not `-cellZones`.**  A material may be in
   pieces, such as insulation stopped either side of a bare valve.
   `-cellZones` then makes each piece its own region, named `domain2`,

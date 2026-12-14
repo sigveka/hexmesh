@@ -1,6 +1,6 @@
 # Your first network
 
-A first network from the cross-section to the `.msh` file in one script, then what happens inside, and why hexmesh meshes in hexahedra only.  Read it first.
+A first network from the cross-section to the `.msh` file in one script, then what happens inside, and why hexmesh meshes in hexahedra only.  Read it after [Concepts](concepts.md).
 
 ![The quick start's elbow, meshed: a straight run, a 90 degree bend and a second straight run, all hexahedra, the fluid core blue inside an orange wall.](../gallery/img/smooth_bend.png)
 
@@ -94,9 +94,13 @@ wall nodes come from, and what hexmesh changes in gmsh's mesh), and
 | | Structured hex, against tetrahedra |
 |---|---|
 | **Accuracy** | cells aligned with the flow: less numerical diffusion |
-| **Efficiency** | roughly 5–10× fewer cells for the same axial resolution |
+| **Efficiency** | fewer cells for the same resolution along the flow: a hex can be long in the flow direction and fine across it |
 | **Solvers** | boundary conditions and wall functions work directly |
+
+The evidence, and when to use something else: [Why hexmesh?](../WHY.md).
 
 ---
 
 **Next:** [Your first simulation](first-simulation.md) · [Building networks](networks.md) · [Back to the guide](../GUIDE.md)
+
+Stuck? Ask in [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a); a network that won't mesh: [an issue](https://github.com/sigveka/hexmesh/issues/new/choose).

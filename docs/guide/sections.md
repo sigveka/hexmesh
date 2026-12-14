@@ -64,19 +64,9 @@ hexmesh isn't quite scale-free.
   ([Current limitations](limitations.md)).
 
 Each layer becomes its own physical volume.  Neighbouring layers meet at
-[conformal](glossary.md#conformal "Neighbouring cells share whole faces and nodes") material [interfaces](glossary.md#interface "The face two fittings share at a port, built once"), which is what conjugate heat transfer
+[conformal](glossary.md#conformal "Neighbouring cells share whole faces and nodes") [material interfaces](glossary.md#material-interface "The face two touching materials share, conformal; a mappedWall pair after splitMeshRegions"), which is what conjugate heat transfer
 needs.  A circular core is a 5-patch [O-H](glossary.md#o-h-face "The cross-section's layout: an O-grid ring round a Cartesian square") cross-section, whose centre
-square avoids the singular pole of a pure O-grid:
-
-```
-      N
-   NW / \ NE
-  ───/───\───
- W | c_sq | E    ← centre square patch
-  ───\───/───
-   SW \ / SE
-      S
-```
+square avoids the singular pole of a pure O-grid (the figure above).
 
 `PipeSpec(n_outer=8)` cuts the same mesh along its middle grid lines
 into 8 corners.  It changes the blocks, not the resolution, and junctions
@@ -203,7 +193,7 @@ section as its hint.  Density changes are kept for later, as an
 additive feature.
 
 **A branch with its own wall cell.**  A tee's branch copies the main's
-`n_radial` and grading, so its wall cell scales with r/R.  A `first_cell`
+`n_radial` and grading, so its wall cell scales with r/R (the branch radius over the main's).  A `first_cell`
 on the main is about halved on a branch at r/R 0.5.  A pipe tee takes
 the branch's own:
 
