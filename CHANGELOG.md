@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Development: two release guards** (task 0242).  A test checks, without
+OpenFOAM, that each quick validation check's driver still accepts the
+options the check passes (`validation/tools/quick_checks.py` lists
+them); another, that every task done since the last release has a line
+here.  CI's test jobs fetch the tags for it.
+
 **Validation: the Taylor bubble is recorded *missed*** (task 0079,
 decision 0073).  At k = 2 the film thickness passes and the rise speed
 misses its 5 % gate in both gated cases (−9.7 %, −8.1 %), moving away

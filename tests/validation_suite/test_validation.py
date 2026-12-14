@@ -27,7 +27,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "validation" / "poiseuille" / "run.py"
+sys.path.insert(0, str(ROOT))
+from validation.tools import quick_checks as qc   # noqa: E402  (the calls: task 0242)
 _spec = importlib.util.spec_from_file_location("convergence",
                                                ROOT / "validation/tools/convergence.py")
 conv = importlib.util.module_from_spec(_spec)
@@ -51,7 +52,7 @@ pytestmark = [pytest.mark.openfoam,
 def data(tmp_path_factory):
     work = tmp_path_factory.mktemp("poiseuille")
     out = work / "results.json"
-    run = subprocess.run([sys.executable, str(SCRIPT), "--work", str(work), "--json", str(out)],
+    run = subprocess.run([sys.executable, str(qc.script("poiseuille")), *qc.args("poiseuille", work, out)],
                          capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-3000:]
     return json.loads(out.read_text(encoding="utf-8"))
@@ -120,15 +121,14 @@ def test_nonorthogonality_trend_meshes_ok(data):
 # Heated rod (docs/tasks/0033): coarsest level of both series
 # ---------------------------------------------------------------------------
 
-ROD_SCRIPT = ROOT / "validation" / "heated_rod" / "run.py"
 
 
 @pytest.fixture(scope="module")
 def rod(tmp_path_factory):
     work = tmp_path_factory.mktemp("heated_rod")
     out = work / "results.json"
-    run = subprocess.run([sys.executable, str(ROD_SCRIPT), "--levels", "1", "--work", str(work),
-                          "--json", str(out)], capture_output=True, text=True)
+    run = subprocess.run([sys.executable, str(qc.script("heated_rod")),
+                          *qc.args("heated_rod", work, out)], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-3000:]
     return json.loads(out.read_text(encoding="utf-8"))
 
@@ -142,15 +142,14 @@ def test_heated_rod_coarse(rod, series):
     assert -0.03 < r["dt0_err_signed"] < 0              # coarse: 1.4–1.7 % low
 
 
-LAYERS_SCRIPT = ROOT / "validation" / "layered_conduction" / "run.py"
 
 
 @pytest.fixture(scope="module")
 def layers(tmp_path_factory):
     work = tmp_path_factory.mktemp("layered_conduction")
     out = work / "results.json"
-    run = subprocess.run([sys.executable, str(LAYERS_SCRIPT), "--levels", "1", "--work",
-                          str(work), "--json", str(out)], capture_output=True, text=True)
+    run = subprocess.run([sys.executable, str(qc.script("layered_conduction")),
+                          *qc.args("layered_conduction", work, out)], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-3000:]
     return json.loads(out.read_text(encoding="utf-8"))
 
@@ -167,16 +166,14 @@ def test_layered_conduction_coarse(layers, variant):
         assert -0.02 < r[key] < 0, key                  # coarse: about −1 % of the rise
 
 
-STENOSIS_SCRIPT = ROOT / "validation" / "stenosis" / "run.py"
 
 
 @pytest.fixture(scope="module")
 def stenosis(tmp_path_factory):
     work = tmp_path_factory.mktemp("stenosis")
     out = work / "results.json"
-    run = subprocess.run([sys.executable, str(STENOSIS_SCRIPT), "--levels", "coarse",
-                          "--no-reference", "--end-time", "10", "--work", str(work),
-                          "--json", str(out)],
+    run = subprocess.run([sys.executable, str(qc.script("stenosis")),
+                          *qc.args("stenosis", work, out)],
                          capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-3000:]
     return json.loads(out.read_text(encoding="utf-8"))
@@ -210,8 +207,8 @@ def womersley(tmp_path_factory):
         pytest.skip("no opencfd/openfoam-default:2406 image")
     work = tmp_path_factory.mktemp("womersley")
     out = work / "results.json"
-    run = subprocess.run([sys.executable, str(ROOT / "validation/womersley/run.py"),
-                          "--levels", "k1", "--work", str(work), "--json", str(out)],
+    run = subprocess.run([sys.executable, str(qc.script("womersley")),
+                          *qc.args("womersley", work, out)],
                          capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-3000:]
     return json.loads(out.read_text(encoding="utf-8"))["levels"][0]
@@ -240,9 +237,8 @@ def pulsatile_stenosis(tmp_path_factory):
         pytest.skip("no opencfd/openfoam-default:2406 image")
     work = tmp_path_factory.mktemp("stenosis_pulsatile")
     out = work / "results.json"
-    run = subprocess.run([sys.executable, str(ROOT / "validation/stenosis_pulsatile/run.py"),
-                          "--levels", "coarse", "--periods-max", "1", "--work", str(work),
-                          "--json", str(out)], capture_output=True, text=True)
+    run = subprocess.run([sys.executable, str(qc.script("stenosis_pulsatile")),
+                          *qc.args("stenosis_pulsatile", work, out)], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-3000:]
     return json.loads(out.read_text(encoding="utf-8"))
 
@@ -270,10 +266,8 @@ def rect_duct(tmp_path_factory):
         pytest.skip("no opencfd/openfoam-default:2406 image")
     work = tmp_path_factory.mktemp("rect_duct")
     out = work / "results.json"
-    run = subprocess.run([sys.executable, str(ROOT / "validation/rect_duct/run.py"),
-                          "--ratios", "1", "--levels", "1", "--work", str(work),
-                          "--meshes", "oh", "cartesian", "h",
-                          "--json", str(out)], capture_output=True, text=True)
+    run = subprocess.run([sys.executable, str(qc.script("rect_duct")),
+                          *qc.args("rect_duct", work, out)], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-3000:]
     return json.loads(out.read_text(encoding="utf-8"))
 

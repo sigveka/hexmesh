@@ -104,6 +104,10 @@ One version, in five places.  `tests/project/test_readme.py`
   (`git worktree add <dir> vX.Y.Z`), never with `git stash`.
 - Changed meshes aren't breaking, but each entry that moves nodes says by
   how much.
+- **Every task done since the last tag has a line** in *Unreleased*, by
+  its number, or `CHANGELOG: none` in its file if it changed records
+  only.  `tests/project/test_changelog_tasks.py` checks it on every CI
+  run (task 0242), so this is a reading, not a search.
 
 ## 4. The quick validation checks
 
@@ -117,7 +121,12 @@ python3 -m pytest -m openfoam tests/validation_suite/test_validation.py
 ```
 
 They need OpenFOAM: native, or `HEXMESH_OPENFOAM`
-(`docs/integrations/openfoam.md`).  Record each check's pass or fail in
+(`docs/integrations/openfoam.md`).  The drivers they call, with their
+options, are listed once, in `validation/tools/quick_checks.py`; CI
+can't run OpenFOAM, but `tests/validation_suite/test_quick_checks.py`
+checks on every run that each driver still accepts its check's options
+(task 0242).  All 21 take about an hour on 2 workers, longer than one
+foreground call: run them detached, with `-v -rfE` to a log.  Record each check's pass or fail in
 the release task.  A check that can't run is reported, not skipped
 silently.
 

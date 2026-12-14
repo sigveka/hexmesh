@@ -100,6 +100,8 @@ jobs:
             gmsh: "4.12.1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # the tags: test_changelog_tasks.py (task 0242)
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
@@ -124,6 +126,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # the tags: test_changelog_tasks.py (task 0242)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
@@ -142,6 +146,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # the tags: test_changelog_tasks.py (task 0242)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"

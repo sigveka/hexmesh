@@ -51,7 +51,7 @@ RECORDS = ("docs/decisions/*.md", "docs/tasks/*.md", "docs/integrations/*.md",
            "docs/RESEARCH.md", "CHANGELOG.md")
 #: every test file that opens a record (decision 0066 point 2): the fast
 #: job runs these.  tests/project/test_ci_changes.py keeps it complete.
-RECORD_TESTS = ("tests/project/test_readme.py",)
+RECORD_TESTS = ("tests/project/test_readme.py", "tests/project/test_changelog_tasks.py")
 #: decision 0071 point 1: the user pages.  ``**`` is any depth of folders.
 #: Always full, even under these: ``docs/site/`` (the site's own layout and
 #: style), and anything a decision doesn't list.

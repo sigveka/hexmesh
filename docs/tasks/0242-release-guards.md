@@ -1,6 +1,6 @@
 # 0242 — Two release guards: quick-check options, and a CHANGELOG line for every done task
 
-- **Status:** ready
+- **Status:** done (2026-12-13)
 - **Decision:** [0042](../decisions/0042-road-to-1-0.md) (the frozen
   surface changes only by fixes, each with a CHANGELOG line);
   `docs/RELEASING.md` §3–4
@@ -47,6 +47,52 @@ options), the drivers under `validation/*/run.py` or their CLI,
 
 ## Agent notes
 
+- **Step 2 refined (2026-12-13):** a task named in a *released* section
+  counts as having its line, as well as one named in *Unreleased*.  On
+  4b60e81 the first version of the test failed on 0235: its reader-facing
+  work shipped in 0.9.0, with its line there, and only its last check
+  (A5, records only) came after the tag.  The gap 0.9.0 found was done
+  tasks with no line anywhere, which the test still catches.  What it
+  lets through: a task split across a release whose later part changes
+  code and gets no new line.
+
 ## Questions for design
 
 ## Outcome
+
+Done 2026-12-13.
+- **Quick-check options (step 1):** the seven drivers' calls are in one
+  table, `validation/tools/quick_checks.py` (`CALLS`, with `{work}` and
+  `{json}` filled per run); `tests/validation_suite/test_validation.py`
+  builds its seven `subprocess` calls from it.
+  `tests/validation_suite/test_quick_checks.py` loads each driver and
+  runs its own `main(argv)` with the check's arguments, with
+  `ArgumentParser.parse_args` patched to stop once parsed: nothing runs
+  and no OpenFOAM is needed (0.3 s for all seven).
+- **CHANGELOG lines (step 2):** `tests/project/test_changelog_tasks.py`.
+  A task whose status line reads `done` now but not at the last `v*` tag
+  (`git describe --tags --match 'v*'`; `git show <tag>:<file>`) must
+  appear by number in the CHANGELOG (*Unreleased*, or a released section
+  for a task split across a release: Agent notes), unless its file says
+  `CHANGELOG: none`.  No tag in the checkout: skipped with the reason.
+  - **CI had no tags:** the suite, records and docs jobs checked out
+    shallow, so the test would always skip there.  They fetch the full
+    history now (`fetch-depth: 0`; the pack is 20 MiB), and the test is
+    a record test (`tools/ci_changes.py`'s `RECORD_TESTS`), so a
+    record-only push runs it too.
+- **Planted (step 3):**
+  - the stenosis's `--end-time` renamed to `--stop-time`: its test
+    fails with the driver's own "unrecognized arguments: --end-time 10";
+    restored.  A rename that keeps the old name as a prefix
+    (`--end-time-gone`) passes, because argparse accepts unique
+    prefixes; a real run accepts it too, so the test matches what a
+    release would see;
+  - 0079's number taken out of *Unreleased*: the test fails with
+    `['0079']`; restored.  A planted unit test of each stays
+    (`test_a_dropped_option_fails`, `test_a_done_task_without_a_line_fails`).
+- **Step 4:** since v0.9.0, 0079 and 0235 are done: 0079 has its line
+  in *Unreleased*, 0235 its in 0.9.0; this task has its own.  Nothing to mark `CHANGELOG: none` yet.
+- `RELEASING.md` §3 and §4 name both tests and the table; §4 says the
+  checks take about an hour, so they run detached.
+- **Tests:** the two new files, `test_ci_changes.py`, `test_readme.py`,
+  `test_docs_form.py`: all pass.  ruff and mypy clean.
