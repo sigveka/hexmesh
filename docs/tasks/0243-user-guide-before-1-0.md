@@ -56,8 +56,8 @@ a new folder for the case (suggested: `docs/guide/first-simulation/elbow/`).
      Concepts".
 4. **A way out when stuck** (item 3).  `GUIDE.md` and the closing
    *Next* line of the four path pages: one line, "Stuck? Ask in
-   [Discussions](…/discussions/categories/q-a); a network that won't
-   mesh: [an issue](…/issues/new/choose)."  Use the README's links.
+   [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a); a network that won't
+   mesh: [an issue](https://github.com/sigveka/hexmesh/issues/new/choose)."  Use the README's links.
 5. **The first case to copy** (item 4).
    - The seven case files as a folder in the repository.
    - `first-simulation.md` links it near step 2 (download or copy, and
