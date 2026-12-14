@@ -15,6 +15,8 @@
   [0248](../tasks/0248-cli-pages-before-1-0.md) (the `hexmesh` command;
   fifth extension),
   [0249](../tasks/0249-docs-site-before-1-0.md) (the docs site; sixth
+  extension),
+  [0250](../tasks/0250-readme-before-1-0.md) (the README; seventh
   extension)
 - **Amends:** [0067](0067-docs-paths-to-first-use-and-diagrams.md)
   (the guide's entry page) and
@@ -409,6 +411,50 @@ shows GitHub's page; the sidebar's 427 links (groups: API by area 8,
 Validation cases 46, Decisions 81, Tasks 246, Integrations 13, More 1;
 all folded); screenshots at both widths.  **Assumed:** that Essens has
 no search today (not read in its docs: the task checks).
+
+## Extension 7: the README (2026-12-14)
+
+The user asked for the same review of the README (the user: "yes").
+The design session read it in full that morning, and again with
+0243's changes (its promise line, *Stability* without "0.8").
+
+**What works, and stays:** the first screen (tagline, the promise, the
+hero, the features); *Get started* in two commands and a page per
+reader; the gallery's four thumbnails; a runnable script with its
+numbers (predicted = meshed, worst cell, build time, the 8× rule, the
+one-density limit); the PCF section and its picture; the agent section;
+validation with numbers and misses; the licence section's plain
+account of gmsh's GPL; *Citing*.
+
+| Finding | Where | Kind |
+|---|---|---|
+| About 1 800 of 3 600 words repeat other pages: *Install* (`install.md`), *Validate or volunteer* (`validation/README.md`, `VOLUNTEERS.md`), *Develop* (CONTRIBUTING), *Stability* (a policy) | second half | a manual on the front page; copies drift ("0.8 is the release candidate") |
+| 20 validation rows, result cells up to about 40 words | *Validated* | dense |
+| "Ten lines, one checked mesh" over a block of about sixteen | the script's heading | not true |
+| No line on who it's for | top | the visitor's first question unanswered |
+| The hero's caption ends "rebuilt by `docs/gallery/hero_run.py`" | hero | maintainer's note |
+
+**Decided:**
+
+17. **The README, before 1.0 (task 0250):** a line on who it's for;
+    the script's heading made true; the hero's caption without the
+    maintainer's note; the validation block with a count line and
+    short result cells (an optional `headline_short` per case, the
+    sheets keeping the full text); the second half as short sections
+    that link their pages, the stability policy moved to its own page;
+    every linked README anchor kept (`#validate-or-volunteer` has 23
+    links).
+
+**Consequences (extension 7):** 0236 part B depends on 0250.  A new
+user page, `docs/STABILITY.md`; `case.json` may gain an optional
+`headline_short` (schema, additive).  Future expansions: none
+affected.
+
+**Checked (2026-12-14, at 2222ead):** the README's sections and word
+count (3 612); 0243's diff to it; 23 links to
+`README.md#validate-or-volunteer` and one to `#develop` across `.md`,
+`.py` and `.yml` files; `test_readme.py` runs the script block and
+checks links, badges and the PCF block.
 
 ## Verified vs. assumed
 

@@ -244,6 +244,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0247](0247-volunteer-page-before-1-0.md) | The volunteer page before 1.0: a *Volunteer run result* form (the send-back step never worked), Discussions, one command per step, what each level settles, shorter cost cells | ready (before 1.0) | 0080, 0044 |
 | [0248](0248-cli-pages-before-1-0.md) | The `hexmesh` command before 1.0: `advise`'s inputs written down (chapter, help, error), the chapter for people first with real output, named outlets in the example, "did you mean" | ready (before 1.0) | 0080, 0061 |
 | [0249](0249-docs-site-before-1-0.md) | The docs site before 1.0: link previews (description, Open Graph), `hexmesh` as the home title, a 404 page, a sitemap, search decided (Essens, or a small index), the README's table header | ready (before 1.0) | 0080, 0049, 0065 |
+| [0250](0250-readme-before-1-0.md) | The README before 1.0: the second half as links (install, validation, develop; the stability policy to `docs/STABILITY.md`), who it's for, a validation count line and short results, "Ten lines" true | ready (before 1.0) | 0080, 0070 |
 
 ### Validation
 
