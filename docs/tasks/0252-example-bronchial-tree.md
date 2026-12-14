@@ -19,11 +19,24 @@ list of applications.  It shows what no example does at scale:
 generation, with the cell count known before meshing.  It pairs with
 the idealised aorta and points toward decision 0018.
 
+**Not the existing `bifurcation_tree`.**  `hexmesh/examples/networks/bifurcation_tree.py`
+(the Features page) is a two-level, one-diameter tree flat in one
+plane, showing how wyes and bends connect.  This one is an application:
+a 3-D tree of four or five generations, its sizes from a cited table,
+with reducers and a 90° turn of plane per generation.  Link each from
+the other's docstring; leave `bifurcation_tree` as it is.
+
 **Where.**  `hexmesh/examples/applications/bronchial_tree.py` (new),
 the applications package's docstring, `docs/gallery/build.py`
 (`CATEGORIES`, the entry, a cut-away), `docs/gallery/APPLICATIONS.md`
 (generated), the GUIDE's *Examples* table, the example registry and
 `tests/data/examples_*.json`, `CHANGELOG.md`.
+
+**Building the gallery** (from task 0244, 2026-12-14): `build.py`
+refuses uncommitted changes in `hexmesh/`, `pyproject.toml` or
+`docs/gallery/*.py` (unless `--allow-dirty`), so commit the code first,
+then build.  Run it in `--only` parts from one commit, with `--jobs 1`
+(4 jobs double each example's time); a full run is over 10 minutes.
 
 **Do.**
 1. **The model.**  Weibel's symmetric model ("model A"): each

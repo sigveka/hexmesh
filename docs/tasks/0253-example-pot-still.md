@@ -26,6 +26,12 @@ applications package's docstring, `docs/gallery/build.py`
 tangent); use the public API only, so if it needs a private helper,
 say so under *Agent notes* rather than import it.
 
+**Building the gallery** (from task 0244, 2026-12-14): `build.py`
+refuses uncommitted changes in `hexmesh/`, `pyproject.toml` or
+`docs/gallery/*.py` (unless `--allow-dirty`), so commit the code first,
+then build.  Run it in `--only` parts from one commit, with `--jobs 1`
+(4 jobs double each example's time); a full run is over 10 minutes.
+
 **Do.**
 1. **Illustrative dimensions** of a small distillery's spirit still:
    the neck's top (about 150–250 mm bore), the lyne arm (a few metres,

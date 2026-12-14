@@ -31,6 +31,12 @@ entries, a cut-away each), `docs/gallery/APPLICATIONS.md` (generated),
 the GUIDE's *Examples* table, the example registry and
 `tests/data/examples_*.json`, `CHANGELOG.md`.
 
+**Building the gallery** (from task 0244, 2026-12-14): `build.py`
+refuses uncommitted changes in `hexmesh/`, `pyproject.toml` or
+`docs/gallery/*.py` (unless `--allow-dirty`), so commit the code first,
+then build.  Run it in `--only` parts from one commit, with `--jobs 1`
+(4 jobs double each example's time); a full run is over 10 minutes.
+
 **Do.**
 1. **One engine, shared dimensions.**  An illustrative 2-litre inline
    four: bore spacing, port sizes and runner lengths of the usual
