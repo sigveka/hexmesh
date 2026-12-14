@@ -111,6 +111,7 @@ Each case's verdict, how many of its [gates](GLOSSARY.md#gate "A pass/fail limit
 | [fenicsx_second_order](exports/fenicsx/README.md) | `.msh`, Hex8, Hex27 | passes | 7 of 7 | ▰▰▰▰▰▰▰▰▰▰ 97%: tee, neumann: L2 order, Q2 on Hex27 |
 | [code_saturne_poiseuille](exports/code_saturne/README.md) | `.unv`, Hex8 | passes | 21 of 21 | ▰▱▱▱▱▱▱▱▱▱ 9%: dp_err (k = 3) |
 | [su2_poiseuille](exports/su2/README.md) | `.su2`, Hex8 | passes | 5 of 5 | ▰▱▱▱▱▱▱▱▱▱ 13%: dp_err (k = 3) |
+| [nek_poiseuille](exports/nek/README.md) | `.msh`, Hex27 | passes | 4 of 4 | ▰▱▱▱▱▱▱▱▱▱ 6%: U_b(2) against the exact start-up (curved, a2, N = 9) |
 
 <!-- scorecard:end -->
 

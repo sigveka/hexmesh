@@ -358,6 +358,7 @@ The shape of the pipe: round, or a rectangular duct, and the fittings that chang
 
 - ✅ [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `section:circle`)
 - ✅ [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `section:circle`)
+- ✅ [Nek5000: the second-order export checked end to end](../../validation/exports/nek/README.md) (`.msh` gmsh MSH 2.2 ASCII, read by Nek5000's gmsh2nek (Hex27) in Nek5000, passes; `section:circle`)
 - ✅ [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `section:circle`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
@@ -729,6 +730,7 @@ Fittings join in any order and any orientation: a network is a sequence of `add`
 
 - ✅ [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) (`.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) in code_saturne, passes; `straight`)
 - ✅ [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) (`.msh` 4.1 (Hex8, Hex27) in FEniCSx (dolfinx), passes; `straight`)
+- ✅ [Nek5000: the second-order export checked end to end](../../validation/exports/nek/README.md) (`.msh` gmsh MSH 2.2 ASCII, read by Nek5000's gmsh2nek (Hex27) in Nek5000, passes; `straight`)
 - ✅ [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) (`.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) in SU2, passes; `straight`)
 
 | Example | Shows | Cells | min SICN | min SJ | Build |

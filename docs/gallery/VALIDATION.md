@@ -252,6 +252,7 @@ Does a mesh arrive intact and usable in another code?  One consumer per export f
 |---|---|---|---|---|
 | [code_saturne: the .unv export checked end to end](../../validation/exports/code_saturne/README.md) | `.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) | code_saturne 9.2.0 | import: the preprocessor's cells and hexa8 equal cell_count(), every group by name with its size: the equal tee and each Poiseuille level (recheck); groups, cell types and counts on the written file (tests/io_formats/test_unv.py); exact: laminar Poiseuille at Re 100: dp/dx between 15 D and 25 D within 2 % of 32 nu U_b / D^2 at the finest level; order: the Δp error's order over k = 1, 2, 3 reported (Richardson) | ✅ passes |
 | [FEniCSx: second-order export checked end to end](../../validation/exports/fenicsx/README.md) | `.msh` 4.1 (Hex8, Hex27) | FEniCSx (dolfinx) v0.11.0 | import: dolfinx's cell count equals cell_count() at every level (recheck); cell types and group names on the written file (tests/io_formats/test_export_formats.py); exact: the manufactured solution: relative L2 and H1 errors reported per level; no absolute tolerance, the order gate is on these errors; order: L2 order of Q2 on the Hex27 mesh, Dirichlet and Neumann, every pair of levels: >= 2.7 on straight, bend and tee | ✅ passes |
+| [Nek5000: the second-order export checked end to end](../../validation/exports/nek/README.md) | `.msh` gmsh MSH 2.2 ASCII, read by Nek5000's gmsh2nek (Hex27) | Nek5000 v19.0 | import: gmsh2nek's hexahedra and Nek's elements equal cell_count(), all right-handed, the wall group by name and tag, every periodic face mapped, no vanishing Jacobian, at each mesh (recheck); groups, Hex27 and Quad9 on the written MSH 2.2 (tests/io_formats/test_export_formats.py); exact: the start-up of Poiseuille flow at t = 2: u_c and U_b within 0.1 % of the exact series at the finest Hex27 level; order: the errors against polynomial order N = 3 to 9 on two meshes reported (spectral, then the geometry's floor), and against the same meshes with straight edges | ✅ passes |
 | [SU2: the .su2 export checked end to end](../../validation/exports/su2/README.md) | `.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) | SU2 v8.6.0 | import: SU2's hexahedra equal cell_count(), every boundary group a marker by name, every volume element correctly oriented, at each level (recheck); markers, cell types and counts on the written file (tests/io_formats/test_export_formats.py); exact: laminar Poiseuille at Re 100: Δp between 15 D and 25 D, and u on the axis at 20 D, each within 2 % of Poiseuille at U_b at the finest level; order: the errors' order over k = 1, 2, 3 reported (Richardson) | ✅ passes |
 
 ### code_saturne: the .unv export checked end to end
@@ -273,6 +274,16 @@ Check: `validation/exports/code_saturne/`: [README.md](../../validation/exports/
 <img src="../../validation/exports/fenicsx/figure.png" width="70%">
 
 Check: `validation/exports/fenicsx/`: [README.md](../../validation/exports/fenicsx/README.md), [RESULTS.md](../../validation/exports/fenicsx/RESULTS.md), [case.json](../../validation/exports/fenicsx/case.json).
+
+### Nek5000: the second-order export checked end to end
+
+**Last run:** 2026-12-14.
+
+<p><img src="../../validation/exports/nek/img/pipe.png" width="68%"> <img src="../../validation/exports/nek/img/pipe_section.png" width="29%"></p>
+
+<img src="../../validation/exports/nek/figure.png" width="70%">
+
+Check: `validation/exports/nek/`: [README.md](../../validation/exports/nek/README.md), [RESULTS.md](../../validation/exports/nek/RESULTS.md), [case.json](../../validation/exports/nek/case.json).
 
 ### SU2: the .su2 export checked end to end
 

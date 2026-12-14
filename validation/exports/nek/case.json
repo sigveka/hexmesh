@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "kind": "export",
+  "name": "nek_poiseuille",
+  "title": "Nek5000: the second-order export checked end to end",
+  "headline": "Nek5000 v19.0 reads every Hex27 element, boundary and periodic face through gmsh2nek; the start-up of Poiseuille converges spectrally in N to the geometry's error, order 4 in h with curved edges (u_c −3.3e-6)",
+  "references": [
+    {
+      "source": "Szymański (1932): the start-up of Poiseuille flow from rest, $u_c(t)$ and $U_b(t)$ as Bessel series",
+      "role": "primary"
+    }
+  ],
+  "tags": {
+    "regime": [
+      "laminar",
+      "transient"
+    ],
+    "physics": [
+      "flow"
+    ],
+    "features": [
+      "section:circle",
+      "straight"
+    ],
+    "toolchain": {
+      "nek5000": "v19.0",
+      "runner": "docker",
+      "conversion": "write(order=2) to MSH 2.2 (Hex27), gmsh2nek to .re2 with a periodic pair, genmap"
+    }
+  },
+  "status": "passes",
+  "task": "0189",
+  "format": {
+    "extension": ".msh",
+    "version": "gmsh MSH 2.2 ASCII, read by Nek5000's gmsh2nek",
+    "elements": [
+      "Hex27"
+    ]
+  },
+  "consumer": {
+    "name": "Nek5000",
+    "image": "hexmesh-nek5000:19.0, built from validation/exports/nek/Dockerfile (ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3; Nek5000-19.0.tar.gz, sha256 5f20cacd39349955a16b72b22ece5c166618e23ef2da56fbe96f10a66c9a3ce3)",
+    "version": "v19.0"
+  },
+  "checks": {
+    "import": "gmsh2nek's hexahedra and Nek's elements equal cell_count(), all right-handed, the wall group by name and tag, every periodic face mapped, no vanishing Jacobian, at each mesh (recheck); groups, Hex27 and Quad9 on the written MSH 2.2 (tests/io_formats/test_export_formats.py)",
+    "exact": "the start-up of Poiseuille flow at t = 2: u_c and U_b within 0.1 % of the exact series at the finest Hex27 level",
+    "order": "the errors against polynomial order N = 3 to 9 on two meshes reported (spectral, then the geometry's floor), and against the same meshes with straight edges"
+  }
+}

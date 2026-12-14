@@ -176,6 +176,7 @@ convergence against gates set in advance.
 |---|---|---|---|---|
 | code_saturne: the .unv export checked end to end | `.unv` I-DEAS universal: datasets 2411, 2412, 2477 (Hex8) | code_saturne 9.2.0 | code_saturne 9.2.0 reads every cell and group of the .unv; laminar Poiseuille Δp converges at order 2.05 to +0.18 % | ✅ passes |
 | FEniCSx: second-order export checked end to end | `.msh` 4.1 (Hex8, Hex27) | FEniCSx (dolfinx) v0.11.0 | Q2 on Hex27 converges at L2 order 2.78–2.98 on the straight, bend and tee; on Hex8, with the exact wall's flux, 2.0–2.6 | ✅ passes |
+| Nek5000: the second-order export checked end to end | `.msh` gmsh MSH 2.2 ASCII, read by Nek5000's gmsh2nek (Hex27) | Nek5000 v19.0 | Nek5000 v19.0 reads every Hex27 element, boundary and periodic face through gmsh2nek; the start-up of Poiseuille converges spectrally in N to the geometry's error, order 4 in h with curved edges (u_c −3.3e-6) | ✅ passes |
 | SU2: the .su2 export checked end to end | `.su2` SU2 native ASCII (NDIME 3, VTK cell types) (Hex8) | SU2 v8.6.0 | SU2 v8.6.0 reads every hexahedron and marker of the .su2; laminar Poiseuille Δp and u_max converge at order 2.02 to +0.26 % | ✅ passes |
 <!-- readme:validation:end -->
 

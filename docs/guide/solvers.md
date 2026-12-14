@@ -173,11 +173,18 @@ check:
 | `.unv` | a format test: parses the file, checks the group names, the hex cells and their count | code_saturne reads it and solves (`validation/exports/code_saturne/`) |
 | `.su2` | the same | SU2 reads it and solves (`validation/exports/su2/`) |
 | `.cgns` | the format test, only where gmsh is built with CGNS | — |
+| `.msh` 2.2, `order=2` | a format test: Hex27 and Quad9, the group names and counts | Nek5000 reads it through `gmsh2nek` and solves at N = 3–9 (`validation/exports/nek/`) |
 
 - **Not checked:** Fluent, STAR-CCM+ and other commercial tools (no
   licence here).
 - SU2 has no cell zones, so a layered mesh's materials arrive as one
   volume.
+- **Nek5000** takes the second-order mesh as gmsh MSH 2.2, Hex27, which
+  its `gmsh2nek` turns into a `.re2`: in a `Session`,
+  `gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)`, then
+  `asm.write("pipe.msh", order=2)`.  The curved edges reach Nek.  The
+  steps and Nek's own quirks: `validation/exports/nek/README.md` and
+  `docs/integrations/nek.md`.
 
 **Fluent's `.msh` is not gmsh's.**  Fluent's own mesh files use the
 same extension in a different format: a gmsh `.msh` does not open in

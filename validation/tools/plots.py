@@ -52,8 +52,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CASES = ("poiseuille", "heated_rod", "layered_conduction", "heated_pipe", "womersley",
          "stenosis", "stenosis_pulsatile", "rect_duct", "mms", "turbulent_pipe", "square_bend",
          "helical_pipe", "junction_loss", "turbulent_bend",
-         "fenicsx_second_order", "code_saturne_poiseuille", "su2_poiseuille", "taylor_bubble",
-         "vattenfall_tee")
+         "fenicsx_second_order", "code_saturne_poiseuille", "su2_poiseuille", "nek_poiseuille",
+         "taylor_bubble", "vattenfall_tee")
 
 SIZE, DPI = (8.0, 5.0), 200          # 1600 × 1000 px
 GRAPHS_START, GRAPHS_END = "<!-- graphs:start -->", "<!-- graphs:end -->"
@@ -974,6 +974,46 @@ def su2_poiseuille(data, out):
                     out / "figure.png"),
             "SU2's Δp and u_max errors, and the inlet's flux deficit, against cell size."]
 
+
+def nek_poiseuille(data, out):
+    """u_c against the polynomial order N, log-linear.  Left: the
+    difference from the same mesh's highest N (the discretisation on a
+    fixed geometry: spectral is a straight line).  Right: the error
+    against the exact series (the geometry's floor)."""
+    fig, ax = _figure(1, 2)
+    series = (("curved", 1, "Hex27, a1 (60 elements)"), ("curved", 2, "Hex27, a2 (480)"),
+              ("straight", 1, "straight edges, a1"), ("straight", 2, "straight edges, a2"))
+    for j, a in enumerate(ax.flat):
+        for i, (geometry, k, name) in enumerate(series):
+            lv = sorted((l for l in data["levels"] if l["geometry"] == geometry and l["k"] == k),
+                        key=lambda l: l["n"])
+            if not lv:
+                continue
+            if j == 0:
+                lv, y = lv[:-1], [abs(l["u_c"] - lv[-1]["u_c"]) / lv[-1]["u_c"] for l in lv[:-1]]
+            else:
+                y = [abs(l["u_c_err"]) for l in lv]
+            st = style(None, i)
+            a.semilogy(_col(lv, "n"), [100 * v for v in y], marker=st["marker"],
+                       color=st["color"], linestyle="-" if geometry == "curved" else "--",
+                       markersize=4, linewidth=1, label=name)
+        if j == 1:
+            a.axhline(0.1, color="0.45", linewidth=1, linestyle=(0, (1, 2)),
+                      label="gate: finest Hex27 level < 0.1 %")
+        _axes(a, "polynomial order N",
+              "|u_c(N) - u_c(9)| / u_c(9) (%)" if j == 0 else "|u_c error against exact| (%)")
+        a.set_title("on the mesh's own geometry" if j == 0 else "against the exact start-up",
+                    fontsize=8)
+        _legend(a)
+    return [_finish(fig, "nek_poiseuille", "The start-up of Poiseuille flow in Nek5000 v19.0 "
+                    "on hexmesh's Hex27 pipe (gmsh2nek, periodic): the centreline velocity at "
+                    "t = 2.  Left, each N against N = 9 on the same mesh: spectral with the "
+                    "curved edges.  Right, against Szymanski's series: the geometry's error, "
+                    "order 4 in h with curved edges, 2 with straight ones (the same mesh, its "
+                    "curvature blanked in Nek: the Hex8 geometry).",
+                    out / "figure.png"),
+            "The centreline velocity's error against the polynomial order N: on the mesh's own "
+            "geometry, and against the exact series."]
 
 def taylor_bubble(data, out):
     fig, ax = _figure(1, 2, sharey=True)

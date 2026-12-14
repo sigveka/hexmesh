@@ -82,6 +82,7 @@ FITTINGS = ("straight", "bend", "miter", "spline", "reducer", "transition", "tee
 #: each export check's coarsest level, as its driver's options
 EXPORT_ARGS = {"fenicsx_second_order": ["--levels", "1"],
                "su2_poiseuille": ["--levels", "1"],
+               "nek_poiseuille": ["--levels", "curved_a1_N3"],
                "code_saturne_poiseuille": ["--levels", "1", "--mms-levels", "1"]}
 #: a stored value and a new one agree within this, relative
 REL_TOL = 1e-6

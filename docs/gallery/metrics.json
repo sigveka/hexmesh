@@ -3531,6 +3531,38 @@
     "predicted": 526336,
     "meshed": 526336
    }
+  },
+  "nek_poiseuille": {
+   "pipe": {
+    "fittings": 1,
+    "fitting_types": {
+     "Straight": 1
+    },
+    "volumes": 5,
+    "materials": [
+     "fluid"
+    ],
+    "min_sicn": 0.40419854725204835,
+    "mean_sicn": 0.46648910993524445,
+    "min_sj": 0.8314696123025443,
+    "min_sj_fitting": "#0 Straight",
+    "max_aspect": 5.0000000000000036,
+    "groups": {
+     "open_end": [
+      "fluid_inlet",
+      "fluid_outlet"
+     ],
+     "wall": [
+      "fluid_wall"
+     ],
+     "interface": [],
+     "volume": [
+      "fluid"
+     ]
+    },
+    "predicted": 60,
+    "meshed": 60
+   }
   }
  }
 }

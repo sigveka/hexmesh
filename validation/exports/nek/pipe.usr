@@ -1,0 +1,72 @@
+c Start-up Poiseuille in a periodic hexmesh pipe (validation/exports/nek,
+c task 0189): R = 0.5, length 1.5,
+c nu = 0.01, from rest, driven by f = 8 nu U / R^2 = 0.32, so the steady
+c flow has U_b = 1 and u_c = 2.  gmsh2nek writes the wall as 'MSH' with
+c the gmsh group's tag in bc(5) (4: fluid_wall); the ends are periodic.
+c userParam01 = 1: every curved edge made straight (the Hex8 geometry).
+      subroutine uservp(ix,iy,iz,eg)
+      return
+      end
+      subroutine userf(ix,iy,iz,eg)
+      include 'SIZE'
+      include 'NEKUSE'
+      ffx = 0.32
+      ffy = 0.0
+      ffz = 0.0
+      return
+      end
+      subroutine userq(ix,iy,iz,eg)
+      return
+      end
+      subroutine userbc(ix,iy,iz,iside,eg)
+      include 'SIZE'
+      include 'NEKUSE'
+      ux = 0.0
+      uy = 0.0
+      uz = 0.0
+      return
+      end
+      subroutine useric(ix,iy,iz,eg)
+      include 'SIZE'
+      include 'NEKUSE'
+      ux = 0.0
+      uy = 0.0
+      uz = 0.0
+      return
+      end
+      subroutine userchk
+      include 'SIZE'
+      include 'TOTAL'
+      n = lx1*ly1*lz1*nelv
+      if (mod(istep,100).ne.0 .and. istep.ne.nsteps) return
+c     u_c: the axis is a vertex of the O-H core, so a GLL point;
+c     U_b: the flow over pi R^2 (the specified radius, decision 0063);
+c     area: the meshed section (the volume over the length 1.5)
+      ucl = glmax(vx,n)
+      q = glsc2(vx,bm1,n)
+      area = glsum(bm1,n)
+      if (nid.eq.0) write(6,'(a,1p4e24.15)') ' HEXMESH ', time,
+     $   ucl, q/(1.5*4.0*atan(1.0)*0.25), area/1.5
+      return
+      end
+      subroutine usrdat
+      include 'SIZE'
+      include 'TOTAL'
+      do iel = 1, nelv
+      do ifc = 1, 2*ndim
+         if (int(bc(5,ifc,iel,1)).eq.4) cbc(ifc,iel,1) = 'W  '
+      enddo
+      if (uparam(1).gt.0.5) then
+         do i = 1, 12
+            ccurve(i,iel) = ' '
+         enddo
+      endif
+      enddo
+      return
+      end
+      subroutine usrdat2
+      return
+      end
+      subroutine usrdat3
+      return
+      end

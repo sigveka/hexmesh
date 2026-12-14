@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Export: second-order meshes in Nek5000** (task 0189, decisions 0057
+and 0058).  A new export check, `validation/exports/nek/`: hexmesh's
+Hex27 mesh, written as gmsh MSH 2.2, reaches Nek5000 v19.0 through Nek's
+`gmsh2nek` with its boundaries, a periodic pair and its curved edges.
+Nek then solves the start-up of Poiseuille flow at polynomial orders 3
+to 9, against the exact series.  A pinned Dockerfile builds Nek;
+`docs/integrations/nek.md` records the build fixes and what `gmsh2nek`
+needs.  A CI test checks the MSH 2.2 Hex27 file.
+
 **Docs: the tee's fixed-wall level in *What to watch*** (task 0188).
 The wall-cell lesson now cites the tee's first level built with the wall
 cell held (y⁺ 23.5, friction +1.9 %), as the agent file's lessons do.

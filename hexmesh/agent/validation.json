@@ -573,6 +573,39 @@
    "task": "0077",
    "title": "FEniCSx: second-order export checked end to end"
   },
+  "nek_poiseuille": {
+   "case": "nek_poiseuille",
+   "cells": [
+    60,
+    480
+   ],
+   "checks": {
+    "exact": "the start-up of Poiseuille flow at t = 2: u_c and U_b within 0.1 % of the exact series at the finest Hex27 level",
+    "import": "gmsh2nek's hexahedra and Nek's elements equal cell_count(), all right-handed, the wall group by name and tag, every periodic face mapped, no vanishing Jacobian, at each mesh (recheck); groups, Hex27 and Quad9 on the written MSH 2.2 (tests/io_formats/test_export_formats.py)",
+    "order": "the errors against polynomial order N = 3 to 9 on two meshes reported (spectral, then the geometry's floor), and against the same meshes with straight edges"
+   },
+   "consumer": {
+    "image": "hexmesh-nek5000:19.0, built from validation/exports/nek/Dockerfile (ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3; Nek5000-19.0.tar.gz, sha256 5f20cacd39349955a16b72b22ece5c166618e23ef2da56fbe96f10a66c9a3ce3)",
+    "name": "Nek5000",
+    "version": "v19.0"
+   },
+   "features": [
+    "section:circle",
+    "straight"
+   ],
+   "format": {
+    "elements": [
+     "Hex27"
+    ],
+    "extension": ".msh",
+    "version": "gmsh MSH 2.2 ASCII, read by Nek5000's gmsh2nek"
+   },
+   "lessons": [],
+   "levels": 20,
+   "status": "passes",
+   "task": "0189",
+   "title": "Nek5000: the second-order export checked end to end"
+  },
   "su2_poiseuille": {
    "case": "su2_poiseuille",
    "cells": [

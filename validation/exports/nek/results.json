@@ -1,0 +1,1234 @@
+{
+ "case": "nek_poiseuille",
+ "extra": {
+  "method": {
+   "dt": 0.001,
+   "error_max": 0.001,
+   "exact": {
+    "t": 2.0,
+    "u_b": 0.39457174726824595,
+    "u_c": 0.6289519147579905
+   },
+   "force": 0.32,
+   "image": "hexmesh-nek5000:19.0",
+   "nek5000": "v19.0",
+   "nu": 0.01,
+   "t": 2.0,
+   "time_stepper": "bdf3"
+  },
+  "spectral": {
+   "curved_a1": {
+    "u_b": [
+     [
+      3,
+      -0.000979967781978952
+     ],
+     [
+      4,
+      -0.0009944160766999222
+     ],
+     [
+      5,
+      -0.0009944450488583723
+     ],
+     [
+      6,
+      -0.000994268954534916
+     ],
+     [
+      7,
+      -0.0009942041430508475
+     ],
+     [
+      8,
+      -0.0009941711510205176
+     ],
+     [
+      9,
+      -0.000994155025773713
+     ]
+    ],
+    "u_b_from_top": [
+     [
+      3,
+      5.59788557302765e-06
+     ],
+     [
+      4,
+      1.0300332009549606e-07
+     ],
+     [
+      5,
+      1.1443491526597072e-07
+     ],
+     [
+      6,
+      4.4953070377218296e-08
+     ],
+     [
+      7,
+      1.9380289872916734e-08
+     ],
+     [
+      8,
+      6.362566806750181e-09
+     ]
+    ],
+    "u_c": [
+     [
+      3,
+      0.00010495967307666554
+     ],
+     [
+      4,
+      -5.407780330779488e-05
+     ],
+     [
+      5,
+      -5.18379963797555e-05
+     ],
+     [
+      6,
+      -5.173837857663788e-05
+     ],
+     [
+      7,
+      -5.1733796776698426e-05
+     ],
+     [
+      8,
+      -5.173216710818718e-05
+     ],
+     [
+      9,
+      -5.173134576175187e-05
+     ]
+    ],
+    "u_c_from_top": [
+     [
+      3,
+      9.855111632384173e-05
+     ],
+     [
+      4,
+      1.4758089664779206e-06
+     ],
+     [
+      5,
+      6.707811039952105e-08
+     ],
+     [
+      6,
+      4.42330239103228e-09
+     ],
+     [
+      7,
+      1.5415705378885036e-09
+     ],
+     [
+      8,
+      5.165874394919001e-10
+     ]
+    ]
+   },
+   "curved_a2": {
+    "u_b": [
+     [
+      3,
+      -6.228727392310063e-05
+     ],
+     [
+      4,
+      -6.295268927025699e-05
+     ],
+     [
+      5,
+      -6.29518580957944e-05
+     ],
+     [
+      6,
+      -6.29502626893208e-05
+     ],
+     [
+      7,
+      -6.294970167275427e-05
+     ],
+     [
+      8,
+      -6.294942825402217e-05
+     ],
+     [
+      9,
+      -6.294929056749332e-05
+     ]
+    ],
+    "u_b_from_top": [
+     [
+      3,
+      2.61213064067789e-07
+     ],
+     [
+      4,
+      1.3410321186846375e-09
+     ],
+     [
+      5,
+      1.013074124589508e-09
+     ],
+     [
+      6,
+      3.8357184095616503e-10
+     ],
+     [
+      7,
+      1.6221052279163928e-10
+     ],
+     [
+      8,
+      5.432720939779756e-11
+     ]
+    ],
+    "u_c": [
+     [
+      3,
+      -1.6170230920931061e-06
+     ],
+     [
+      4,
+      -3.3143055089279727e-06
+     ],
+     [
+      5,
+      -3.3052537247169056e-06
+     ],
+     [
+      6,
+      -3.3054352435168965e-06
+     ],
+     [
+      7,
+      -3.3054152599465425e-06
+     ],
+     [
+      8,
+      -3.3053978503172488e-06
+     ],
+     [
+      9,
+      -3.305394241537307e-06
+     ]
+    ],
+    "u_c_from_top": [
+     [
+      3,
+      1.0619042672965762e-06
+     ],
+     [
+      4,
+      5.604758657185016e-09
+     ],
+     [
+      5,
+      8.837830467456342e-11
+     ],
+     [
+      6,
+      2.5788260415993136e-11
+     ],
+     [
+      7,
+      1.3219536576514201e-11
+     ],
+     [
+      8,
+      2.26973995154367e-12
+     ]
+    ]
+   },
+   "straight_a1": {
+    "u_b": [
+     [
+      5,
+      -0.13341921834555026
+     ],
+     [
+      7,
+      -0.13338124577525035
+     ],
+     [
+      9,
+      -0.1333750083899392
+     ]
+    ],
+    "u_b_from_top": [
+     [
+      5,
+      1.744399943209851e-05
+     ],
+     [
+      7,
+      2.461096020589526e-06
+     ]
+    ],
+    "u_c": [
+     [
+      5,
+      -0.00880791420811966
+     ],
+     [
+      7,
+      -0.008804928359455788
+     ],
+     [
+      9,
+      -0.008804526187369155
+     ]
+    ],
+    "u_c_from_top": [
+     [
+      5,
+      2.1309021382975857e-06
+     ],
+     [
+      7,
+      2.529469039780352e-07
+     ]
+    ]
+   },
+   "straight_a2": {
+    "u_b": [
+     [
+      5,
+      -0.03363123238077381
+     ],
+     [
+      7,
+      -0.03362182356734267
+     ],
+     [
+      9,
+      -0.03361990058469988
+     ]
+    ],
+    "u_b_from_top": [
+     [
+      5,
+      4.471206576595055e-06
+     ],
+     [
+      7,
+      7.587546213549956e-07
+     ]
+    ],
+    "u_c": [
+     [
+      5,
+      -0.0018481056894346093
+     ],
+     [
+      7,
+      -0.0018475798822681355
+     ],
+     [
+      9,
+      -0.0018474726081655346
+     ]
+    ],
+    "u_c_from_top": [
+     [
+      5,
+      3.9817767638616886e-07
+     ],
+     [
+      7,
+      6.74702522740489e-08
+     ]
+    ]
+   }
+  }
+ },
+ "format": "hexmesh.validation.results",
+ "levels": [
+  {
+   "area": 0.7847868925780587,
+   "area_err": -0.0007782941797894738,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 3,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "curved_a1_N3",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 56.72227169002872,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3941850796682284,
+   "u_b_err": -0.000979967781978952,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6290179293453123,
+   "u_c_err": 0.00010495967307666554,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 56.72227169002872
+  },
+  {
+   "area": 0.7847868925780525,
+   "area_err": -0.0007782941797974674,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 4,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "curved_a1_N4",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 79.7087455369765,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3941793787793353,
+   "u_b_err": -0.0009944160766999222,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.628917902420022,
+   "u_c_err": -5.407780330779488e-05,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 79.7087455369765
+  },
+  {
+   "area": 0.7847868925780476,
+   "area_err": -0.0007782941798036846,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 5,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "curved_a1_N5",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 107.17199895891827,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3941793673477401,
+   "u_b_err": -0.0009944450488583723,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289193111508781,
+   "u_c_err": -5.18379963797555e-05,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 107.17199895891827
+  },
+  {
+   "area": 0.7847868925780687,
+   "area_err": -0.0007782941797768173,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 6,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "curved_a1_N6",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 160.6309296110412,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.394179436829585,
+   "u_b_err": -0.000994268954534916,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289193738056861,
+   "u_c_err": -5.173837857663788e-05,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 160.6309296110412
+  },
+  {
+   "area": 0.7847868925780656,
+   "area_err": -0.000778294179780703,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 7,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "curved_a1_N7",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 227.85245418793056,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3941794624023655,
+   "u_b_err": -0.0009942041430508475,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289193766874179,
+   "u_c_err": -5.1733796776698426e-05,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 227.85245418793056
+  },
+  {
+   "area": 0.784786892578051,
+   "area_err": -0.0007782941797992438,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 8,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "curved_a1_N8",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 340.0147477639839,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3941794754200886,
+   "u_b_err": -0.0009941711510205176,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.628919377712401,
+   "u_c_err": -5.173216710818718e-05,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 340.0147477639839
+  },
+  {
+   "area": 0.7847868925780562,
+   "area_err": -0.0007782941797925824,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 9,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "curved_a1_N9",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 395.8099591169739,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3941794817826554,
+   "u_b_err": -0.000994155025773713,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289193782289885,
+   "u_c_err": -5.173134576175187e-05,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 395.8099591169739
+  },
+  {
+   "area": 0.7853594291759403,
+   "area_err": -4.931794255857991e-05,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 3,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "curved_a2_N3",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 144.87603706296068,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.394547170469726,
+   "u_b_err": -6.228727392310063e-05,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289508977281884,
+   "u_c_err": -1.6170230920931061e-06,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 144.87603706296068
+  },
+  {
+   "area": 0.7853594291759979,
+   "area_err": -4.9317942485194166e-05,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 4,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "curved_a2_N4",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 291.50902743497863,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3945469079156298,
+   "u_b_err": -6.295268927025699e-05,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289498302191624,
+   "u_c_err": -3.3143055089279727e-06,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 291.50902743497863
+  },
+  {
+   "area": 0.7853594291759486,
+   "area_err": -4.931794254792177e-05,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 5,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "curved_a2_N5",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 493.73700508393813,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3945469082435878,
+   "u_b_err": -6.29518580957944e-05,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289498359122994,
+   "u_c_err": -3.3052537247169056e-06,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 493.73700508393813
+  },
+  {
+   "area": 0.7853594291759799,
+   "area_err": -4.931794250806476e-05,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 6,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "curved_a2_N6",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 909.631919367006,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3945469088730901,
+   "u_b_err": -6.29502626893208e-05,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289498357981328,
+   "u_c_err": -3.3054352435168965e-06,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 909.631919367006
+  },
+  {
+   "area": 0.7853594291760349,
+   "area_err": -4.931794243812071e-05,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 7,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "curved_a2_N7",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 1375.1247770449845,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3945469090944514,
+   "u_b_err": -6.294970167275427e-05,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289498358107015,
+   "u_c_err": -3.3054152599465425e-06,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 1375.1247770449845
+  },
+  {
+   "area": 0.7853594291759093,
+   "area_err": -4.9317942597992825e-05,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 8,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "curved_a2_N8",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 2408.6129913090263,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3945469092023347,
+   "u_b_err": -6.294942825402217e-05,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6289498358216513,
+   "u_c_err": -3.3053978503172488e-06,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 2408.6129913090263
+  },
+  {
+   "area": 0.7853594291759111,
+   "area_err": -4.931794259577238e-05,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "curved",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 9,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "curved_a2_N9",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 3518.0877969999565,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3945469092566619,
+   "u_b_err": -6.294929056749332e-05,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.628949835823921,
+   "u_c_err": -3.305394241537307e-06,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 3518.0877969999565
+  },
+  {
+   "area": 0.7071067811865496,
+   "area_err": -0.09968368384289128,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "straight",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 5,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "straight_a1_N5",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 92.4511363269994,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3419282931664651,
+   "u_b_err": -0.13341921834555026,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6234121602517376,
+   "u_c_err": -0.00880791420811966,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 92.4511363269994
+  },
+  {
+   "area": 0.7071067811865412,
+   "area_err": -0.09968368384290194,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "straight",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 7,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "straight_a1_N7",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 196.3350752859842,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3419432760698766,
+   "u_b_err": -0.13338124577525035,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6234140382069719,
+   "u_c_err": -0.008804928359455788,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 196.3350752859842
+  },
+  {
+   "area": 0.7071067811865356,
+   "area_err": -0.09968368384290915,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 60,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "straight",
+   "gmsh2nek_hexahedra": 60,
+   "jacobian_ok": true,
+   "k": 1,
+   "n": 9,
+   "n_arc": 2,
+   "n_height": null,
+   "n_radial": 2,
+   "n_width": null,
+   "name": "straight_a1_N9",
+   "nek_elements": 60,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 60,
+   "solve_s": 385.4246715499321,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3419457371658972,
+   "u_b_err": -0.1333750083899392,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6234142911538759,
+   "u_c_err": -0.008804526187369155,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 385.4246715499321
+  },
+  {
+   "area": 0.7653668647301348,
+   "area_err": -0.025504641595624267,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "straight",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 5,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "straight_a2_N5",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 482.60749577207025,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3813018131449646,
+   "u_b_err": -0.03363123238077381,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6277895451459133,
+   "u_c_err": -0.0018481056894346093,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 482.60749577207025
+  },
+  {
+   "area": 0.76536686473026,
+   "area_err": -0.02550464159546484,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "straight",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 7,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "straight_a2_N7",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 1401.55123809597,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3813055255969198,
+   "u_b_err": -0.03362182356734267,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6277898758533375,
+   "u_c_err": -0.0018475798822681355,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 1401.55123809597
+  },
+  {
+   "area": 0.7653668647301557,
+   "area_err": -0.025504641595597732,
+   "boundaries": {
+    "fluid_inlet": 2,
+    "fluid_outlet": 3,
+    "fluid_wall": 4
+   },
+   "cells": 480,
+   "cores": 1,
+   "dt": 0.001,
+   "environment": {
+    "date": "2026-12-14",
+    "gmsh": "4.12.1",
+    "hexmesh": "bfc7187",
+    "nek5000": "hexmesh-nek5000:19.0 (Nek5000 v19.0, ./Dockerfile)",
+    "python": "3.12.3",
+    "runner": "docker"
+   },
+   "geometry": "straight",
+   "gmsh2nek_hexahedra": 480,
+   "jacobian_ok": true,
+   "k": 2,
+   "n": 9,
+   "n_arc": 4,
+   "n_height": null,
+   "n_radial": 4,
+   "n_width": null,
+   "name": "straight_a2_N9",
+   "nek_elements": 480,
+   "periodic_mapped": true,
+   "precision": "full",
+   "right_handed": 480,
+   "solve_s": 3086.059539481066,
+   "steps": 2000,
+   "t": 1.999999999999891,
+   "u_b": 0.3813062843515412,
+   "u_b_err": -0.03361990058469988,
+   "u_b_exact": 0.3945717472682304,
+   "u_c": 0.6277899433235897,
+   "u_c_err": -0.0018474726081655346,
+   "u_c_exact": 0.6289519147579583,
+   "wall_s": 3086.059539481066
+  }
+ ],
+ "version": 1
+}

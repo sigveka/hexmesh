@@ -198,3 +198,66 @@ def test_cgns_keeps_groups_cell_types_and_counts(tmp_path):
         if "CGNS" in str(e) and not isinstance(e, AssertionError):
             pytest.skip(f"this gmsh writes no CGNS: {e}")
         raise
+
+
+# --- .msh 2.2 at order 2 (Nek5000's gmsh2nek reads it: validation/exports/nek/) -------
+
+def read_msh22(path: Path) -> dict[str, dict[str, int]]:
+    """An ASCII ``.msh`` 2.2 file's physical groups: name → {cell type:
+    count}, from ``$PhysicalNames`` and each element's first tag (its
+    physical group), which is what ``gmsh2nek`` reads (task 0189)."""
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+
+    def section(name: str) -> list[str]:
+        a = lines.index(f"${name}")
+        return lines[a + 1:lines.index(f"$End{name}", a)]
+
+    version = section("MeshFormat")[0].split()
+    assert version[0] == "2.2" and version[1] == "0", f"not ASCII .msh 2.2: {version}"
+    names = {}
+    for line in section("PhysicalNames")[1:]:
+        dim, tag, name = line.split(maxsplit=2)
+        names[(int(dim), int(tag))] = name.strip('"')
+    dims = {3: 2, 10: 2, 16: 2, 5: 3, 12: 3, 17: 3, 1: 1, 8: 1, 15: 0}
+    out: dict[str, dict[str, int]] = {}
+    for line in section("Elements")[1:]:
+        f = [int(v) for v in line.split()]
+        kind, n_tags = f[1], f[2]
+        if n_tags == 0 or (dims[kind], f[3]) not in names:
+            continue
+        g = out.setdefault(names[(dims[kind], f[3])], {})
+        g[GMSH_TYPES[kind]] = g.get(GMSH_TYPES[kind], 0) + 1
+    return out
+
+
+@pytest.mark.filterwarnings("ignore::hexmesh.HexmeshWarning")
+def test_msh22_order2_is_what_gmsh2nek_reads(tmp_path):
+    """The Nek path (task 0189): ``Mesh.MshFileVersion`` 2.2 in a session,
+    then ``write(order=2)``: every volume cell a Hex27, every boundary group
+    by name in Quad9, the counts hexmesh meshed.  gmsh2nek takes Hex20 or
+    Hex27 from MSH 2.x only; Nek itself runs locally."""
+    import gmsh
+
+    from hexmesh import Assembly, PipeSpec, Session, Straight
+    asm = Assembly(PipeSpec(n_arc=2).core("fluid", radius=0.5, n_radial=2),
+                   direction=[1, 0, 0], up=[0, 0, 1])
+    asm.add(Straight(1.5, n_layers=3))
+    path = tmp_path / "pipe.msh"
+    with Session("msh22"):
+        gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
+        asm.write(str(path), order=2)
+    got = read_msh22(path)
+    assert got == {"fluid": {"hex27": asm.cell_count()},
+                   "fluid_inlet": {"quad9": 20}, "fluid_outlet": {"quad9": 20},
+                   "fluid_wall": {"quad9": 24}}
+
+
+def test_the_msh22_reader_refuses_msh41(tmp_path):
+    from hexmesh import Assembly, PipeSpec, Straight
+    asm = Assembly(PipeSpec(n_arc=2).core("fluid", radius=0.5, n_radial=2),
+                   direction=[1, 0, 0], up=[0, 0, 1])
+    asm.add(Straight(1.5, n_layers=3))
+    with asm.to_mesh(order=2) as m:
+        m.write(str(tmp_path / "pipe.msh"))
+    with pytest.raises(AssertionError, match="not ASCII .msh 2.2"):
+        read_msh22(tmp_path / "pipe.msh")
