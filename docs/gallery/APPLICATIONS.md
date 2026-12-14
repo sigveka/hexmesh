@@ -37,6 +37,8 @@ diameters of each end; the nozzle end is never extended.
 python3 -m hexmesh.examples.applications.drum_nozzle
 ```
 
+Source: [hexmesh/examples/applications/drum_nozzle.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/drum_nozzle.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 7: Straight ×4, Elbow ×2, Tee | 134 | 10 272 | 0.150 | 0.381 | 0.331 (#2 Tee) | 12.5 | 5.2 s |
@@ -70,6 +72,8 @@ Patches: `air_inlet`, `air_terminal`, `air_wall`.
 ```bash
 python3 -m hexmesh.examples.applications.hvac_supply
 ```
+
+Source: [hexmesh/examples/applications/hvac_supply.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/hvac_supply.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -111,6 +115,8 @@ Patches: `air_inlet`, `air_main_end`, `air_supply_up`,
 python3 -m hexmesh.examples.applications.hvac_branched
 ```
 
+Source: [hexmesh/examples/applications/hvac_branched.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/hvac_branched.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 14: Straight ×9, Transition, Tee ×3, Bend | 216 | 24 704 | 0.157 | 0.551 | 0.421 (#6 Tee) | 10.7 | 8.0 s |
@@ -137,6 +143,8 @@ Outlets: `fluid_left_out`, `fluid_right_out`.
 ```bash
 python3 -m hexmesh.examples.applications.cooling_channels
 ```
+
+Source: [hexmesh/examples/applications/cooling_channels.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/cooling_channels.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -168,6 +176,8 @@ end are open ends named by the file.
 ```bash
 python3 -m hexmesh.examples.applications.pcf_line
 ```
+
+Source: [hexmesh/examples/applications/pcf_line.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/pcf_line.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -263,6 +273,8 @@ Inlet `aortic_root`; outlets `brachiocephalic`,
 python3 -m hexmesh.examples.applications.idealised_aorta
 ```
 
+Source: [hexmesh/examples/applications/idealised_aorta.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/idealised_aorta.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 24: Reducer ×7, SplinePipe ×4, Straight ×9, Tee ×3, Wye | 651 | 40 448 | 0.089 | 0.577 | 0.133 (#19 Wye) | 20.3 | 21.8 s |
@@ -328,6 +340,8 @@ ring's start, `ring_start`, is closed: it isn't an open end.
 python3 -m hexmesh.examples.applications.rocket_injector_manifold
 ```
 
+Source: [hexmesh/examples/applications/rocket_injector_manifold.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/rocket_injector_manifold.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 31: Tee ×9, Bend ×10, Straight ×11, Reducer | 1487 | 80 768 | 0.064 | 0.370 | 0.258 (#14 Tee) | 44.4 | 103.2 s |
@@ -390,6 +404,8 @@ Inlets `lipid_inlet` and `aqueous_inlet`; outlet `outlet`.
 ```bash
 python3 -m hexmesh.examples.applications.micromixer
 ```
+
+Source: [hexmesh/examples/applications/micromixer.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/micromixer.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -455,6 +471,8 @@ Ends `flowline_start` and `riser_top`.
 python3 -m hexmesh.examples.applications.subsea_pipeline
 ```
 
+Source: [hexmesh/examples/applications/subsea_pipeline.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/subsea_pipeline.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 5: Straight ×3, SplinePipe, Bend | 8092 | 183 744 | 0.003 | 0.062 | 0.771 (#3 Bend) | 982.8 | 181.5 s |
@@ -513,6 +531,8 @@ Ends `supply` and `house_side`.
 ```bash
 python3 -m hexmesh.examples.applications.district_heating
 ```
+
+Source: [hexmesh/examples/applications/district_heating.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/district_heating.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|

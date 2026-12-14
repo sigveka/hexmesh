@@ -10,13 +10,15 @@ Each case lives in `validation/<case>/`: `case.json` gives its category, referen
 
 **Status:** ✅ accepted.  **Reference:** exact: fully developed $\mathrm{Nu} = 48/11$ (uniform flux), radial conduction through the shells.  **Last run:** 2026-10-31.
 
+**Result:** Nu extrapolated +0.08 % from 48/11; shell ΔTs within 0.001 %
+
 Tags: `laminar`, `flow`, `cht`, `section:circle`, `layers`, `straight`, `OpenFOAM v2406 (docker)`.
 
 Gates: checkMesh: Mesh OK per region, every level; energy balance: within 0.1 % at every level; extrapolated $\mathrm{Nu}$: within 1 % of $48/11$; extrapolated solid $\Delta T$s: within 0.5 %.
 
-<p><img src="../../validation/heated_pipe/img/k1.png" width="68%"> <img src="../../validation/heated_pipe/img/k1_section.png" width="29%"></p>
+<p><img src="../../validation/heated_pipe/img/k1.png" width="68%" alt="Heated multi-layer pipe with laminar flow (full CHT), mesh at k1"> <img src="../../validation/heated_pipe/img/k1_section.png" width="29%" alt="Heated multi-layer pipe with laminar flow (full CHT), the mesh's cross-section at k1"></p>
 
-<img src="../../validation/heated_pipe/figure.png" width="70%">
+<img src="../../validation/heated_pipe/figure.png" width="70%" alt="Heated multi-layer pipe with laminar flow (full CHT): the gated quantities against cell size, with the gate bands">
 
 Case: `validation/heated_pipe/`: [README.md](../../validation/heated_pipe/README.md), [RESULTS.md](../../validation/heated_pipe/RESULTS.md), [case.json](../../validation/heated_pipe/case.json).
 
@@ -24,13 +26,15 @@ Case: `validation/heated_pipe/`: [README.md](../../validation/heated_pipe/README
 
 **Status:** ✅ accepted.  **Reference:** exact: $T(r) = T_w + \dfrac{S_u\,(R^2 - r^2)}{4\,D_T}$.  **Last run:** 2026-11-02.
 
+**Result:** centre ΔT extrapolated within 0.01 % (uniform and graded cells)
+
 Tags: `conduction`, `section:circle`, `straight`, `OpenFOAM v1912 (native)`.
 
 Gates: extrapolated centre excess $\Delta T_0$: within 0.1 % of exact.
 
-<p><img src="../../validation/heated_rod/img/uniform-1.png" width="68%"> <img src="../../validation/heated_rod/img/uniform-1_section.png" width="29%"></p>
+<p><img src="../../validation/heated_rod/img/uniform-1.png" width="68%" alt="Solid rod with uniform heat generation, mesh at uniform-1"> <img src="../../validation/heated_rod/img/uniform-1_section.png" width="29%" alt="Solid rod with uniform heat generation, the mesh's cross-section at uniform-1"></p>
 
-<img src="../../validation/heated_rod/figure.png" width="70%">
+<img src="../../validation/heated_rod/figure.png" width="70%" alt="Solid rod with uniform heat generation: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/heated_rod/`: [README.md](../../validation/heated_rod/README.md), [RESULTS.md](../../validation/heated_rod/RESULTS.md), [case.json](../../validation/heated_rod/case.json).
 
@@ -38,13 +42,15 @@ Case: `validation/heated_rod/`: [README.md](../../validation/heated_rod/README.m
 
 **Status:** ✅ accepted.  **Reference:** exact: piecewise radial conduction through rod, steel and insulation.  **Last run:** 2026-10-28.
 
+**Result:** temperatures extrapolated within 0.001 %; second order in every region
+
 Tags: `conduction`, `section:circle`, `layers`, `straight`, `OpenFOAM v1912 (native)`.
 
 Gates: checkMesh: Mesh OK, every region, every level; energy balance through every interface and the outer wall: $\le 10^{-8}$ (relative; measured $5 \times 10^{-12}$ to $1.2 \times 10^{-9}$); extrapolated $T_0$, $T(r_1)$, $T(r_2)$: within 0.1 % of exact; L2 order per region: $2 \pm 0.2$.
 
-<p><img src="../../validation/layered_conduction/img/k1.png" width="68%"> <img src="../../validation/layered_conduction/img/k1_section.png" width="29%"></p>
+<p><img src="../../validation/layered_conduction/img/k1.png" width="68%" alt="Conduction through a heated multi-layer cylinder, mesh at k1"> <img src="../../validation/layered_conduction/img/k1_section.png" width="29%" alt="Conduction through a heated multi-layer cylinder, the mesh's cross-section at k1"></p>
 
-<img src="../../validation/layered_conduction/figure.png" width="70%">
+<img src="../../validation/layered_conduction/figure.png" width="70%" alt="Conduction through a heated multi-layer cylinder: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/layered_conduction/`: [README.md](../../validation/layered_conduction/README.md), [RESULTS.md](../../validation/layered_conduction/RESULTS.md), [case.json](../../validation/layered_conduction/case.json).
 
@@ -52,13 +58,15 @@ Case: `validation/layered_conduction/`: [README.md](../../validation/layered_con
 
 **Status:** ✅ accepted.  **Reference:** manufactured: $T_m = \sin(a x + 0.3)\,\sin(b y + 0.7)\,\sin(c z + 1.1)$, source $S = (a^2 + b^2 + c^2)\,T_m$.  **Last run:** 2026-11-23.
 
+**Result:** L2 error falls on all 16 fittings; 5 converge at the straight's order, the rest reported
+
 Tags: `conduction`, `section:circle`, `section:rect`, `layers`, `straight`, `bend`, `miter`, `spline`, `profiled-reducer`, `transition`, `tee`, `duct-tap`, `wye`, `stack-changes`, `projection`, `OpenFOAM v2406 (docker)`.
 
 Gates: volume-weighted L2 error of T, every case: falls with refinement (orders reported, not gated).
 
-<p><img src="../../validation/mms/img/straight.png" width="68%"> <img src="../../validation/mms/img/straight_section.png" width="29%"></p>
+<p><img src="../../validation/mms/img/straight.png" width="68%" alt="Manufactured solutions for conduction on every fitting, mesh at straight"> <img src="../../validation/mms/img/straight_section.png" width="29%" alt="Manufactured solutions for conduction on every fitting, the mesh's cross-section at straight"></p>
 
-<img src="../../validation/mms/figure.png" width="70%">
+<img src="../../validation/mms/figure.png" width="70%" alt="Manufactured solutions for conduction on every fitting: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/mms/`: [README.md](../../validation/mms/README.md), [RESULTS.md](../../validation/mms/RESULTS.md), [case.json](../../validation/mms/case.json).
 
@@ -66,13 +74,15 @@ Case: `validation/mms/`: [README.md](../../validation/mms/README.md), [RESULTS.m
 
 **Status:** ✅ accepted.  **Reference:** exact: $u = 2\bar{U}\left(1 - r^2/R^2\right)$, $\Delta p = 32\,\mu \bar{U} L / D^2$.  **Last run:** 2026-10-26.
 
+**Result:** Δp and u_max extrapolated within 0.05 % of Poiseuille at the realised flow (+0.049 %, −0.009 %)
+
 Tags: `laminar`, `flow`, `section:circle`, `straight`, `OpenFOAM v1912 (native)`.
 
 Gates: extrapolated $\Delta p$ and $u_\mathrm{max}$, against Poiseuille at the realised flow (decision 0063): within 0.1 %; fine-level |error|, at the realised flow: < 1 %; error over levels: decreases monotonically; $u_\mathrm{max}$ observed order: $\ge 1.5$.
 
-<p><img src="../../validation/poiseuille/img/coarse.png" width="68%"> <img src="../../validation/poiseuille/img/coarse_section.png" width="29%"></p>
+<p><img src="../../validation/poiseuille/img/coarse.png" width="68%" alt="Laminar Hagen–Poiseuille pipe, mesh at coarse"> <img src="../../validation/poiseuille/img/coarse_section.png" width="29%" alt="Laminar Hagen–Poiseuille pipe, the mesh's cross-section at coarse"></p>
 
-<img src="../../validation/poiseuille/figure.png" width="70%">
+<img src="../../validation/poiseuille/figure.png" width="70%" alt="Laminar Hagen–Poiseuille pipe: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/poiseuille/`: [README.md](../../validation/poiseuille/README.md), [RESULTS.md](../../validation/poiseuille/RESULTS.md), [case.json](../../validation/poiseuille/case.json).
 
@@ -80,13 +90,15 @@ Case: `validation/poiseuille/`: [README.md](../../validation/poiseuille/README.m
 
 **Status:** ✅ accepted.  **Reference:** exact: Fourier series for fully developed flow in a rectangle; $f\,\mathrm{Re}$ checked against Shah & London (1978).  **Last run:** 2026-11-04.
 
+**Result:** f·Re extrapolated within 0.011 % at aspect ratios 1, 2 and 4 (H section)
+
 Tags: `laminar`, `flow`, `section:rect`, `straight`, `OpenFOAM v2406 (docker)`.
 
 Gates: Cartesian control: extrapolated $f\,\mathrm{Re}$ and $u_c$, every aspect ratio: within 0.1 % of exact; Cartesian control: finest-level |error|: < 1 %; Cartesian control: observed order: $2 \pm 0.2$, status converging (else the setup is suspect); hexmesh H section (the accepted hexmesh result, task 0084): extrapolated $f\,\mathrm{Re}$ and $u_c$, every aspect ratio: within 0.1 % of exact; hexmesh H section: finest-level |error|: < 1 %; hexmesh H section: observed order: $2 \pm 0.2$, status converging; hexmesh O-H levels: reported against the control, not gated (decision 0015 amendment 2).
 
-<p><img src="../../validation/rect_duct/img/h_ar1_k1.png" width="68%"> <img src="../../validation/rect_duct/img/h_ar1_k1_section.png" width="29%"></p>
+<p><img src="../../validation/rect_duct/img/h_ar1_k1.png" width="68%" alt="Laminar flow in rectangular ducts (aspect ratios 1, 2, 4), mesh at h_ar1_k1"> <img src="../../validation/rect_duct/img/h_ar1_k1_section.png" width="29%" alt="Laminar flow in rectangular ducts (aspect ratios 1, 2, 4), the mesh's cross-section at h_ar1_k1"></p>
 
-<img src="../../validation/rect_duct/figure.png" width="70%">
+<img src="../../validation/rect_duct/figure.png" width="70%" alt="Laminar flow in rectangular ducts (aspect ratios 1, 2, 4): the gated quantities against cell size, with the gate bands">
 
 Case: `validation/rect_duct/`: [README.md](../../validation/rect_duct/README.md), [RESULTS.md](../../validation/rect_duct/RESULTS.md), [case.json](../../validation/rect_duct/case.json).
 
@@ -94,13 +106,15 @@ Case: `validation/rect_duct/`: [README.md](../../validation/rect_duct/README.md)
 
 **Status:** ✅ accepted.  **Reference:** exact: Womersley profile and pressure gradient, the inlet of Varghese et al. 2007 eq. 2.1 ($\alpha = 7.5$, $A = 0.667$, $\mathrm{Re} = 600$); inlet waveform and phases $t/T = 0.09 + k/6$ [Varghese et al. 2007] (secondary).  **Last run:** 2026-10-30.
 
+**Result:** profile error at most 0.31 % of u_c at every phase
+
 Tags: `laminar`, `transient`, `flow`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
 Gates: max profile error, finest level, every phase: $\le 1$ % of $u_c$; extrapolated within 0.3 %; axial pressure gradient, finest level: amplitude within 1 %, phase within 2°; time-step study: time error below space error at the finest level (or the split reported); periodicity: phase values change < 0.1 % between periods; periods reported.
 
-<p><img src="../../validation/womersley/img/k1.png" width="68%"> <img src="../../validation/womersley/img/k1_section.png" width="29%"></p>
+<p><img src="../../validation/womersley/img/k1.png" width="68%" alt="Womersley flow (pulsatile laminar pipe flow), mesh at k1"> <img src="../../validation/womersley/img/k1_section.png" width="29%" alt="Womersley flow (pulsatile laminar pipe flow), the mesh's cross-section at k1"></p>
 
-<img src="../../validation/womersley/figure.png" width="70%">
+<img src="../../validation/womersley/figure.png" width="70%" alt="Womersley flow (pulsatile laminar pipe flow): the gated quantities against cell size, with the gate bands">
 
 Case: `validation/womersley/`: [README.md](../../validation/womersley/README.md), [RESULTS.md](../../validation/womersley/RESULTS.md), [case.json](../../validation/womersley/case.json).
 
@@ -110,13 +124,19 @@ Case: `validation/womersley/`: [README.md](../../validation/womersley/README.md)
 
 **Status:** ✅ accepted.  **Reference:** DNS, Part 1: centreline velocity and reattachment (Purdue CFD Lab database) [Varghese et al. 2007].  **Last run:** 2026-11-27.
 
+**Result:** reattachment 10.97 D vs the database's 11.03 D (−0.5 %)
+
 Tags: `laminar`, `flow`, `section:circle`, `straight`, `profiled-reducer`, `OpenFOAM v2406 (docker)`.
 
 Gates: reattachment, by $u(0.48\,D) = 0$ and by wall shear stress: within 5 % of the DNS's $11.03\,D$; centreline velocity, $x/D = -2 \ldots 15$: within 2 % of the DNS peak.
 
-<p><img src="../../validation/stenosis/img/k2.png" width="68%"> <img src="../../validation/stenosis/img/k2_section.png" width="29%"></p>
+<img src="../../validation/stenosis/img/flow_k2.png" width="70%" alt="Smooth cosine constriction, Re = 500: the flow on a plane through the geometry, level k2">
 
-<img src="../../validation/stenosis/figure.png" width="70%">
+*The flow on a plane through the geometry, level k2.*
+
+<p><img src="../../validation/stenosis/img/k2.png" width="68%" alt="Smooth cosine constriction, Re = 500, mesh at k2"> <img src="../../validation/stenosis/img/k2_section.png" width="29%" alt="Smooth cosine constriction, Re = 500, the mesh's cross-section at k2"></p>
+
+<img src="../../validation/stenosis/figure.png" width="70%" alt="Smooth cosine constriction, Re = 500: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/stenosis/`: [README.md](../../validation/stenosis/README.md), [RESULTS.md](../../validation/stenosis/RESULTS.md), [case.json](../../validation/stenosis/case.json).
 
@@ -124,15 +144,17 @@ Case: `validation/stenosis/`: [README.md](../../validation/stenosis/README.md), 
 
 **Status:** ✅ accepted.  **Reference:** DNS, Part 2: axial velocity profiles at six phases, x/D -2 ... 15 (Purdue CFD Lab database, Axi_puls) [Varghese et al. 2007].  **Last run:** 2026-10-31.
 
+**Result:** throat peak at peak flow −1.3 % from the DNS; the five flow features of its §3.1 as in the DNS
+
 Tags: `laminar`, `transient`, `flow`, `section:circle`, `straight`, `profiled-reducer`, `OpenFOAM v2406 (docker)`.
 
 Gates: throat centreline velocity at peak flow (p2, $x = 0$): within 5 % of the DNS, and above $3.65\,u_c$; flow features of the paper's §3.1 (jet in acceleration, post-stenotic separation in late deceleration, upstream separation at $-1\,D$ and $-2\,D$, no permanent recirculation, laminar and axisymmetric): present, as in the DNS.
 
 **Note:** Inlet: eq. 2.1 of the paper (Womersley), as stated.  The database's own x = -2D profiles differ from it by up to 0.145 u_c at the phases their flow rates give.  So the station-by-station profile RMS is reported, not gated.
 
-<p><img src="../../validation/stenosis_pulsatile/img/coarse.png" width="68%"> <img src="../../validation/stenosis_pulsatile/img/coarse_section.png" width="29%"></p>
+<p><img src="../../validation/stenosis_pulsatile/img/coarse.png" width="68%" alt="Pulsatile flow through the cosine constriction (Varghese et al., Part 2), mesh at coarse"> <img src="../../validation/stenosis_pulsatile/img/coarse_section.png" width="29%" alt="Pulsatile flow through the cosine constriction (Varghese et al., Part 2), the mesh's cross-section at coarse"></p>
 
-<img src="../../validation/stenosis_pulsatile/figure.png" width="70%">
+<img src="../../validation/stenosis_pulsatile/figure.png" width="70%" alt="Pulsatile flow through the cosine constriction (Varghese et al., Part 2): the gated quantities against cell size, with the gate bands">
 
 Case: `validation/stenosis_pulsatile/`: [README.md](../../validation/stenosis_pulsatile/README.md), [RESULTS.md](../../validation/stenosis_pulsatile/RESULTS.md), [case.json](../../validation/stenosis_pulsatile/case.json).
 
@@ -140,13 +162,15 @@ Case: `validation/stenosis_pulsatile/`: [README.md](../../validation/stenosis_pu
 
 **Status:** ✅ accepted.  **Reference:** El Khoury et al. 2013 (data on Zenodo, doi:10.5281/zenodo.7352880); McKeon et al. 2005 (secondary).  **Last run:** 2026-11-06.
 
+**Result:** f within 2.5 % of McKeon et al. at three Re; within 3.3 % with wall functions
+
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
 Gates: friction factor $f$, wall-resolved, finest level (Re_b 19 000, 37 700, 10⁵): within 3 % of McKeon et al. eq. 3.5; friction factor $f$, Spalding wall functions (`nutUSpaldingWallFunction`), Re_b 19 000, 37 700, 10⁵: within 5 % of McKeon et al. eq. 3.5; mesh convergence of $f$ and $U_c/U_b$ (wall-resolved, Re_τ 550, k = 1, 2, 4): Richardson status converging; order, extrapolation and GCI reported; reported, not gated: $U_c/U_b$ against the DNS (3 % comparison, missed: k-ω SST's wake); u⁺(y⁺) against the DNS; the `nutkWallFunction` and `nutUWallFunction` variants: reported.
 
-<p><img src="../../validation/turbulent_pipe/img/lowre_550.png" width="68%"> <img src="../../validation/turbulent_pipe/img/lowre_550_section.png" width="29%"></p>
+<p><img src="../../validation/turbulent_pipe/img/lowre_550.png" width="68%" alt="Fully developed turbulent pipe flow, k-ω SST, mesh at lowre_550"> <img src="../../validation/turbulent_pipe/img/lowre_550_section.png" width="29%" alt="Fully developed turbulent pipe flow, k-ω SST, the mesh's cross-section at lowre_550"></p>
 
-<img src="../../validation/turbulent_pipe/figure.png" width="70%">
+<img src="../../validation/turbulent_pipe/figure.png" width="70%" alt="Fully developed turbulent pipe flow, k-ω SST: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/turbulent_pipe/`: [README.md](../../validation/turbulent_pipe/README.md), [RESULTS.md](../../validation/turbulent_pipe/RESULTS.md), [case.json](../../validation/turbulent_pipe/case.json).
 
@@ -162,13 +186,19 @@ Planned:
 
 **Status:** ✅ accepted.  **Reference:** De Amicis et al. 2014 (the SIET coil; Ito (1959) as their eq. 2; Fig. 12 digitised in data/).  **Last run:** 2026-11-18.
 
+**Result:** f within 0.6 % of Ito at n_arc 24 (Re 1800 to 3000), converging at order 1.8 to 1.9; GCI at most 1.4 %
+
 Tags: `laminar`, `flow`, `section:circle`, `straight`, `spline`, `OpenFOAM v2406 (docker)`.
 
 Gates: the spline's distance from the exact helix (32 points per turn): within 0.1 % of $d$; Darcy friction factor $f$, finest level, at Re 1800, 2400 and 3000: within 5 % of Ito (1959); mesh convergence of $f$ at each Re (n_arc 12, 16, 24): Richardson status converging; GCI reported; reported, not gated: the digitised measured points (Fig. 12); f per pair of consecutive turns: reported.
 
-<p><img src="../../validation/helical_pipe/img/n12.png" width="68%"> <img src="../../validation/helical_pipe/img/n12_section.png" width="29%"></p>
+<img src="../../validation/helical_pipe/img/flow_re1800_n8.png" width="70%" alt="Laminar flow in a helical pipe (the SIET coil): the flow on a plane through the geometry, level re1800_n8">
 
-<img src="../../validation/helical_pipe/figure.png" width="70%">
+*The flow on a plane through the geometry, level re1800_n8.*
+
+<p><img src="../../validation/helical_pipe/img/n12.png" width="68%" alt="Laminar flow in a helical pipe (the SIET coil), mesh at n12"> <img src="../../validation/helical_pipe/img/n12_section.png" width="29%" alt="Laminar flow in a helical pipe (the SIET coil), the mesh's cross-section at n12"></p>
+
+<img src="../../validation/helical_pipe/figure.png" width="70%" alt="Laminar flow in a helical pipe (the SIET coil): the gated quantities against cell size, with the gate bands">
 
 Case: `validation/helical_pipe/`: [README.md](../../validation/helical_pipe/README.md), [RESULTS.md](../../validation/helical_pipe/RESULTS.md), [case.json](../../validation/helical_pipe/case.json).
 
@@ -176,15 +206,21 @@ Case: `validation/helical_pipe/`: [README.md](../../validation/helical_pipe/READ
 
 **Status:** ⚠️ missed.  **Reference:** Štigler et al. 2014.  **Last run:** 2026-11-28.
 
+**Result:** ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open, since y+ fell with each level (task 0186)
+
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
 
 Gates: geometry coefficients ξ_PG (eq. 15) and ξ_MGb (eq. 16) at γ = 90°, configurations Div a, Com a, Div c, Com c, q = 0.2, 0.4, 0.6, 0.8, 1.0 (40 values, 20 flow points), finest level, Re 10⁵ on the combined branch; each branch's pressure carried to the centre along the solution's own gradient (a line through the stations 10–18 D), as the paper's CFD does (§3); the developed McKeon gradient, the experiment's way, reported beside it: each value within u_measured + T of the measured point (reference/stigler_2014.csv), where T is the largest |CFD − measured| of the paper's own CFD over the five q: Div a ξ_PG 0.02, ξ_MGb 0.015; Com a ξ_PG 0.055, ξ_MGb 0.035; Div c ξ_PG 0.30, ξ_MGb 0.03; Com c ξ_PG 0.07, ξ_MGb 0.02. The case passes when every value passes; the pass count per curve is reported; mesh convergence of ξ_PG and ξ_MGb at q = 0.6, Div a and Com a (refined(k), three levels): Richardson status converging; order, extrapolation and GCI reported; Reynolds dependence at Div a, q = 0.6: Re 5 × 10⁴ and 2 × 10⁵: reported (the paper gives no Re; 10⁵ is the task's choice); reported, not gated: realizable k–ε with wall functions at one level (their model); the 45° points (no equal lateral in hexmesh); cells, wall time and peak memory per level (finest under about 6 GB): reported.
 
-**Note:** ξ_MGb passes at the finest level, narrowly: its extrapolated value, 0.468, lies 0.006 outside the gate's band and moves away from the measurement as the mesh is refined.  Only the dividing flow at q = 0.6 is stored; the gates' other flow splits and the combining flow are still to run.
+**Note:** At the finest level (k = 3) one quantity passes and one misses.  ξ_MGb passes: 0.459 against 0.437 measured, inside its gate of 0.025.  ξ_PG misses: 0.605 against 0.50, 0.105 off, against a gate of 0.03.  The pass is narrow: ξ_MGb's extrapolated value, 0.468, would be 0.006 outside its band, and it moves away from the measurement as the mesh is refined.  Only one of the gates' 20 flow points is stored, the dividing flow (Div a) at q = 0.6; the other splits and the combining flow are still to run.
 
-<p><img src="../../validation/junction_loss/img/tee.png" width="68%"> <img src="../../validation/junction_loss/img/tee_section.png" width="29%"></p>
+<img src="../../validation/junction_loss/img/flow_fixed_div_a_q0.6_k1.png" width="70%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST: the flow on a plane through the geometry, level fixed_div_a_q0.6_k1">
 
-<img src="../../validation/junction_loss/figure.png" width="70%">
+*The flow on a plane through the geometry, level fixed_div_a_q0.6_k1.*
+
+<p><img src="../../validation/junction_loss/img/tee.png" width="68%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST, mesh at tee"> <img src="../../validation/junction_loss/img/tee_section.png" width="29%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST, the mesh's cross-section at tee"></p>
+
+<img src="../../validation/junction_loss/figure.png" width="70%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/junction_loss/`: [README.md](../../validation/junction_loss/README.md), [RESULTS.md](../../validation/junction_loss/RESULTS.md), [case.json](../../validation/junction_loss/case.json).
 
@@ -192,13 +228,19 @@ Case: `validation/junction_loss/`: [README.md](../../validation/junction_loss/RE
 
 **Status:** ✅ accepted.  **Reference:** Taylor et al. 1981 (NASA CR-3367, Table I).  **Last run:** 2026-11-06.
 
+**Result:** peak velocity at the measured position at six stations; peak U/V_c converging (GCI ≤ 0.05 %)
+
 Tags: `laminar`, `flow`, `section:rect`, `straight`, `bend`, `OpenFOAM v2406 (docker)`.
 
 Gates: matched inlet (a plug 12.6 $D_h$ upstream, the length fitted to the X_H = −0.50 profile alone): peak $U/V_c$ on the symmetry plane at θ = 60° and 77.5°, k = 1, 2, 3: Richardson status converging; GCI reported; matched inlet, finest level: the peak's gapwise position on the symmetry plane at every station from X_H = −0.25 on (its outward shift through the bend): at the measured gapwise point; reported, not gated: X_H = −0.50 (the calibration station); $U/V_c$ RMS difference per station (5 % comparison, floor: the upstream mismatch); the rig inlet (plug at 7.5 $D_h$) as a sensitivity run: reported.
 
-<p><img src="../../validation/square_bend/img/k1.png" width="68%"> <img src="../../validation/square_bend/img/k1_section.png" width="29%"></p>
+<img src="../../validation/square_bend/img/flow_matched_k2.png" width="70%" alt="Laminar flow in a 90° square-duct bend, Re 790: the flow on a plane through the geometry, level matched_k2">
 
-<img src="../../validation/square_bend/figure.png" width="70%">
+*The flow on a plane through the geometry, level matched_k2.*
+
+<p><img src="../../validation/square_bend/img/k1.png" width="68%" alt="Laminar flow in a 90° square-duct bend, Re 790, mesh at k1"> <img src="../../validation/square_bend/img/k1_section.png" width="29%" alt="Laminar flow in a 90° square-duct bend, Re 790, the mesh's cross-section at k1"></p>
+
+<img src="../../validation/square_bend/figure.png" width="70%" alt="Laminar flow in a 90° square-duct bend, Re 790: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/square_bend/`: [README.md](../../validation/square_bend/README.md), [RESULTS.md](../../validation/square_bend/RESULTS.md), [case.json](../../validation/square_bend/case.json).
 
@@ -206,11 +248,13 @@ Case: `validation/square_bend/`: [README.md](../../validation/square_bend/README
 
 **Status:** ⚠️ missed.  **Reference:** PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness (Table 1) [Nogueira et al. 2006]; the conference version of the same measurements [Nogueira et al. 2004] (secondary); the Froude-number correlation for U_B, shown beside [Viana et al. 2003] (secondary).  **Last run:** 2026-12-11.
 
+**Result:** film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation
+
 Tags: `laminar`, `transient`, `vof`, `flow`, `multiphase`, `section:circle`, `straight`, `OpenFOAM v2406 (docker)`.
 
 Gates: rise speed $U_B$, μ = 0.200 and 0.043 Pa s, at the finest level: within 5 % of the measured; film thickness $\delta$ in the developed film, the same cases: within 10 % of the measured; axisymmetry: the spread of the α = 0.5 radius around the tube: below one radial cell.
 
-<img src="../../validation/taylor_bubble/figure.png" width="70%">
+<img src="../../validation/taylor_bubble/figure.png" width="70%" alt="Taylor bubble rising in stagnant liquid: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/taylor_bubble/`: [README.md](../../validation/taylor_bubble/README.md), [RESULTS.md](../../validation/taylor_bubble/RESULTS.md), [case.json](../../validation/taylor_bubble/case.json).
 
@@ -218,13 +262,19 @@ Case: `validation/taylor_bubble/`: [README.md](../../validation/taylor_bubble/RE
 
 **Status:** 🔄 in progress.  **Reference:** Straka et al. 2020 (LDA, PTB Berlin; the profiles as Ekat et al. 2023 Fig. 3 gives them); Ekat et al. 2023 (secondary).  **Last run:** 2026-11-21.
 
+**Result:** two levels, time-accurate to steady: at 450 k cells within 0.060–0.096 U_b RMS of the LDA at six planes, peaks on the measured side; K 0.262 (Ito 0.263); level 3 left for volunteers
+
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `bend`, `OpenFOAM v2406 (docker)`.
 
 Gates: axial velocity $w/W_{vol}$ on the horizontal line through the axis, at the six LDA planes (2.43 to 30.82 D after the bend), finest level: RMS difference over the 19 LDA points of each plane within 0.10; the side of the peak of $w$ at each plane, finest level: the measured side (the outer wall); reported, not gated: the bend's loss coefficient K with GCI (k = 1, 2, 3); the peak $w$ at 2.43 D and 10.7 D with GCI; Ekat et al.'s own k-ω SST RMS per plane beside ours: reported.
 
 **Note:** K is not mesh-converged yet: it rises from 0.220 at level 1 to 0.262 at level 2, so the match with Ito's 0.263 needs level 3 (open to volunteers) before it means anything; with two levels there is no GCI.  The gated levels are time-accurate runs carried to a steady plateau; the flow picture is a steady RANS run of the fixed-wall level 1, not a gated level.
 
-<img src="../../validation/turbulent_bend/figure.png" width="70%">
+<img src="../../validation/turbulent_bend/img/flow_fixed_k1.png" width="70%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the flow on a plane through the geometry, level fixed_k1">
+
+*The flow on a plane through the geometry, level fixed_k1.*
+
+<img src="../../validation/turbulent_bend/figure.png" width="70%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the gated quantities against cell size, with the gate bands">
 
 Case: `validation/turbulent_bend/`: [README.md](../../validation/turbulent_bend/README.md), [RESULTS.md](../../validation/turbulent_bend/RESULTS.md), [case.json](../../validation/turbulent_bend/case.json).
 
@@ -232,11 +282,13 @@ Case: `validation/turbulent_bend/`: [README.md](../../validation/turbulent_bend/
 
 **Status:** 🔄 in progress.  **Reference:** the benchmark specification: geometry, flow rates, the measured inlet profiles [OECD Nuclear Energy Agency 2009]; the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures [Smith et al. 2011]; the mesh resolution, the set-up and the run length [Kuczaj and Komen 2008] (secondary).  **Last run:** 2026-12-13.
 
+**Result:** k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a volunteer run (task 0202)
+
 Tags: `transient`, `les:WALE`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
 
 Gates: G1: mean U at 1.6 D, horizontal and vertical lines, at k = 2: at least 80 % of the points on each line within 2 × their plotted bar; G2: mean T* at the readable thermocouples, at k = 2: at least 80 % within 2 × the plotted bar (±0.06; ±0.09 at 180°); G3: RMS T* where the measured RMS is at least 5 × its bar (18 of 19), at k = 2: at least 80 % within a factor 2 of the measured.
 
-<img src="../../validation/vattenfall_tee/figure.png" width="70%">
+<img src="../../validation/vattenfall_tee/figure.png" width="70%" alt="Thermal mixing in a T-junction (Vattenfall): the gated quantities against cell size, with the gate bands">
 
 Case: `validation/vattenfall_tee/`: [README.md](../../validation/vattenfall_tee/README.md), [RESULTS.md](../../validation/vattenfall_tee/RESULTS.md), [case.json](../../validation/vattenfall_tee/case.json).
 
@@ -257,41 +309,49 @@ Does a mesh arrive intact and usable in another code?  One consumer per export f
 
 ### code_saturne: the .unv export checked end to end
 
-**Last run:** 2026-11-20.
+**Status:** ✅ passes.  **Last run:** 2026-11-20.
 
-<p><img src="../../validation/exports/code_saturne/img/pipe.png" width="68%"> <img src="../../validation/exports/code_saturne/img/pipe_section.png" width="29%"></p>
+**Result:** code_saturne 9.2.0 reads every cell and group of the .unv; laminar Poiseuille Δp converges at order 2.05 to +0.18 %
 
-<img src="../../validation/exports/code_saturne/figure.png" width="70%">
+<p><img src="../../validation/exports/code_saturne/img/pipe.png" width="68%" alt="code_saturne: the .unv export checked end to end, mesh at pipe"> <img src="../../validation/exports/code_saturne/img/pipe_section.png" width="29%" alt="code_saturne: the .unv export checked end to end, the mesh's cross-section at pipe"></p>
+
+<img src="../../validation/exports/code_saturne/figure.png" width="70%" alt="code_saturne: the .unv export checked end to end: the gated quantities against cell size, with the gate bands">
 
 Check: `validation/exports/code_saturne/`: [README.md](../../validation/exports/code_saturne/README.md), [RESULTS.md](../../validation/exports/code_saturne/RESULTS.md), [case.json](../../validation/exports/code_saturne/case.json).
 
 ### FEniCSx: second-order export checked end to end
 
-**Last run:** 2026-11-23.
+**Status:** ✅ passes.  **Last run:** 2026-11-23.
 
-<p><img src="../../validation/exports/fenicsx/img/tee.png" width="68%"> <img src="../../validation/exports/fenicsx/img/tee_section.png" width="29%"></p>
+**Result:** Q2 on Hex27 converges at L2 order 2.78–2.98 on the straight, bend and tee; on Hex8, with the exact wall's flux, 2.0–2.6
 
-<img src="../../validation/exports/fenicsx/figure.png" width="70%">
+<p><img src="../../validation/exports/fenicsx/img/tee.png" width="68%" alt="FEniCSx: second-order export checked end to end, mesh at tee"> <img src="../../validation/exports/fenicsx/img/tee_section.png" width="29%" alt="FEniCSx: second-order export checked end to end, the mesh's cross-section at tee"></p>
+
+<img src="../../validation/exports/fenicsx/figure.png" width="70%" alt="FEniCSx: second-order export checked end to end: the gated quantities against cell size, with the gate bands">
 
 Check: `validation/exports/fenicsx/`: [README.md](../../validation/exports/fenicsx/README.md), [RESULTS.md](../../validation/exports/fenicsx/RESULTS.md), [case.json](../../validation/exports/fenicsx/case.json).
 
 ### Nek5000: the second-order export checked end to end
 
-**Last run:** 2026-12-14.
+**Status:** ✅ passes.  **Last run:** 2026-12-14.
 
-<p><img src="../../validation/exports/nek/img/pipe.png" width="68%"> <img src="../../validation/exports/nek/img/pipe_section.png" width="29%"></p>
+**Result:** Nek5000 v19.0 reads every Hex27 element, boundary and periodic face through gmsh2nek; the start-up of Poiseuille converges spectrally in N to the geometry's error, order 4 in h with curved edges (u_c −3.3e-6)
 
-<img src="../../validation/exports/nek/figure.png" width="70%">
+<p><img src="../../validation/exports/nek/img/pipe.png" width="68%" alt="Nek5000: the second-order export checked end to end, mesh at pipe"> <img src="../../validation/exports/nek/img/pipe_section.png" width="29%" alt="Nek5000: the second-order export checked end to end, the mesh's cross-section at pipe"></p>
+
+<img src="../../validation/exports/nek/figure.png" width="70%" alt="Nek5000: the second-order export checked end to end: the gated quantities against cell size, with the gate bands">
 
 Check: `validation/exports/nek/`: [README.md](../../validation/exports/nek/README.md), [RESULTS.md](../../validation/exports/nek/RESULTS.md), [case.json](../../validation/exports/nek/case.json).
 
 ### SU2: the .su2 export checked end to end
 
-**Last run:** 2026-11-23.
+**Status:** ✅ passes.  **Last run:** 2026-11-23.
 
-<p><img src="../../validation/exports/su2/img/pipe.png" width="68%"> <img src="../../validation/exports/su2/img/pipe_section.png" width="29%"></p>
+**Result:** SU2 v8.6.0 reads every hexahedron and marker of the .su2; laminar Poiseuille Δp and u_max converge at order 2.02 to +0.26 %
 
-<img src="../../validation/exports/su2/figure.png" width="70%">
+<p><img src="../../validation/exports/su2/img/pipe.png" width="68%" alt="SU2: the .su2 export checked end to end, mesh at pipe"> <img src="../../validation/exports/su2/img/pipe_section.png" width="29%" alt="SU2: the .su2 export checked end to end, the mesh's cross-section at pipe"></p>
+
+<img src="../../validation/exports/su2/figure.png" width="70%" alt="SU2: the .su2 export checked end to end: the gated quantities against cell size, with the gate bands">
 
 Check: `validation/exports/su2/`: [README.md](../../validation/exports/su2/README.md), [RESULTS.md](../../validation/exports/su2/RESULTS.md), [case.json](../../validation/exports/su2/case.json).
 
@@ -324,4 +384,4 @@ Which hexmesh features each case exercises. Marks: ✅ accepted, ⚠️ missed, 
 
 ---
 
-Generated 2026-11-19 from hexmesh 3bf6edf + uncommitted changes, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated from each case's `case.json` and `results.json` on every build of the gallery (`python3 docs/gallery/build.py`, any mode); the newest run shown is from 2026-12-14.

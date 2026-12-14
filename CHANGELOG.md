@@ -8,6 +8,13 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: the gallery before 1.0** (task 0244, decision 0080).  Each
+Validation entry says what the case found (its headline) and shows its
+flow first, where it has one; every picture there has alt text.  Each
+example links its source on GitHub.  The tee's note says which quantity
+passes and which misses.  The footer names a clean commit: `build.py`
+refuses a dirty tree unless given `--allow-dirty`.
+
 **Docs: the user guide before 1.0** (task 0243, decision 0080).  The
 guide opens with what hexmesh saves and one learning path, with measured
 times; each path page ends with where to ask; *Your first simulation*'s

@@ -132,13 +132,23 @@ silently.
 
 ## 5. The gallery
 
-If meshes changed since the last time the gallery was built (the
-CHANGELOG says), regenerate the changed examples, one at a time so the
-timings compare:
+Rebuild the gallery from a clean tree: commit every change of the
+release but the gallery's pages first, then
 
 ```sh
-python3 docs/gallery/build.py --only <name> …
+python3 docs/gallery/build.py            # every example, the hero, the pages
 ```
+
+and commit what it writes with the release.  Its footer names the
+commit it measured: the one just before the release commit, which can't
+name itself.  `build.py` refuses a tree with uncommitted changes
+(`--allow-dirty` is for local trial builds only), so the footer never
+says "uncommitted changes" (task 0244).  The Validation page has its own
+footer: it is rewritten from the cases' files on every build, and gives
+the newest run it shows.
+
+Between releases, `--only <name> …` regenerates single examples, one at a
+time so the timings compare.
 
 ## 6. The tag and the GitHub release
 

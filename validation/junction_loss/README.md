@@ -10,7 +10,7 @@
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Štigler, Klas & Šperka (2014)](https://doi.org/10.1051/epjconf/20146702110) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 6 checked from the stored results: 5 pass, 1 [miss](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
-**Note.** ξ_MGb passes at the finest level, narrowly: its extrapolated value, 0.468, lies 0.006 outside the gate's band and moves away from the measurement as the mesh is refined.  Only the dividing flow at q = 0.6 is stored; the gates' other flow splits and the combining flow are still to run.
+**Note.** At the finest level (k = 3) one quantity passes and one misses.  ξ_MGb passes: 0.459 against 0.437 measured, inside its gate of 0.025.  ξ_PG misses: 0.605 against 0.50, 0.105 off, against a gate of 0.03.  The pass is narrow: ξ_MGb's extrapolated value, 0.468, would be 0.006 outside its band, and it moves away from the measurement as the mesh is refined.  Only one of the gates' 20 flow points is stored, the dividing flow (Div a) at q = 0.6; the other splits and the combining flow are still to run.
 
 <img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
 

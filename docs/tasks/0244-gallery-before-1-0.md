@@ -1,6 +1,6 @@
 # 0244 — The gallery before 1.0: what each case found, its flow, the code behind each example, a clean footer
 
-- **Status:** ready (before 1.0; after 0243, or beside it: different files)
+- **Status:** in progress (before 1.0)
 - **Decision:** [0080](../decisions/0080-user-guide-before-1-0-promise-one-way-in.md)
   (extended 2026-12-14 to the gallery)
 - **Depends on:** none.  Coordinate with [0240](0240-dark-pictures.md)

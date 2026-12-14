@@ -48,6 +48,8 @@ circular arcs, so every wall node lies on the torus.
 python3 -m hexmesh.examples.fittings.smooth_bend
 ```
 
+Source: [hexmesh/examples/fittings/smooth_bend.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/smooth_bend.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 3: Straight ×2, Bend | 126 | 6 528 | 0.239 | 0.440 | 0.792 (#1 Bend) | 10.7 | 2.4 s |
@@ -72,6 +74,8 @@ pieces meet, so wall nodes on a cut lie on both pipes.
 python3 -m hexmesh.examples.fittings.miter_bend
 ```
 
+Source: [hexmesh/examples/fittings/miter_bend.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/miter_bend.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 5: Straight ×3, MiterBend ×2 | 243 | 9 792 | 0.110 | 0.433 | 0.531 (#1 MiterBend) | 22.2 | 3.8 s |
@@ -94,6 +98,8 @@ rotation-minimising (Bishop) frames, one station per axial layer.
 ```bash
 python3 -m hexmesh.examples.fittings.spline_pipe
 ```
+
+Source: [hexmesh/examples/fittings/spline_pipe.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/spline_pipe.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -134,6 +140,8 @@ parameter must match on both sides, which `validate` checks before GMSH.
 ```bash
 python3 -m hexmesh.examples.fittings.reducer_network
 ```
+
+Source: [hexmesh/examples/fittings/reducer_network.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/reducer_network.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -177,6 +185,8 @@ stress.  Open ends: `fluid_inlet`, `fluid_outlet`.
 ```bash
 python3 -m hexmesh.examples.fittings.stenosis
 ```
+
+Source: [hexmesh/examples/fittings/stenosis.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/stenosis.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -229,6 +239,8 @@ through the junction too: decision 0028.)
 python3 -m hexmesh.examples.fittings.tee
 ```
 
+Source: [hexmesh/examples/fittings/tee.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/tee.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 5: Straight ×3, Tee, Bend | 99 | 7 464 | 0.189 | 0.478 | 0.316 (#1 Tee) | 10.4 | 3.6 s |
@@ -258,6 +270,8 @@ radius at `n_arc` 8.)
 python3 -m hexmesh.examples.fittings.equal_tee
 ```
 
+Source: [hexmesh/examples/fittings/equal_tee.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/equal_tee.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 4: Straight ×3, Tee | 49 | 8 000 | 0.167 | 0.595 | 0.511 (#1 Tee) | 9.1 | 2.8 s |
@@ -283,6 +297,8 @@ right) plane.  Ports are named, and the open ends become the patches
 ```bash
 python3 -m hexmesh.examples.fittings.wye
 ```
+
+Source: [hexmesh/examples/fittings/wye.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/wye.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -318,6 +334,8 @@ the CAD.
 ```bash
 python3 -m hexmesh.examples.fittings.junction_walls
 ```
+
+Source: [hexmesh/examples/fittings/junction_walls.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/junction_walls.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -390,6 +408,8 @@ face instead.
 python3 -m hexmesh.examples.sections.rect_duct
 ```
 
+Source: [hexmesh/examples/sections/rect_duct.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/rect_duct.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 5: Straight ×3, Bend ×2 | 25 | 5 632 | 0.168 | 0.489 | 0.997 (#1 Bend) | 12.5 | 0.8 s |
@@ -416,6 +436,8 @@ become `air_inlet` and `air_outlet`.
 ```bash
 python3 -m hexmesh.examples.sections.duct_transition
 ```
+
+Source: [hexmesh/examples/sections/duct_transition.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/duct_transition.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -462,6 +484,8 @@ material interfaces (`interface_fluid_steel`, …) for conjugate heat transfer.
 python3 -m hexmesh.examples.sections.insulated_pipe
 ```
 
+Source: [hexmesh/examples/sections/insulated_pipe.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/insulated_pipe.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 3: Straight ×2, Elbow | 182 | 10 800 | 0.144 | 0.362 | 0.792 (#1 Elbow) | 19.0 | 3.5 s |
@@ -488,6 +512,8 @@ wall with `first_cell`.
 ```bash
 python3 -m hexmesh.examples.sections.insulated_route
 ```
+
+Source: [hexmesh/examples/sections/insulated_route.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/insulated_route.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -522,6 +548,8 @@ task 0047 measured it.
 python3 -m hexmesh.examples.sections.layer_outlines
 ```
 
+Source: [hexmesh/examples/sections/layer_outlines.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/layer_outlines.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 5: Straight ×3, Bend ×2 | 351 | 11 040 | 0.132 | 0.330 | 0.706 (#3 Bend) | 16.7 | 5.8 s |
@@ -552,6 +580,8 @@ here 6 × 6.  They may differ (`n_width ≠ n_height`, decision 0041).
 python3 -m hexmesh.examples.sections.lagged_duct
 ```
 
+Source: [hexmesh/examples/sections/lagged_duct.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/lagged_duct.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 7: Straight ×4, Bend ×2, Reducer | 288 | 7 176 | 0.024 | 0.328 | 0.690 (#3 Reducer) | 100.0 | 4.6 s |
@@ -581,6 +611,8 @@ the bare duct runs on.
 ```bash
 python3 -m hexmesh.examples.sections.insulated_transition
 ```
+
+Source: [hexmesh/examples/sections/insulated_transition.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/insulated_transition.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -616,6 +648,8 @@ at any run: the junction core's quality is set by the branch ratio
 python3 -m hexmesh.examples.sections.insulated_tee
 ```
 
+Source: [hexmesh/examples/sections/insulated_tee.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/insulated_tee.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 5: Straight ×3, Tee, Bend | 231 | 13 164 | 0.107 | 0.422 | 0.316 (#1 Tee) | 15.6 | 9.1 s |
@@ -648,6 +682,8 @@ $0.375\,R$ at 60°; here $0.31\,R$.
 ```bash
 python3 -m hexmesh.examples.sections.insulated_network
 ```
+
+Source: [hexmesh/examples/sections/insulated_network.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/insulated_network.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -690,6 +726,8 @@ Where the cells go: thin cells at the wall for boundary layers, axial cells clus
 ```bash
 python3 -m hexmesh.examples.sections.graded_bend
 ```
+
+Source: [hexmesh/examples/sections/graded_bend.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/graded_bend.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -756,6 +794,8 @@ and gives an assembly with no open ends (DESIGN.md §8).
 python3 -m hexmesh.examples.fittings.loop
 ```
 
+Source: [hexmesh/examples/fittings/loop.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/fittings/loop.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 8: Straight ×4, Bend ×3, Closure | 468 | 14 688 | 0.140 | 0.411 | 0.790 (#5 Bend) | 20.0 | 8.1 s |
@@ -781,6 +821,8 @@ placed and validated in pure Python first, then filled in any order
 ```bash
 python3 -m hexmesh.examples.networks.pipe_network
 ```
+
+Source: [hexmesh/examples/networks/pipe_network.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/networks/pipe_network.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -810,6 +852,8 @@ share one cross-section, so they join conformally whatever their order
 python3 -m hexmesh.examples.networks.pipe_rack
 ```
 
+Source: [hexmesh/examples/networks/pipe_rack.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/networks/pipe_rack.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 9: Straight ×4, Elbow, MiterBend, SplinePipe, Reducer, Bend | 396 | 13 872 | 0.100 | 0.282 | 0.766 (#3 MiterBend) | 28.8 | 6.4 s |
@@ -835,6 +879,8 @@ The outlets are named, so each open end becomes its own patch
 ```bash
 python3 -m hexmesh.examples.networks.distribution_tree
 ```
+
+Source: [hexmesh/examples/networks/distribution_tree.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/networks/distribution_tree.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
@@ -870,6 +916,8 @@ single-layer, equal daughters, 30°–120°.)
 python3 -m hexmesh.examples.networks.bifurcation_tree
 ```
 
+Source: [hexmesh/examples/networks/bifurcation_tree.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/networks/bifurcation_tree.py).
+
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
 | 16: Straight ×7, Wye ×3, Bend ×6 | 242 | 14 472 | 0.117 | 0.470 | 0.204 (#9 Wye) | 13.1 | 6.7 s |
@@ -893,6 +941,8 @@ Here no pipe runs along x, y or z, and no bend lies in a coordinate plane.
 ```bash
 python3 -m hexmesh.examples.networks.skewed_network
 ```
+
+Source: [hexmesh/examples/networks/skewed_network.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/networks/skewed_network.py).
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|

@@ -57,7 +57,10 @@ def page_facts(validation: str) -> dict:
     """The Validation page's cases (heading, then **Status:**) and export
     checks (the table's rows), title → status."""
     # "**Status:** ✅ accepted." (task 0235: the README's marks, no task number)
-    cases = dict(re.findall(r"^### (.+)\n\n\*\*Status:\*\* \S+ ([a-z ]+?)\.", validation, re.M))
+    # the cases come before the export checks, whose entries have a
+    # **Status:** line too (task 0244)
+    head = validation.split("\n## Export checks\n")[0]
+    cases = dict(re.findall(r"^### (.+)\n\n\*\*Status:\*\* \S+ ([a-z ]+?)\.", head, re.M))
     checks = dict(re.findall(r"^\| \[(.+?)\]\(\S+/README\.md\) \|.*\| \S+ (\w+) \|$",
                              validation, re.M))
     return {"cases": cases, "checks": checks}
@@ -137,3 +140,60 @@ def test_a_stale_page_fails(build, truth):
     problems = stale(build, truth, old, build.VALIDATION.read_text(encoding="utf-8"),
                      build.README.read_text(encoding="utf-8"))
     assert problems and problems[0].startswith("GALLERY.md cases: 13")
+
+
+# --- task 0244: what each case found, its flow, alt text, the code, the footer
+
+
+def test_every_validation_entry_states_its_headline(build):
+    """A **Result:** line under each case's and check's status, equal to its
+    case.json ``headline`` (the README's *Result* column), so they can't differ."""
+    page = build.VALIDATION.read_text(encoding="utf-8")
+    for c in [*build.case_dirs(), *build.export_dirs()]:
+        m = build.case_meta(c)
+        entry = page.split(f"\n### {m['title']}\n", 1)[1].split("\n### ", 1)[0]
+        assert f"\n**Result:** {m['headline']}\n" in entry, c
+
+
+def test_every_image_on_the_validation_page_has_alt_text(build):
+    page = build.VALIDATION.read_text(encoding="utf-8")
+    imgs = re.findall(r"<img\b[^>]*>", page)
+    assert len(imgs) > 30
+    assert [i for i in imgs if not re.search(r'\balt="[^"]+"', i)] == []
+
+
+def test_a_case_with_a_flow_picture_shows_it_first(build):
+    page = build.VALIDATION.read_text(encoding="utf-8")
+    flows = sorted(p for c in build.case_dirs()
+                   for p in (build.ROOT / "validation" / c / "img").glob("flow_*.png"))
+    assert len(flows) >= 5
+    for f in flows:
+        case = f.parent.parent.name
+        entry = page.split(f"\n### {build.case_meta(case)['title']}\n", 1)[1].split("\n### ", 1)[0]
+        imgs = re.findall(r'<img src="[^"]*/([^/"]+)"', entry)
+        assert imgs and imgs[0] == f.name, (case, imgs)
+        assert f"*{build.flow_caption(f.name)}.*" in entry
+
+
+def test_every_example_links_its_source_and_the_file_exists(build):
+    from hexmesh.examples import ALL
+    pages = build.FEATURES.read_text(encoding="utf-8") + build.APPLICATIONS.read_text(encoding="utf-8")
+    links = re.findall(r"^Source: \[([^\]]+)\]\((\S+)\)\.$", pages, re.M)
+    assert sorted(p for p, _ in links) == sorted(build.source_path(q) for q in ALL)
+    for path, url in links:
+        assert url == build.SOURCE_URL + path and (build.ROOT / path).is_file(), path
+
+
+def test_no_generated_page_says_uncommitted_changes(build):
+    for page in build.markdown_pages(*build.saved_metrics()):
+        assert "uncommitted changes" not in page.read_text(encoding="utf-8"), page.name
+    assert "uncommitted changes" not in build.README.read_text(encoding="utf-8")
+
+
+def test_a_dirty_tree_is_refused_without_allow_dirty(build, monkeypatch):
+    monkeypatch.setattr(build, "_git", lambda *a: " M hexmesh/x.py" if a[0] == "status" else "abc")
+    with pytest.raises(SystemExit, match="uncommitted changes.*--allow-dirty"):
+        build.refuse_dirty(False)
+    build.refuse_dirty(True)                       # a local trial build goes on
+    monkeypatch.setattr(build, "_git", lambda *a: "")
+    build.refuse_dirty(False)                      # a clean tree goes on

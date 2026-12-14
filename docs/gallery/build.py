@@ -1075,12 +1075,25 @@ def run_examples(names: list[str], jobs: int) -> dict:
         return dict(pool.map(one, names))
 
 
+def _git(*a) -> str:
+    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
 def git_describe() -> str:
-    def git(*a):
-        return subprocess.run(["git", *a], cwd=ROOT, capture_output=True,
-                              text=True).stdout.strip()
-    rev = git("rev-parse", "--short", "HEAD")
-    return rev + (" + uncommitted changes" if git("status", "--porcelain") else "")
+    rev = _git("rev-parse", "--short", "HEAD")
+    return rev + (" + uncommitted changes" if _git("status", "--porcelain") else "")
+
+
+def refuse_dirty(allow: bool) -> None:
+    """Stop a run that would stamp "uncommitted changes" in the footer (task
+    0244): its numbers couldn't be traced to a commit."""
+    if allow or not _git("status", "--porcelain"):
+        return
+    raise SystemExit(
+        "build.py: the working tree has uncommitted changes, so the pages' footer would "
+        "say \"uncommitted changes\" and their numbers couldn't be traced to a commit.  "
+        "Commit first, then build; or pass --allow-dirty for a local trial build, and "
+        "don't commit its pages.")
 
 
 # --------------------------------------------------------------------------
@@ -1147,7 +1160,8 @@ def example_md(qualname: str, m: dict | None, img: str = "img/",
         if m.get("cutaway"):
             out += [f'<p><img src="{img}{name}_cutaway.png" width="60%" '
                     f'alt="{name}, cut away"></p>', ""]
-    out += [body, "", "```bash", f"python3 -m hexmesh.examples.{qualname}", "```", ""]
+    out += [body, "", "```bash", f"python3 -m hexmesh.examples.{qualname}", "```", "",
+            f"Source: [{source_path(qualname)}]({SOURCE_URL}{source_path(qualname)}).", ""]
     if not m:
         out += ["_Not measured yet._", ""]
         return "\n".join(out)
@@ -1179,6 +1193,18 @@ def example_md(qualname: str, m: dict | None, img: str = "img/",
                                                     for t in m["fitting_types"]))
     out.append("")
     return "\n".join(out)
+
+
+#: where an example's source is linked: ``main`` on GitHub, which the site is
+#: deployed from (task 0244); a commit's link would name the commit before
+#: the one the page is committed in
+SOURCE_URL = "https://github.com/sigveka/hexmesh/blob/main/"
+
+
+def source_path(qualname: str) -> str:
+    """An example's file, from the repository's top: ``sections.insulated_tee``
+    → ``hexmesh/examples/sections/insulated_tee.py``."""
+    return "hexmesh/examples/" + qualname.replace(".", "/") + ".py"
 
 
 def status_of(text: str) -> str:
@@ -1303,6 +1329,36 @@ def last_run(case: str) -> dict | None:
     return max(envs, key=lambda e: e["date"]) if envs else None
 
 
+def flow_caption(f: str) -> str:
+    """A flow picture's caption, as the case's sheet gives it (its level
+    from the file name)."""
+    level = f.split("flow_", 1)[1].removesuffix(".png")
+    return f"The flow on a plane through the geometry, level {level}"
+
+
+def case_pictures(name: str, d: Path, title: str, url: str) -> list[str]:
+    """A case's pictures on the Validation page, each with alt text (task
+    0244): its flow first (the sheet's, with the caption under it), then
+    the first level's mesh and section, then the convergence figure.
+    *d* is the case's folder, *url* the page's path to it."""
+    out = []
+    for f in sorted((d / "img").glob("flow_*.png")):
+        cap = flow_caption(f.name)
+        out += [f'<img src="{url}/img/{f.name}" width="70%" alt="{title}: {cap[:1].lower() + cap[1:]}">',
+                "", f"*{cap}.*", ""]
+    if name in validation_cases():
+        first = load_case(name).meshes()[0][0]
+        if (d / "img" / f"{first}.png").exists():
+            out += [f'<p><img src="{url}/img/{first}.png" width="68%" '
+                    f'alt="{title}, mesh at {first}"> '
+                    f'<img src="{url}/img/{first}_section.png" width="29%" '
+                    f'alt="{title}, the mesh\'s cross-section at {first}"></p>', ""]
+    if (d / "figure.png").exists():
+        out += [f'<img src="{url}/figure.png" width="70%" alt="{title}: the gated '
+                'quantities against cell size, with the gate bands">', ""]
+    return out
+
+
 def validation_md(val: str = "../../validation/", tasks: str = "../tasks/") -> str:
     """The Validation page's body; *val* and *tasks* are the paths from the
     page to ``validation/`` and ``docs/tasks/``."""
@@ -1343,20 +1399,14 @@ def validation_md(val: str = "../../validation/", tasks: str = "../tasks/") -> s
             out += [f"### {m['title']}", "",
                     f"**Status:** {STATUS_ICON[m['status']]} {m['status']}.  **Reference:** {refs}."
                     + stamp, "",
+                    f"**Result:** {m['headline']}", "",
                     "Tags: " + ", ".join(f"`{t}`" for t in tag_list) + ".", ""]
             if m["gates"]:
                 out += ["Gates: " + "; ".join(f"{g['quantity']}: {g['limit']}"
                                               for g in m["gates"]) + ".", ""]
             if m.get("notes"):
                 out += [f"**Note:** {m['notes']}", ""]
-            if name in validation_cases():
-                first = load_case(name).meshes()[0][0]
-                if (case / "img" / f"{first}.png").exists():
-                    out += [f'<p><img src="{val}{name}/img/{first}.png" width="68%"> '
-                            f'<img src="{val}{name}/img/{first}_section.png" '
-                            f'width="29%"></p>', ""]
-            if (case / "figure.png").exists():
-                out += [f'<img src="{val}{name}/figure.png" width="70%">', ""]
+            out += case_pictures(name, case, m["title"], f"{val}{name}")
             links = [f"[{f}]({val}{name}/{f})" for f in ("README.md", "RESULTS.md")
                      if (case / f).exists()]
             links.append(f"[case.json]({val}{name}/case.json)")
@@ -1404,17 +1454,11 @@ def exports_md(val: str = "../../validation/") -> list[str]:
     for name, m in checks:
         d = where.path(name, ROOT)
         run = last_run(name)
-        out += [f"### {m['title']}", ""]
-        if run:
-            out += [f"**Last run:** {run['date']}.", ""]
-        if name in validation_cases():
-            first = load_case(name).meshes()[0][0]
-            if (d / "img" / f"{first}.png").exists():
-                out += [f'<p><img src="{val}{_sub(name)}/img/{first}.png" width="68%"> '
-                        f'<img src="{val}{_sub(name)}/img/{first}_section.png" '
-                        f'width="29%"></p>', ""]
-        if (d / "figure.png").exists():
-            out += [f'<img src="{val}{_sub(name)}/figure.png" width="70%">', ""]
+        out += [f"### {m['title']}", "",
+                f"**Status:** {STATUS_ICON[m['status']]} {m['status']}."
+                + (f"  **Last run:** {run['date']}." if run else ""), "",
+                f"**Result:** {m['headline']}", ""]
+        out += case_pictures(name, d, m["title"], f"{val}{_sub(name)}")
         links = [f"[{f}]({val}{_sub(name)}/{f})" for f in ("README.md", "RESULTS.md", "case.json")
                  if (d / f).exists()]
         out += [f"Check: `validation/{_sub(name)}/`: " + ", ".join(links) + ".", ""]
@@ -1701,8 +1745,19 @@ def applications_md(metrics: dict, meta: dict, anchors: dict[str, str]) -> str:
     return "\n".join(lines + footer(meta))
 
 
+def validation_footer() -> list[str]:
+    """The Validation page's own footer (task 0244): it is rewritten from the
+    cases' files on every build, so it gives the newest of their runs, not
+    the examples' date; no result on the page is newer."""
+    runs = [r["date"] for c in [*case_dirs(), *export_dirs()] if (r := last_run(c))]
+    return ["---", "",
+            "Generated from each case's `case.json` and `results.json` on every "
+            "build of the gallery (`python3 docs/gallery/build.py`, any mode)"
+            + (f"; the newest run shown is from {max(runs)}." if runs else "."), ""]
+
+
 def validation_page_md(meta: dict) -> str:
-    return "\n".join(["# Validation cases", "", validation_md()] + footer(meta))
+    return "\n".join(["# Validation cases", "", validation_md()] + validation_footer())
 
 
 def landing_md(metrics: dict, meta: dict, cases: list[tuple[str, dict]],
@@ -1800,6 +1855,9 @@ def main() -> None:
                     help="keep --hero-anim's frames in DIR, and reuse them if there")
     ap.add_argument("--social", type=Path, metavar="OUT",
                     help="write the 1280x640 social-preview PNG from img/hero.webp to OUT")
+    ap.add_argument("--allow-dirty", action="store_true",
+                    help="measure the examples on a tree with uncommitted changes (a local "
+                         "trial: the footer then says so; don't commit its pages)")
     ap.add_argument("--worker", nargs=2, help=argparse.SUPPRESS)
     ap.add_argument("--hworker", nargs=1, help=argparse.SUPPRESS)
     ap.add_argument("--haworker", nargs=2, help=argparse.SUPPRESS)
@@ -1845,6 +1903,7 @@ def main() -> None:
         print("wrote the gallery pages")
         return
     if not args.markdown_only:
+        refuse_dirty(args.allow_dirty)
         names = ALL
         if args.only:
             names = [q for q in ALL if q in args.only or q.split(".")[-1] in args.only]
