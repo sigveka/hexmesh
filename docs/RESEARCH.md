@@ -2033,6 +2033,42 @@ reference (`nogueira_and_riethmuller_etal_2006`).  Its Table 1 agrees
 with every value the case holds except T for μ = 0.200 (20.4 °C against
 2004's 20.0 °C).  T is recorded, not used, so no result changed.
 
+### 7.20 Hex27 in Nek5000: the curved geometry's effect on flow (task 0189)
+
+Task 0189 (done 2026-12-14): Nek5000 v19.0 (container pinned by digest)
+reads hexmesh's `mesh(order=2)` through `gmsh2nek` (MSH 2.2 only).  The
+case is the start-up of Poiseuille flow from rest under a constant body
+force in a periodic pipe (Szymański 1932, a Bessel series), at t = 2;
+ν = 0.01, R = 0.5, steady U_b = 1.  Two meshes (a1, 60 elements; a2,
+480), polynomial order N = 3–9, each mesh once with the Hex27's curved
+edges and once with them blanked (the Hex8 geometry).
+
+| measure | curved edges (Hex27) | straight edges (Hex8) |
+|---|---|---|
+| decades per order in N, fixed mesh | 1.45 (a1), 1.54 (a2), N 3→6 | 0.8–0.9, N 5→7 |
+| order a1 → a2 (area, u_c, U_b) | 3.98, 3.97, 3.98 | 1.97, 2.25, 1.99 |
+| U_b error, same mesh | 130× (a1) to 530× (a2) smaller | |
+| gate, a2 N = 9 (10⁻³) | u_c −3.31 × 10⁻⁶, U_b −6.29 × 10⁻⁵ | |
+
+- **Why not steady Poiseuille:** it is quadratic in r, held exactly by
+  any N ≥ 2, so it tests neither N nor the geometry except through the
+  area.  The start-up flow is not polynomial.
+- **From N = 4 on, the error is the geometry's:** order 4 with curved
+  edges (the quadratic edge's area error), order 2 with straight ones.
+  Straight edges also slow spectral convergence: the wall polygon's
+  corners make the solution singular.
+- **Nek keeps only the edges:** the curved edges arrive as midside `m`
+  curves; the Hex27's face and centre nodes are dropped.  For a pipe
+  the edges carry the geometry.
+- **Not varied:** Δt (RESULTS.md says so).  The clean order 4 in the
+  area-limited error suggests time error sits below it.
+- Cost: 20 levels, 4.5 h of solves; a2 at N = 9 an hour alone.
+  Details: `validation/exports/nek/RESULTS.md`, `docs/integrations/nek.md`.
+- **With 7.15:** second-order export is now verified for a Poisson MMS
+  (FEniCSx) and for flow in a straight pipe (Nek).  Still unverified:
+  flow on a curved fitting (no cheap laminar bend reference at Nek's
+  cost) and second-order OpenFOAM output.
+
 ## 8. Proposed hexmesh actions
 
 | Area | Action | Source |
