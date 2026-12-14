@@ -100,3 +100,9 @@ Done 2026-12-13.
    slug, GitHub's default for Q&A.
 3. After main carries this: open *Issues → New issue* and check the
    three forms and the three links show, with no blank issue.
+
+**2026-12-14 (design):** the user switched Discussions on.  Checked with
+the GraphQL API: `hasDiscussionsEnabled` is true and the default
+categories include *Q&A* with slug `q-a`, so the chooser's and README's
+links resolve.  To-do 2 (pruning categories) is optional; to-do 3 (the
+chooser) waits on main carrying 06ce740.
