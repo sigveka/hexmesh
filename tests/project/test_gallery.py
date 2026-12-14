@@ -192,7 +192,7 @@ def test_no_generated_page_says_uncommitted_changes(build):
 
 def test_a_dirty_tree_is_refused_without_allow_dirty(build, monkeypatch):
     monkeypatch.setattr(build, "_git", lambda *a: " M hexmesh/x.py" if a[0] == "status" else "abc")
-    with pytest.raises(SystemExit, match="uncommitted changes.*--allow-dirty"):
+    with pytest.raises(SystemExit, match="uncommitted changes in hexmesh.*--allow-dirty"):
         build.refuse_dirty(False)
     build.refuse_dirty(True)                       # a local trial build goes on
     monkeypatch.setattr(build, "_git", lambda *a: "")

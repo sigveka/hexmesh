@@ -1079,18 +1079,29 @@ def _git(*a) -> str:
     return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
+#: what the measured numbers come from: a change here, uncommitted, means
+#: the footer's commit isn't what was measured.  The pages, pictures and
+#: metrics the build writes itself are left out, so the examples can be
+#: measured in several ``--only`` runs from one commit (task 0244).
+SOURCES = ["hexmesh", "pyproject.toml", "docs/gallery/*.py"]
+
+
+def dirty() -> bool:
+    return bool(_git("status", "--porcelain", "--", *SOURCES))
+
+
 def git_describe() -> str:
     rev = _git("rev-parse", "--short", "HEAD")
-    return rev + (" + uncommitted changes" if _git("status", "--porcelain") else "")
+    return rev + (" + uncommitted changes" if dirty() else "")
 
 
 def refuse_dirty(allow: bool) -> None:
     """Stop a run that would stamp "uncommitted changes" in the footer (task
     0244): its numbers couldn't be traced to a commit."""
-    if allow or not _git("status", "--porcelain"):
+    if allow or not dirty():
         return
     raise SystemExit(
-        "build.py: the working tree has uncommitted changes, so the pages' footer would "
+        f"build.py: uncommitted changes in {', '.join(SOURCES)}, so the pages' footer would "
         "say \"uncommitted changes\" and their numbers couldn't be traced to a commit.  "
         "Commit first, then build; or pass --allow-dirty for a local trial build, and "
         "don't commit its pages.")
