@@ -23,7 +23,10 @@ EXEMPT = "CHANGELOG: none"
 
 
 def _git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    # UTF-8, not the locale's: Windows' cp1252 can't decode a task file, and
+    # stdout came back None (the first CI run, 2026-12-14)
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
+                          encoding="utf-8")
 
 
 def _done(text: str) -> bool:

@@ -92,6 +92,11 @@ Done 2026-12-13.
     (`test_a_dropped_option_fails`, `test_a_done_task_without_a_line_fails`).
 - **Step 4:** since v0.9.0, 0079 and 0235 are done: 0079 has its line
   in *Unreleased*, 0235 its in 0.9.0; this task has its own.  Nothing to mark `CHANGELOG: none` yet.
+- **First CI run (76f8aec, 06ce740): Windows, Python 3.11 failed** the
+  CHANGELOG test: `git show`'s output was decoded in the locale's cp1252,
+  a task file's UTF-8 didn't decode, and stdout came back `None`.  Fixed
+  by `encoding="utf-8"` in the test's `subprocess.run`.  The other
+  Windows job passed (Python 3.x, where UTF-8 mode is more often on).
 - `RELEASING.md` §3 and §4 name both tests and the table; §4 says the
   checks take about an hour, so they run detached.
 - **Tests:** the two new files, `test_ci_changes.py`, `test_readme.py`,
