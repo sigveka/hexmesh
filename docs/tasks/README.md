@@ -241,6 +241,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0244](0244-gallery-before-1-0.md) | The gallery before 1.0: each case's result in words and its flow picture, alt text, each example's code linked, the tee's note, a clean footer | ready (before 1.0) | 0080 |
 | [0245](0245-validation-pages-before-1-0.md) | The validation pages before 1.0: the sheet's run command and flow first, verdicts without task numbers, a readable scorecard, `validation/MAINTAINING.md` | ready (before 1.0) | 0080 |
 | [0246](0246-api-reference-before-1-0.md) | The API reference before 1.0: the Tee's parameters by use, *required* said, every parameter explained, index summaries in words, *Background* as links | ready (before 1.0; after 0233) | 0080, 0072 |
+| [0247](0247-volunteer-page-before-1-0.md) | The volunteer page before 1.0: a *Volunteer run result* form (the send-back step never worked), Discussions, one command per step, what each level settles, shorter cost cells | ready (before 1.0) | 0080, 0044 |
 
 ### Validation
 

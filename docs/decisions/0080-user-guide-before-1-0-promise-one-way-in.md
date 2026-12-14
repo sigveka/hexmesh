@@ -9,7 +9,9 @@
   [0245](../tasks/0245-validation-pages-before-1-0.md) (the validation
   pages; second extension),
   [0246](../tasks/0246-api-reference-before-1-0.md) (the API reference;
-  third extension)
+  third extension),
+  [0247](../tasks/0247-volunteer-page-before-1-0.md) (the volunteer page;
+  fourth extension)
 - **Amends:** [0067](0067-docs-paths-to-first-use-and-diagrams.md)
   (the guide's entry page) and
   [0070](0070-docs-visual-first-reader-grouping.md) (the README as a
@@ -256,6 +258,55 @@ none affected.
 parameters; the `branch_length` and `branch_shells` rows; the
 *Background* lines quoted; the index summaries quoted; 0072 item 2.9
 ("decision, task and RESEARCH links, one line").
+
+## Extension 4: the volunteer page (2026-12-14)
+
+The user asked for the same review of the volunteer page (the user:
+"yes, label created").  The design session read `validation/VOLUNTEERS.md`
+in full (about 4 400 words, generated from the cards) and followed the
+send-back step to GitHub.
+
+**What works, and stays:** costs per level, each *measured* or
+*estimated* with its working; why each level matters; resumable runs,
+the cluster form, warnings on sleep and synced folders; exactly what is
+sent back and what isn't, with `--no-machine`; the one-minute try-out
+with its output; "This is a trial"; credit in the case's results.
+
+| Finding | Where | Kind |
+|---|---|---|
+| "Attach it to an issue labelled `volunteer-run`": no such label; only maintainers can label; blank issues off since 0237, so the chooser's volunteer link loops back to the page | step 6, `validation/cli.py`, `validation/volunteer.py` | broken |
+| Nowhere to ask before a 20–150 h run; Discussions unmentioned | the page | no way in |
+| Each command written twice (Linux, Windows) for `python3` vs `python` | *Step by step* | length |
+| *Where it comes from* cells up to about 80 words | the cards' tables | density |
+| No "what it settles" in the open-levels table | the table | choice needs reading every card |
+| Nothing on what happens after sending | step 6 | no expectation |
+| `--machine` in step 5, not in the cards' commands | step 5, cards | inconsistent |
+
+**Decided:**
+
+13. **The volunteer page, before 1.0 (task 0247):** a "Volunteer run
+    result" issue form that applies the `volunteer-run` label, linked
+    from the page, the `run` message and the generator; Discussions
+    for questions; one command per step with a Windows note; a
+    *settles* column from a card field; one-line cost bases with the
+    derivation folded; a paragraph on what happens after sending.
+    Item 1 is a fix: the step never worked as written.
+
+**Consequences (extension 4):** 0236 part B depends on 0247.  A fourth
+issue form (0237's test grows to four).  The card schema gains a
+`settles` field for open levels.  `.py` files change (the generator,
+the CLI's message), so the push takes the full CI run.  Future
+expansions: the simulation suite (0030) and its datasets will take
+contributions the same way; one form per kind of contribution is the
+pattern.
+
+**Checked (2026-12-14, at 66f5aa7):** `gh label list` and
+`gh api repos/sigveka/hexmesh/labels/volunteer-run`: the ten default
+labels, no `volunteer-run` (404), right after the user reported
+creating it; the design session then created it at the user's request
+("you can create the label") and the API shows it; `config.yml` (blank issues off, three links); the three
+forms' labels; the send-back text in `VOLUNTEERS.md:142`,
+`validation/cli.py:876`, `validation/volunteer.py:754` and `:1250`.
 
 ## Verified vs. assumed
 
