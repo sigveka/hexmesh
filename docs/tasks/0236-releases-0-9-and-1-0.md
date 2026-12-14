@@ -14,7 +14,8 @@
   [0235](0235-documentation-sweep-before-1-0.md),
   [0237](0237-issue-forms-and-discussions.md), [0239](0239-try-it-notebook.md),
   [0240](0240-dark-pictures.md), [0242](0242-release-guards.md),
-  [0243](0243-user-guide-before-1-0.md) (decision 0080; the others decision
+  [0243](0243-user-guide-before-1-0.md), [0244](0244-gallery-before-1-0.md)
+  (decision 0080; the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.
