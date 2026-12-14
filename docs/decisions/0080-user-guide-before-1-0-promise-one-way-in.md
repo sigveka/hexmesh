@@ -13,7 +13,9 @@
   [0247](../tasks/0247-volunteer-page-before-1-0.md) (the volunteer page;
   fourth extension),
   [0248](../tasks/0248-cli-pages-before-1-0.md) (the `hexmesh` command;
-  fifth extension)
+  fifth extension),
+  [0249](../tasks/0249-docs-site-before-1-0.md) (the docs site; sixth
+  extension)
 - **Amends:** [0067](0067-docs-paths-to-first-use-and-diagrams.md)
   (the guide's entry page) and
   [0070](0070-docs-visual-first-reader-grouping.md) (the README as a
@@ -356,6 +358,57 @@ argparse message; `inputs.json`'s only example, a Python dict in
 `docs/api/agent.md`; the example's file,
 `hexmesh/examples/networks/example.json`; golden outputs in
 `tests/data/cli/`.
+
+## Extension 6: the docs site (2026-12-14)
+
+The user asked for the same review of the docs site (the user: "yes").
+The design session fetched the live site (sigveka.github.io/hexmesh)
+and took screenshots of the home page, the guide's entry page and the
+gallery's Validation page at 1366 and 390 pixels wide, and checked its
+navigation, search, titles, meta tags, sitemap and 404 page.
+
+**What works, and stays:** the reading (type, line length, the
+material colours, code coloured at build time, light and dark); the
+sidebar by reader (*Start*, *Use*, *Evidence*, *Project*) with the
+records folded; *On this page* marking the section read; phones (the
+sidebar folds into *Contents*, nothing overflows); no outside requests
+(0223); the README as the one front page.
+
+| Finding | Where | Kind |
+|---|---|---|
+| No search across about 100 reader pages and the API's entries | the site | can't find |
+| No `<meta name="description">`, no Open Graph or Twitter tags: a shared link shows a bare title | every page | invisible when shared (the 1.0 posts) |
+| The home page's title "hexmesh · hexmesh" | `index.html` | doubled name |
+| A wrong address gets "Page not found · GitHub Pages", no way back | the site | dead end, as pages move (0231, 0245) |
+| No `sitemap.xml`, no `robots.txt` | the site | crawl only |
+| The README's feature table's empty header row renders as a grey bar; link texts that are file names ("API.md", "validation/README") | README, guide | small |
+| Every page carries the 427-entry sidebar (about 100 kB), mostly folded records | every page | grows with the records |
+
+**Decided:**
+
+15. **The docs site, before 1.0 (task 0249):** a description and link
+    preview tags on every page, with the social preview image; `hexmesh`
+    as the home page's title; a 404 page in the site's layout linking
+    back; a sitemap and robots file; the README's table header and the
+    file-name link texts fixed.  **Search:** Essens's answer recorded
+    first; built if Essens has it or a small client-side index will do
+    (no outside requests); otherwise back to design for 1.x.
+16. **After 1.0:** the sidebar's size (an Essens question, or an index
+    page for the records).
+
+**Consequences (extension 6):** 0236 part B depends on 0249.  The site
+build gains a sitemap, a 404 page and perhaps a search index; the
+built site's tests grow.  Future expansions: none affected; a search
+index serves the agent SDK (0019) no more than the manifest does.
+
+**Checked (2026-12-14, live site, `main` = 1e3144d):** the home page's
+`<title>` ("hexmesh · hexmesh"); no `meta name="description"`, no
+`og:` tag, no search box (`type="search"` absent), `SEARCH.html`,
+`sitemap.xml`, `robots.txt` and `404.html` all 404, and a wrong address
+shows GitHub's page; the sidebar's 427 links (groups: API by area 8,
+Validation cases 46, Decisions 81, Tasks 246, Integrations 13, More 1;
+all folded); screenshots at both widths.  **Assumed:** that Essens has
+no search today (not read in its docs: the task checks).
 
 ## Verified vs. assumed
 

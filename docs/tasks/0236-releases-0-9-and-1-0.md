@@ -18,7 +18,8 @@
   [0245](0245-validation-pages-before-1-0.md),
   [0246](0246-api-reference-before-1-0.md),
   [0247](0247-volunteer-page-before-1-0.md),
-  [0248](0248-cli-pages-before-1-0.md) (decision 0080; the others decision
+  [0248](0248-cli-pages-before-1-0.md),
+  [0249](0249-docs-site-before-1-0.md) (decision 0080; the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.
