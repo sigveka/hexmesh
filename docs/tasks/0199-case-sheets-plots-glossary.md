@@ -1,7 +1,6 @@
 # 0199 — Case sheets, standard plots, a glossary and a scorecard for every validation case
 
-- **Status:** in progress (steps 1–3 and 5–7 done; step 4's tee picture
-  from a steady fixed-wall level-1 run, decision 0075)
+- **Status:** done (2026-12-14: the tee's picture from level 1, decision 0075)
 - **Decision:** [0060](../decisions/0060-validation-readable-and-solver-neutral.md)
   points 1 and 2
 - **Depends on:** none: it works from the stored `results.json`.  The flow
@@ -189,7 +188,7 @@ sheet's content, the docs page and the terminal.
   | turbulent_bend | fixed_k1, steady SST | z = 0, the bend's plane | minutes (its stored run: 111 s) | 184 kB |
   | square_bend | matched_k2 | y = 0, the symmetry plane | ≤ 20 min | 273 kB |
   | helical_pipe | re1800_n8 (reported, not gated) | y = 0 through the coil axis; one tube section drawn | ≤ 20 min | 71 kB |
-  | junction_loss (the tee) | k2 time-accurate (div_a q 0.6): stopped 2026-12-04 at 1.22 flow-throughs (84.5 h); its kept state deleted 2026-12-03 for disk space (the user), to be re-run from the start on better hardware | y = 0, the branch axes | — | waits for that run; cut with fields (`slices.cut`) from its last time |
+  | junction_loss (the tee) | **done 2026-12-14 from fixed_div_a_q0.6_k1, steady (decision 0075); see Outcome.**  Before: k2 time-accurate (div_a q 0.6): stopped 2026-12-04 at 1.22 flow-throughs (84.5 h); its kept state deleted 2026-12-03 for disk space (the user), to be re-run from the start on better hardware | y = 0, the branch axes | — | waits for that run; cut with fields (`slices.cut`) from its last time |
   The bend's picture is a steady RANS run, not a gated time-accurate
   level; its caption says so.
 - **A bug found on the way** (task 0200's `compare`, fixed in 6722742):
@@ -242,9 +241,31 @@ sheet's content, the docs page and the terminal.
 
 ## Outcome
 
-Steps 1–3 and 5–7 done; step 4 has four of five flow pictures, the tee's
-waits for its k2 run (deleted 2026-12-03 at the user's request, to be run
-again from the start on better hardware).
+Done 2026-12-14.  Steps 1–3 and 5–7 were done by 2026-12-04; step 4's
+fifth picture, the tee's, came from level 1 (decision 0075, item 4).
+
+- **The tee's flow picture (2026-12-14, the user's OK to run detached):**
+  `fixed_div_a_q0.6_k1` (steady SST, Spalding wall function, 4 cores) run
+  to scratch with `--keep-work`.
+  - **Matches the stored level:** the same 54 848 cells and 8000 steps;
+    ξ_PG 0.67036 and ξ_MGb 0.44830 agree with `results.json` to every
+    stored digit; the precursor's f is 1.91 % above McKeon.  Wall time
+    1431 s against the stored 1185 s, not a timing
+    measurement: the machine wasn't kept quiet for it.
+  - **The slice:** `slices.cut` on y = 0, the plane of both branch axes,
+    with U and p at the last time (8000).  4617 cells, kept as
+    `validation/junction_loss/slices/fixed_div_a_q0.6_k1.vtp` (163 kB).
+  - **The picture:** `img/flow_fixed_div_a_q0.6_k1.png` (29 kB), |U|/U_b
+    with U_b = 1 m/s (Re 10⁵, ν 10⁻⁶, D 0.1 m).  It is cropped to the
+    junction, 2.5 D upstream to 4.5 D downstream and 3.5 D up the branch,
+    because the whole tee is 50 D long and the junction would be a few
+    pixels.  It shows the separation on the branch's upstream wall, the
+    jet along its downstream wall, and the slowed run downstream.  The
+    caption says it's a steady level-1 run, not a gated level.
+  - The kept case (145 MB) was deleted after the cut.
+  - The sheet shows it (regenerated), and the step's state table is
+    now complete: the bend, the tee, the helical pipe, the square bend
+    and the stenosis all have one.
 
 - **Step 6 and 7's files:** `validation/tools/sheet.py` (`notes`, the
   in-progress wording); `validation/GLOSSARY.md`; the bend's and the

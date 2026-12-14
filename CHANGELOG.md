@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Validation: the tee's flow picture** (task 0199, decision 0075).  The
+tee's sheet shows the flow on the plane of its branches, from a steady
+level-1 run, beside the other four flow pictures.  Every case now has
+its sheet, plots and, where planned, a flow picture.
+
 **Project: issue forms and a code of conduct** (task 0237).  New issues
 start from a form: *Bug*, *My network won't mesh* (the input that fails,
 and `hexmesh doctor`) or *Feature request*; questions go to Discussions.
