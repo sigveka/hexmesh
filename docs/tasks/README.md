@@ -237,8 +237,9 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0240](0240-dark-pictures.md) | Pictures in dark mode: a dark version of every generated picture; sketches on transparent backgrounds | ready (before 1.0) | 0077, 0065 |
 | [0241](0241-launch-posts.md) | Announcing 1.0: posts for CFD Online, r/CFD and LinkedIn (drafts in the task; the user posts) | ready (at the 1.0 tag) | 0077 |
 | [0242](0242-release-guards.md) | Two release guards: the quick checks' options, and a CHANGELOG line for every done task | done (2026-12-13) | 0042 |
-| [0243](0243-user-guide-before-1-0.md) | The user guide before 1.0: a promise first, one way in, where to ask, the first case to copy, the glossary's *material interface*, the stale and wrong lines | ready (before 1.0; after 0233) | 0080 |
+| [0243](0243-user-guide-before-1-0.md) | The user guide before 1.0: a promise first, one way in, where to ask, the first case to copy, the glossary's *material interface*, the stale and wrong lines | in progress (before 1.0) | 0080 |
 | [0244](0244-gallery-before-1-0.md) | The gallery before 1.0: each case's result in words and its flow picture, alt text, each example's code linked, the tee's note, a clean footer | ready (before 1.0) | 0080 |
+| [0245](0245-validation-pages-before-1-0.md) | The validation pages before 1.0: the sheet's run command and flow first, verdicts without task numbers, a readable scorecard, `validation/MAINTAINING.md` | ready (before 1.0) | 0080 |
 
 ### Validation
 

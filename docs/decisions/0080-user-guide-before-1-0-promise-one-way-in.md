@@ -5,7 +5,9 @@
 - **Date:** 2026-12-14
 - **Tasks:** [0243](../tasks/0243-user-guide-before-1-0.md),
   [0244](../tasks/0244-gallery-before-1-0.md) (the gallery; extension of
-  2026-12-14)
+  2026-12-14),
+  [0245](../tasks/0245-validation-pages-before-1-0.md) (the validation
+  pages; second extension)
 - **Amends:** [0067](0067-docs-paths-to-first-use-and-diagrams.md)
   (the guide's entry page) and
   [0070](0070-docs-visual-first-reader-grouping.md) (the README as a
@@ -158,6 +160,56 @@ Future expansions: none affected.
 of them and has 37 `<img>` without `alt`; no Python listing or source
 link on Features or Applications.  **Assumed:** that Essens renders
 `<details>` (0244 checks).
+
+## Extension 2: the validation pages (2026-12-14)
+
+The user asked for the same review of the validation pages (the user:
+"yes, write 0245 and extend 0080").  The design session read
+`validation/README.md`, `VOLUNTEERS.md`, `GLOSSARY.md`, three case
+pages in full (stenosis accepted, junction_loss missed, stenosis's
+RESULTS), and compared the structure of all 16 case pages and the four
+export checks.
+
+**What works, and stays:** the case sheet (0199): the question, the
+verdict with its number, the conditions, the gates with value and
+verdict, the sketch, the flow; the gate bars and the scorecard showing
+how close each result is to its limit; misses reported as results; the
+plain-words glossary with hover text; the volunteer page's open-levels
+table with measured-or-estimated costs, each level's reason, steps per
+system, a one-minute try-out and "This is a trial".
+
+| Finding | Where | Kind |
+|---|---|---|
+| Visitors, runners and maintainers on one page (about 3 600 words): the stages, adding a case, tools and driver options beside the scorecard | `validation/README.md` | three audiences |
+| The tightest gate named by internal ids (`Div a xi_PG q 0.6 (k = 3)`, `lowre_550 f`, `mu0200_k2`); no result line; "5 of 6" beside **missed** unexplained | the scorecard | jargon |
+| *Run it* gives no command | every sheet | missing |
+| Maintainers' commands (driver options, pytest) follow the sheet with no break | every case README | no signpost |
+| A verdict ending "(task 0186)" | junction_loss | process in reader text |
+| The flow picture after the gate bars and the convergence chart | every sheet | order |
+| No sheet for the export checks | `validation/exports/*` | inconsistent |
+| "not recorded" run times for four cases | the cases table | gaps |
+
+**Decided:**
+
+10. **The validation pages, before 1.0 (task 0245):** the sheet gets
+    the run command and puts the flow first; a heading marks where the
+    maintainers' part begins; verdicts carry no task numbers; the
+    scorecard gets a result column and gates named in words; the
+    maintainers' material moves to `validation/MAINTAINING.md`.  In
+    `sheet.py` and `case.json`, not by hand.
+11. **After 1.0:** sheets for the export checks; measuring the run
+    times not recorded.
+
+**Consequences (extension 2):** 0236 part B depends on 0245.  0244 and
+0245 share `validation/tools/sheet.py`; the second rebases.  A gate may
+gain an optional `label` (schema, additive).  Future expansions: the
+simulation suite (0030) reads `case.json`; an added optional field
+changes nothing for it.
+
+**Checked (2026-12-14, at 7484780):** the sheet's *Run it* line in
+`sheet.py` has no command; the scorecard's labels as quoted; the
+junction_loss verdict text; every case README has a sheet, no export
+check does; `case.json` gates carry `quantity` and `limit`, no label.
 
 ## Verified vs. assumed
 
