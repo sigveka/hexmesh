@@ -116,6 +116,11 @@ in a committed RESULTS.md, task file or RESEARCH.
      0053's freeze; the friction evidence is enough for a straight pipe
      and a bend, and the tee's level 2 would settle the junction.  Not
      needed for 1.0: nothing in 0188 depends on it.
+   - **Answer (design, 2026-12-14):** yes, after 1.0, with theme G:
+     [decision 0079](../decisions/0079-advise-wall-functions-in-theme-g.md).
+     Spalding only; y⁺ 25–50 (refused below 20, a warning above 50);
+     study levels hold `first_cell`; junctions get a warning until
+     0186's level 2.  Nothing changes in this task.
 
 ## Outcome
 
