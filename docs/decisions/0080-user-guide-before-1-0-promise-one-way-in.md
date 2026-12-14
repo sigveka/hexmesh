@@ -7,7 +7,9 @@
   [0244](../tasks/0244-gallery-before-1-0.md) (the gallery; extension of
   2026-12-14),
   [0245](../tasks/0245-validation-pages-before-1-0.md) (the validation
-  pages; second extension)
+  pages; second extension),
+  [0246](../tasks/0246-api-reference-before-1-0.md) (the API reference;
+  third extension)
 - **Amends:** [0067](0067-docs-paths-to-first-use-and-diagrams.md)
   (the guide's entry page) and
   [0070](0070-docs-visual-first-reader-grouping.md) (the README as a
@@ -210,6 +212,50 @@ changes nothing for it.
 `sheet.py` has no command; the scorecard's labels as quoted; the
 junction_loss verdict text; every case README has a sheet, no export
 check does; `case.json` gates carry `quantity` and `limit`, no label.
+
+## Extension 3: the API reference (2026-12-14)
+
+The user asked for the same review of the API reference (the user:
+"yes").  The design session read `API.md`, sampled the eight pages
+under `docs/api/` (about 35 000 words) at 6d21a11 (0233's pages), and
+read the `Bend` and `Tee` entries in full.
+
+**What works, and stays:** 0072's entry shape (figure, signature,
+example, parameters, limits, details), the same everywhere; signatures
+generated from the code; figures for geometric parameters, with full
+alt text; one index of every public name; a limits table per entry
+naming its constant; the errors page's worked example.
+
+| Finding | Where | Kind |
+|---|---|---|
+| One parameter table for five kinds of tee: 21 parameters, about 3 100 words | `fittings.md`, `Tee` | no grouping |
+| `branch_length: float \| None = None` documented as "required" | `Tee` and others | default contradicts meaning |
+| `margin`, `dome`, `sheet`: "a duct tap's layout shape; resolved by `add()`"; `branch_shells` "reserved" | `Tee` | no meaning |
+| About 60 task and decision numbers; *Background* lines in plain text, not links (0072 item 2.9 asks for links); "(task 0084)", "(decision 0046 rule 5…)" in the index's summaries | all pages, `API.md` | process in reader text |
+| `Assembly`: "Interface-first pipe network"; `Connection`: "Port ↔ port"; `CODES`: "mapping, 333 keys" | `API.md` index | design words |
+| RST markup (``` ``x`` ```, `*arg*`) beside the pages' `` `x` `` | `API.md` index | unfinished look |
+| *For a fitting's author* at the top of the users' fittings page | `fittings.md` | wrong reader |
+
+**Decided:**
+
+12. **The API reference, before 1.0 (task 0246):** long entries'
+    parameters grouped by use (the Tee first); *required* said in the
+    default column; every parameter given a meaning; the index's
+    summaries without process numbers and in words a user reads; RST
+    markup converted; *Background* as links, as 0072 already says; the
+    fitting author's note moved down.  Docstrings and
+    `tools/api_headings.py` only: no signature changes, so 0042's
+    "fixes only" between 0.9.0 and 1.0.0 holds.
+
+**Consequences (extension 3):** 0236 part B depends on 0246.  Its push
+changes `.py` files (docstrings), so it takes the full CI run.  Future
+expansions: the agent SDK (0019) reads the manifest, not these pages;
+none affected.
+
+**Checked (2026-12-14, at 6d21a11):** the Tee entry's size and
+parameters; the `branch_length` and `branch_shells` rows; the
+*Background* lines quoted; the index summaries quoted; 0072 item 2.9
+("decision, task and RESEARCH links, one line").
 
 ## Verified vs. assumed
 

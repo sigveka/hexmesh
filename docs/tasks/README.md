@@ -240,6 +240,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0243](0243-user-guide-before-1-0.md) | The user guide before 1.0: a promise first, one way in, where to ask, the first case to copy, the glossary's *material interface*, the stale and wrong lines | done (2026-12-14) | 0080 |
 | [0244](0244-gallery-before-1-0.md) | The gallery before 1.0: each case's result in words and its flow picture, alt text, each example's code linked, the tee's note, a clean footer | ready (before 1.0) | 0080 |
 | [0245](0245-validation-pages-before-1-0.md) | The validation pages before 1.0: the sheet's run command and flow first, verdicts without task numbers, a readable scorecard, `validation/MAINTAINING.md` | ready (before 1.0) | 0080 |
+| [0246](0246-api-reference-before-1-0.md) | The API reference before 1.0: the Tee's parameters by use, *required* said, every parameter explained, index summaries in words, *Background* as links | ready (before 1.0; after 0233) | 0080, 0072 |
 
 ### Validation
 
