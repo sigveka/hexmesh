@@ -5,7 +5,7 @@ hexahedra only, from a short script, in seconds.**
 
 The gallery's [insulated network](gallery/FEATURES.md#insulated_network)
 has a tee and a wye in three materials (18 012 cells).  It is 29 lines of
-Python, and meshes in about 10 s.  Blocking one junction by hand takes
+Python, and meshes in about 15 s.  Blocking one junction by hand takes
 hours ([Why hexmesh?](WHY.md)).
 
 The project overview is the [README](../README.md).  Every signature is

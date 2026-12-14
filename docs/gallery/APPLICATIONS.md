@@ -10,16 +10,16 @@ district-heating pipe.
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
-| [drum_nozzle](#drum_nozzle) | Line from a drum nozzle: a horizontal drum with a top nozzle, a riser, an elbow, a tee and CFD extensions on the open ends. | 10 272 | 0.150 | 0.331 | 5.2 s |
-| [hvac_supply](#hvac_supply) | Ventilation supply run: a fan's round outlet, a flat duct through the building, and a square terminal. | 6 912 | 0.246 | 0.577 | 1.9 s |
-| [hvac_branched](#hvac_branched) | Branched ventilation supply: a fan's round outlet, a flat main duct with three taps, and a bend at the end of the run. | 24 704 | 0.157 | 0.421 | 8.0 s |
-| [cooling_channels](#cooling_channels) | Cooling channels: a supply pipe split by a wye into two flat rectangular channels, each returning to a round outlet. | 8 280 | 0.152 | 0.204 | 5.0 s |
-| [pcf_line](#pcf_line) | A plant line from a PCF isometric: the network comes from the file, not from Python. | 35 712 | 0.062 | 0.258 | 12.3 s |
-| [idealised_aorta](#idealised_aorta) | Idealised aorta: the arch with its three branches, the tapering descending and abdominal aorta, and the iliac bifurcation. | 40 448 | 0.089 | 0.133 | 21.8 s |
-| [rocket_injector_manifold](#rocket_injector_manifold) | Rocket injector manifold: a liquid-oxygen ring feeding eight injector legs, supplied by an insulated feed line through a cavitating venturi. | 80 768 | 0.064 | 0.258 | 103.2 s |
-| [micromixer](#micromixer) | Micromixer: a T-mixer for lipid nanoparticles, with a twisted mixing channel, at its real size in micrometres. | 10 112 | 0.146 | 0.577 | 28.7 s |
-| [subsea_pipeline](#subsea_pipeline) | Subsea pipeline: an insulated flowline laid over a field of sand waves, read from a seabed survey, rising at its end into a riser. | 183 744 | 0.003 | 0.771 | 181.5 s |
-| [district_heating](#district_heating) | District heating: a buried pre-insulated pipe, its soil meshed with it, turning a street corner. | 23 040 | 0.023 | 0.599 | 8.4 s |
+| [drum_nozzle](#drum_nozzle) | Line from a drum nozzle: a horizontal drum with a top nozzle, a riser, an elbow, a tee and CFD extensions on the open ends. | 10 272 | 0.150 | 0.331 | 6.4 s |
+| [hvac_supply](#hvac_supply) | Ventilation supply run: a fan's round outlet, a flat duct through the building, and a square terminal. | 6 912 | 0.246 | 0.577 | 3.2 s |
+| [hvac_branched](#hvac_branched) | Branched ventilation supply: a fan's round outlet, a flat main duct with three taps, and a bend at the end of the run. | 24 704 | 0.157 | 0.421 | 12.1 s |
+| [cooling_channels](#cooling_channels) | Cooling channels: a supply pipe split by a wye into two flat rectangular channels, each returning to a round outlet. | 8 280 | 0.152 | 0.204 | 9.0 s |
+| [pcf_line](#pcf_line) | A plant line from a PCF isometric: the network comes from the file, not from Python. | 35 712 | 0.062 | 0.258 | 17.1 s |
+| [idealised_aorta](#idealised_aorta) | Idealised aorta: the arch with its three branches, the tapering descending and abdominal aorta, and the iliac bifurcation. | 40 448 | 0.089 | 0.133 | 29.5 s |
+| [rocket_injector_manifold](#rocket_injector_manifold) | Rocket injector manifold: a liquid-oxygen ring feeding eight injector legs, supplied by an insulated feed line through a cavitating venturi. | 80 768 | 0.064 | 0.258 | 123.8 s |
+| [micromixer](#micromixer) | Micromixer: a T-mixer for lipid nanoparticles, with a twisted mixing channel, at its real size in micrometres. | 10 112 | 0.146 | 0.577 | 29.9 s |
+| [subsea_pipeline](#subsea_pipeline) | Subsea pipeline: an insulated flowline laid over a field of sand waves, read from a seabed survey, rising at its end into a riser. | 183 744 | 0.003 | 0.771 | 301.6 s |
+| [district_heating](#district_heating) | District heating: a buried pre-insulated pipe, its soil meshed with it, turning a street corner. | 23 040 | 0.023 | 0.599 | 10.1 s |
 
 ## drum_nozzle
 
@@ -41,7 +41,7 @@ Source: [hexmesh/examples/applications/drum_nozzle.py](https://github.com/sigvek
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 7: Straight ×4, Elbow ×2, Tee | 134 | 10 272 | 0.150 | 0.381 | 0.331 (#2 Tee) | 12.5 | 5.2 s |
+| 7: Straight ×4, Elbow ×2, Tee | 134 | 10 272 | 0.150 | 0.381 | 0.331 (#2 Tee) | 12.5 | 6.4 s |
 
 - **Open ends:** `water_D101_N1`, `water_outlet`, `water_vent`
 - **Walls:** `water_wall`
@@ -77,7 +77,7 @@ Source: [hexmesh/examples/applications/hvac_supply.py](https://github.com/sigvek
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 10: Straight ×5, Transition, Bend, MiterBend, SplinePipe, Reducer | 76 | 6 912 | 0.246 | 0.562 | 0.577 (#1 Transition) | 9.1 | 1.9 s |
+| 10: Straight ×5, Transition, Bend, MiterBend, SplinePipe, Reducer | 76 | 6 912 | 0.246 | 0.562 | 0.577 (#1 Transition) | 9.1 | 3.2 s |
 
 - **Open ends:** `air_inlet`, `air_terminal`
 - **Walls:** `air_wall`
@@ -119,7 +119,7 @@ Source: [hexmesh/examples/applications/hvac_branched.py](https://github.com/sigv
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 14: Straight ×9, Transition, Tee ×3, Bend | 216 | 24 704 | 0.157 | 0.551 | 0.421 (#6 Tee) | 10.7 | 8.0 s |
+| 14: Straight ×9, Transition, Tee ×3, Bend | 216 | 24 704 | 0.157 | 0.551 | 0.421 (#6 Tee) | 10.7 | 12.1 s |
 
 - **Open ends:** `air_inlet`, `air_main_end`, `air_supply_down`, `air_supply_side`, `air_supply_up`
 - **Walls:** `air_wall`
@@ -148,7 +148,7 @@ Source: [hexmesh/examples/applications/cooling_channels.py](https://github.com/s
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 14: Straight ×7, Wye, Bend ×2, Transition ×4 | 180 | 8 280 | 0.152 | 0.435 | 0.204 (#1 Wye) | 8.3 | 5.0 s |
+| 14: Straight ×7, Wye, Bend ×2, Transition ×4 | 180 | 8 280 | 0.152 | 0.435 | 0.204 (#1 Wye) | 8.3 | 9.0 s |
 
 - **Open ends:** `fluid_inlet`, `fluid_left_out`, `fluid_right_out`
 - **Walls:** `fluid_wall`
@@ -181,7 +181,7 @@ Source: [hexmesh/examples/applications/pcf_line.py](https://github.com/sigveka/h
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 9: Straight ×6, Tee, Bend, Reducer | 357 | 35 712 | 0.062 | 0.273 | 0.258 (#1 Tee) | 30.9 | 12.3 s |
+| 9: Straight ×6, Tee, Bend, Reducer | 357 | 35 712 | 0.062 | 0.273 | 0.258 (#1 Tee) | 30.9 | 17.1 s |
 
 - **Open ends:** `fluid_A_100_end2`, `fluid_A_100_end3`, `fluid_V_101_N1`, `insulation_A_100_end2`, `insulation_A_100_end3`, `insulation_V_101_N1`, `steel_A_100_end2`, `steel_A_100_end3`, `steel_V_101_N1`
 - **Walls:** `insulation_end`, `insulation_wall`, `steel_wall`
@@ -277,7 +277,7 @@ Source: [hexmesh/examples/applications/idealised_aorta.py](https://github.com/si
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 24: Reducer ×7, SplinePipe ×4, Straight ×9, Tee ×3, Wye | 651 | 40 448 | 0.089 | 0.577 | 0.133 (#19 Wye) | 20.3 | 21.8 s |
+| 24: Reducer ×7, SplinePipe ×4, Straight ×9, Tee ×3, Wye | 651 | 40 448 | 0.089 | 0.577 | 0.133 (#19 Wye) | 20.3 | 29.5 s |
 
 - **Open ends:** `fluid_aortic_root`, `fluid_brachiocephalic`, `fluid_left_common_carotid`, `fluid_left_common_iliac`, `fluid_left_subclavian`, `fluid_right_common_iliac`
 - **Walls:** `fluid_wall`
@@ -344,7 +344,7 @@ Source: [hexmesh/examples/applications/rocket_injector_manifold.py](https://gith
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 31: Tee ×9, Bend ×10, Straight ×11, Reducer | 1487 | 80 768 | 0.064 | 0.370 | 0.258 (#14 Tee) | 44.4 | 103.2 s |
+| 31: Tee ×9, Bend ×10, Straight ×11, Reducer | 1487 | 80 768 | 0.064 | 0.370 | 0.258 (#14 Tee) | 44.4 | 123.8 s |
 
 - **Open ends:** `insulation_lox_inlet`, `lox_injector_1`, `lox_injector_2`, `lox_injector_3`, `lox_injector_4`, `lox_injector_5`, `lox_injector_6`, `lox_injector_7`, `lox_injector_8`, `lox_lox_inlet`, `steel_injector_1`, `steel_injector_2`, `steel_injector_3`, `steel_injector_4`, `steel_injector_5`, `steel_injector_6`, `steel_injector_7`, `steel_injector_8`, `steel_lox_inlet`
 - **Walls:** `insulation_end`, `insulation_wall`, `steel_wall`
@@ -409,7 +409,7 @@ Source: [hexmesh/examples/applications/micromixer.py](https://github.com/sigveka
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 6: Straight ×5, Tee | 94 | 10 112 | 0.146 | 0.556 | 0.577 (#1 Tee) | 12.0 | 28.7 s |
+| 6: Straight ×5, Tee | 94 | 10 112 | 0.146 | 0.556 | 0.577 (#1 Tee) | 12.0 | 29.9 s |
 
 - **Open ends:** `fluid_aqueous_inlet`, `fluid_lipid_inlet`, `fluid_outlet`
 - **Walls:** `fluid_wall`
@@ -475,7 +475,7 @@ Source: [hexmesh/examples/applications/subsea_pipeline.py](https://github.com/si
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 5: Straight ×3, SplinePipe, Bend | 8092 | 183 744 | 0.003 | 0.062 | 0.771 (#3 Bend) | 982.8 | 181.5 s |
+| 5: Straight ×3, SplinePipe, Bend | 8092 | 183 744 | 0.003 | 0.062 | 0.771 (#3 Bend) | 982.8 | 301.6 s |
 
 - **Open ends:** `coating_inlet`, `coating_riser_top`, `insulation_inlet`, `insulation_riser_top`, `oil_inlet`, `oil_riser_top`, `steel_inlet`, `steel_riser_top`
 - **Walls:** `insulation_wall`
@@ -536,7 +536,7 @@ Source: [hexmesh/examples/applications/district_heating.py](https://github.com/s
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 3: Straight ×2, Bend | 350 | 23 040 | 0.023 | 0.256 | 0.599 (#1 Bend) | 126.9 | 8.4 s |
+| 3: Straight ×2, Bend | 350 | 23 040 | 0.023 | 0.256 | 0.599 (#1 Bend) | 126.9 | 10.1 s |
 
 - **Open ends:** `casing_house_side`, `casing_supply`, `far_soil_house_side`, `far_soil_supply`, `near_soil_house_side`, `near_soil_supply`, `pur_house_side`, `pur_supply`, `steel_house_side`, `steel_supply`, `water_house_side`, `water_supply`
 - **Walls:** `far_soil_wall`
@@ -547,4 +547,4 @@ Source: [hexmesh/examples/applications/district_heating.py](https://github.com/s
 
 ---
 
-Generated 2026-11-19 from hexmesh 3bf6edf + uncommitted changes, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-14 from hexmesh 3d9e73e, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

@@ -48,4 +48,4 @@ Cases by status: ✅ 12 accepted, ⚠️ 2 missed, 🔄 2 in progress.  Export c
 
 ---
 
-Generated 2026-11-19 from hexmesh 3bf6edf + uncommitted changes, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-14 from hexmesh 3d9e73e, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

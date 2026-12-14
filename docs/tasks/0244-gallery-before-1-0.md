@@ -1,6 +1,6 @@
 # 0244 — The gallery before 1.0: what each case found, its flow, the code behind each example, a clean footer
 
-- **Status:** in progress (before 1.0)
+- **Status:** done (before 1.0)
 - **Decision:** [0080](../decisions/0080-user-guide-before-1-0-promise-one-way-in.md)
   (extended 2026-12-14 to the gallery)
 - **Depends on:** none.  Coordinate with [0240](0240-dark-pictures.md)
@@ -83,6 +83,66 @@ after 0240.
 
 ## Agent notes
 
+- **Source links go to `main`** (`SOURCE_URL` in `build.py`): the site
+  is deployed from `main`, and a link at the build's commit would name
+  the commit before the one that carries the page.
+- **No folded code, no folded lists (steps 4 and 7 skipped to 1.x):**
+  Essens 0.1.6 has no `<details>` form; it warns `HtmlNotRead` and shows
+  the content open.  Already in `docs/integrations/essens.md` (task 0231,
+  2026-12-09); confirmed again with the 0.1.6 release here.  So each
+  example links its source and shows no code.
+- **The flow picture:** every case with one has exactly one, the level
+  the sheet shows, so the page shows it with the sheet's caption
+  ("The flow on a plane through the geometry, level …").  `sheet.py`
+  isn't touched (task 0245 edits it).
+- **Clean commit, in parts:** a full `build.py` run takes over 10
+  minutes, more than one foreground call.  `build.py` checks only the
+  measured sources (`hexmesh/`, `pyproject.toml`, `docs/gallery/*.py`)
+  for uncommitted changes, not the pages and pictures it writes itself,
+  so `--only` runs from one commit add up to a full measurement.
+- **One job, not four:** a first run with `--jobs 4` doubled each
+  example's time (the README's tee 9.1 → 17.8 s); measured again with one
+  job, as `RELEASING.md` §5 asks.
+- **Times are 1.5× those of 2026-11-19** (median ratio) with no other
+  session's run active; the desktop's compositor took two-thirds of a
+  core (load 2.5).  Cells and quality are identical for all 35 examples.
+  `GUIDE.md`'s promise follows the gallery: the insulated network
+  meshes in 14.3 s, "about 15 s" (task 0243 had written 10 s, from the
+  old metrics).
+- **`bifurcation_tree.png` is mirrored against the old one.**  The old
+  one was from 2026-10-27, never redrawn since; the network's open ends
+  are at the same points at 3bf6edf and now, so the geometry didn't
+  change.  The new one matches the renderer every other picture uses.
+  `wye.png` changed slightly (1 488 pixels).
+- **The hero** wasn't rendered again: nothing that draws it changed.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `docs/gallery/build.py` (`case_pictures`, `flow_caption`,
+  `SOURCE_URL`, `source_path`, `refuse_dirty`, `dirty`, `SOURCES`,
+  `validation_footer`, `--allow-dirty`), `tests/project/test_gallery.py`
+  (6 new tests; the case parser stops at *Export checks*),
+  `validation/junction_loss/case.json` and its sheet, `docs/RELEASING.md`
+  §5, CHANGELOG, `docs/GUIDE.md` (the promise's time); generated:
+  the four gallery pages, `metrics.json`, `README.md`'s metrics block,
+  two pictures.
+- **Validation page:** a **Result:** line (the `headline`) on 16 cases and
+  4 export checks; the export checks now have a **Status:** line too.
+  The five flow pictures come first in their entries, captioned.  Every
+  `<img>` has alt text (none missing; 37 before).
+- **Examples:** all 35 link their source on GitHub; a test checks each
+  file exists.
+- **The tee's note** says one passes (ξ_MGb 0.459 against 0.437, gate
+  0.025) and one misses (ξ_PG 0.605 against 0.50, 0.105 off, gate 0.03),
+  that the pass is narrow (extrapolated 0.468, 0.006 outside), and that
+  one of the gates' 20 flow points is stored; it agrees with RESULTS.md
+  and the README's row.
+- **Footer:** "from hexmesh 3d9e73e … 1 job(s)"; no page says
+  "uncommitted changes" (a test).  A dirty tree without `--allow-dirty`
+  is refused (a test with a planted status).  The Validation page has its
+  own footer: the newest run it shows (2026-12-14).
+- **Tests:** the docs tests 379 passed, 29 skipped; the site builds,
+  links and anchors checked.
+- **Follow-up (1.x):** folded code and lists when Essens has a fold form.
