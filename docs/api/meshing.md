@@ -24,8 +24,7 @@ The mesh's quality per material, or per fitting, in the current
 
 ```python
 Assembly.check_quality(
-    quality_name: str = "minSICN",
-    *,
+    quality_name: str = "minSICN", *,
     threshold: float | None = None,
     by: str = "material",
 ) -> QualityReport

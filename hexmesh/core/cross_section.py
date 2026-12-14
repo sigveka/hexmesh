@@ -68,6 +68,9 @@ def interface_group_name(inner: str, outer: str) -> str:
 
 
 class BoundaryType(Enum):
+    """The kind of a layer's outer boundary: ``CIRCULAR`` arcs, onto which
+    a ring can stack, or ``SQUARE`` lines."""
+
     CIRCULAR = "circular"
     SQUARE   = "square"
 

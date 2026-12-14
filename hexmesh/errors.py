@@ -140,14 +140,17 @@ class SpecError(HexmeshError):
 
 
 class SpecTypeError(SpecError, TypeError):
-    """A :class:`SpecError` for a wrong combination of arguments: still a
-    ``TypeError``, as it was before task 0094."""
+    """A :class:`SpecError` for a wrong combination of arguments.
+
+    It is also a ``TypeError``, so ``except TypeError`` still catches it."""
 
 
 class SpecUsageError(SpecError, RuntimeError):
     """A :class:`SpecError` for ``PipeSpec`` methods called out of order
-    (``core()`` twice, ``shell()`` first): still a ``RuntimeError``, as it
-    was before task 0106."""
+    (``core()`` twice, ``shell()`` first).
+
+    It is also a ``RuntimeError``, so ``except RuntimeError`` still catches
+    it."""
 
 
 class ReaderError(HexmeshError):
@@ -156,12 +159,12 @@ class ReaderError(HexmeshError):
 
 
 class ReaderFileNotFound(ReaderError, FileNotFoundError):
-    """A reader's input file that does not exist: still a
+    """A reader's input file that does not exist: also a
     ``FileNotFoundError`` (task 0106)."""
 
 
 class GmshUnavailable(HexmeshError, ImportError):
-    """gmsh could not be imported, so this call can't build or mesh: still
+    """gmsh could not be imported, so this call can't build or mesh: also
     an ``ImportError`` (task 0107).  The commands that only read and
     count work without gmsh."""
 
@@ -573,6 +576,7 @@ CODES: dict[str, str] = {
     "wall_projection_folded": "wall projection folded cells",
     "wall_projection_moves_node": "wall projection moves a node far (warning)",
     "with_radii_needs_dr_shells": "with_radii on a spec whose shells are not dR shells",
+    "write_folder_missing": "a write into a folder that does not exist",
     "write_openfoam_needs_msh": "write_openfoam given a path that is not .msh",
     "wye_needs_circle": "a Wye on a non-circular core",
     "wye_shell_angle_below_minimum": "a shelled Wye below WYE_SHELL_MIN_ANGLE",

@@ -431,6 +431,7 @@ it (rules cite the records that set them):
 | `wall_projection_folded` | wall projection folded cells | `AssemblyError` |
 | `wall_projection_moves_node` | wall projection moves a node far (warning) | `HexmeshWarning` |
 | `with_radii_needs_dr_shells` | with_radii on a spec whose shells are not dR shells | `SpecError` |
+| `write_folder_missing` | a write into a folder that does not exist | `AssemblyError` |
 | `write_openfoam_needs_msh` | write_openfoam given a path that is not .msh | `AssemblyError` |
 | `wye_needs_circle` | a Wye on a non-circular core | `AssemblyError` |
 | `wye_shell_angle_below_minimum` | a shelled Wye below WYE_SHELL_MIN_ANGLE | `AssemblyError` |
@@ -439,3 +440,9 @@ it (rules cite the records that set them):
 | `ypiece_daughter_size` | a network Y piece whose daughters differ in size from the stem | `AssemblyError` |
 | `ypiece_stem_missing` | a network Y piece without a stem pipe or branch points | `AssemblyError` |
 | `ypiece_stem_too_short` | a network Y piece's stem too short for the Wye's inlet run | `AssemblyError` |
+
+### Other names
+
+| Name | Is |
+|---|---|
+| `jsonable(x)` | *x* as JSON-safe data, as an error's `value` and `limit` are stored: numpy values, tuples and sets converted, a non-finite float as its string (`"inf"`), anything else as its `repr` |

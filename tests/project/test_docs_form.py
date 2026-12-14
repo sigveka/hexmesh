@@ -13,7 +13,8 @@
 """
 User docs are visual first (decision 0070 point 1, task 0225).
 
-On the user-facing pages, a prose paragraph is about 60 words at most,
+On the user-facing pages, a prose paragraph or a list item is about 60
+words at most,
 and each guide chapter shows a figure or a table in its first screen.
 Records (decisions, tasks, integrations, RESEARCH) are exempt.
 
@@ -112,8 +113,11 @@ def details_lines(text: str) -> set[int]:
 def long_paragraphs(page: str) -> list[tuple[int, str, int]]:
     text = text_of(page)
     exempt = details_lines(text) if page.startswith("docs/api/") else set()
-    return [(line, key(p), len(words(p))) for line, p in paragraphs(text)
-            if len(words(p)) > LIMIT and line not in exempt]
+    # list items count as paragraphs do (task 0233): a long item is a
+    # paragraph with a dash in front
+    units = paragraphs(text) + list_items_at(text)
+    return sorted((line, key(p), len(words(p))) for line, p in units
+                  if len(words(p)) > LIMIT and line not in exempt)
 
 
 def opens_with_a_figure(page: str) -> bool:
@@ -157,6 +161,20 @@ def test_the_rule_counts_what_a_reader_sees():
             "Last one.\n\nThen:\n- an item\n- another")
     assert [(n, " ".join(words(p))) for n, p in paragraphs(text)] == \
         [(1, "Intro a link here."), (11, "Last one."), (13, "Then:")]
+
+
+def test_a_long_list_item_counts_as_a_paragraph(monkeypatch):
+    """Task 0233: a 61-word item fails as a 61-word paragraph does; its
+    sub-items count one by one, and an API entry's Details are exempt."""
+    long = " ".join(["word"] * 61)
+    short = " ".join(["word"] * 30)
+    pages = {"a.md": f"Intro.\n\n- {long}\n- short\n",
+             "b.md": f"- **Head.**\n  - {short}\n  - {short}\n",
+             "docs/api/c.md": f"### X\n\n**Details**\n\n- {long}\n"}
+    monkeypatch.setitem(globals(), "text_of", pages.__getitem__)
+    assert [(n, w) for n, _, w in long_paragraphs("a.md")] == [(3, 61)]
+    assert long_paragraphs("b.md") == []
+    assert long_paragraphs("docs/api/c.md") == []
 
 
 def test_concepts_eight_times_table_is_the_tees_count():
@@ -214,11 +232,11 @@ _ITEM = re.compile(r"^(\s*)([-*+] |\d+\. )(.*)$")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z*(`_\[])")
 
 
-def list_items(text: str) -> list[str]:
-    """Each list item's text, its continuation lines joined; pictures,
-    HTML and table rows left out."""
-    out, cur, fence = [], None, None
-    for line in [*text.split("\n"), ""]:
+def list_items_at(text: str) -> list[tuple[int, str]]:
+    """(1-based line, text) of each list item, its continuation lines
+    joined; pictures, HTML and table rows left out."""
+    out, cur, at, fence = [], None, 0, None
+    for n, line in enumerate([*text.split("\n"), ""], 1):
         m = re.match(r"^\s*(`{3,}|~{3,})", line)
         if fence:
             if m:
@@ -228,12 +246,18 @@ def list_items(text: str) -> list[str]:
         if m or item or not (cur is not None and line.strip() and line.startswith(" ")
                              and not line.strip().startswith(("|", "!", "<"))):
             if cur:
-                out.append(cur)
+                out.append((at, cur))
             cur = item.group(3) if item and not m else None
+            at = n
             fence = m.group(1) if m else None
             continue
         cur += " " + line.strip()
-    return [x for x in out if not x.startswith(("![", "<", "|"))]
+    return [(n, x) for n, x in out if not x.startswith(("![", "<", "|"))]
+
+
+def list_items(text: str) -> list[str]:
+    """Each list item's text (:func:`list_items_at` without the lines)."""
+    return [x for _, x in list_items_at(text)]
 
 
 def sentences(page: str) -> list[list[str]]:

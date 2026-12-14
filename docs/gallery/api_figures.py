@@ -41,8 +41,8 @@ FS = 16                    # text size: the page shows the figure ~800 px wide
 
 X, Y, Z = np.eye(3)
 SIDE = (X, Z)              # the start frame: normal +x, up +z
-PLAN = (X, -Y)             # normal and right (right is -y at the start)
-END = (-Y, Z)              # looking down the inlet axis: right, up
+PLAN = (X, Y)              # from above (+z): the normal to the right, +y (left) up the screen
+END = (-Y, Z)              # looking downstream (along +x): right (-y) right, up (+z) up
 
 
 def pipe(radius: float = 0.1) -> PipeSpec:
@@ -154,12 +154,25 @@ def draw(ax, asm: Assembly, view, *, ghost: bool = False, labels: bool = True,
             ax.fill(q[:, 0], q[:, 1], facecolor=FILL, edgecolor="none", zorder=1)
         ax.plot(q[:, 0], q[:, 1], color=edge, lw=1.4, zorder=4)
     if labels:
+        names = port_labels(asm)
         for i in asm.open_interfaces():
             p = _p2(i.frame.position, view)[0]
             d = _p2(i.frame.normal * (1 if i is not asm.interfaces[0] else -1), view)[0]
             off = d / np.linalg.norm(d) * 0.07 if np.linalg.norm(d) > 1e-9 else np.zeros(2)
-            ax.annotate(asm.patch_name(i), p + off, color=colour, ha="center", va="center",
+            ax.annotate(names.get(asm.patch_name(i), asm.patch_name(i)), p + off, color=colour, ha="center", va="center",
                         fontsize=FS, weight="bold", zorder=6)
+
+
+def port_labels(asm: Assembly) -> dict[str, str]:
+    """The open ends' default names (``port1``, ``port2`` …) → the
+    fitting's own ``port_names`` (``run``/``branch``, ``left``/``right``),
+    as the entries' *Returns* name them.  A figure has one fitting."""
+    out = {}
+    for e in asm.edges:
+        names = getattr(type(e.fitting), "port_names", ())
+        if len(names) > 1:
+            out.update({f"port{k + 1}": n for k, n in enumerate(names)})
+    return out
 
 
 def _frame(ax, title: str) -> None:
@@ -182,10 +195,17 @@ def dim(ax, a, b, text: str, *, offset=(0.0, 0.0), colour: str = INK) -> None:
 
 
 def angle_arc(ax, centre, start_deg: float, end_deg: float, r: float, text: str,
-              colour: str = ACCENT) -> None:
+              colour: str = ACCENT, *, arrowhead: bool = False) -> None:
+    """An arc about *centre* from *start_deg* to *end_deg*, labelled at its
+    middle; with *arrowhead*, an arrow at its end (the direction of travel)."""
     t = np.radians(np.linspace(start_deg, end_deg, 40))
     c = np.asarray(centre, float)
-    ax.plot(c[0] + r * np.cos(t), c[1] + r * np.sin(t), color=colour, lw=1.3, zorder=7)
+    xs, ys = c[0] + r * np.cos(t), c[1] + r * np.sin(t)
+    ax.plot(xs, ys, color=colour, lw=1.3, zorder=7)
+    if arrowhead:
+        ax.annotate("", (xs[-1], ys[-1]), (xs[-4], ys[-4]), zorder=7,
+                    arrowprops=dict(arrowstyle="-|>", color=colour, lw=1.3,
+                                    shrinkA=0, shrinkB=0, mutation_scale=18))
     tm = math.radians((start_deg + end_deg) / 2)
     ax.text(c[0] + 1.35 * r * math.cos(tm), c[1] + 1.35 * r * math.sin(tm), text,
             color=colour, ha="center", va="center", fontsize=FS, family="monospace", zorder=8)
@@ -242,7 +262,7 @@ def tee() -> Path:
     q = _p2(a.interfaces[-1].frame.position, END)[0]
     dim(axs[2], (0, B + 0.06), (q[0], B + 0.06), "offset", offset=(0, 0.04))
     axs[2].plot([0, 0], [0, B + 0.06], color=EDGE, lw=0.8, ls=":")
-    _frame(axs[2], "Tee(…, offset=h)\nseen down the inlet")
+    _frame(axs[2], "Tee(…, offset=h)\nlooking downstream")
 
     a = Assembly(pipe(R), axial_cell=0.04)
     a.add(Tee(run_length=L, branch_length=B, branch_radius=r))
@@ -253,7 +273,7 @@ def tee() -> Path:
     angle_arc(axs[3], (0, 0), 90, 0, 0.2, "roll")
     axs[3].text(-r - 0.03, B - 0.03, "roll=0:\nup", color=SECOND, ha="right", fontsize=FS)
     axs[3].text(B, -0.15, "roll=90: right", color=INK, ha="center", fontsize=FS)
-    _frame(axs[3], "Tee(…, roll=90)\nseen down the inlet")
+    _frame(axs[3], "Tee(…, roll=90)\nlooking downstream")
     return save(fig, "tee")
 
 
@@ -281,7 +301,7 @@ def bends() -> Path:
     angle_arc(axs[1], (0, 0), 90, 0, 0.2, "roll")
     axs[1].text(-R - 0.03, Rb, "roll=0:\nup", color=SECOND, ha="right", fontsize=FS)
     axs[1].text(Rb, -R - 0.08, "roll=90: right", color=INK, ha="center", fontsize=FS)
-    _frame(axs[1], "Bend(…, roll=90)\nseen down the inlet")
+    _frame(axs[1], "Bend(…, roll=90)\nlooking downstream")
 
     for ax, schedule in ((axs[2], "long"), (axs[3], "short")):
         a = Assembly(pipe(R), axial_cell=0.04)
@@ -319,16 +339,31 @@ def wye() -> Path:
         offset=(-0.05, 0.06))
     _frame(axs[0], "Wye(angle=60, run_length, branch_length)\nseen from above")
 
+    # one outline per state: the inlet, then each state's two outlets, named
     a = Assembly(pipe(R), axial_cell=0.04)
     a.add(Wye(angle=60, run_length=L, branch_length=B))
-    draw(axs[1], a, END, ghost=True, labels=False)
-    a = Assembly(pipe(R), axial_cell=0.04)
-    a.add(Wye(angle=60, run_length=L, branch_length=B, roll=90))
-    draw(axs[1], a, END, labels=False)
-    angle_arc(axs[1], (0, 0), 0, 90, 0.18, "roll")
-    axs[1].text(0.36, -0.13, "roll=0", color=SECOND, ha="center", fontsize=FS)
-    axs[1].text(0.13, 0.36, "roll=90", color=INK, ha="left", fontsize=FS)
-    _frame(axs[1], "Wye(…, roll=90)\nseen down the inlet")
+    i0 = a.interfaces[0]
+    q = _p2(outline(i0.frame, i0.spec.outlines[-1], i0.spec.rot), END)
+    axs[1].fill(q[:, 0], q[:, 1], facecolor=FILL, edgecolor=INK, lw=1.4, zorder=4)
+    for roll, colour, ls in ((0, SECOND, "--"), (90, INK, "-")):
+        a = Assembly(pipe(R), axial_cell=0.04)
+        a.add(Wye(angle=60, run_length=L, branch_length=B, roll=roll))
+        names = port_labels(a)
+        for i in a.open_interfaces()[1:]:
+            q = _p2(outline(i.frame, i.spec.outlines[-1], i.spec.rot), END)
+            axs[1].plot(q[:, 0], q[:, 1], color=colour, lw=1.4, ls=ls, zorder=4)
+            p = _p2(i.frame.position, END)[0]
+            if abs(p[0]) > abs(p[1]):           # left or right of the inlet: beyond it
+                out, ha = p / np.linalg.norm(p) * (np.linalg.norm(p) + 0.19), "center"
+            else:                                 # above or below: beside it, clear of the title
+                out, ha = p + np.array([0.14, 0.0]), "left"
+            axs[1].text(out[0], out[1], f"{names[a.patch_name(i)]}\nroll={roll}", color=colour,
+                        ha=ha, va="center", fontsize=FS - 2, zorder=8)
+    # left's path, from roll=0 (screen left) to roll=90 (up): clockwise here
+    angle_arc(axs[1], (0, 0), 170, 100, 0.3, "", arrowhead=True)
+    axs[1].text(-0.27, 0.27, "roll", color=ACCENT, ha="right", va="bottom", fontsize=FS,
+                family="monospace")
+    _frame(axs[1], "Wye(…, roll=90)\nlooking downstream")
     return save(fig, "wye")
 
 
@@ -357,7 +392,7 @@ def reducer() -> Path:
     draw(axs[3], a, END, labels=False)
     axs[3].text(0, -0.13, "inlet circle,\noutlet rectangle", color=INK, ha="center", va="top",
                 fontsize=FS)
-    _frame(axs[3], "seen down the inlet")
+    _frame(axs[3], "looking downstream")
     return save(fig, "reducer")
 
 

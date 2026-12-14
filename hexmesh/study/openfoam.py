@@ -77,8 +77,10 @@ from .definition import StudyError
 
 
 class FoamCommandFailed(StudyError, RuntimeError):
-    """An OpenFOAM command that exited with an error: still a
-    ``RuntimeError``, as it was before task 0106."""
+    """An OpenFOAM command that exited with an error.
+
+    It is also a ``RuntimeError``, so ``except RuntimeError`` still catches
+    it."""
 
 #: The ``native`` runner's environment script (``HEXMESH_OPENFOAM_RC``).
 OPENFOAM_RC = Path(os.environ.get("HEXMESH_OPENFOAM_RC", "/usr/share/openfoam/etc/bashrc"))

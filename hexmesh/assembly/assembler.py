@@ -503,9 +503,13 @@ class Assembly:
         (``value_not_positive``).
 
         Outside a ``Session`` it writes ``to_mesh(...)`` and closes it
-        (task 0167): the same bytes, and the assembly stays unmeshed."""
+        (task 0167): the same bytes, and the assembly stays unmeshed.
+
+        *path*'s folder must exist: otherwise an ``AssemblyError``
+        (``write_folder_missing``) before any meshing."""
         if not _gmsh.may_mesh():
             _output._check_scale(scale)
+            _output.check_folder(path)
             with self.to_mesh(dim=dim, order=order, incomplete=incomplete) as m:
                 m.write(path, walls_by_fitting=walls_by_fitting, provenance=provenance,
                         scale=scale)
@@ -546,7 +550,8 @@ class Assembly:
         *order* must be 1: ``gmshToFoam`` reads first-order elements only
         (task 0076), so ``order=2`` is an ``AssemblyError``.
 
-        *scale*: as :meth:`write`, the written nodes times *scale*.
+        *scale*: as :meth:`write`, the written nodes times *scale*.  The
+        folder must exist, as for :meth:`write`.
 
         Outside a ``Session``: as :meth:`write`, through :meth:`to_mesh`.
         """

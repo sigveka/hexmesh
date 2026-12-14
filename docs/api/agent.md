@@ -299,29 +299,33 @@ print(r["density"])
   | 2300 to 4000 | transitional: noted, and graded as turbulent |
   | above 4000 | turbulent |
 
-- **Core counts** come from `hexmesh/agent/calibration.json`.  It holds
-  the cells across D (circles, `n_arc + 2 n_radial`) or D_h (H
-  rectangles, square cells) at which each class's error was measured:
-  poiseuille for circles; rect_duct's uniform H series at a/b 1, 2 and 4
-  for rectangles, the worse neighbour between those ratios.  Classes
-  between measured levels are interpolated.  Past the finest level, a
-  class is extrapolated (at most 2× in k) and marked `"validated":
-  false`, with its `basis`.  `python3 -m hexmesh.agent._calibrate`
-  regenerates the file from `validation/*/results.json`; `--check`
-  reports whether it is stale.
+- **Core counts** come from `hexmesh/agent/calibration.json`.
+  - It holds the cells across D (circles, `n_arc + 2 n_radial`) or D_h
+    (H rectangles, square cells) at which each class's error was
+    measured: poiseuille for circles; rect_duct's uniform H series at
+    a/b 1, 2 and 4 for rectangles, the worse neighbour between those
+    ratios.
+  - Classes between measured levels are interpolated.  Past the finest
+    level, a class is extrapolated (at most 2× in k) and marked
+    `"validated": false`, with its `basis`.
+  - `python3 -m hexmesh.agent._calibrate` regenerates the file from
+    `validation/*/results.json`; `--check` reports whether it is stale.
 - **Shared counts.**  Density is shared by every section of an assembly,
-  so the largest count any section needs wins.  A circle's `n_arc` is
-  even, so a node sits mid-arc.  A circle meeting a rectangle ties
-  `n_arc = n_width = n_height`: a circle → rectangle Transition, a round
-  tap on a duct, or a layer stack with both; the reason names the
-  fitting or layer.  A stack of rectangles isn't tied.
-- **Wall.**  Laminar: the calibrated runs' uniform grading.  Turbulent:
-  the first cell for the y⁺ target, y = y⁺ ν / u_τ with u_τ = U √(f/8);
-  f is Blasius below Re 10⁵ [blasius_1913] and Haaland (smooth) above
-  [haaland_1983].  Circles get `radial_grading`, with `n_radial` raised
-  until the growth is within `MAX_WALL_GROWTH`; H rectangles get
-  `wall_bump`.  No validated case covers turbulent flow, so the report
-  says `advice_not_validated`.
+  so the largest count any section needs wins.
+  - A circle's `n_arc` is even, so a node sits mid-arc.
+  - A circle meeting a rectangle ties `n_arc = n_width = n_height`: a
+    circle → rectangle Transition, a round tap on a duct, or a layer
+    stack with both; the reason names the fitting or layer.  A stack of
+    rectangles isn't tied.
+- **Wall.**
+  - Laminar: the calibrated runs' uniform grading.
+  - Turbulent: the first cell for the y⁺ target, y = y⁺ ν / u_τ with
+    u_τ = U √(f/8); f is Blasius below Re 10⁵ [blasius_1913] and Haaland
+    (smooth) above [haaland_1983].  Circles get `radial_grading`, with
+    `n_radial` raised until the growth is within `MAX_WALL_GROWTH`; H
+    rectangles get `wall_bump`.
+  - No validated case covers turbulent flow, so the report says
+    `advice_not_validated`.
 - **Axial counts.**  The core cell × `MAX_AXIAL_ASPECT_STRAIGHT` in
   straights, and `MAX_AXIAL_ASPECT_FITTING` elsewhere, never below the
   fitting's minimum (`layers_ok`).  A tee's `n_run` and `n_branch` are

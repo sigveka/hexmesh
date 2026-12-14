@@ -95,11 +95,15 @@ class StudyError(HexmeshError):
 
 
 class StudyTypeError(StudyError, TypeError):
-    """A :class:`StudyError` that was a ``TypeError`` before task 0094."""
+    """A :class:`StudyError` for an argument of the wrong kind.
+
+    It is also a ``TypeError``, so ``except TypeError`` still catches it."""
 
 
 @dataclass
 class Study:
+    """A loaded study file, its keys as fields (``load_study``)."""
+
     path:       Path
     _: KW_ONLY
     template:   JSONObject
@@ -192,6 +196,8 @@ def _did_you_mean(unknown, known) -> str | None:
 
 
 def load_study(path: str | os.PathLike[str]) -> Study:
+    """Read and check a study file; a :class:`StudyError` names what is
+    wrong in it."""
     path = Path(path).resolve()
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))

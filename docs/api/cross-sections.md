@@ -38,8 +38,7 @@ A builder for a concentric layer stack.
 ![The README's insulated tee in cross-section.  The fluid core is a 6 by 6 cell H square (n_arc by n_arc) inside an O ring of 5 cells across (its n_radial).  Around it, the steel shell is 2 cells across and the insulation shell 3.  One arc of the outer circle, between two of the four structural corners, has n_arc = 6 cells.](../gallery/img/insulated_tee_section_annotated.png)
 
 ```python
-PipeSpec(
-    *,
+PipeSpec(*,
     n_arc: int | None = None,
     n_width: int | None = None,
     n_height: int | None = None,
@@ -87,8 +86,7 @@ The core: a circle, or a rectangle (an H face by default, or O-H).
 
 ```python
 PipeSpec.core(
-    name: str,
-    *,
+    name: str, *,
     shape: Shape | None = None,
     n_radial: int = 0,
     radial_grading: float | None = None,
@@ -229,8 +227,7 @@ own.
 
 ```python
 PipeSpec.shell(
-    name: str,
-    *,
+    name: str, *,
     dR: float | None = None,
     n_radial: int | None = None,
     radial_grading: float | None = None,
@@ -396,8 +393,7 @@ A circular outline, with one count per arc or one per quadrant.
 
 ```python
 CircleShape(
-    radius: float,
-    *,
+    radius: float, *,
     n_arc: int | None = None,
     arcs: tuple[int, ...] | None = None,
 )
@@ -458,8 +454,7 @@ A rectangular outline.
 ```python
 RectShape(
     half_w: float,
-    half_h: float,
-    *,
+    half_h: float, *,
     n_width: int,
     n_height: int,
 )
@@ -477,3 +472,16 @@ box = RectShape(0.016, 0.016, n_width=4, n_height=4)
 | `half_h` | `float` | required | the half-height, along `up` |
 | `n_width` | `int` | required | cells along the width |
 | `n_height` | `int` | required | cells along the height |
+
+### Other names
+
+The pieces a `PipeSpec` is made of.  Build sections with `PipeSpec`;
+these appear in what it returns and in tracebacks.
+
+| Name | Is |
+|---|---|
+| `LayerSpec(name, *, dR, n_radial, radial_grading=1.0, outer=None)` | one shell layer of a stack, as `PipeSpec.shell` records it |
+| `BundleSpec(pipe, *, nx, ny, shell_name="shell")` | a rectangular tiled array of identical pipe cells |
+| `MaterialGraph()` | the materials and the conformal interfaces between them, in stack order |
+| `CrossSection` | gmsh's entity tags for one layer of a built section: its patches, outer corners and sides, shape and plane |
+| `BoundaryType` | a layer's outer boundary: `CIRCULAR` arcs, onto which a ring can stack, or `SQUARE` lines |

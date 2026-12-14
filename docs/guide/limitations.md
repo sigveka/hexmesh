@@ -76,13 +76,14 @@ What hexmesh doesn't do yet, and what to do instead.
     meshed value too.
   - A tap costs about 1.6–2.3× the cells of a plain run of the same
     length.
-- **Circles and rectangles together.**  A circle may give each arc its
-  own count, `CircleShape(r, arcs=[a, b, a, b])`, opposite arcs equal.
-  It then joins a rectangle with `n_width = a` and `n_height = b`, in a
-  layer stack or through a `Transition`
-  ([A round pipe into a duct](sections.md#rectangular-ducts)).  Arcs
-  that differ all round are not supported yet.  A stack of rectangles
-  keeps the core's `n_width` × `n_height`.
+- **Circles and rectangles together.**
+  - A circle may give each arc its own count,
+    `CircleShape(r, arcs=[a, b, a, b])`, opposite arcs equal.  It then
+    joins a rectangle with `n_width = a` and `n_height = b`, in a layer
+    stack or through a `Transition`
+    ([A round pipe into a duct](sections.md#rectangular-ducts)).
+  - Arcs that differ all round are not supported yet.
+  - A stack of rectangles keeps the core's `n_width` × `n_height`.
 - **Layer changes.** outer layers start or stop inside a `Straight` or
   `Bend` only ([Insulation gaps](solvers.md#insulation-gaps)); in no other
   [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") yet.

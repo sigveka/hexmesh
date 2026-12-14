@@ -18,6 +18,7 @@ files (task 0136).
 from __future__ import annotations
 
 import math
+import os
 from contextlib import contextmanager
 
 from .._gmsh import gmsh
@@ -109,9 +110,21 @@ def _scale_note(scale: float) -> str:
     return "" if scale == 1.0 else f" scale={scale!r}"
 
 
+def check_folder(path) -> None:
+    """Refuse a *path* whose folder doesn't exist, before any meshing:
+    gmsh would only say "Unable to open file" (task 0233)."""
+    folder = os.path.dirname(os.path.abspath(os.fspath(path)))
+    if not os.path.isdir(folder):
+        raise AssemblyError(f"can't write {os.fspath(path)!r}: the folder {folder!r} does not "
+                            f"exist", code="write_folder_missing", where={"field": "path"},
+                            value=folder, hint="create it first, e.g. "
+                            "pathlib.Path(path).parent.mkdir(parents=True)")
+
+
 def write(asm, path: str, dim: int = 3, *, order: int = 1, incomplete: bool = False,
           walls_by_fitting: bool = False, provenance: bool = True, scale: float = 1.0) -> None:
     scale = _check_scale(scale)
+    check_folder(path)
     asm.mesh(dim, order=order, incomplete=incomplete, walls_by_fitting=walls_by_fitting)
     with _scaled(scale):
         gmsh.write(path)
@@ -148,6 +161,7 @@ def check_openfoam(path: str, order: int, scale) -> float:
         raise AssemblyError(f"write_openfoam writes a .msh file, got {path!r}",
                             code="write_openfoam_needs_msh", where={"field": "path"},
                             value=str(path))
+    check_folder(path)
     return scale
 
 

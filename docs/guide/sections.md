@@ -109,12 +109,14 @@ PipeSpec(n_width=16, n_height=8).core("air", half_w=0.1, half_h=0.05, first_cell
   across the height, the **easy way** for a wide, flat duct; `roll=90`
   bends across the width, the **hard way**.  A 2:1 duct matches itself
   only turned by 180°, so loops close modulo 180°.
-- **Duct to pipe.**  `Transition` joins a duct to a circular pipe, or to
-  a duct of another size, when the counts per side match (a circle's
-  [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") equals the duct's `n_width` and `n_height`).  It changes every
-  layer of a stack together, so an insulated pipe can become an insulated
-  duct.  Between an O-H and an H duct of the same size, put a `Switch`
-  (a `Transition` ending on an H duct embeds one).
+- **Duct to pipe.**
+  - `Transition` joins a duct to a circular pipe, or to a duct of
+    another size, when the counts per side match (a circle's
+    [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer") equals the duct's `n_width` and `n_height`).
+  - It changes every layer of a stack together, so an insulated pipe can
+    become an insulated duct.
+  - Between an O-H and an H duct of the same size, put a `Switch` (a
+    `Transition` ending on an H duct embeds one).
 - **Shoe taps.**  A duct tap whose branch leans downstream,
   `Tee(branch=…, angle=45)`, has its axis through the junction point on
   the duct's centreline.  So **the hole sits b·cot α downstream of that

@@ -81,8 +81,7 @@ Runs the stages up to *stage*, writes the manifest, and returns the rows.
 ```python
 run(
     study: Study,
-    stage: str | None = None,
-    *,
+    stage: str | None = None, *,
     jobs: int | None = None,
     keep_going: bool = False,
     log: Callable[[str], object] | None = None,

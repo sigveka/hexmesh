@@ -66,15 +66,17 @@ maintainers' tools.
    `work/` folder (not committed) and deleted once its numbers are
    stored.  The coarse levels need well under 1 GB; the finest levels of
    the large cases need several GB of memory and disk.
-5. **On Windows (PowerShell):** write `py` (or `python`) for `python3`;
-   activate the venv with `.\.venv\Scripts\Activate.ps1`; set a runner
-   with `$env:HEXMESH_OPENFOAM = "…"` for `export HEXMESH_OPENFOAM=…`.
-   A volunteer level runs with the same command as on Linux, `py -m
-   validation run <case> --level <level> --contribute`, and rerunning it
-   continues a stopped run.  Start the Docker engine first.  Keep run
-   folders (`--dir`) outside OneDrive, which can lock a folder `prepare`
-   deletes and remakes, and keep the machine from sleeping during a run:
-   sleep pauses Docker and the solver.
+5. **On Windows (PowerShell):**
+   - Write `py` (or `python`) for `python3`; activate the venv with
+     `.\.venv\Scripts\Activate.ps1`; set a runner with
+     `$env:HEXMESH_OPENFOAM = "…"` for `export HEXMESH_OPENFOAM=…`.
+   - A volunteer level runs with the same command as on Linux, `py -m
+     validation run <case> --level <level> --contribute`, and rerunning
+     it continues a stopped run.  Start the Docker engine first.
+   - Keep run folders (`--dir`) outside OneDrive, which can lock a folder
+     `prepare` deletes and remakes.
+   - Keep the machine from sleeping during a run: sleep pauses Docker and
+     the solver.
 
 ## Scorecard
 
@@ -377,13 +379,14 @@ date and names the command that refreshes it.
   which is checked mechanically; you can run the same check yourself
   first.
 - **Anything else** (a rerun, another OpenFOAM version, a finer level):
-  open a pull request with the case's updated `results.json`, the
-  regenerated graphs (`plots`) and gallery text
-  (`python3 docs/gallery/build.py --markdown-only`).  Say in the pull
-  request what you ran and where.  The environment is already recorded
-  in `results.json`.  Don't change a case's gates: they were fixed
-  before the runs, and changing them is a design decision
-  ([CONTRIBUTING](../CONTRIBUTING.md)).
+  - Open a pull request with the case's updated `results.json`, the
+    regenerated graphs (`plots`) and gallery text
+    (`python3 docs/gallery/build.py --markdown-only`).
+  - Say in the pull request what you ran and where.  The environment is
+    already recorded in `results.json`.
+  - Don't change a case's gates: they were fixed before the runs, and
+    changing them is a design decision
+    ([CONTRIBUTING](../CONTRIBUTING.md)).
 
 ## Tools
 

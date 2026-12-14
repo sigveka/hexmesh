@@ -28,5 +28,6 @@ class AssemblyError(HexmeshError):
 
 
 class AssemblyTypeError(AssemblyError, TypeError):
-    """An :class:`AssemblyError` for an argument of the wrong kind: still a
-    ``TypeError``, as it was before task 0094."""
+    """An :class:`AssemblyError` for an argument of the wrong kind.
+
+    It is also a ``TypeError``, so ``except TypeError`` still catches it."""

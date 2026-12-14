@@ -51,8 +51,7 @@ Parses Isogen PCF files, following the *PCF Reference Guide*
 
 ```python
 pcf.read_pcf(
-    path: str | os.PathLike[str] | list[str | os.PathLike[str]] | tuple[str | os.PathLike[str], ...],
-    *,
+    path: str | os.PathLike[str] | list[str | os.PathLike[str]] | tuple[str | os.PathLike[str], ...], *,
     unit_scale: float | None = None,
     ignore_types: set[str] | None = None,
     joint_max: float = 1.6e-3,
@@ -175,8 +174,7 @@ The file as an `Assembly`: `interchange.build(self.to_model(), spec,
 
 ```python
 NetworkSpec.to_assembly(
-    spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec],
-    *,
+    spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *,
     axial_cell: float | None = None,
     kinks: str = "error",
     tol: float | None = None,
@@ -283,8 +281,7 @@ don't connect.
 
 ```python
 NetworkSpec.to_assemblies(
-    spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec],
-    *,
+    spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *,
     axial_cell: float | None = None,
     kinks: str = "error",
     tol: float | None = None,
@@ -326,8 +323,7 @@ Projects a 2-D route onto a seabed surface (XYZ, GeoTIFF or NetCDF).
 ```python
 bathymetry.read_bathymetry(
     surface_path: str | Path,
-    route: str | Path | np.ndarray | Sequence[Vec3Like],
-    *,
+    route: str | Path | np.ndarray | Sequence[Vec3Like], *,
     burial_depth: float = 0.0,
     surface_format: str = "xyz",
     route_format: str | None = None,
@@ -487,8 +483,7 @@ Builds an `Assembly` from any model.
 ```python
 build(
     model: NetworkModel,
-    spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec],
-    *,
+    spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *,
     selection: Iterable[str] | None = None,
     axial_cell: float | None = None,
     kinks: str = "error",
@@ -539,8 +534,7 @@ comes from the parts' and ports' status and the network's thickness.
 ```python
 build_pieces(
     model: NetworkModel,
-    spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec],
-    *,
+    spec: PipeSpec | Callable[[Section], PipeSpec] | Callable[[float], PipeSpec], *,
     axial_cell: float | None = None,
     kinks: str = "error",
     tol: float | None = None,
@@ -567,3 +561,10 @@ pieces = ix.build_pieces(m, pipe)
 
 **Returns:** `{name: Assembly}`, each named after its first network
 (`piece<k>` without one), as `NetworkSpec.to_assemblies`.
+
+### Other names
+
+| Name | Is |
+|---|---|
+| `PART_TYPES` | the model's part classes, in order: `Straight`, `InlineEquipment`, `Bend`, `Reducer`, `Transition`, `Junction`, `Joint`, `Terminal`, `Polyline` |
+| `FORMATTERS` | the `describe` formatters by format name, filled by `register_formatter` (`pcf` once the importers load) |

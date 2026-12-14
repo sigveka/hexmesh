@@ -2,19 +2,36 @@
 
 ## Overview
 
+| Fitting | What it is | In the gallery |
+|---|---|---|
+| [`Straight`](#straight) | a straight run of pipe | <img src="../gallery/img/insulated_pipe.png" width="160" alt="insulated_pipe"> |
+| [`Bend`](#bend) | a smooth turn of a given radius and angle | <img src="../gallery/img/smooth_bend.png" width="160" alt="smooth_bend"> |
+| [`Elbow`](#elbow) | a standard bend: long (1.5 D) or short (1 D) radius | <img src="../gallery/img/pipe_network.png" width="160" alt="pipe_network"> |
+| [`MiterBend`](#miterbend) | a turn in straight pieces, cut at planar joints | <img src="../gallery/img/miter_bend.png" width="160" alt="miter_bend"> |
+| [`Reducer`](#reducer) | a change of radius: a cone or a profile | <img src="../gallery/img/reducer_network.png" width="160" alt="reducer_network"> |
+| [`Transition`](#transition) | a change of section shape: a circle to a rectangle, or a rectangle to another | <img src="../gallery/img/duct_transition.png" width="160" alt="duct_transition"> |
+| [`Switch`](#switch) | a change of a rectangular duct's section between the O-H and H layouts | — |
+| [`SplinePipe`](#splinepipe) | a pipe along a smooth curve through points | <img src="../gallery/img/spline_pipe.png" width="160" alt="spline_pipe"> |
+| [`Tee`](#tee) | a branch off a main: a run and a branch outlet | <img src="../gallery/img/tee.png" width="160" alt="tee"> |
+| [`Wye`](#wye) | a split into two equal daughters, left and right | <img src="../gallery/img/wye.png" width="160" alt="wye"> |
+| [`Closure`](#closure) | a smooth run between two existing open ends: it closes a loop | <img src="../gallery/img/loop.png" width="160" alt="loop"> |
+
 A fitting fills between interfaces the assembly built; it never builds
-its own interface faces.  Each fitting has three pure-Python methods:
+its own interface faces.
+
+`hexmesh.interchange` has network-model parts with some of the same names
+(`Straight`, `Bend`, `Reducer`, `Transition`).  A part is what an
+importer read; the builder turns it into the fitting of the same name
+([Readers and interchange](interchange.md)).
+
+**For a fitting's author:** each fitting also has three pure-Python
+methods, which `Assembly` calls; a network's user doesn't.
 
 | Method | Gives |
 |---|---|
 | `ports(inlet, spec)` | where its outlets go |
 | `validate(frames, spec)` | its geometry checks |
 | `cell_count(frames, spec)` | its exact cell count |
-
-`hexmesh.interchange` has network-model parts with some of the same names
-(`Straight`, `Bend`, `Reducer`, `Transition`).  A part is what an
-importer read; the builder turns it into the fitting of the same name
-([Readers and interchange](interchange.md)).
 
 The examples on this page start from:
 
@@ -117,8 +134,7 @@ A straight run, optionally twisted about its axis.
 
 ```python
 Straight(
-    length: float,
-    *,
+    length: float, *,
     n_layers: int | None = None,
     axial_grading: float = 1.0,
     stack_changes: Sequence[tuple[int, PipeSpec]] = (),
@@ -195,13 +211,12 @@ For a circle the wall-shear tiers come to about:
 
 A circular-arc bend.
 
-![Six drawings, from the side unless noted.  Bend(radius, angle): the centreline is an arc of the given radius about a centre point, turning through the angle.  Bend with roll=90, seen down the inlet: roll=0 turns up, roll=90 turns right.  Elbow(90, "long") has a radius of 1.5 D, Elbow(90, "short") 1 D.  MiterBend with n_cuts=1 turns at one planar cut, a sharp corner; with n_cuts=3 at three cuts, in straight pieces along the arc.](../gallery/img/api_bends.png)
+![Six drawings, from the side unless noted.  Bend(radius, angle): the centreline is an arc of the given radius about a centre point, turning through the angle.  Bend with roll=90, looking downstream: roll=0 turns up, roll=90 turns right.  Elbow(90, "long") has a radius of 1.5 D, Elbow(90, "short") 1 D.  MiterBend with n_cuts=1 turns at one planar cut, a sharp corner; with n_cuts=3 at three cuts, in straight pieces along the arc.](../gallery/img/api_bends.png)
 
 ```python
 Bend(
     radius: float,
-    angle: float,
-    *,
+    angle: float, *,
     n_layers: int | None = None,
     roll: float = 0.0,
     axial_grading: float = 1.0,
@@ -251,8 +266,7 @@ Drawn, long and short, in [`Bend`'s figure](#bend).
 ```python
 Elbow(
     angle: float = 90.0,
-    schedule: str = "long",
-    *,
+    schedule: str = "long", *,
     n_layers: int | None = 8,
     roll: float = 0.0,
     axial_grading: float = 1.0,
@@ -286,8 +300,7 @@ one cut and three, in [`Bend`'s figure](#bend).
 ```python
 MiterBend(
     radius: float,
-    angle: float,
-    *,
+    angle: float, *,
     n_cuts: int = 1,
     n_layers: int | None = 2,
     roll: float = 0.0,
@@ -339,12 +352,11 @@ Measured quality:
 A concentric cone, or a profile, from the inlet spec to `outlet`.  It
 changes sizes and radial grading; a larger outlet makes it an expander.
 
-![Four drawings.  Reducer(outlet, length), from the side: a straight cone from the inlet's radius to the outlet's over length.  Reducer with Profile.cosine(0.25): the radius narrows smoothly to half at the middle and widens back to the inlet's.  Transition(outlet, length), from above: a round inlet widens into a rectangular outlet.  The same transition seen down the inlet: the inlet circle inside the outlet rectangle.](../gallery/img/api_reducer.png)
+![Four drawings.  Reducer(outlet, length), from the side: a straight cone from the inlet's radius to the outlet's over length.  Reducer with Profile.cosine(0.25): the radius narrows smoothly to half at the middle and widens back to the inlet's.  Transition(outlet, length), from above: a round inlet widens into a rectangular outlet.  The same transition looking downstream: the inlet circle inside the outlet rectangle.](../gallery/img/api_reducer.png)
 
 ```python
 Reducer(
-    outlet: PipeSpec,
-    *,
+    outlet: PipeSpec, *,
     length: float,
     n_layers: int | None = None,
     axial_grading: float = 1.0,
@@ -445,8 +457,7 @@ circle to rectangle, in [`Reducer`'s figure](#reducer).
 
 ```python
 Transition(
-    outlet: PipeSpec,
-    *,
+    outlet: PipeSpec, *,
     length: float,
     n_layers: int | None = None,
     axial_grading: float = 1.0,
@@ -515,8 +526,7 @@ Changes a rectangular duct between the O-H and H sections, in either
 direction: switch class 1, a pillow.
 
 ```python
-Switch(
-    *,
+Switch(*,
     length: float,
     n_layers: int | None = None,
     outlet: PipeSpec | None = None,
@@ -598,8 +608,7 @@ A pipe along a cubic spline through `points`, parametrised by chord
 length.
 
 ```python
-SplinePipe(
-    *,
+SplinePipe(*,
     points: Sequence[Vec3Like],
     n_layers: int | None = None,
     end_tangent: Vec3Like | None = None,
@@ -655,11 +664,10 @@ asm.add(SplinePipe(points=[(0, 0, 0), (0.3, 0.05, 0), (0.6, 0.15, 0)], n_layers=
 A side-branch tee, perpendicular or a lateral, built as a block layout.
 On a rectangular main it is a duct tap.
 
-![Four drawings of a tee.  First, from the side: the main runs from the inlet through the junction to port1; run_length is the distance from the inlet to the branch axis, branch_length from the main's axis to the branch end, port2, and the branch is 2 branch_radius wide.  Second: with angle=60 the branch leans downstream, 60 degrees from the run.  Third, seen down the inlet: offset moves the branch axis sideways off the main's axis.  Fourth, seen down the inlet: roll=0 puts the branch up, roll=90 to the right.](../gallery/img/api_tee.png)
+![Four drawings of a tee.  First, from the side: the main runs from the inlet through the junction to the run outlet; run_length is the distance from the inlet to the branch axis, branch_length from the main's axis to the branch outlet, and the branch is 2 branch_radius wide.  Second: with angle=60 the branch leans downstream, 60 degrees from the run.  Third, looking downstream: offset moves the branch axis sideways off the main's axis, here to the right.  Fourth, looking downstream: roll=0 puts the branch up, roll=90 to the right.](../gallery/img/api_tee.png)
 
 ```python
-Tee(
-    *,
+Tee(*,
     run_length: float | None = None,
     branch_length: float | None = None,
     branch_radius: float | None = None,
@@ -905,13 +913,15 @@ on a pipe, `branch=CircleShape` is the same as it).
 - **Face and side.**  `roll` 0 puts the tap on the +`up` face (the wide
   face of a duct wider than deep) or the +`right` face (narrow), 180 on
   the opposite one.
-- **Branch frame.**  The branch keeps the main's counts per side (a
-  class-0 port), so its section must have the main's `(n_width,
-  n_height)`, or for a round tap the main must have equal counts and
-  `n_arc` match them.  On an up/down face the branch's `up` is the
-  main's axis, so its `half_w`/`n_width` run across (along the main's
-  `right`) and `half_h` along the main.  On a right/left face its `up` is
-  the main's `up`, so `half_w` runs along the main and `half_h` across.
+- **Branch frame.**
+  - The branch keeps the main's counts per side (a class-0 port), so its
+    section must have the main's `(n_width, n_height)`, or for a round
+    tap the main must have equal counts and `n_arc` match them.
+  - On an up/down face the branch's `up` is the main's axis, so its
+    `half_w`/`n_width` run across (along the main's `right`) and
+    `half_h` along the main.
+  - On a right/left face its `up` is the main's `up`, so `half_w` runs
+    along the main and `half_h` across.
 - **Tunables.**  `margin`, `dome`, `sheet` and `n_wall` are resolved by
   `add()` to the best predicted quality and stored, so `to_dict()` stays
   explicit; give them to override.  `run_length=None` resolves to the
@@ -997,11 +1007,10 @@ round branch stays O-H).
 A symmetric Y-junction, built as a block layout around a hub (a
 prototype).
 
-![Two drawings of a wye.  From above: the inlet runs run_length to the hub, where it splits into two equal daughters, port1 and port2, angle apart (60 degrees, 30 each side of the inlet's axis), each branch_length long.  Seen down the inlet: roll=0 puts the daughters left and right, roll=90 up and down.](../gallery/img/api_wye.png)
+![Two drawings of a wye.  From above: the inlet runs run_length to the hub, where it splits into two equal daughters, left and right, angle apart (60 degrees, 30 each side of the inlet's axis), each branch_length long; left is on the inlet's left, at the top.  Looking downstream: roll=0 puts left on the left and right on the right; roll=90 turns them a quarter turn, left up and right down.](../gallery/img/api_wye.png)
 
 ```python
-Wye(
-    *,
+Wye(*,
     angle: float,
     run_length: float,
     branch_length: float,
@@ -1105,8 +1114,7 @@ A cubic Hermite centreline between two existing interfaces, for
 `Assembly.close()` only.
 
 ```python
-Closure(
-    *,
+Closure(*,
     n_layers: int | None = None,
     tension: float = 1.0,
     axial_grading: float = 1.0,

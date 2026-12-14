@@ -112,6 +112,8 @@ def read_mesh(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def export(study: Study) -> dict[str, Path]:
+    """Write the meshed variants' nodes, aligned, one file per topology
+    key, under ``output/aligned/``; returns each key's file."""
     meshed = {"meshed", "case_ready", "case_failed", "done", "run_failed"}
     rows = [r for r in read_manifest(study)["variants"] if r["status"] in meshed]
     groups: dict[str, list[dict]] = {}

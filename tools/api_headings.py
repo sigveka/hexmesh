@@ -213,7 +213,17 @@ def render(name: str, obj: object, written: dict[str, str]) -> list[str]:
             ret = f" -> {r}"
     if not parts:
         return ["```python", f"{name}(){ret}", "```"]
-    return ["```python", f"{name}(", *(f"    {p}," for p in parts), f"){ret}", "```"]
+    # a bare "*" never stands on a line of its own, where it reads as a stray
+    # mark (task 0233): first, it opens the call; later, it ends the line before
+    head, lines = f"{name}(", []
+    for p in parts:
+        if p == "*" and not lines:
+            head += "*,"
+        elif p == "*":
+            lines[-1] += " *,"
+        else:
+            lines.append(f"    {p},")
+    return ["```python", head, *lines, f"){ret}", "```"]
 
 
 def _section(lines: list[str], i: int) -> tuple[int, int]:
@@ -241,7 +251,8 @@ def _block_defaults(block: list[str]) -> dict[str, str]:
     body = block[1:-1]
     one = re.match(r"^[\w.]+\((.*)\)(?: -> .*)?$", body[0]) if len(body) == 1 else None
     args = _split_args(one.group(1)) if one else \
-        [m.group("arg") for m in map(_PARAM.match, body[1:-1]) if m]
+        [m.group("arg") for m in map(_PARAM.match, (re.sub(r",\s*\*,$", ",", b)
+                                                     for b in body[1:-1])) if m]
     for a in args:
         m = re.match(r"^\**(\w+)(?:\s*:[^=]*)?\s*=\s*(.+)$", a)
         if m:

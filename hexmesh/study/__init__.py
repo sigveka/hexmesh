@@ -117,4 +117,5 @@ def run(study: Study, stage: str | None = None, *, jobs: int | None = None,
 
 
 def status(study: Study) -> Counter:
+    """Count the study's variants by their status in its manifest."""
     return Counter(r["status"] for r in read_manifest(study)["variants"])

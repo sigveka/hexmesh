@@ -126,8 +126,7 @@ An interface-first pipe network ([DESIGN.md](../../DESIGN.md) §5).
 
 ```python
 Assembly(
-    spec: PipeSpec,
-    *,
+    spec: PipeSpec, *,
     position: Vec3Like | None = None,
     direction: Vec3Like | None = None,
     up: Vec3Like | None = None,
@@ -239,8 +238,7 @@ Attaches a fitting, to the tail or to a given interface.
 ```python
 Assembly.add(
     source: Interface | Fitting,
-    fitting: Fitting | None = None,
-    *,
+    fitting: Fitting | None = None, *,
     names: Iterable[str] | Mapping[str, str] | None = None,
     label: str | None = None,
     origin: Mapping[str, object] | None = None,
@@ -309,8 +307,7 @@ Joins two existing open interfaces.
 Assembly.close(
     source: Interface,
     target: Interface,
-    fitting: Fitting,
-    *,
+    fitting: Fitting, *,
     label: str | None = None,
     origin: Mapping[str, object] | None = None,
 )
@@ -345,8 +342,7 @@ Places a `Straight` upstream of the inlet.
 
 ```python
 Assembly.prepend(
-    fitting: Straight,
-    *,
+    fitting: Straight, *,
     label: str | None = None,
     origin: Mapping[str, object] | None = None,
 ) -> Interface
@@ -374,8 +370,7 @@ Straight runs before the inlet and after every open outlet.
 ```python
 Assembly.extend_open_ends(
     upstream: float = 5.0,
-    downstream: float = 10.0,
-    *,
+    downstream: float = 10.0, *,
     cells_per_diameter: float = 4.0,
 )
 ```
@@ -424,8 +419,7 @@ meshes, in the current `Session`.
 
 ```python
 Assembly.mesh(
-    dim: int = 3,
-    *,
+    dim: int = 3, *,
     order: int = 1,
     incomplete: bool = False,
     walls_by_fitting: bool = False,
@@ -496,8 +490,7 @@ Meshes a copy of the assembly in a gmsh model of its own, with no
 `Session`, and returns the result as a value.
 
 ```python
-Assembly.to_mesh(
-    *,
+Assembly.to_mesh(*,
     dim: int = 3,
     order: int = 1,
     incomplete: bool = False,
@@ -571,8 +564,7 @@ Writes the mesh; the format follows the extension.
 
 ```python
 Assembly.write(
-    path: str,
-    *,
+    path: str, *,
     dim: int = 3,
     order: int = 1,
     incomplete: bool = False,
@@ -625,8 +617,7 @@ Writes a `.msh` for `gmshToFoam`, and the role manifest.
 
 ```python
 Assembly.write_openfoam(
-    path: str,
-    *,
+    path: str, *,
     interfaces: bool = False,
     walls_by_fitting: bool = False,
     provenance: bool = True,
@@ -744,6 +735,15 @@ f = Frame.from_vectors((0, 0, 0), (1, 0, 0), (0, 0, 1))
 `Frame.from_vectors(position, normal, up)` normalises the vectors and
 makes `up` orthogonal to `normal`.
 
+### Other names
+
+For a fitting's author; a network's user doesn't need them.
+
+| Name | Is |
+|---|---|
+| `FillResult` | the entities one fitting's fill creates: `volumes` by material, `walls`, `wall_groups`, `interfaces` |
+| `port_type(spec)` | the hashable key of a `PipeSpec`'s topology and density (rule A4): two ports join only if their keys are equal |
+
 ## Equipment (`hexmesh.assembly.equipment`)
 
 Pure Python: a drum gives nozzle poses and builds no geometry.
@@ -754,8 +754,7 @@ A drum: a shell and two heads, with nozzles.
 
 ```python
 Drum(
-    name: str,
-    *,
+    name: str, *,
     diameter: float,
     length: float,
     position: Vec3Like = (0,0,0),
@@ -817,8 +816,7 @@ A nozzle on a drum's shell or head.
 
 ```python
 Nozzle(
-    name: str,
-    *,
+    name: str, *,
     spec: PipeSpec,
     location: OnShell | OnHead,
 )
@@ -839,8 +837,7 @@ Starts a network at a nozzle face.
 ```python
 Assembly.from_nozzle(
     drum: Drum,
-    nozzle: str,
-    *,
+    nozzle: str, *,
     axial_cell: float | None = None,
 ) -> Assembly
 ```

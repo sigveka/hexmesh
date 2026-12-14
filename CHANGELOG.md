@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Writing into a missing folder is one clear error** (task 0233).
+`write` and `write_openfoam` into a folder that doesn't exist raise an
+`AssemblyError` (code `write_folder_missing`) naming the folder, before
+any meshing.  Before, `write_openfoam` failed on a temporary file and
+`write` with gmsh's "Unable to open file".
+
+**Docs: the API reference after review** (task 0233).  The wye's figure
+is a true top view (it was mirrored), and the figures name the outlets
+as the API does (`run`/`branch`, `left`/`right`), looking downstream.
+Signature blocks write a keyword-only `*` on a parameter's line, not
+alone.  The *Fittings* page opens with a table of the fittings and their
+gallery pictures.  Every public name has an entry or a table row of its
+own, and every index row a description.
+
 **Export: second-order meshes in Nek5000** (task 0189, decisions 0057
 and 0058).  A new export check, `validation/exports/nek/`: hexmesh's
 Hex27 mesh, written as gmsh MSH 2.2, reaches Nek5000 v19.0 through Nek's
