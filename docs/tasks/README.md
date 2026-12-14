@@ -246,6 +246,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0249](0249-docs-site-before-1-0.md) | The docs site before 1.0: link previews (description, Open Graph), `hexmesh` as the home title, a 404 page, a sitemap, search decided (Essens, or a small index), the README's table header | ready (before 1.0) | 0080, 0049, 0065 |
 | [0250](0250-readme-before-1-0.md) | The README before 1.0: the second half as links (install, validation, develop; the stability policy to `docs/STABILITY.md`), who it's for, a validation count line and short results, "Ten lines" true | ready (before 1.0) | 0080, 0070 |
 | [0251](0251-example-race-engine-header-and-plenum.md) | Examples: a race engine's 4-2-1 exhaust header (equal-length primaries, wyes, steel and heat wrap) and its intake plenum (a rectangular plenum, round duct taps, a transition) | ready (best before the 1.0 posts) | — |
+| [0252](0252-example-bronchial-tree.md) | Example: an idealised bronchial tree (Weibel's symmetric model, 16 or 32 outlets from wyes and reducers in a loop) | ready (best before the 1.0 posts) | — |
+| [0253](0253-example-pot-still.md) | Example: a whisky pot still's neck, lyne arm and helical worm, vapour and copper (the helical-pipe geometry) | ready (best before the 1.0 posts) | — |
 
 ### Validation
 
