@@ -94,6 +94,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0077](0077-reach-at-1-0.md) | Reach at 1.0: issue forms and Discussions, PyPI tried again, a try-it notebook, dark pictures, a Zenodo DOI, posts at the tag; a JOSS paper after; amends 0042 and 0059 | accepted |
 | [0078](0078-after-1-0-flexibility-modularity-studies.md) | After 1.0: theme G first (convergence assessment in `hexmesh.study`, caching by fingerprint), then F → C → B → 2.0 → D; local refinement within the structured limit; modularity through 0030's layers, no rewrite; amends 0059 | accepted (tasks after 1.0) |
 | [0079](0079-advise-wall-functions-in-theme-g.md) | Wall functions in `advise` after 1.0, with theme G: Spalding only, y⁺ 25–50 (refused below 20), the wall cell held across study levels, junctions warned; amends 0040 | accepted (task after 1.0) |
+| [0080](0080-user-guide-before-1-0-promise-one-way-in.md) | The user guide before 1.0, after a review: a promise first (`WHY.md` on the path), one way in on `GUIDE.md`, where to ask when stuck, the first case as a folder to copy, a *material interface* glossary entry; amends 0067 and 0070 | accepted |
 
 ## Future expansions
 
