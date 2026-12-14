@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Docs: the tee's fixed-wall level in *What to watch*** (task 0188).
+The wall-cell lesson now cites the tee's first level built with the wall
+cell held (y⁺ 23.5, friction +1.9 %), as the agent file's lessons do.
+
 **Validation: the tee in your own solver** (task 0200, decisions 0063
 and 0075).  `python3 -m validation bundle junction_loss --level
 fixed_div_a_q0.6_k1` builds the tee's bundle with example samples, and

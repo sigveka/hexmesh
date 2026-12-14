@@ -1,8 +1,8 @@
 # 0188 — Hints from validation: what to watch, where users look
 
-- **Status:** in progress (first pass done 2026-11-21; finished for 1.0
-  without 0186's level 2 and 0187, decision 0075; their hint added when
-  they land)
+- **Status:** done (2026-12-14: finished for 1.0 without the tee's
+  diagnosis, decision 0075; its Δt hint comes with 0187; one question
+  for design below, not blocking)
 - **Decision:** [0058](../decisions/0058-diagnosis-ladder-and-user-hints.md)
   rule 3
 - **Depends on:** none for the first pass.  0050, 0186, 0187 for the rest.
@@ -92,4 +92,48 @@ in a committed RESULTS.md, task file or RESEARCH.
 
 ## Questions for design
 
+1. **Step 5: could `advise` accept wall functions with the wall cell
+   fixed?**  Today `wall: "wall-function"` is an error ("they wait for
+   task 0049's validation", decision 0040).  The evidence since:
+   - **0049** (done 2026-11-06): the periodic pipe with Spalding's wall
+     function, first-cell y⁺ 48: f −0.37 / −2.04 / −3.27 % against
+     McKeon at Re 19 000 / 37 700 / 10⁵, inside its 5 % gate; `nutk`
+     and `nutU` −5 to −7 % (RESEARCH, 0049's table).
+   - **0050:** the bend with the wall cell fixed at 1.95 mm: y⁺ 23.2 /
+     23.3 and f +0.55 / +0.77 % at k = 1, 2; with `refined(k)` splitting
+     it, y⁺ 23 / 11.6 / 7.8 and f +0.6 / +6.1 / +9.0 %.  The buffer
+     layer (y⁺ 8–12) reads 6–9 % high.
+   - **0186:** the tee's fixed-wall level 1 (50 viscous units): y⁺ 23.5,
+     f +1.91 %.  Its level 2 is 1.x (decision 0075), so whether the
+     loss coefficients converge with the wall cell held is open.
+   - **What `advise` would need:** a `{"treatment": "wall-function",
+     "y_plus": …}` input sizing `first_cell` for the cell centre at
+     y⁺ ≈ 25–50 (it has `first_cell_for_y_plus` already), a refusal or
+     warning below about 20, and levels that hold `first_cell` instead
+     of `refined(k)` (the GUIDE's level builder).  Spalding only
+     (`nutUSpaldingWallFunction`); `nutk` reads 7 % low.
+   - **Recommendation:** after 1.0, as an additive input under decision
+     0053's freeze; the friction evidence is enough for a straight pipe
+     and a bend, and the tee's level 2 would settle the junction.  Not
+     needed for 1.0: nothing in 0188 depends on it.
+
 ## Outcome
+
+Done 2026-12-14 for 1.0 (decision 0075 item 4: finished without the
+tee's diagnosis).  The first pass (2026-11-21, *Agent notes*) did steps
+1–4 and 6–7; this closes it:
+- **0186's level 1 added** where the wall-cell lesson is: the GUIDE's
+  *Wall functions and refined(k)* (the tee's fixed-wall level 1, y⁺ 23.5,
+  f +1.9 %, its level 2 open), and the tee's `lessons` entry in
+  `case.json` (so `hexmesh/agent/validation.json`, regenerated).
+- **Not added, by decision 0075:** the tee's Δt lesson (a time-accurate
+  split-flow junction with flow-rate outlets moves ξ_PG 0.65–0.77 with
+  Δt alone, RESEARCH §7.2).  RESEARCH words it for users once 0187 has
+  the cause; it comes with 0187 (1.x).
+- **Step 5:** the advisor question, with the evidence of 0049, 0050 and
+  0186, is under *Questions for design*: a proposal for after 1.0, not
+  blocking.
+- **Step 6:** still no runtime warning proposed (the agent notes' reason
+  holds).
+- **Tests:** the validation suite, `tests/agent` (the agent file's stale
+  test among them) and the docs tests: 979 passed, 29 skipped.

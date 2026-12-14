@@ -33,6 +33,10 @@ traps.  Each one is something a user would meet too.
   `first_cell=` and [`n_arc`](glossary.md#n_arc "Cells per quarter of the circumference, the same in every layer"), [`n_radial`](glossary.md#n_radial "Cells across one layer") and the axial counts × k.
 - **Held that way,** the bend's y⁺ stayed at 23.2 and 23.3 and its
   friction within +0.8 % ([turbulent_bend](../../validation/turbulent_bend/RESULTS.md)).
+  The tee's first level built so (Re 10⁵, the cell 50 viscous units
+  high) reads y⁺ 23.5 and its friction +1.9 % ([junction_loss](../../validation/junction_loss/RESULTS.md)).
+  Whether its loss coefficients then converge needs its level 2, which
+  is open.
 
 ```python
 def level(k, first=1e-3):
