@@ -1,0 +1,35 @@
+name: My network won't mesh
+description: A network, spec or PCF file that fails to mesh, or meshes with bad cells.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We need the input to reproduce it.  If you can, run `hexmesh check` and `hexmesh advise` on it first: their output often says what to change.
+  - type: textarea
+    id: input
+    attributes:
+      label: The input
+      description: The spec file, PCF file or script that fails.  Drag the files here, or paste a short script.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: The error, or the bad cells
+      description: The error in full, or a picture of the bad cells (`hexmesh preview`, or a screenshot from gmsh or ParaView).
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: hexmesh doctor
+      description: The output of `hexmesh doctor`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried
+      description: For example what `hexmesh check` or `hexmesh advise` said, and what you changed.

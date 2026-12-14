@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question about using hexmesh
+    url: https://github.com/sigveka/hexmesh/discussions/categories/q-a
+    about: Ask in Discussions (Q&A); answers stay findable for the next person.
+  - name: The user guide
+    url: https://github.com/sigveka/hexmesh/blob/main/docs/GUIDE.md
+    about: Installation, your first network, cross-sections, fittings, and into a solver.
+  - name: Volunteer a validation run
+    url: https://github.com/sigveka/hexmesh/blob/main/validation/VOLUNTEERS.md
+    about: Levels that need more computer than we have, each with one command.

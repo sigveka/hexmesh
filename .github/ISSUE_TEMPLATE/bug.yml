@@ -1,0 +1,52 @@
+name: Bug
+description: hexmesh did something wrong, or failed with an error it shouldn't give.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting.  With the command, what it printed and your versions we can usually reproduce it.
+        A question about how to do something goes to [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a) instead.
+  - type: textarea
+    id: ran
+    attributes:
+      label: What you ran
+      description: The command, or the smallest script that shows it.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The output or error, in full.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: hexmesh doctor
+      description: The output of `hexmesh doctor` (your Python, gmsh, hexmesh and OpenFOAM versions).
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: hexmesh version
+      description: "`hexmesh --version`, or the tag or commit you installed."
+      placeholder: "0.9.0"
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files (optional)
+      description: Attach the spec file, PCF file or script, if it isn't in the command above.  Drag the files here.

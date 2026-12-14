@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Project: issue forms and a code of conduct** (task 0237).  New issues
+start from a form: *Bug*, *My network won't mesh* (the input that fails,
+and `hexmesh doctor`) or *Feature request*; questions go to Discussions.
+`CODE_OF_CONDUCT.md` adopts the Contributor Covenant 2.1.
+
 **Development: two release guards** (task 0242).  A test checks, without
 OpenFOAM, that each quick validation check's driver still accepts the
 options the check passes (`validation/tools/quick_checks.py` lists

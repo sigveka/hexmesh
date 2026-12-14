@@ -427,6 +427,7 @@ what to do.
 | [Why hexmesh?](docs/WHY.md) | the case for structured all-hex networks, and when not to use hexmesh |
 | [Design](DESIGN.md) | the rules every fitting follows: interfaces first, fittings as fills, conformal by construction |
 | [Contributing](CONTRIBUTING.md) | reporting a bug, asking for a feature, and how changes are made: decisions first |
+| [Ask or report](https://github.com/sigveka/hexmesh/issues/new/choose) | questions in [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a); bugs and networks that won't mesh as issues, from a form |
 
 ---
 

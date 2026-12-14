@@ -6,7 +6,9 @@ does follows the rules in [DESIGN.md](DESIGN.md), and a change to those
 rules is written down before it is coded.
 
 This page says how to report a problem, how to ask for something, and
-how changes are made here.
+how changes are made here.  Questions go to
+[Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a).
+Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Where to start reading
 
@@ -60,7 +62,9 @@ of it.
 
 ## Reporting a bug
 
-Open an [issue](https://github.com/sigveka/hexmesh/issues) with:
+Open an [issue](https://github.com/sigveka/hexmesh/issues/new/choose):
+the *Bug* form asks for the list below, and *My network won't mesh* for
+the input that fails.  It needs:
 
 1. **What you ran:** the network, as small as still shows the problem.
    An Assembly description (`asm.save("net.json")`), a PCF file, or the
@@ -69,8 +73,8 @@ Open an [issue](https://github.com/sigveka/hexmesh/issues) with:
    location, the offending value and the limit; from the `hexmesh` command,
    paste the whole JSON output.
 3. **What you expected.**
-4. **Versions:** hexmesh (`python3 -c "import hexmesh; print(hexmesh.__version__)"`),
-   gmsh, Python and your OS, and OpenFOAM's if a case is involved.
+4. **Versions:** `hexmesh doctor` prints them all: hexmesh, gmsh,
+   Python, your OS, and OpenFOAM's if a case is involved.
 
 An error that says *"this is a bug in hexmesh … please report it"* is an
 internal check that should never fire.  Those reports are the most
@@ -90,8 +94,9 @@ First check whether it exists or is planned:
 - [docs/decisions/](docs/decisions/README.md) holds what has been decided
   and what is only proposed.
 
-Then open an issue describing the network you want to mesh (a sketch or
-a PCF file helps), what the mesh is for, and what fails today.
+Then open an issue with the *Feature request* form: the network you
+want to mesh (a sketch or a PCF file helps), what the mesh is for, and
+what fails today.
 
 Out of scope by design: tetrahedra or pyramids anywhere, junctions
 included; meshes that aren't conformal; hanging nodes.  A fitting that

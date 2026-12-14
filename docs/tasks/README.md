@@ -231,7 +231,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0234](0234-readme-contents-and-site-github-link.md) | The README without its *Contents* list; a GitHub link in the site's header | done | 0070, 0065 |
 | [0235](0235-documentation-sweep-before-1-0.md) | The documentation before 1.0: the tee's convergence claim, stale limits, the site's banner and clipped diagram, process notes on reader pages, readability page by page | done | 0070, 0075, 0042 |
 | [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | in progress (part A done: v0.9.0 released 2026-12-13; part B after its dependencies, among them 0077's 0237, 0239, 0240 and 0242) | 0042, 0068, 0076, 0077 |
-| [0237](0237-issue-forms-and-discussions.md) | Issue forms (bug, "my network won't mesh", feature), Discussions, a code of conduct | ready (before 1.0) | 0077 |
+| [0237](0237-issue-forms-and-discussions.md) | Issue forms (bug, "my network won't mesh", feature), Discussions, a code of conduct | done (2026-12-13; Discussions to switch on) | 0077 |
 | [0238](0238-pypi-publishing.md) | hexmesh on PyPI: trusted publishing from the release workflow; `pip install hexmesh` | blocked (on the user's PyPI account) | 0077, 0042 |
 | [0239](0239-try-it-notebook.md) | A try-it notebook that opens in Colab: the insulated tee, its cell count, a picture | ready (before 1.0) | 0077 |
 | [0240](0240-dark-pictures.md) | Pictures in dark mode: a dark version of every generated picture; sketches on transparent backgrounds | ready (before 1.0) | 0077, 0065 |

@@ -1,0 +1,21 @@
+name: Feature request
+description: A fitting, a network or an output hexmesh doesn't support yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: The network or fitting you want to mesh, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: sketch
+    attributes:
+      label: A sketch or a PCF file (optional)
+      description: A drawing with the main dimensions, or the PCF file of the line.  Drag the files here.
+  - type: input
+    id: solver
+    attributes:
+      label: Which solver
+      description: Where the mesh goes (OpenFOAM, code_saturne, SU2, …) and in which version.
