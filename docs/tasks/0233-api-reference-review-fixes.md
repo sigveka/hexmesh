@@ -154,3 +154,9 @@ the site needs Essens to keep `<a id>` (asked of the Essens session,
 - **Follow-up (proposed):** a gallery example with a `Switch`, so the
   Fittings table has a picture for every fitting.
 
+- **After the push (CI on Windows, run 49376515650):** the missing-folder
+  message quoted its paths with `!r`, which doubles Windows' backslashes,
+  so the message didn't name the folder as written and four tests failed
+  on both Windows jobs.  The paths are now quoted by hand; a new test (a
+  folder name with a quote and a backslash) fails on Linux with the old
+  message.  `tests/io_formats/test_write_folder.py`: 8 tests.

@@ -17,6 +17,8 @@ before any meshing, inside a ``Session`` or outside one, and leave
 nothing behind (``write_openfoam``'s roles file included).
 """
 
+import os
+
 import pytest
 
 from hexmesh import Assembly, PipeSpec, Session, Straight
@@ -56,6 +58,16 @@ def test_a_missing_folder_is_one_coded_error_naming_it(tmp_path, writer, in_sess
     assert str(missing) in str(err)
     assert err.value == str(missing)
     assert not missing.exists() and list(tmp_path.iterdir()) == []
+
+
+def test_the_message_names_the_folder_as_written(tmp_path):
+    """The path appears as the user wrote it, not as a repr: a repr doubles
+    Windows' backslashes (CI on Windows, 2026-12-14).  A backslash and a
+    quote in a POSIX folder name show the same here."""
+    missing = tmp_path / ("it's" + ("\\x" if os.sep == "/" else ""))
+    with pytest.raises(AssemblyError) as e:
+        _pipe().write(str(missing / "pipe.msh"))
+    assert f"'{missing}'" in str(e.value)
 
 
 def test_a_mesh_writes_into_a_missing_folder_with_the_same_error(tmp_path):

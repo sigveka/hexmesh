@@ -115,7 +115,8 @@ def check_folder(path) -> None:
     gmsh would only say "Unable to open file" (task 0233)."""
     folder = os.path.dirname(os.path.abspath(os.fspath(path)))
     if not os.path.isdir(folder):
-        raise AssemblyError(f"can't write {os.fspath(path)!r}: the folder {folder!r} does not "
+        # quoted by hand, not !r: a repr doubles Windows' backslashes
+        raise AssemblyError(f"can't write '{os.fspath(path)}': the folder '{folder}' does not "
                             f"exist", code="write_folder_missing", where={"field": "path"},
                             value=folder, hint="create it first, e.g. "
                             "pathlib.Path(path).parent.mkdir(parents=True)")
