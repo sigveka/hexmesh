@@ -174,6 +174,47 @@ def test_advise_and_apply_markdown(run, tmp_path, monkeypatch):
     assert json.loads(out)["result"]["cells"] == 161136
 
 
+def test_the_minimal_inputs_advise_and_the_chapter_shows_it(run, tmp_path, monkeypatch):
+    """The chapter's smallest inputs file, run as shown, gives a table; its
+    output is the snapshot the chapter quotes (task 0248)."""
+    monkeypatch.chdir(tmp_path)
+    Path("inputs.json").write_text(_commands.ADVISE_MINIMAL, encoding="utf-8")
+    code, out, err = run("advise", "example", "--inputs", "inputs.json")
+    assert code == 0 and err == "" and "### Resolution" in out
+    _snapshot("advise-minimal", out)
+
+
+def test_advise_without_inputs_prints_a_file_to_copy(run):
+    code, out, err = run("advise", "example")
+    assert code == 1 and _commands.ADVISE_MINIMAL in err
+    assert "cli.md#the-advisors-inputs" in err
+
+
+def test_a_mistyped_command_gets_the_nearest(run):
+    """``difflib`` on every Python; the old name runs but isn't offered
+    (task 0248)."""
+    code, out, err = run("estimat", "example")
+    assert code == 1 and out == ""
+    assert "unknown command 'estimat'; did you mean `estimate`?" in err
+    assert "`hexmesh estimate example`" in err and "**Next:**" in err
+    env = json.loads(run("estimat", "example", "--json")[1])
+    assert env["error"]["code"] == "cli_command_unknown"
+    assert "validate" not in env["error"]["limit"]
+    assert run("validate", "example")[0] == 0
+
+
+def test_validate_is_not_listed_in_the_help(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    assert "validate" not in capsys.readouterr().out
+
+
+def test_a_missing_network_file_says_where_it_looked(run, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    code, _, err = run("describe", "nope.json")
+    assert code == 1 and "no file `nope.json` (looked in `" in err and "Errno" not in err
+
+
 def test_build_markdown(run, tmp_path, monkeypatch):
     pytest.importorskip("gmsh")
     monkeypatch.chdir(tmp_path)
@@ -376,3 +417,50 @@ def test_a_fitting_is_named_short_in_messages():
     labelled = Edge(1, tee, [], label="TEE_1", origin={"file": "line.pcf", "line": 19})
     assert str(labelled) == "fitting TEE_1 (#1 Tee), line.pcf:19"
     assert "run_length=" in repr(labelled)                       # the parameters stay in repr
+
+
+# --- the chapter, docs/guide/cli.md (task 0248) ----------------------------------
+
+CHAPTER = Path(__file__).parents[2] / "docs" / "guide" / "cli.md"
+
+
+def _marked_blocks(text: str, mark: str) -> dict[str, str]:
+    """Each fenced block after an ``<!-- {mark}: name -->`` line, by name."""
+    return {m.group(1): m.group(2) for m in re.finditer(
+        rf"^<!-- {mark}: (.+?) -->\n```\w*\n(.*?)```$", text, re.M | re.S)}
+
+
+def test_the_chapter_s_outputs_are_the_snapshots():
+    """What the chapter shows a command print is its snapshot, byte for
+    byte; the start screen's *Try it* is the screen's own."""
+    blocks = _marked_blocks(CHAPTER.read_text(encoding="utf-8"), "output")
+    assert set(blocks) == {"the start screen", "tests/data/cli/estimate.md",
+                           "tests/data/cli/describe.md", "tests/data/cli/advise-minimal.md"}
+    for name, shown in blocks.items():
+        if name == "the start screen":
+            assert shown in cli._start_screen().render(color=False), name
+        else:
+            assert shown == (Path(__file__).parents[2] / name).read_text(encoding="utf-8"), name
+
+
+def test_the_chapter_shows_output_before_the_agents_material():
+    text = CHAPTER.read_text(encoding="utf-8")
+    heads = re.findall(r"^## (.+)$", text, re.M)
+    assert heads[0] == "Try it" and heads[-1] == "Old names"
+    assert heads.index("The advisor's inputs") < heads.index("For agents and scripts")
+
+
+def test_the_chapter_s_inputs_table_is_the_advisor_s(run, tmp_path, monkeypatch):
+    """The table names every input ``advise`` reads, and both files run."""
+    from hexmesh.agent import _advise
+    text = CHAPTER.read_text(encoding="utf-8")
+    section = text.split("\n## The advisor's inputs\n")[1].split("\n## A PCF file\n")[0]
+    names = re.findall(r"^\| `(\w+)` \|", section, re.M)
+    files = _marked_blocks(text, "inputs")
+    assert json.loads(files["minimal"]) == json.loads(_commands.ADVISE_MINIMAL)
+    assert set(names) == set(_advise._inputs(json.loads(files["minimal"])))
+    assert set(json.loads(files["full"])) == set(names)
+    monkeypatch.chdir(tmp_path)
+    for which, body in files.items():
+        Path("in.json").write_text(body, encoding="utf-8")
+        assert run("advise", "example", "--inputs", "in.json")[0] == 0, which

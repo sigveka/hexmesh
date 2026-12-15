@@ -211,7 +211,7 @@ CEILING = {
     "docs/GUIDE.md": 11.0,
     "validation/README.md": 15.4,
     "validation/VOLUNTEERS.md": 17.4,
-    "docs/guide/cli.md": 18.3,
+    "docs/guide/cli.md": 12.0,
     "docs/guide/concepts.md": 11.0,
     "docs/guide/examples.md": 10.6,
     "docs/guide/first-network.md": 12.9,

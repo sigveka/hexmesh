@@ -8,6 +8,20 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Behaviour: the `hexmesh` command's errors and its example** (task
+0248).  A mistyped command names the nearest one: `hexmesh estimat`
+says "did you mean `estimate`?" (new code `cli_command_unknown`).
+`validate` still runs but isn't listed.  A missing network file says
+where it was looked for, not Python's `[Errno 2]`.  `advise` without
+`--inputs` prints the smallest inputs file.  The shipped `example`'s
+outlets are named `main_end` and `branch_end` (were `port4`, `port5`),
+so its patches and groups have those names.
+
+**Docs: the `hexmesh` command's chapter before 1.0** (task 0248).  It
+opens with real output, and *The advisor's inputs* lists every field
+with its unit, default and allowed values.  The agents' material
+comes after.
+
 **Docs: the volunteer page before 1.0** (task 0247, decision 0080).  A
 *Volunteer run result* issue form takes a `.contrib.json` and applies
 the `volunteer-run` label; the page, `run` and `collect` point to it

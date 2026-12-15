@@ -30,7 +30,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "help": "for a .pcf network: a JSON file holding a PipeSpec description, or a list of {\"nominal\", \"spec\"}, one per nominal size",
       "name": "--spec",
       "positional": false,
       "required": false
@@ -46,7 +46,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "the advisor's inputs (JSON)",
+      "help": "a JSON file: fluid and flow, and optionally accuracy, budget, wall and length_unit",
       "name": "--inputs",
       "positional": false,
       "required": false
@@ -92,7 +92,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "help": "for a .pcf network: a JSON file holding a PipeSpec description, or a list of {\"nominal\", \"spec\"}, one per nominal size",
       "name": "--spec",
       "positional": false,
       "required": false
@@ -154,7 +154,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "help": "for a .pcf network: a JSON file holding a PipeSpec description, or a list of {\"nominal\", \"spec\"}, one per nominal size",
       "name": "--spec",
       "positional": false,
       "required": false
@@ -227,7 +227,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "help": "for a .pcf network: a JSON file holding a PipeSpec description, or a list of {\"nominal\", \"spec\"}, one per nominal size",
       "name": "--spec",
       "positional": false,
       "required": false
@@ -273,7 +273,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "help": "for a .pcf network: a JSON file holding a PipeSpec description, or a list of {\"nominal\", \"spec\"}, one per nominal size",
       "name": "--spec",
       "positional": false,
       "required": false
@@ -341,7 +341,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "help": "for a .pcf network: a JSON file holding a PipeSpec description, or a list of {\"nominal\", \"spec\"}, one per nominal size",
       "name": "--spec",
       "positional": false,
       "required": false
@@ -409,7 +409,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "help": "for a .pcf network: a JSON file holding a PipeSpec description, or a list of {\"nominal\", \"spec\"}, one per nominal size",
       "name": "--spec",
       "positional": false,
       "required": false
@@ -485,7 +485,7 @@
      {
       "choices": null,
       "default": null,
-      "help": "for a .pcf network: a PipeSpec description, or a list of {\"nominal\", \"spec\"} (JSON)",
+      "help": "for a .pcf network: a JSON file holding a PipeSpec description, or a list of {\"nominal\", \"spec\"}, one per nominal size",
       "name": "--spec",
       "positional": false,
       "required": false
@@ -568,6 +568,7 @@
   "cell_budget_exceeded",
   "chain_gap",
   "chord_turn_above_maximum",
+  "cli_command_unknown",
   "cli_input_unreadable",
   "cli_spec_size_missing",
   "close_onto_itself",
@@ -9613,6 +9614,7 @@
      "cell_budget_exceeded",
      "chain_gap",
      "chord_turn_above_maximum",
+     "cli_command_unknown",
      "cli_input_unreadable",
      "cli_spec_size_missing",
      "close_onto_itself",

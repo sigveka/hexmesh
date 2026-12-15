@@ -1,6 +1,6 @@
 # 0248 — The `hexmesh` command before 1.0: `advise`'s inputs written down, a chapter for people first, named outlets in the example, "did you mean"
 
-- **Status:** ready (before 1.0)
+- **Status:** done (before 1.0)
 - **Decision:** [0080](../decisions/0080-user-guide-before-1-0-promise-one-way-in.md)
   (fifth extension, 2026-12-14); [0061](../decisions/0061-cli-ergonomics.md)
   (the CLI's front door); [0040](../decisions/0040-user-agents-network-design-and-resolution.md)
@@ -91,6 +91,74 @@ is added, `docs/api-1.0.json` (codes only).
 
 ## Agent notes
 
+- **`hexmesh manifest` doesn't describe the advisor's inputs.**  Its
+  `advise` section holds the calibration (classes, rule, scope), not the
+  fields.  An agent learns them from `--inputs`' help (in the manifest's
+  `commands`, now naming every field) and from the error when they are
+  wrong.  Adding an `inputs` key to the manifest is new output.  Between
+  0.9 and 1.0 that is for design to allow (proposed follow-up below).
+- **`validate`** keeps its subparser, so `hexmesh validate --help` and
+  the manifest work as before.  It is given no `help=`, so argparse
+  leaves it out of the help's list.  The mistyped-command check runs
+  before argparse, so argparse's own "choose from" list never shows.
+- **The missing `--inputs` error** keeps `cli_input_unreadable` (the
+  other missing options use it too).  Its message carries the smallest
+  file and the link to the chapter's section.
+- **The inventory** (`docs/api-1.0.json`) records each option's help
+  text, so step 5's `--spec` wording and the new `--inputs` wording
+  change it as well as the added code.  No command or option is added
+  or removed.
+- **Samples:** the chapter marks each output block with an HTML comment
+  (`<!-- output: tests/data/cli/describe.md -->`).  A test compares the
+  block with that snapshot.  Essens lints the comments as
+  `HtmlNotRead` (a warning) and leaves them out of the page.
+
 ## Questions for design
 
 ## Outcome
+
+Done 2026-12-15.
+
+- **The chapter** (`docs/guide/cli.md`), in this order:
+  - *Try it*: the start screen's *Try it* part, then `estimate example`
+    and `describe example`, each with its real output from the snapshots;
+  - *The commands*;
+  - *The advisor's inputs*: the smallest file, its real output, a file
+    with every field, and a table of the six fields with meaning, unit,
+    default and allowed values;
+  - *A PCF file*;
+  - *For agents and scripts*, with *The loop*;
+  - *An agent session* (unchanged);
+  - *Old names*.
+  The README's links to `#the-loop` and `#an-agent-session` still
+  resolve.
+- **`advise`:** its `--help` ends with the smallest file and where every
+  field is described.  Without `--inputs`, the error prints that file
+  and the link.
+- **Named outlets:** `example.json` names interfaces 4 and 5 `main_end`
+  and `branch_end`; the `describe` snapshot shows them.  No other page
+  showed `port4`/`port5` for this network (the code_saturne and gallery
+  hits are other networks).
+- **"Did you mean":** `hexmesh estimat example` gives "unknown command
+  'estimat'; did you mean `estimate`?".  The fix and **Next:** say
+  `hexmesh estimate example`; exit 1; new code `cli_command_unknown`
+  (`hexmesh/errors.py`, the errors page).  `difflib` serves every
+  Python version.  `validate` runs but isn't in the help or the
+  suggestion list.
+- **Plain words:** `--spec` says "a JSON file holding a PipeSpec
+  description, or a list of …".  A missing network file says "no file
+  `nope.json` (looked in `<folder>`)".
+- **Tests:** `tests/agent/test_cli.py` has 8 new tests.  They cover the
+  minimal advise run (snapshot `advise-minimal.md`), the missing
+  `--inputs` error, the suggestion and the `validate` alias, the help
+  without `validate`, and the missing file.  For the chapter: its
+  outputs equal the snapshots; output comes before the agents'
+  material; the inputs table names exactly what `_advise._inputs`
+  reads, and both files run.  `test_readme.py`'s session extract stops
+  at the next section.  `test_docs_form.py`: `cli.md`'s ceiling is
+  lowered from 18.3 to 12.0, as the ratchet asks (11.5 now).
+- **Runs:** agent and docs tests 652 passed, 29 skipped.  The site builds
+  with its links and anchors checked; ruff and mypy are clean.
+- **Proposed follow-up (design):** an `inputs` section in `hexmesh
+  manifest`'s `advise` entry, from the same table, for agents.
+

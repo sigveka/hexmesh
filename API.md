@@ -66,7 +66,7 @@ flowchart LR
 | `CircleShape` | `hexmesh`, `hexmesh.core` | Circular cross-section specification | [cross-sections](docs/api/cross-sections.md#circleshape) |
 | `Closure` | `hexmesh`, `hexmesh.assembly` | Smooth run between two existing interfaces — closes loops | [fittings](docs/api/fittings.md#closure) |
 | `cm` | `hexmesh.units` | constant: `0.01` | [network](docs/api/network.md#length-units-hexmeshunits) |
-| `CODES` | `hexmesh.errors` | Every code, with a one-line description of the rule (333 keys) | [errors](docs/api/errors.md#hexmesherror) |
+| `CODES` | `hexmesh.errors` | Every code, with a one-line description of the rule (334 keys) | [errors](docs/api/errors.md#hexmesherror) |
 | `Connection` | `hexmesh.interchange` | Two ports joined in a network model, so the mesh runs on across them | [interchange](docs/api/interchange.md#operations-select-cut-join-merge) |
 | `convert` | `hexmesh.study.openfoam` | Turn the mesh `msh` into the OpenFOAM case `case`: `gmshToFoam` into it (an existing directory with a `system/`), then each patch's type from the mesh's roles file, `<msh>.roles.json` | [study-runner](docs/api/study-runner.md#openfoam-helpers-hexmeshstudyopenfoam) |
 | `CrossSection` | `hexmesh.core` | One layer of a cross-section as GMSH entities, for a fitting's author: its patches, its outer corners and sides, its shape and plane, the same for every layout | [cross-sections](docs/api/cross-sections.md#other-names) |

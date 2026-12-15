@@ -18,6 +18,7 @@ runs the commands and ``_manifest`` reports them, both from here.
 from __future__ import annotations
 
 import argparse
+from typing import Any
 
 EXIT_OK, EXIT_INVALID, EXIT_FAILURE = 0, 1, 2
 #: In the help's order: a first run's commands first, the agents' JSON last.
@@ -80,6 +81,9 @@ HELP = {
 }
 NETWORK_HELP = ("a network description (.json), a PCF file (.pcf, with --spec), "
                 "or 'example' for the one shipped with hexmesh")
+#: the smallest inputs file ``advise`` takes (docs/guide/cli.md, task 0248)
+ADVISE_MINIMAL = '{"fluid": "water", "flow": {"velocity": 0.005}}'
+
 
 
 def _common(prefix: str = "") -> argparse.ArgumentParser:
@@ -104,21 +108,28 @@ def parser(description: str = "") -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="command", metavar="COMMAND", title="commands")
     for name in COMMANDS:
         purpose, examples = HELP[name]
-        p = sub.add_parser(name, help=purpose, description=purpose, parents=[_common()],
+        # an old name runs, but isn't listed: no help= leaves it out (task 0248)
+        listed: dict[str, Any] = {} if name in ALIASES else {"help": purpose}
+        p = sub.add_parser(name, description=purpose, parents=[_common()],
                            formatter_class=argparse.RawDescriptionHelpFormatter,
                            epilog="examples:\n" + "\n".join(f"  {e}" for e in examples)
                            + ("\n\nFor the validation cases, see `python3 -m validation` in a "
-                              "checkout." if name in ("check", "validate") else ""))
+                              "checkout." if name in ("check", "validate") else "")
+                           + (f"\n\ninputs.json, the smallest: {ADVISE_MINIMAL}\nEvery field: "
+                              "docs/guide/cli.md, The advisor's inputs."
+                              if name == "advise" else ""), **listed)
         if name in ("manifest", "schema", "doctor"):
             continue
         p.add_argument("network", help=NETWORK_HELP)
-        p.add_argument("--spec", help="for a .pcf network: a PipeSpec description, or a "
-                                      'list of {"nominal", "spec"} (JSON)')
+        p.add_argument("--spec", help="for a .pcf network: a JSON file holding a PipeSpec "
+                                      'description, or a list of {"nominal", "spec"}, '
+                                      "one per nominal size")
         p.add_argument("--insulation", action="store_true",
                        help="for a .pcf network: add the file's insulation where it says "
                             "(to_assembly(insulation=True))")
         if name == "advise":
-            p.add_argument("--inputs", help="the advisor's inputs (JSON)")
+            p.add_argument("--inputs", help="a JSON file: fluid and flow, and optionally "
+                                            "accuracy, budget, wall and length_unit")
         if name == "apply":
             p.add_argument("--table", help="a resolution table from advise (JSON)")
         if name in ("preview", "build", "apply", "advise"):

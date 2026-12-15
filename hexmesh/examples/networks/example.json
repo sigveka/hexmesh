@@ -92,7 +92,9 @@
   "names": {
     "0": "inlet",
     "2": "main",
-    "3": "branch"
+    "3": "branch",
+    "4": "main_end",
+    "5": "branch_end"
   },
   "tail": 2,
   "version": 4

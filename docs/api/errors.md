@@ -146,6 +146,7 @@ it (rules cite the records that set them):
 | `cell_budget_exceeded` | more cells than the budget (max_cells) | `AssemblyError`, `StudyError` |
 | `chain_gap` | a network component does not start at the previous outlet | `AssemblyError` |
 | `chord_turn_above_maximum` | a sweep slab turns more than straight axial edges allow | `AssemblyError` |
+| `cli_command_unknown` | a hexmesh CLI command that doesn't exist; the hint names the nearest one | `HexmeshError` |
 | `cli_input_unreadable` | a hexmesh CLI input file or argument that is missing or unreadable | `HexmeshError` |
 | `cli_spec_size_missing` | a CLI --spec list without an entry for a PCF nominal size | `HexmeshError` |
 | `close_onto_itself` | an interface closed onto itself | `AssemblyError` |

@@ -275,6 +275,8 @@ CODES: dict[str, str] = {
     "cell_budget_exceeded": "more cells than the budget (max_cells)",
     "chain_gap": "a network component does not start at the previous outlet",
     "chord_turn_above_maximum": "a sweep slab turns more than straight axial edges allow",
+    "cli_command_unknown": "a hexmesh CLI command that doesn't exist; the hint names the "
+                           "nearest one",
     "cli_input_unreadable":
         "a hexmesh CLI input file or argument that is missing or unreadable",
     "cli_spec_size_missing": "a CLI --spec list without an entry for a PCF nominal size",

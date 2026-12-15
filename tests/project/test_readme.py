@@ -272,7 +272,7 @@ def primer(text: str) -> str:
     """The CLI chapter's agent session (the README's until task 0225) as one
     line: blockquote marks dropped, whitespace collapsed, so a regex can
     span the prose's line breaks."""
-    section = text.split("\n## An agent session\n")[1].split("\n---\n")[0]
+    section = text.split("\n## An agent session\n")[1].split("\n---\n")[0].split("\n## ")[0]
     return re.sub(r"\s+", " ", " ".join(re.sub(r"^> ?", "", l) for l in section.splitlines()))
 
 

@@ -63,6 +63,7 @@ from hexmesh.errors import SpecError
 
 from . import output as out
 from ._commands import ALIASES, COMMANDS, EXAMPLE, EXIT_FAILURE, EXIT_INVALID, EXIT_OK  # noqa: F401
+from ._commands import ADVISE_MINIMAL
 from ._commands import HELP
 from ._commands import parser as _commands_parser
 
@@ -85,10 +86,20 @@ class _Failure(Exception):
         self.error = error
 
 
+def _no_file(path: str | Path, what: str) -> HexmeshError:
+    """A file that isn't there, in plain words: where it was looked for
+    (task 0248), not Python's ``[Errno 2]``."""
+    folder = (Path.cwd() / path).parent
+    return HexmeshError(f"{what}: no file `{path}` (looked in `{folder}`)",
+                        code="cli_input_unreadable", where={"source": {"file": str(path)}})
+
+
 def _read_json(path: str | Path, what: str) -> dict:
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
+    except FileNotFoundError:
+        raise _no_file(path, what) from None
     except (OSError, json.JSONDecodeError) as e:
         raise HexmeshError(f"{what} {path}: {e}", code="cli_input_unreadable",
                            where={"source": {"file": str(path)}}) from None
@@ -101,6 +112,8 @@ def example_path() -> Path:
 
 def _network(args) -> Assembly:
     path = example_path() if args.network == EXAMPLE else Path(args.network)
+    if not path.exists():
+        raise _no_file(args.network, "network")
     if path.suffix.lower() == ".pcf":
         from hexmesh.interchange import read_pcf
         if not args.spec:
@@ -215,7 +228,9 @@ def _run(args) -> tuple[bool, object]:
         return True, {"path": str(args.out)}
     if command == "advise":
         if not args.inputs:
-            raise HexmeshError("advise needs --inputs inputs.json", code="cli_input_unreadable",
+            raise HexmeshError(f"advise needs --inputs inputs.json, a file such as "
+                               f"`{ADVISE_MINIMAL}`; every field: {DOCS}/blob/main/docs/guide/"
+                               "cli.md#the-advisors-inputs", code="cli_input_unreadable",
                                where={"field": "inputs"},
                                hint=f"hexmesh advise {_rerun(args)} --inputs inputs.json")
         report = agent.advise(asm, _read_json(args.inputs, "inputs"))
@@ -580,11 +595,37 @@ def _emit(payload: dict) -> None:
     sys.stdout.flush()
 
 
+def _unknown_command(argv: list[str]) -> HexmeshError | None:
+    """A first word that names no command: an error with the nearest
+    listed one, ``difflib`` on every Python (task 0248)."""
+    import difflib
+    words = [a for a in argv if not a.startswith("-")]
+    if not words or words[0] in COMMANDS or words[0] == "study":
+        return None
+    listed = [c for c in COMMANDS if c not in ALIASES] + ["study"]
+    near = difflib.get_close_matches(words[0], listed, n=1, cutoff=0.6)
+    rest = argv[argv.index(words[0]) + 1:]
+    return HexmeshError(f"unknown command '{words[0]}'"
+                        + (f"; did you mean `{near[0]}`?" if near else ""),
+                        code="cli_command_unknown", value=words[0], limit=listed,
+                        hint=" ".join(["hexmesh", near[0], *rest]) if near
+                        else "hexmesh --help")
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["study"]:
         from hexmesh.study.cli import main as study_main
         return study_main(argv[1:], prog="hexmesh study")
+    unknown = _unknown_command(argv)
+    if unknown is not None:
+        head = {"version": __version__, "command": None}
+        if out.json_mode("--json" in argv):
+            _emit({**head, "ok": False, "error": unknown.to_dict()})
+        else:
+            out.write(_error_doc(head, unknown.to_dict(), None)
+                      .render(color=out.use_color(sys.stderr)), sys.stderr)
+        return EXIT_INVALID
     args = _parser().parse_args(argv)
     as_json = out.json_mode(getattr(args, "json", False) or args.top_json)
     debug = getattr(args, "debug", False) or args.top_debug
