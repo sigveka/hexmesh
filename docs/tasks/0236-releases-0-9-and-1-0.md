@@ -20,7 +20,7 @@
   [0247](0247-volunteer-page-before-1-0.md),
   [0248](0248-cli-pages-before-1-0.md),
   [0249](0249-docs-site-before-1-0.md), [0250](0250-readme-before-1-0.md)
-  (decision 0080; the others decision
+  (decision 0080), [0255](0255-generated-cases-table.md) (decision 0057; the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.
