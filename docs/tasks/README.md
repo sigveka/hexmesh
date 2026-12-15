@@ -248,6 +248,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0251](0251-example-race-engine-header-and-plenum.md) | Examples: a race engine's 4-2-1 exhaust header (equal-length primaries, wyes, steel and heat wrap) and its intake plenum (a rectangular plenum, round duct taps, a transition) | ready (best before the 1.0 posts) | — |
 | [0252](0252-example-bronchial-tree.md) | Example: an idealised bronchial tree (Weibel's symmetric model, 16 or 32 outlets from wyes and reducers in a loop) | ready (best before the 1.0 posts) | — |
 | [0253](0253-example-pot-still.md) | Example: a whisky pot still's neck, lyne arm and helical worm, vapour and copper (the helical-pipe geometry) | ready (best before the 1.0 posts) | — |
+| [0254](0254-example-switch.md) | Example: a `Switch` (when to add one by hand; H ↔ O-H with a graded wall), so every fitting on the Fittings page has a picture | ready | — |
 
 ### Validation
 
