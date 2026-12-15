@@ -5,6 +5,55 @@ concerns hexmesh's docs.  **Role:** it renders the docs site from the
 Markdown (decision 0049, task 0137): `docs/site.py`, `essens.yaml`,
 `docs/site/`.
 
+## Open questions for the Essens session (design session, 2026-12-15)
+
+To ask through the user when the Essens session is live.  Each says
+what hexmesh does today and what it would drop.  Record the answers in
+the matching section below (with the version and date), and strike the
+question here.
+
+1. **Keep the marked TOC entry in sight.**  0.1.7 marks the entry
+   (`aria-current="location"`) but doesn't scroll a TOC column taller
+   than the window, so on long TOCs (RESEARCH's 74 entries, the
+   gallery's Features page, `docs/api/network.html` at 650 px) the
+   mark leaves the column.  Would Essens scroll the TOC column (never
+   the page) to keep it in sight, respecting `prefers-reduced-motion`?
+   In which release?  *hexmesh today:* `docs/site/toc-follow.js`, 19
+   lines (task 0232); it goes when Essens does this.
+2. **`<details>` and `<summary>` in `.md`.**  GitHub folds them; Essens
+   lints `HtmlNotRead` and shows the summary as a stray paragraph
+   (0.1.6).  Will the GitHub reader fold them, or is there an Essens
+   form to map them to?  *hexmesh today:* plain subsections and lists
+   (tasks 0231, 0247).
+3. **Site search.**  Is a search over a rendered site planned (`essens
+   search` is a command-line search over `.ess` files)?  If so: built
+   at render time, no outside request, and what would it index?
+   *hexmesh today:* `docs/site.py` writes a 42 kB index of the reader
+   pages' titles and headings, and `search.js` behind a header box
+   (task 0249).
+4. **Page metadata and site files.**  A page description, Open Graph
+   and Twitter tags (with a site-wide image), a canonical URL, and a
+   site's `sitemap.xml`, `robots.txt` and `404.html`: planned, or a
+   layout hook Essens would fill?  *hexmesh today:* `site.py` fills an
+   `@@META@@` marker from each page's first sentence and writes the
+   three files (task 0249).
+5. **Highlighting other languages.**  Where does the draft
+   `HIGHLIGHTING.ess` stand, and would it colour ` ```python `,
+   ` ```bash `, ` ```json ` and ` ```cpp ` fences?  *hexmesh today:*
+   Pygments at build time, pinned in `site-build.yml` (task 0228).
+6. **HTML comments in `.md`.**  `<!-- … -->` lints as `HtmlNotRead`
+   (task 0248 marks each sample output with one; GitHub hides them).
+   Could comments be read as comments, with no warning?  And are there
+   Essens forms for `<sub>` and `<sup>` (the README's captions use
+   `<sub>`)?  *hexmesh today:* about 10 warnings per build, ignored.
+7. **A large sidebar on every page.**  hexmesh's sidebar has 427 links
+   (most in folded groups: decisions, tasks, integrations), about
+   100 kB of each page, and grows with every record.  Does `&[nav]`
+   (or a planned feature) let a site share one navigation file, or
+   load a folded group's links only when opened?  *hexmesh today:*
+   `site.py` writes the whole sidebar into each page (decision 0080
+   item 16 leaves its size for after 1.0).
+
 ## Essens 0.1.4 (2026-11-10)
 
 **One history in a git repository: git's.**  Answered by the Essens
