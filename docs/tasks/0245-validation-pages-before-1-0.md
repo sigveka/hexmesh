@@ -1,6 +1,6 @@
 # 0245 — The validation pages before 1.0: the sheet's run command and flow first, plain verdicts, a readable scorecard, the maintainers' material on its own page
 
-- **Status:** ready (before 1.0)
+- **Status:** done (before 1.0)
 - **Decision:** [0080](../decisions/0080-user-guide-before-1-0-promise-one-way-in.md)
   (extended 2026-12-14 to the validation pages)
 - **Depends on:** none.  Shares `validation/tools/sheet.py` with
@@ -89,6 +89,63 @@ the missing run times.
 
 ## Agent notes
 
+- **The run command's level** is the one `python3 -m validation run
+  <case>` picks (`cli._quickest`), so the sheet and the command can't
+  disagree.  Its time: the stored wall time where the level has one,
+  else the cases table's *Quick*.  A table time with a qualifier
+  ("45 s* (lowre_550)", "7 min* (16 fittings)") is for another level or
+  several, so it is left out rather than shown against this one: the
+  sheet then names the level without a time (helical_pipe, mms,
+  square_bend, turbulent_bend, turbulent_pipe, rect_duct,
+  stenosis_pulsatile).
+- **The break** is in the sheet (`sheet.py`), before `<!-- sheet:end -->`:
+  "## For maintainers: how this case runs" and one sentence.  Every case
+  README follows it with its own opening paragraph, which reads well
+  under it (checked all 16).
+- **Labels, not per-gate:** the scorecard's tightest gate is a recheck
+  row, and rows don't map to `case.json`'s `gates` entries (one entry
+  covers many rows).  So the optional field is `gate_labels`, keyed by
+  the row's name (schema updated); 14 cases carry one.  A test fails on
+  an ASCII underscore, a level id (`k3`) or a set-up id (`mu0200`) in
+  that column, so a new tightest gate needs a label.
+- **Record numbers in gate limits:** the drivers' gate texts cite
+  "(decision 0063)" and "(task 0049)"; the sheet drops such a reference
+  when it shows a limit (`_plain`), and the drivers keep them.
+- **The tee's note** reads the same in the sheet, the gallery and the
+  README: it is one `case.json` text (0244's step 5).
+- **Moved anchors:** each moved heading keeps an `<a id>` in
+  `validation/README.md`'s *For maintainers* section; every link in
+  the repository now points at `MAINTAINING.md` (14 case READMEs, the
+  glossary, CONTRIBUTING).  The glossary's "run a case in your own
+  solver" link pointed at *Adding a case*; it now points at its own
+  section.
+- **The new page** is in the site's *Project* group, as "Validation:
+  for maintainers".
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `validation/tools/sheet.py` (`quick`, `_table_time`,
+  `_plain`; the sheet's order, run command and break; the scorecard's
+  *Result* column, labels and lead sentence), `validation/case.schema.json`
+  (`gate_labels`), 14 `case.json` (labels; two headlines without task
+  numbers), the 16 sheets and the scorecard (regenerated),
+  `validation/README.md`, the new `validation/MAINTAINING.md`,
+  `validation/GLOSSARY.md`, `CONTRIBUTING.md`, `docs/site.py`, the
+  gallery's Validation page and the README's table (`--markdown-only`),
+  `tests/validation_suite/test_validation_sheet.py` (5 new tests, 50
+  cases), CHANGELOG.
+- **Tests:** the sheet tests 146 passed; the docs and validation-suite
+  tests 946 passed, 29 skipped; the site builds, links and anchors
+  checked.  The id check was tried with the tee's old name planted: it
+  names `junction_loss`.
+- **Run times (step 7), left as "not recorded":** mms (33 of 123 stored
+  levels carry a wall time), turbulent_pipe (none), square_bend (none),
+  fenicsx_second_order (6 of 18).  A partial sum would understate
+  *Everything*; measuring is 1.x.
+- **Surprise:** the cases table lacks four cases (junction_loss,
+  taylor_bubble, turbulent_bend, vattenfall_tee) and three export checks
+  (code_saturne, su2, nek).  Not in this task's steps.
+- **Follow-up (proposed):** generate the cases table from `case.json` and
+  `list`, like the scorecard, so it can't fall behind.

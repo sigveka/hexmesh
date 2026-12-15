@@ -6,13 +6,15 @@
 
 | | |
 |---|---|
-| Verdict | **missed**: missed a gate; ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open, since y+ fell with each level (task 0186) |
+| Verdict | **missed**: missed a gate; ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open: y+ fell with each level, and the finer levels with the wall cell held fixed are not yet run |
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [Štigler, Klas & Šperka (2014)](https://doi.org/10.1051/epjconf/20146702110) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 6 checked from the stored results: 5 pass, 1 [miss](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
 **Note.** At the finest level (k = 3) one quantity passes and one misses.  ξ_MGb passes: 0.459 against 0.437 measured, inside its gate of 0.025.  ξ_PG misses: 0.605 against 0.50, 0.105 off, against a gate of 0.03.  The pass is narrow: ξ_MGb's extrapolated value, 0.468, would be 0.006 outside its band, and it moves away from the measurement as the mesh is refined.  Only one of the gates' 20 flow points is stored, the dividing flow (Div a) at q = 0.6; the other splits and the combining flow are still to run.
 
 <img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+
+<img src="img/flow_fixed_div_a_q0.6_k1.png" width="100%" alt="The flow on a plane through the geometry, level fixed_div_a_q0.6_k1">
 
 **Conditions**
 
@@ -30,7 +32,7 @@
 | Div a xi_PG q 0.6 (k = 3) | within 0.030 of 0.500 | 0.605 | **miss** |
 | Div a xi_MGb q 0.6 (k = 3) | within 0.025 of 0.437 | 0.459 | pass |
 | fixed wall k = 1: precursor f against McKeon | within 5% | +1.91% | pass |
-| realised Re (div_a_q0.6_k3) | within 1% of 100000 (decision 0063) | 100000 (+0.00%) | pass |
+| realised Re (div_a_q0.6_k3) | within 1% of 100000 | 100000 (+0.00%) | pass |
 | Div a q 0.6 xi_PG (k = 1, 2, 3) | converging | — | pass |
 | Div a q 0.6 xi_MGb (k = 1, 2, 3) | converging | — | pass |
 
@@ -38,13 +40,21 @@
 
 <img src="figure.png" width="100%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST: the results graph">
 
-<img src="img/flow_fixed_div_a_q0.6_k1.png" width="100%" alt="The flow on a plane through the geometry, level fixed_div_a_q0.6_k1">
-
 <img src="img/tee.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run junction_loss   # its quickest level, fixed_div_a_q0.6_k1: about 20 min
+```
+
+On Windows: `py -m validation run junction_loss`.  Every level: `python3 -m validation show junction_loss`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle junction_loss`.
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 

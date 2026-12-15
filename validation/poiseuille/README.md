@@ -39,9 +39,19 @@
 
 <img src="img/coarse.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run poiseuille   # its quickest level, try_np2: about 3 min
+```
+
+On Windows: `py -m validation run poiseuille`.  Every level: `python3 -m validation show poiseuille`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle poiseuille`.
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 

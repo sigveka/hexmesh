@@ -2,6 +2,9 @@
   "schemaVersion": 1,
   "title": "Fully developed turbulent pipe flow, k-ω SST",
   "headline": "f within 2.5 % of McKeon et al. at three Re; within 3.3 % with wall functions",
+  "gate_labels": {
+    "lowre_550 f (k = 4)": "the friction factor, wall-resolved, at Reτ 550, level 4"
+  },
   "question": "Does fully developed turbulent pipe flow on hexmesh's pipe mesh, with the k-ω SST model, match DNS velocity profiles and the measured friction factor?",
   "conditions": [
     {

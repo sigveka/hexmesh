@@ -160,6 +160,11 @@
       "type": "string",
       "minLength": 1
     },
+    "gate_labels": {
+      "description": "Optional: a checked quantity's name in words, keyed by the name the driver's recheck gives it (e.g. \"Div a xi_PG q 0.6 (k = 3)\": \"the branch loss ξ_PG, dividing flow at q = 0.6, finest level\"), for the scorecard, where an internal id would mean nothing to a visitor (task 0245).",
+      "type": "object",
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
     "lessons": {
       "description": "Optional: what this case taught that a user or an agent would meet too (decision 0058, task 0188): a short id, one sentence, and its evidence as a repo-relative link.",
       "type": "array",

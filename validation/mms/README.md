@@ -58,9 +58,19 @@
 
 <img src="img/straight.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run mms   # its quickest level, duct_k1
+```
+
+On Windows: `py -m validation run mms`.  Every level: `python3 -m validation show mms`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -70,7 +80,7 @@ model: it measures how the discretisation error falls on hexmesh's meshes,
 fitting by fitting.
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 Levels are named `<case>_k<k>`.
 
 ```bash

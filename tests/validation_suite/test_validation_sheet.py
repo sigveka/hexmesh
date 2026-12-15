@@ -171,3 +171,67 @@ def test_every_flow_picture_is_a_stored_level_and_small():
         assert level in names, f"{png.relative_to(ROOT)}: no stored level {level!r}"
         assert png.stat().st_size < 100_000, f"{png.relative_to(ROOT)}: keep it under 100 kB"
         assert f"img/{png.name}" in sheet.content(case.name)["flow"], png
+
+
+# --- task 0245: the run command, the flow first, plain words, the maintainers' page
+
+def _sheet_of(case: str) -> str:
+    text = (sheet.where.path(case, ROOT) / "README.md").read_text(encoding="utf-8")
+    return text[text.index(sheet.START):text.index(sheet.END)]
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_the_sheet_says_how_to_run_it(case):
+    """The command for the level ``run`` picks, or why there is none; then
+    the break before the maintainers' notes."""
+    s = _sheet_of(case)
+    q = sheet.quick(case)
+    if q:
+        assert f"\npython3 -m validation run {case}   # its quickest level, {q['level']}" in s
+        assert f"`py -m validation run {case}`" in s
+    else:
+        assert "No level runs from `python3 -m validation run` yet" in s
+    assert s.rstrip().endswith("how the case is run and checked.")
+    assert "\n## For maintainers: how this case runs\n" in s
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_the_flow_picture_comes_before_the_charts(case):
+    s = _sheet_of(case)
+    imgs = re.findall(r'<img src="([^"]+)"', s)
+    flows = [i for i, f in enumerate(imgs) if "/flow_" in f]
+    charts = [i for i, f in enumerate(imgs) if f in ("gates.svg", "history.svg", "figure.png")]
+    if flows and charts:
+        assert max(flows) < min(charts), imgs
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_the_sheet_cites_no_task_or_decision(case):
+    """Verdicts, notes and gates in words: a visitor can't read a record number."""
+    assert not re.search(r"\b(task|decision)s? 0\d{3}", _sheet_of(case), re.I)
+
+
+def test_the_scorecard_says_what_each_case_found_in_words():
+    card = (ROOT / "validation/README.md").read_text(encoding="utf-8")
+    card = card[card.index(sheet.SCORE_START):card.index(sheet.SCORE_END)]
+    assert "| Case | Reference | Verdict | Result | Gates met |" in card
+    assert "passes only if it meets every gate" in card
+    rows = re.findall(r"^\| \[(\w+)\][^|]*\|[^|]*\|[^|]*\| ([^|]*) \|[^|]*\| ([^|]*) \|$",
+                      card, re.M)
+    assert len(rows) >= 20
+    for case, result, tight in rows:
+        meta = json.loads((sheet.where.path(case, ROOT) / "case.json").read_text(encoding="utf-8"))
+        assert result == sheet._cell(meta.get("headline")), case
+        # no internal ids: an ASCII name with an underscore, a level id, a set-up id
+        assert not re.search(r"[A-Za-z]_|\bk\d+\b|\bmu\d", tight), (case, tight)
+
+
+def test_the_maintainers_material_has_its_own_page():
+    readme = (ROOT / "validation/README.md").read_text(encoding="utf-8")
+    page = (ROOT / "validation/MAINTAINING.md").read_text(encoding="utf-8")
+    moved = ["Running a case", "How a case runs", "Run a case in your own solver",
+             "Adding a case", "Tools"]
+    for h in moved:
+        assert f"\n## {h}\n" in page and f"\n## {h}\n" not in readme, h
+        assert f'<a id="{sheet.slug(h)}"></a>' in readme, h      # old links still land
+    assert "](MAINTAINING.md)" in readme

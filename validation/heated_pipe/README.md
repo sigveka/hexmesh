@@ -39,9 +39,19 @@
 
 <img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run heated_pipe   # its quickest level, k1: about 15 min
+```
+
+On Windows: `py -m validation run heated_pipe`.  Every level: `python3 -m validation show heated_pipe`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -55,7 +65,7 @@ independent exact quantities locate an error: the energy balance
 profiles (solids).
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs));
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs));
 the run stage marches in chunks of 500 iterations until Nu, dT_b/dx and the
 solid drops settle.
 

@@ -206,7 +206,7 @@ Case: `validation/helical_pipe/`: [README.md](../../validation/helical_pipe/READ
 
 **Status:** ⚠️ missed.  **Reference:** Štigler et al. 2014.  **Last run:** 2026-11-28.
 
-**Result:** ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open, since y+ fell with each level (task 0186)
+**Result:** ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open: y+ fell with each level, and the finer levels with the wall cell held fixed are not yet run
 
 Tags: `rans:kOmegaSST`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
 
@@ -282,7 +282,7 @@ Case: `validation/turbulent_bend/`: [README.md](../../validation/turbulent_bend/
 
 **Status:** 🔄 in progress.  **Reference:** the benchmark specification: geometry, flow rates, the measured inlet profiles [OECD Nuclear Energy Agency 2009]; the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures [Smith et al. 2011]; the mesh resolution, the set-up and the run length [Kuczaj and Komen 2008] (secondary).  **Last run:** 2026-12-13.
 
-**Result:** k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a volunteer run (task 0202)
+**Result:** k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a run open to volunteers and not yet done
 
 Tags: `transient`, `les:WALE`, `flow`, `section:circle`, `straight`, `tee`, `OpenFOAM v2406 (docker)`.
 

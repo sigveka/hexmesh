@@ -89,20 +89,57 @@ def _mesh_picture(here: Path) -> str | None:
     return f"img/{got[0]}" if got else None
 
 
+#: a project record cited in a driver's gate text: kept in the driver, not
+#: shown to a visitor (task 0245)
+_RECORD = re.compile(r"\s*\((?:task|decision)s? \d{4}[^)]*\)")
+
+
+def _plain(text):
+    return _RECORD.sub("", text) if isinstance(text, str) else text
+
+
+def _table_time(case: str) -> str | None:
+    """The cases table's *Quick* time for *case* in ``validation/README.md``,
+    or None where it has none or only a qualified one."""
+    readme = (ROOT / "validation" / "README.md").read_text(encoding="utf-8")
+    readme = readme.split("\n## The cases\n", 1)[-1].split("\n## ", 1)[0]
+    m = re.search(rf"^\| \[{re.escape(case)}\]\([^)]*\) \|(?:[^|\n]*\|){{3}}([^|\n]*)\|",
+                  readme, re.M)
+    t = m.group(1).strip() if m else ""
+    # a qualified time ("45 s* (lowre_550)", "7 min* (16 fittings)") is for
+    # another level or several: left out rather than shown against this one
+    return t if t and t != "—" and "(" not in t and "*" not in t else None
+
+
+def quick(case: str) -> dict | None:
+    """The level ``python3 -m validation run <case>`` picks (its quickest),
+    and its time: the stored wall time, else the cases table's; None when
+    no level runs from the command."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    import validation.cli as cli
+    info = cli.all_cases().get(case)
+    q = cli._quickest(info) if info else None
+    if q is None:
+        return None
+    return {"level": q["name"],
+            "time": cli._hours(q["hours"]) if q["hours"] is not None else _table_time(case)}
+
+
 def content(case: str) -> dict:
     """Everything the sheet shows, as data."""
     here = where.path(case, ROOT)
     meta = json.loads((here / "case.json").read_text(encoding="utf-8"))
     rows = _rows(case)
     gates = [] if rows is None else [
-        {"quantity": r["quantity"], "limit": r["gate"], "value": r["value"],
+        {"quantity": r["quantity"], "limit": _plain(r["gate"]), "value": r["value"],
          "verdict": r["verdict"]} for r in rows if r["gate"]]
     passed = sum(g["verdict"] == "pass" for g in gates)
     return {
         "case": case, "title": meta["title"], "question": meta.get("question"),
         "conditions": meta.get("conditions", []), "category": meta.get("category"),
         "status": meta["status"], "headline": meta.get("headline"), "notes": meta.get("notes"),
-        "references": meta.get("references", []),
+        "references": meta.get("references", []), "quick": quick(case),
         "gates_stated": meta.get("gates", []),
         "gates": gates, "passed": passed, "missed": len(gates) - passed,
         "figure": "figure.png" if (here / "figure.png").exists() else None,
@@ -184,6 +221,10 @@ def markdown(c: dict, gl: dict | None = None) -> str:
         lines += [f"**Note.** {c['notes']}", ""]
     if c["sketch"]:
         lines += [f'<img src="{c["sketch"]}" width="100%" alt="The geometry, dimensioned">', ""]
+    for f in c["flow"]:                # the flow first, before the charts (task 0245)
+        level = f.split("flow_", 1)[1].removesuffix(".png")
+        lines += [f'<img src="{f}" width="100%" alt="The flow on a plane through the '
+                  f'geometry, level {level}">', ""]
     if c["conditions"]:
         lines += ["**Conditions**", "", "| where | what |", "|---|---|"]
         lines += [f"| {_cell(x['where'])} | {_cell(x['what'])} |" for x in c["conditions"]]
@@ -198,7 +239,7 @@ def markdown(c: dict, gl: dict | None = None) -> str:
     elif c["gates_stated"]:
         lines += [f"**{t('Gates', 'Gate')}**, fixed before the first run:", "",
                   "| quantity | limit |", "|---|---|"]
-        lines += [f"| {_cell(g['quantity'])} | {_cell(g['limit'])} |"
+        lines += [f"| {_cell(g['quantity'])} | {_cell(_plain(g['limit']))} |"
                   for g in c["gates_stated"]] + [""]
     if c["chart"]:
         lines += [f'<img src="{c["chart"]}" width="100%" alt="Each gate: the share of its '
@@ -209,10 +250,6 @@ def markdown(c: dict, gl: dict | None = None) -> str:
     if c["figure"]:
         lines += [f'<img src="{c["figure"]}" width="100%" alt="{c["title"]}: the results '
                   'graph">', ""]
-    for f in c["flow"]:
-        level = f.split("flow_", 1)[1].removesuffix(".png")
-        lines += [f'<img src="{f}" width="100%" alt="The flow on a plane through the '
-                  f'geometry, level {level}">', ""]
     if c["mesh"]:
         lines += [f'<img src="{c["mesh"]}" width="60%" alt="The mesh, its named groups '
                   'coloured">', ""]
@@ -223,9 +260,24 @@ def markdown(c: dict, gl: dict | None = None) -> str:
         more.append(f"run it in your own solver: `python3 -m validation bundle {c['case']}`")
     lines += ["**Run it** from a clone of the repository, in its top folder: a `pip install` "
               "of hexmesh has no `validation` "
-              "([the setup](../../README.md#validate-or-volunteer); on Windows write `py` "
-              "for `python3`).", "",
-              "More: " + " · ".join(more) + ".", "", END]
+              "([the setup](../../README.md#validate-or-volunteer)).", ""]
+    q = c["quick"]
+    if q:
+        lines += ["```bash",
+                  f"python3 -m validation run {c['case']}"
+                  f"   # its quickest level, {q['level']}"
+                  + (f": about {q['time']}" if q["time"] else ""), "```", "",
+                  f"On Windows: `py -m validation run {c['case']}`.  Every level: "
+                  f"`python3 -m validation show {c['case']}`.", ""]
+    else:
+        lines += [f"No level runs from `python3 -m validation run` yet: the maintainers' "
+                  f"driver runs them (below).  `python3 -m validation show {c['case']}` "
+                  "lists them.", ""]
+    lines += ["More: " + " · ".join(more) + ".", "",
+              # a break: what follows is the maintainers' (task 0245)
+              "## For maintainers: how this case runs", "",
+              "The sheet above is the whole result.  Below: the method, the set-up, and "
+              "how the case is run and checked.", "", END]
     return "\n".join(lines)
 
 
@@ -293,8 +345,8 @@ def scorecard() -> str:
     rc = _load("recheck", "validation/tools/recheck.py")
     gl = glossary()
     t = lambda w, e: term(w, e, gl, base="GLOSSARY.md")  # noqa: E731
-    head = ["| Case | Reference | Verdict | Gates met | Tightest gate (share of its band "
-            "used) |", "|---|---|---|---|---|"]
+    head = ["| Case | Reference | Verdict | Result | Gates met | Tightest gate (share of its "
+            "band used) |", "|---|---|---|---|---|---|"]
     tables = {"validation": list(head), "export": [h.replace("| Reference ", "| Format ")
                                                    for h in head]}
     for case in rc.CASES:
@@ -311,14 +363,19 @@ def scorecard() -> str:
                if kind == "export"
                else t(meta["category"], "V1–V4") if meta.get("category") else "—")
         met = sum(r["verdict"] == "pass" for r in rows)
+        # the gate in words: case.json's label where the driver's name is an id (task 0245)
+        name = (meta.get("gate_labels", {}).get(tight[1]["quantity"], tight[1]["quantity"])
+                if tight else None)
         tables[kind].append(
-            f"| [{case}]({rel}/README.md) | {ref} | {meta['status']} | {met} of {len(rows)} "
-            f"| {bar(tight[0]) + ': ' + _cell(tight[1]['quantity']) if tight else '—'} |")
+            f"| [{case}]({rel}/README.md) | {ref} | {meta['status']} "
+            f"| {_cell(meta.get('headline'))} | {met} of {len(rows)} "
+            f"| {bar(tight[0]) + ': ' + _cell(name) if tight else '—'} |")
     return "\n".join([
         SCORE_START, "",
         # a lead line and a list, not one long paragraph (decision 0070, task 0225)
-        f"Each case's verdict, how many of its {t('gates', 'Gate')} the stored results "
-        "meet, and the gate closest to its limit.",
+        f"Each case's verdict, what it found, how many of its {t('gates', 'Gate')} the "
+        "stored results meet, and the gate closest to its limit.  A case passes only if "
+        "it meets every gate, so \"5 of 6\" with **missed** is one miss.",
         "- The bar is the share of the band the result uses: a reference value is an "
         "empty bar, a full bar is at the limit.",
         "- Gates that aren't a number (converging, present, every level) have no bar.",

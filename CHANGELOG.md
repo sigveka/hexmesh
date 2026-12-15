@@ -8,6 +8,14 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: the validation pages before 1.0** (task 0245, decision 0080).
+Each case's sheet gives the command for its quickest level and shows its
+flow before the charts, then marks where the maintainers' notes begin.
+Verdicts and gates are in words, with no record numbers.  The scorecard
+has a *Result* column and names each tightest gate in words (an optional
+`gate_labels` in `case.json`).  The maintainers' sections moved to
+`validation/MAINTAINING.md`.
+
 **Docs: the gallery before 1.0** (task 0244, decision 0080).  Each
 Validation entry says what the case found (its headline) and shows its
 flow first, where it has one; every picture there has alt text.  Each

@@ -2,6 +2,9 @@
   "schemaVersion": 1,
   "title": "Taylor bubble rising in stagnant liquid",
   "headline": "film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation",
+  "gate_labels": {
+    "mu0200: U_B (mu0200_k2)": "the bubble's rise speed in the 0.200 Pa s liquid, level 2"
+  },
   "question": "Does a gas slug rising through a closed vertical tube of viscous liquid, meshed by hexmesh and solved with interFoam, reproduce the measured rise speed and liquid film thickness?",
   "conditions": [
     {

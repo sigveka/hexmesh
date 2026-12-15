@@ -173,7 +173,7 @@ The numbers a solver hands to the evaluation: values at named places
 (planes, slabs of cells, the inlet's faces), in CSV files whose columns
 `problem.json` names.  Everything after the samples is the same for every
 solver, so another code's samples get the same evaluation and verdict as
-ours ([how to run a case in your own solver](README.md#adding-a-case)).
+ours ([how to run a case in your own solver](MAINTAINING.md#run-a-case-in-your-own-solver)).
 
 ## Stages
 

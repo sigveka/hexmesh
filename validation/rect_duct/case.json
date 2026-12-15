@@ -2,6 +2,9 @@
   "schemaVersion": 1,
   "title": "Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)",
   "headline": "f·Re extrapolated within 0.011 % at aspect ratios 1, 2 and 4 (H section)",
+  "gate_labels": {
+    "u_c, observed order (control, a/b 2)": "the centre velocity's observed order, aspect ratio 2 (control)"
+  },
   "question": "Does laminar flow in straight rectangular ducts meshed by hexmesh, at aspect ratios 1, 2 and 4, give the exact developed velocity field and pressure drop?",
   "conditions": [
     {

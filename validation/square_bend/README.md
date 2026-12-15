@@ -12,6 +12,8 @@
 
 <img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
 
+<img src="img/flow_matched_k2.png" width="100%" alt="The flow on a plane through the geometry, level matched_k2">
+
 **Conditions**
 
 | where | what |
@@ -35,13 +37,21 @@
 
 <img src="figure.png" width="100%" alt="Laminar flow in a 90° square-duct bend, Re 790: the results graph">
 
-<img src="img/flow_matched_k2.png" width="100%" alt="The flow on a plane through the geometry, level matched_k2">
-
 <img src="img/k1.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run square_bend   # its quickest level, rig_k1
+```
+
+On Windows: `py -m validation run square_bend`.  Every level: `python3 -m validation show square_bend`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -49,7 +59,7 @@ Developing laminar flow through a strongly curved bend of square section,
 against LDV measurements (V3).
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 The inlet match is a level of its own, `inlet_k2`; its result is stored as
 `results.json`'s `inlet`, which the matched levels take.
 

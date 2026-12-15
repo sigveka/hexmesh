@@ -39,9 +39,19 @@
 
 <img src="img/lowre_550.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run turbulent_pipe   # its quickest level, wf_550_k1
+```
+
+On Windows: `py -m validation run turbulent_pipe`.  Every level: `python3 -m validation show turbulent_pipe`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -49,7 +59,7 @@ Fully developed turbulent flow in a smooth pipe, against DNS profiles
 and the Superpipe friction factor (V2).
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 
 ```bash
 python3 -m validation run turbulent_pipe --level wfs_550_k1 --runner docker:opencfd/openfoam-default:2406

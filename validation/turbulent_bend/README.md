@@ -14,6 +14,8 @@
 
 <img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
 
+<img src="img/flow_fixed_k1.png" width="100%" alt="The flow on a plane through the geometry, level fixed_k1">
+
 **Conditions**
 
 | where | what |
@@ -27,10 +29,10 @@
 
 | quantity | limit | value | verdict |
 |---|---|---|---|
-| realised Re (time-accurate, k = 1) | within 1% of 50000 (decision 0063) | 49679 (-0.64%) | pass |
-| precursor f against McKeon (time-accurate, k = 1) | \|e\| <= 0.05 (task 0049) | +0.0055 | pass |
-| realised Re (time-accurate, k = 2) | within 1% of 50000 (decision 0063) | 49920 (-0.16%) | pass |
-| precursor f against McKeon (time-accurate, k = 2) | \|e\| <= 0.05 (task 0049) | +0.0077 | pass |
+| realised Re (time-accurate, k = 1) | within 1% of 50000 | 49679 (-0.64%) | pass |
+| precursor f against McKeon (time-accurate, k = 1) | \|e\| <= 0.05 | +0.0055 | pass |
+| realised Re (time-accurate, k = 2) | within 1% of 50000 | 49920 (-0.16%) | pass |
+| precursor f against McKeon (time-accurate, k = 2) | \|e\| <= 0.05 | +0.0077 | pass |
 | 2.43 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0727 | pass |
 | 2.43 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.748 | pass |
 | 5.56 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0738 | pass |
@@ -50,11 +52,19 @@
 
 <img src="figure.png" width="100%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the results graph">
 
-<img src="img/flow_fixed_k1.png" width="100%" alt="The flow on a plane through the geometry, level fixed_k1">
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+```bash
+python3 -m validation run turbulent_bend   # its quickest level, k1
+```
+
+On Windows: `py -m validation run turbulent_bend`.  Every level: `python3 -m validation show turbulent_bend`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md) · run it in your own solver: `python3 -m validation bundle turbulent_bend`.
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -66,7 +76,7 @@ horizontal line through the axis at six planes, 2.43 to 30.82 D after
 the bend (`reference/`).
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 Levels: `k<k>`, `fixed_k<k>`, `fixed25_k<k>`, `simplec_k<k>` (steady) and
 `transient_fixed_k<k>` (time-accurate, mapped from the level below).
 

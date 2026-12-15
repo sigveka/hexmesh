@@ -4,6 +4,9 @@
   "name": "code_saturne_poiseuille",
   "title": "code_saturne: the .unv export checked end to end",
   "headline": "code_saturne 9.2.0 reads every cell and group of the .unv; laminar Poiseuille Δp converges at order 2.05 to +0.18 %",
+  "gate_labels": {
+    "dp_err (k = 3)": "the pressure drop's error against Poiseuille, level 3"
+  },
   "references": [
     {
       "source": "Hagen–Poiseuille: $dp/dx = 32 \\nu U_b / D^2$ at the realised bulk velocity",

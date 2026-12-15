@@ -35,9 +35,19 @@
 
 <img src="figure.png" width="100%" alt="Taylor bubble rising in stagnant liquid: the results graph">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run taylor_bubble   # its quickest level, mu1500_k1: about 19 min
+```
+
+On Windows: `py -m validation run taylor_bubble`.  Every level: `python3 -m validation show taylor_bubble`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -48,7 +58,7 @@ U_B and film thickness δ, with Viana et al.'s (2003) correlation beside
 them (task 0079).
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 To measure a kept level again, rerun its extract and evaluate stages.
 
 ```bash

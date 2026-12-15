@@ -10,6 +10,8 @@
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): [De Amicis et al. (2014)](https://doi.org/10.1016/j.pnucene.2014.05.019) (the SIET coil; Ito (1959) as their eq. 2; Fig. 12 digitised in data/) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 7 checked from the stored results: 7 pass, 0 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
+<img src="img/flow_re1800_n8.png" width="100%" alt="The flow on a plane through the geometry, level re1800_n8">
+
 **Conditions**
 
 | where | what |
@@ -34,13 +36,21 @@
 
 <img src="figure.png" width="100%" alt="Laminar flow in a helical pipe (the SIET coil): the results graph">
 
-<img src="img/flow_re1800_n8.png" width="100%" alt="The flow on a plane through the geometry, level re1800_n8">
-
 <img src="img/n12.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run helical_pipe   # its quickest level, re1800_n8
+```
+
+On Windows: `py -m validation run helical_pipe`.  Every level: `python3 -m validation show helical_pipe`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -50,7 +60,7 @@ Ito's laminar correlation, which De Amicis et al. (2014) validated on
 this coil (V3).
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 
 ```bash
 python3 -m validation run helical_pipe --level re1800_n8 --runner docker:opencfd/openfoam-default:2406

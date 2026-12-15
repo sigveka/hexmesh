@@ -89,6 +89,7 @@ SIDEBAR = [
                        ("docs/decisions/", "Decisions"), ("docs/tasks/", "Tasks"),
                        ("docs/integrations/", "Integrations"), ("CHANGELOG.md", "Changes"),
                        ("CONTRIBUTING.md", "Contributing"), ("docs/RELEASING.md", None),
+                       ("validation/MAINTAINING.md", "Validation: for maintainers"),
                        ("*", "More")]),
 ]
 #: tracked .md files that aren't pages

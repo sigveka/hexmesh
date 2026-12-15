@@ -36,9 +36,19 @@
 
 <img src="img/coarse.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run stenosis_pulsatile   # its quickest level, coarse
+```
+
+On Windows: `py -m validation run stenosis_pulsatile`.  Every level: `python3 -m validation show stenosis_pulsatile`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -50,7 +60,7 @@ the steady case's mesh (`validation/stenosis/`, task 0032) with the
 Womersley inlet (`validation/womersley/`, task 0067).
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 A level at Co 0.25, `<level>-co0.25`, starts from its base level's
 directory, so run the base level first and keep it.
 

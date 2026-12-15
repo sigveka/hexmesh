@@ -2,6 +2,9 @@
   "schemaVersion": 1,
   "title": "Heated multi-layer pipe with laminar flow (full CHT)",
   "headline": "Nu extrapolated +0.08 % from 48/11; shell ΔTs within 0.001 %",
+  "gate_labels": {
+    "nu, extrapolated": "the Nusselt number, extrapolated"
+  },
   "question": "Does laminar flow in a pipe inside a steel shell and an insulation layer, heated from outside, give the exact developed wall temperature and heat transfer?",
   "conditions": [
     {

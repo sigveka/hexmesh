@@ -67,9 +67,19 @@
 
 <img src="img/h_ar1_k1.png" width="60%" alt="The mesh, its named groups coloured">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run rect_duct   # its quickest level, cart_ar1_k1
+```
+
+On Windows: `py -m validation run rect_duct`.  Every level: `python3 -m validation show rect_duct`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -87,7 +97,7 @@ a rectangle, and the default run is the H series; the O-H series and the
 control run with `--meshes oh cartesian`.
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 
 ```bash
 python3 -m validation run rect_duct --level h_ar2_k1 --runner docker:opencfd/openfoam-default:2406

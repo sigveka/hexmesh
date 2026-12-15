@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| Verdict | **in progress**: not judged yet; k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a volunteer run (task 0202) |
+| Verdict | **in progress**: not judged yet; k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a run open to volunteers and not yet done |
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): the benchmark specification: geometry, flow rates, the measured inlet profiles; the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures; the mesh resolution, the set-up and the run length (secondary) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 4 checked from the stored results: 2 pass, 2 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
@@ -34,9 +34,19 @@
 
 <img src="figure.png" width="100%" alt="Thermal mixing in a T-junction (Vattenfall): the results graph">
 
-**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer); on Windows write `py` for `python3`).
+**Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
+
+```bash
+python3 -m validation run vattenfall_tee   # its quickest level, k1: about 13.8 h
+```
+
+On Windows: `py -m validation run vattenfall_tee`.  Every level: `python3 -m validation show vattenfall_tee`.
 
 More: [the words](../GLOSSARY.md) · [every number](RESULTS.md).
+
+## For maintainers: how this case runs
+
+The sheet above is the whole result.  Below: the method, the set-up, and how the case is run and checked.
 
 <!-- sheet:end -->
 
@@ -77,7 +87,7 @@ diverge on non-orthogonal meshes, so the case needs v2406
 ## Running it
 
 It runs as six stages (`mesh.py`, `problem.json`, `openfoam.py`,
-`quantities.py`; see [validation/README.md](../README.md#how-a-case-runs)).
+`quantities.py`; see [validation/MAINTAINING.md](../MAINTAINING.md#how-a-case-runs)).
 
 ```bash
 python3 -m validation run vattenfall_tee --level k1 --np 4 --runner docker:opencfd/openfoam-default:2406

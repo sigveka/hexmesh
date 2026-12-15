@@ -23,7 +23,7 @@ are the few that matter, in order:
 | [API.md](API.md) | every public signature | as a reference, not to read through |
 | [RESEARCH.md](docs/RESEARCH.md): [bends](docs/RESEARCH.md#2-bends), [tees](docs/RESEARCH.md#3-tee-and-lateral-the-intersection-curve), [wyes](docs/RESEARCH.md#4-y-junctions-and-n-furcations-published-block-topologies) | a fitting's geometry and its sources | when you touch that fitting |
 | [gmsh notes](docs/integrations/gmsh.md) | gmsh behaviour found by version, with evidence | when you touch gmsh calls |
-| [validation/README.md](validation/README.md), then the case's own `README.md` | how cases run; one case's setup and gates | when you touch validation |
+| [validation/README.md](validation/README.md), [validation/MAINTAINING.md](validation/MAINTAINING.md), then the case's own `README.md` | running the cases; how a case is built, added and checked; one case's setup and gates | when you touch validation |
 
 **History, read when cited.**  [docs/tasks/](docs/tasks/README.md) and
 [docs/decisions/](docs/decisions/README.md) record what was done and why:
@@ -326,7 +326,7 @@ and dark.  Equations are MathML, which the browser typesets.
 [validation/README.md](validation/README.md) is the guide: what to
 install (OpenFOAM in Docker is enough), what each case costs, how to
 run one, read its verdict and send the results back.  To add a case,
-its [Adding a case](validation/README.md#adding-a-case) section
+[validation/MAINTAINING.md](validation/MAINTAINING.md#adding-a-case)
 describes the driver interface every case implements: a case gives its
 levels, its six stages (mesh, setup, run, extract, evaluate, plot) and
 its gates, and the shared tools do the rest.
