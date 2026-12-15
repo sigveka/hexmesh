@@ -8,6 +8,12 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs site: Essens marks the section being read** (task 0232).  The
+site builds on Essens 0.1.7, which marks the current entry in *On this
+page* itself.  hexmesh's marking script is gone.  A short script keeps
+the marked entry in sight in a long TOC, until Essens does that too.
+Old `API.md` and guide anchors land on the site.
+
 **Docs: pictures in dark mode** (task 0240, decision 0077).  Every
 generated picture has a dark twin beside it, `name-dark.png` (or
 `.svg`), and the pages show the two as a `<picture>`, so a reader in dark

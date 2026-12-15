@@ -689,3 +689,19 @@ Checked on the release archive `essens-v0.1.7-linux-x64.tar.gz`
   follow-up 0231 left.
 - **`HtmlNotRead`:** 10 warnings on the site's sources, as on 0.1.6; the
   build passes.
+- **hexmesh on 0.1.7 (task 0232, design's answer of 2026-12-15).**
+  - **Essens marks** the entry.  `toc.js` is gone.  The 0230 look is
+    restyled onto `.site-toc nav.essens-toc a[aria-current="location"]`,
+    with `text-decoration: none` against Essens's underline.
+  - **`docs/site/toc-follow.js`** (19 lines) only keeps the marked entry
+    in sight.  It watches `aria-current` with a `MutationObserver` and
+    scrolls the TOC column, never the page.
+  - **Checked** at 1366 × 650 on RESEARCH, Features and
+    `docs/api/network.html`, light and dark: 27 stops down each page
+    and a jump to the end.  At every stop an entry is marked and in
+    sight, and the page stays put.  With the follower emptied, the
+    entry leaves the column on RESEARCH from about half-way and on
+    `network.html` near its end.
+  - **When an Essens release scrolls its own TOC,** delete
+    `toc-follow.js`, its layout tag, its `STATIC` entry and its entry in
+    `site.TOC_SCRIPTS`.

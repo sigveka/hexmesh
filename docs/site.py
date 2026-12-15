@@ -64,9 +64,9 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs" / "site"
 #: the files of hexmesh's profile, copied to _static/ (decision 0065)
-STATIC = ("hexmesh.css", "oh-mark.svg", "toc.js", "search.js")
+STATIC = ("hexmesh.css", "oh-mark.svg", "toc-follow.js", "search.js")
 #: the Essens release the site is built with (the docs workflow's pin)
-ESSENS_VERSION = (0, 1, 6)
+ESSENS_VERSION = (0, 1, 7)
 REPO_URL = "https://github.com/sigveka/hexmesh"
 #: where the site is served (the README's link): link previews and the sitemap
 #: need absolute addresses (task 0249)
@@ -649,22 +649,26 @@ def check_outside(out: Path) -> list[str]:
     return bad
 
 
-_TOC_SCRIPT = re.compile(r'<script src="((?:\.\./)*)_static/toc\.js" defer></script>')
+#: what a page with a TOC loads, by its own path to the top: Essens's
+#: script, which marks the section being read, and hexmesh's, which keeps
+#: the marked entry in sight in a long TOC (task 0232)
+TOC_SCRIPTS = {"assets/essens.js": "essens.js", "_static/toc-follow.js": "toc-follow.js"}
 
 
 def check_toc(out: Path) -> list[str]:
-    """Pages whose *On this page* can't mark the section being read (task
-    0230): a page with Essens's TOC that doesn't load ``_static/toc.js``
-    (deferred, by the page's own path to the top), or the file missing."""
-    bad = [] if (out / "_static/toc.js").is_file() else ["_static/toc.js: missing"]
+    """Pages whose *On this page* can't mark the section being read (tasks
+    0230, 0232): a page with Essens's TOC that doesn't load both of
+    :data:`TOC_SCRIPTS` (deferred, by the page's own path to the top), or a
+    file missing."""
+    bad = [f"{p}: missing" for p in TOC_SCRIPTS if not (out / p).is_file()]
     for f in sorted(out.rglob("*.html")):
         text = f.read_text(encoding="utf-8")
         if 'id="essens-toc"' not in text:
             continue
         rel = f.relative_to(out).as_posix()
-        m = _TOC_SCRIPT.search(text)
-        if m is None or m.group(1) != "../" * rel.count("/"):
-            bad.append(f"{rel}: doesn't load toc.js")
+        up = "../" * rel.count("/")
+        bad += [f"{rel}: doesn't load {name}" for p, name in TOC_SCRIPTS.items()
+                if f'<script src="{up}{p}" defer></script>' not in text]
     return bad
 
 

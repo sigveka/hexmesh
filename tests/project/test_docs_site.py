@@ -167,18 +167,18 @@ def test_the_site_pins_the_workflows_essens():
 
 
 @pytest.mark.parametrize("reported, ok", [
-    ("essens 0.1.6", True), ("essens 0.1.6+dev.e575b9d08856", True), ("essens 0.2.0", True),
-    ("essens 1.0.0\n", True), ("essens 0.1.5", False), ("", False), ("essens", False)])
+    ("essens 0.1.7", True), ("essens 0.1.7+dev.e575b9d08856", True), ("essens 0.2.0", True),
+    ("essens 1.0.0\n", True), ("essens 0.1.6", False), ("", False), ("essens", False)])
 def test_an_older_essens_gets_a_message_naming_the_archive(reported, ok):
     why = _site().need_version(reported)
     assert (why is None) == ok
     if not ok:
-        assert "0.1.6" in why and "CONTRIBUTING" in why
+        assert "0.1.7" in why and "CONTRIBUTING" in why
 
 
 @pytest.mark.parametrize("reported, says", [
-    ("essens 0.1.6\n", "Essens 0.1.6, a release"),
-    ("essens 0.1.6+dev.e575b9d08856\n", "a source build (commit e575b9d08856)"),
+    ("essens 0.1.7\n", "Essens 0.1.7, a release"),
+    ("essens 0.1.7+dev.e575b9d08856\n", "a source build (commit e575b9d08856)"),
     ("", "reporting nothing")])
 def test_the_build_says_whether_its_essens_is_a_release(reported, says):
     # task 0224 step 6: from 0.1.6 a build between releases reports +dev.<commit>
@@ -226,39 +226,48 @@ def test_a_planted_outside_request_fails_and_links_pass(tmp_path):
         "a.html: http://example.org/d.svg", "s.css: https://fonts.example/f.css"]
 
 
-def test_every_page_with_a_toc_loads_the_marker(tmp_path):
-    # task 0230: the build fails a page with Essens's TOC and no toc.js, or
-    # one that loads it by the wrong path; a page without a TOC needs none
+def test_every_page_with_a_toc_loads_the_marker_and_the_follower(tmp_path):
+    # tasks 0230, 0232: Essens's script marks the section being read and
+    # hexmesh's keeps the marked entry in sight; the build fails a page with
+    # Essens's TOC that misses either or loads it by the wrong path
     site = _site()
-    tag = '<script src="{}_static/toc.js" defer></script>'
+    tags = ('<script src="{0}assets/essens.js" defer></script>'
+            '<script src="{0}_static/toc-follow.js" defer></script>')
     toc = '<nav id="essens-toc" class="essens-toc"></nav>'
     (tmp_path / "docs/guide").mkdir(parents=True)
-    (tmp_path / "a.html").write_text(tag.format("") + toc, encoding="utf-8")
-    (tmp_path / "docs/guide/b.html").write_text(tag.format("../../") + toc, encoding="utf-8")
-    (tmp_path / "docs/c.html").write_text(tag.format("") + toc, encoding="utf-8")
-    (tmp_path / "docs/d.html").write_text(toc, encoding="utf-8")
+    (tmp_path / "a.html").write_text(tags.format("") + toc, encoding="utf-8")
+    (tmp_path / "docs/guide/b.html").write_text(tags.format("../../") + toc, encoding="utf-8")
+    (tmp_path / "docs/c.html").write_text(tags.format("") + toc, encoding="utf-8")
+    (tmp_path / "docs/d.html").write_text(
+        '<script src="../assets/essens.js" defer></script>' + toc, encoding="utf-8")
     (tmp_path / "docs/e.html").write_text("<p>no toc</p>", encoding="utf-8")
-    assert site.check_toc(tmp_path) == ["_static/toc.js: missing",
-                                        "docs/c.html: doesn't load toc.js",
-                                        "docs/d.html: doesn't load toc.js"]
-    (tmp_path / "_static").mkdir()
-    (tmp_path / "_static/toc.js").write_text("", encoding="utf-8")
-    assert site.check_toc(tmp_path)[0] == "docs/c.html: doesn't load toc.js"
+    assert site.check_toc(tmp_path) == [
+        "assets/essens.js: missing", "_static/toc-follow.js: missing",
+        "docs/c.html: doesn't load essens.js", "docs/c.html: doesn't load toc-follow.js",
+        "docs/d.html: doesn't load toc-follow.js"]
+    for p in site.TOC_SCRIPTS:
+        (tmp_path / p).parent.mkdir(exist_ok=True)
+        (tmp_path / p).write_text("", encoding="utf-8")
+    assert site.check_toc(tmp_path)[0] == "docs/c.html: doesn't load essens.js"
 
 
 def test_the_marked_entry_reads_in_both_schemes():
-    # task 0230: the current entry's colour on the page's ground, and the
-    # script never scrolls the page and respects reduced motion
+    # task 0230's look on Essens's stable selector (task 0232); the follower
+    # doesn't mark, never scrolls the page and respects reduced motion
     css = PROFILE.read_text(encoding="utf-8")
-    rule = re.search(r'\.site-toc a\[aria-current="location"\]\s*\{([^}]*)\}', css).group(1)
+    rule = re.search(r'\.site-toc nav\.essens-toc a\[aria-current="location"\]\s*\{([^}]*)\}',
+                     css).group(1)
     colour = re.search(r"color:\s*var\((--c-[\w-]+)\)", rule).group(1)
     colours = _profile()
     assert all(contrast(colours[colour][s], colours["--c-parchment"][s]) >= AA for s in (0, 1))
-    js = (SITE / "toc.js").read_text(encoding="utf-8")
-    assert 'setAttribute("aria-current", "location")' in js
-    assert "prefers-reduced-motion: reduce" in js and "passive: true" in js
+    assert "text-decoration: none" in rule                 # not Essens's underline too
+    js = (SITE / "toc-follow.js").read_text(encoding="utf-8")
+    assert "setAttribute" not in js and "MutationObserver" in js    # Essens marks
+    assert "prefers-reduced-motion: reduce" in js
     assert "scrollIntoView" not in js and "window.scroll" not in js   # only the TOC scrolls
-    assert '<script src="@@ROOT@@_static/toc.js" defer></script>' in LAYOUT.read_text(
+    assert len(js.splitlines()) <= 25
+    assert not (SITE / "toc.js").exists()
+    assert '<script src="@@ROOT@@_static/toc-follow.js" defer></script>' in LAYOUT.read_text(
         encoding="utf-8")
 
 

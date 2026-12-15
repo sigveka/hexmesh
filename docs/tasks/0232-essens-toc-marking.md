@@ -1,7 +1,6 @@
 # 0232 — The docs site on Essens's own current-entry marking: `toc.js` goes; old anchors checked
 
-- **Status:** ready (the question answered 2026-12-15: option 1; Essens v0.1.7, released
-  2026-12-12, has both the TOC marking and the `<a id>` reading of 2086157: do steps 1–6)
+- **Status:** done
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md),
   [0065](../decisions/0065-docs-site-visual-profile.md)
 - **Depends on:** an Essens release containing commit cc45017 or its
@@ -88,6 +87,12 @@ Pygments stays).
   hexmesh's present `.site-toc a[aria-current]`.
 - **Step 6 holds on 0.1.7:** every old anchor lands, and the link check
   counts them (essens.md).
+- **Redone after the answer (2026-12-15):** the steps as listed above.
+  - `toc.js` became `toc-follow.js` (git mv, then rewritten), so the
+    name says it doesn't mark.
+  - `check_toc` checks both scripts, by the page's path to the top, as
+    `site.TOC_SCRIPTS`.
+  - The version message and the CONTRIBUTING archive name are on 0.1.7.
 
 ## Questions for design
 
@@ -121,3 +126,46 @@ a scrolling TOC; when an Essens release does, the script goes (a line
 in `essens.md` saying so, and in the script's comment).
 
 ## Outcome
+
+Done 2026-12-15.
+
+- **Essens marks the section being read.**  hexmesh marks nothing.  The
+  site is pinned to the 0.1.7 release (`site-build.yml`,
+  `site.ESSENS_VERSION`, CONTRIBUTING).
+- **The follower, `docs/site/toc-follow.js` (19 lines),** scrolls the TOC
+  column to Essens's marked entry when it leaves the column.  It never
+  scrolls the page, and it respects reduced motion.  Its comment and
+  essens.md say it goes once Essens scrolls its own TOC.
+- **The look:** task 0230's (cerulean, bold, the sidebar's gold bar)
+  rather than Essens's own (ink, bold, gold underline).  It stands out
+  more in a long list and matches the sidebar's current page.
+  Screenshots of both are described in the notes above; the comparison
+  was on `docs/api/fittings.html`.
+- **Browser check** (headless Chromium, 1366 × 650, light and dark):
+  - RESEARCH, Features and `docs/api/network.html`: 27 stops each and
+    a jump to the end.  The marked entry is always in sight and the
+    page never moves.  The TOC column scrolled 3028 px, 174 px and 77
+    px to follow.
+  - The sections chapter and the stenosis sheet (short TOCs): marked
+    at every stop, nothing to scroll.
+  - **Control,** with the follower emptied: the entry leaves the column
+    at 4 stops of 27 on `network.html` and from about half-way on
+    RESEARCH.
+- **Old anchors:** every `API.md` and GUIDE anchor lands on the site
+  (essens.md, *The TOC mark and `<a id>` on the 0.1.7 release*).
+- **The build** on the 0.1.7 archive passes every check, with the same
+  10 `HtmlNotRead` warnings as on 0.1.6.
+- **Files:**
+  - `docs/site/toc.js` → `docs/site/toc-follow.js`;
+  - `docs/site/page.html.layout`, `docs/site/hexmesh.css`,
+    `docs/site.py`;
+  - `.github/workflows/site-build.yml`, CONTRIBUTING;
+  - `tests/project/test_docs_site.py`;
+  - `docs/integrations/essens.md`, CHANGELOG.
+- **Tests:** `test_docs_site.py`, 75 passed.  The TOC test now covers
+  both scripts.  The look test reads the stable selector and checks the
+  follower doesn't mark.
+- **For the user:** ask the Essens session to keep the marked entry in
+  sight in a scrolling TOC, without scrolling the page.  Then
+  `toc-follow.js` goes.
+
