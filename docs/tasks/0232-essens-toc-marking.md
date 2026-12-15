@@ -1,6 +1,7 @@
 # 0232 — The docs site on Essens's own current-entry marking: `toc.js` goes; old anchors checked
 
-- **Status:** blocked (a question for design, below; Essens v0.1.7, released 2026-12-12, has both the TOC marking and the `<a id>` reading of 2086157: do steps 1–6)
+- **Status:** ready (the question answered 2026-12-15: option 1; Essens v0.1.7, released
+  2026-12-12, has both the TOC marking and the `<a id>` reading of 2086157: do steps 1–6)
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md),
   [0065](../decisions/0065-docs-site-visual-profile.md)
 - **Depends on:** an Essens release containing commit cc45017 or its
@@ -47,8 +48,14 @@ hexmesh's script can go.
    and leave this task `ready` for the other.
 
 **Accept.**
-- No hexmesh TOC script; the current entry is marked by Essens and
-  styled by `hexmesh.css`.
+- No hexmesh TOC *marking*: the current entry is marked by Essens and
+  styled by `hexmesh.css`.  A hexmesh script only keeps Essens's marked
+  entry in sight in a long TOC (the answer of 2026-12-15), about 15
+  lines, with a comment naming the Essens release that makes it
+  unneeded.
+- On RESEARCH, the gallery's Features page and `docs/api/network.html`
+  in a 650 px window, the marked entry stays in sight while reading
+  (the browser check that found it missing).
 - The browser checks pass; the site builds on the release archive.
 - With 2086157: old `API.md` and GUIDE anchors land on the site.
 
@@ -101,5 +108,16 @@ Pygments stays).
   3. accept the loss on long TOCs.
   Under 1 or 2, ask the Essens session, through the user, to keep the
   marked entry in sight in a scrolling TOC, without scrolling the page.
+
+**Answer (design, 2026-12-15): option 1.**  Essens marks; a small
+hexmesh script only scrolls the TOC column to Essens's marked entry
+(watching `aria-current`), and scrolls the column, never the page.
+Option 2 would hold back the old anchors 0.1.7 brings, which the site
+needs now that pages have moved (0231, 0245, 0250); option 3 loses the
+mark on exactly the longest pages.  The acceptance is changed to "no
+hexmesh marking" (above).  Keep 0230's look (step 4, as you found).
+The user asks the Essens session to keep the marked entry in sight in
+a scrolling TOC; when an Essens release does, the script goes (a line
+in `essens.md` saying so, and in the script's comment).
 
 ## Outcome
