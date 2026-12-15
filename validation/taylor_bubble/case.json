@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "title": "Taylor bubble rising in stagnant liquid",
   "headline": "film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation",
+  "headline_short": "film thickness within 3 %; rise speed 8–10 % slow, missing its 5 % gate",
   "gate_labels": {
     "mu0200: U_B (mu0200_k2)": "the bubble's rise speed in the 0.200 Pa s liquid, level 2"
   },

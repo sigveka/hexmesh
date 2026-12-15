@@ -160,6 +160,11 @@
       "type": "string",
       "minLength": 1
     },
+    "headline_short": {
+      "description": "Optional: the headline in at most 15 words, for the README's validation table only, where the headline is longer (task 0250); the sheets and the gallery keep the full headline.  A miss still says it's a miss and by how much.",
+      "type": "string",
+      "minLength": 1
+    },
     "gate_labels": {
       "description": "Optional: a checked quantity's name in words, keyed by the name the driver's recheck gives it (e.g. \"Div a xi_PG q 0.6 (k = 3)\": \"the branch loss ξ_PG, dividing flow at q = 0.6, finest level\"), for the scorecard, where an internal id would mean nothing to a visitor (task 0245).",
       "type": "object",

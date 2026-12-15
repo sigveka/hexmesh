@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "title": "Thermal mixing in a T-junction (Vattenfall)",
   "headline": "k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a run open to volunteers and not yet done",
+  "headline_short": "0.29 M-cell level reported; the gates wait for k = 2, open to volunteers",
   "gate_labels": {
     "G1 mean U, 1.6 D, vertical (k1)": "the mean velocity 1.6 D after the tee, vertical line, level 1"
   },

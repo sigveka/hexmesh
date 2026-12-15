@@ -43,7 +43,8 @@ ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "README.md"
 DOCS = [README, ROOT / "docs" / "WHY.md", ROOT / "docs" / "GUIDE.md",
         *sorted((ROOT / "docs" / "guide").glob("*.md")),          # task 0205: the chapters
-        ROOT / "CONTRIBUTING.md"]                                   # task 0210: the reading map
+        ROOT / "CONTRIBUTING.md",                                   # task 0210: the reading map
+        ROOT / "docs" / "STABILITY.md"]                             # task 0250: the policy
 
 
 def first_python_block(text: str) -> str:
@@ -453,3 +454,60 @@ def test_the_site_orders_every_guide_chapter():
     rest = entry[entry.index("## Chapters"):]
     named = list(dict.fromkeys(re.findall(r"\(guide/([\w-]+)\.md\)", path + rest)))
     assert named == site.ORDER["docs/guide"]
+
+
+# --- the README as a front page (task 0250) ----------------------------------
+
+def _validation_block() -> str:
+    text = README.read_text(encoding="utf-8")
+    return text.split("<!-- readme:validation:start -->")[1].split("<!-- readme:validation:end -->")[0]
+
+
+def _statuses(parent: str) -> list[str]:
+    return [json.loads((d / "case.json").read_text(encoding="utf-8"))["status"]
+            for d in sorted((ROOT / "validation" / parent).iterdir())
+            if (d / "run.py").exists() and (d / "case.json").exists()]
+
+
+def test_the_count_line_is_the_cases_statuses():
+    cases, checks = _statuses(""), _statuses("exports")
+    first = _validation_block().strip().splitlines()[0]
+    for status in ("accepted", "missed", "in progress"):
+        n = cases.count(status)
+        assert (f"{n} {status}" in first) == bool(n), (status, first)
+    assert f"{checks.count('passes')}" in first and "export checks pass" in first
+    assert sum(cases.count(s) for s in ("accepted", "missed", "in progress")) == len(cases)
+
+
+def test_no_result_cell_is_long():
+    rows = [r for r in _validation_block().splitlines()
+            if r.startswith("| ") and not r.startswith(("| Case", "| Check"))]
+    assert len(rows) >= 16
+    for row in rows:
+        result = row.split(" | ")[-2]
+        assert len(result.split()) <= 15, f"over 15 words: {result!r}"
+
+
+def test_the_stability_policy_has_its_page():
+    text = README.read_text(encoding="utf-8")
+    page = (ROOT / "docs" / "STABILITY.md").read_text(encoding="utf-8")
+    assert "](docs/STABILITY.md)" in text and "From 1.0, nothing promised breaks until 2.0" in text
+    for kept in ("Importable but not promised", "Error codes are stable", "Limits may move",
+                 "Meshes are reproducible", "Saved descriptions", "api-1.0.json"):
+        assert kept in page, kept
+
+
+@pytest.mark.parametrize("anchor", ["validate-or-volunteer", "develop", "use-hexmesh",
+                                    "with-an-agent", "get-started", "install", "stability"])
+def test_the_readme_keeps_the_anchors_others_link(anchor):
+    """Linked from pages, the CLI, ``validation/`` and the tests (task 0250 step 6)."""
+    headings = re.findall(r"^#{2,3} (.+)$", README.read_text(encoding="utf-8"), re.M)
+    slugs = {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in headings}
+    assert anchor in slugs
+
+
+def test_the_readme_says_who_it_is_for_and_its_script_is_short():
+    text = README.read_text(encoding="utf-8")
+    assert re.search(r"^\*\*For\*\* plant piping, ventilation ducts", text, re.M)
+    assert "## A short script, one checked mesh" in text
+    assert "hero_run" not in text

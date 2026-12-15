@@ -321,6 +321,13 @@ passing: every text colour must reach 4.5:1 on its grounds, in light
 and dark.  Equations are MathML, which the browser typesets.
 `docs/site.py` holds the sidebar's order.
 
+The gallery's pages, pictures and the README's generated blocks (its
+numbers and the validation table) come from `docs/gallery/build.py`
+(`--markdown-only` rewrites the text alone).  The README's animated
+hero comes from a real run, `docs/gallery/hero_run.py`: a
+chtMultiRegionFoam case of about two hours that `build.py --hero-anim`
+then renders.
+
 ## Run a validation case
 
 [validation/README.md](validation/README.md) is the guide: what to

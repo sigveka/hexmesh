@@ -14,7 +14,7 @@ covers.  This page is about running them yourself.
 
 **You need a clone of the repository**, not only `pip install hexmesh`.
 - The cases' drivers, reference data and results live in this folder,
-  which isn't in the package.
+  which isn't in the package (about 12 MB).
 - A volunteer's mesh is checked against the exact code of a tag.
 - After a plain `pip install`, `python3 -m validation` fails with
   `ModuleNotFoundError`.
@@ -32,6 +32,11 @@ python3 -m validation show <case>        # a case's sheet: gates, levels, the co
 python3 -m validation run <case>         # any case, its quickest level; --level L, --stage S
 ```
 
+`run poiseuille` is the try-out.  It meshes and solves the coarse
+Poiseuille pipe with OpenFOAM in Docker on 2 processes, checks the
+result as the maintainers would, and ends with the verdict: about 30 s
+once the image is downloaded.
+
 Each command ends with what to do next.  A case has levels, and each
 level runs here (by the maintainers), as a try-out, or is open to
 volunteers (`list --open`).  The drivers' own options are the
@@ -44,8 +49,8 @@ maintainers' tools: [for maintainers](MAINTAINING.md).
 ## What you need
 
 1. **hexmesh**, from a clone: `git clone https://github.com/sigveka/hexmesh`,
-   then, in a venv in its top folder, `pip install -e .` (Python 3.11 or
-   later).  This brings gmsh; nothing else to install for meshing.
+   then, in a venv in its top folder, `pip install -e . jsonschema` (Python
+   3.11 or later).  This brings gmsh; `jsonschema` is for `check`.
 2. **OpenFOAM v2406**, one of three ways:
 
    | | How | Then |
@@ -71,7 +76,11 @@ maintainers' tools: [for maintainers](MAINTAINING.md).
      `$env:HEXMESH_OPENFOAM = "…"` for `export HEXMESH_OPENFOAM=…`.
    - A volunteer level runs with the same command as on Linux, `py -m
      validation run <case> --level <level> --contribute`, and rerunning
-     it continues a stopped run.  Start the Docker engine first.
+     it continues a stopped run.  On a cluster a level's `job.sh` needs
+     bash; on Windows, `run` does the same work.
+   - Start the Docker engine first (Docker Desktop, or Rancher Desktop
+     with `dockerd`).  If it isn't running, hexmesh says the runner
+     "could not run" and shows Docker's own error.
    - Keep run folders (`--dir`) outside OneDrive, which can lock a folder
      `prepare` deletes and remakes.
    - Keep the machine from sleeping during a run: sleep pauses Docker and

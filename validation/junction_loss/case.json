@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "title": "Equal-diameter 90° tee: loss coefficients, k-ω SST",
   "headline": "ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open: y+ fell with each level, and the finer levels with the wall cell held fixed are not yet run",
+  "headline_short": "ξ_MGb 0.459 vs 0.437 measured, within gate; ξ_PG 0.605 vs 0.50, missed by 0.105",
   "gate_labels": {
     "Div a xi_PG q 0.6 (k = 3)": "the branch loss ξ_PG, dividing flow at q = 0.6, finest level"
   },

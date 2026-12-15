@@ -88,7 +88,7 @@ SIDEBAR = [
     ("Use", False, [("docs/GUIDE.md", "User guide"), ("docs/guide/*", None),
                     ("docs/GALLERY.md", "Gallery"), ("docs/gallery/APPLICATIONS.md", None),
                     ("docs/gallery/FEATURES.md", None), ("API.md", "API reference"),
-                    ("docs/api/", "API by area")]),
+                    ("docs/api/", "API by area"), ("docs/STABILITY.md", "Stability")]),
     ("Evidence", False, [("validation/README.md", "Validation"),
                          ("docs/gallery/VALIDATION.md", "Validation in pictures"),
                          ("validation/GLOSSARY.md", None), ("validation/VOLUNTEERS.md", None),

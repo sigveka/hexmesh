@@ -7,8 +7,8 @@ How to install hexmesh, what each optional extra adds, and how to check the resu
 | You want to | Setup | You need |
 |---|---|---|
 | mesh networks, write OpenFOAM cases, run studies | **the wheel** (below) | Python ≥ 3.11, `pip` |
-| run the validation cases, or volunteer a run | [a clone, to validate](../../README.md#validate-or-volunteer) | git, OpenFOAM (Docker is enough) |
-| change hexmesh itself | [a clone, to develop](../../README.md#develop) | git, the test tools |
+| run the validation cases, or volunteer a run | [a clone, to validate](../../validation/README.md#what-you-need) | git, OpenFOAM (Docker is enough) |
+| change hexmesh itself | [a clone, to develop](../../CONTRIBUTING.md#working-on-the-code) | git, the test tools |
 
 `pip` brings gmsh, numpy and scipy with hexmesh.  An existing gmsh (from
 your system's package manager, say) is used as it is.
@@ -23,6 +23,26 @@ pip install https://github.com/sigveka/hexmesh/releases/download/v0.9.0/hexmesh-
 - **Windows (PowerShell):** `python` for `python3`, and
   `.\.venv\Scripts\Activate.ps1` to activate.
 - **From git instead:** `pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.9.0"`.
+
+## What you get
+
+The `hexmesh` package:
+- the assembly API, the writers (`.msh` for gmsh and OpenFOAM) and the
+  importers (PCF, bathymetry);
+- `hexmesh.study` for parameter studies;
+- the 35 gallery examples as `hexmesh.examples`;
+- [the `hexmesh` command](cli.md);
+- types (`py.typed`), [below](#type-checking).
+
+**Not in the package:** the validation cases, the volunteer tool, the
+tests and the docs.  They live in the repository: for those, use
+[a clone](#from-a-clone).
+
+Nor is OpenFOAM.  hexmesh writes OpenFOAM's input without it; to *run*
+a case or a study's solves, install OpenFOAM yourself (Docker is enough:
+[running the validation cases](../../validation/README.md#what-you-need)).
+Other solvers' formats are written too, as experimental
+([Other solvers](solvers.md#other-solvers-experimental)).
 
 ## Check it: `hexmesh doctor`
 
@@ -51,6 +71,20 @@ Ready.
 Python, hexmesh, gmsh and temp space are required; the rest are
 optional.  **Ready.** means you can mesh.  Then try `hexmesh estimate
 example`.
+
+**A first mesh**, from any folder:
+
+```bash
+python3 -m hexmesh.examples.fittings.equal_tee
+```
+
+It meshes an equal tee in a few seconds, writes `equal_tee.msh` (about
+1 MB) in the current folder and prints:
+
+```text
+equal_tee.msh: 8000 cells (predicted 8000), min SICN 0.167
+  groups: fluid, fluid_branch_end, fluid_inlet, fluid_main_end, fluid_wall
+```
 
 ## Optional extras
 

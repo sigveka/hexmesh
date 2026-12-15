@@ -32,7 +32,7 @@ LIMIT = 60            # words in a prose paragraph
 SCREEN = 25           # lines: a chapter's first screen
 
 PAGES = ["README.md", "docs/WHY.md", "docs/GUIDE.md", "docs/GALLERY.md",
-         "validation/README.md", "CONTRIBUTING.md",
+         "validation/README.md", "CONTRIBUTING.md", "docs/STABILITY.md",
          *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs" / "guide").glob("*.md")),
          "API.md",
          *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "docs" / "api").glob("*.md"))]
@@ -206,7 +206,7 @@ SLACK = 1.0           # a page this far under its ceiling: lower the ceiling
 #: 0.5 for small edits).  Lower a ceiling when a page improves; never raise
 #: one without a reason in the task that does.
 CEILING = {
-    "README.md": 14.2,
+    "README.md": 13.4,
     "docs/WHY.md": 12.6,
     "docs/GUIDE.md": 11.0,
     "validation/README.md": 15.4,

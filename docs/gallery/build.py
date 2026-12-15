@@ -1567,15 +1567,39 @@ def readme_metrics_md(metrics: dict, meta: dict) -> str:
         f"[the gallery](docs/GALLERY.md).</sub>"])
 
 
+#: the README's result cells at most this many words; a longer headline
+#: needs a ``headline_short`` (task 0250)
+README_RESULT_WORDS = 15
+
+
+def readme_result(m: dict) -> str:
+    """A case's result for the README: its short headline if it has one."""
+    return m.get("headline_short") or m.get("headline", "")
+
+
+def readme_counts(statuses: list[str], checks: list[str]) -> str:
+    """The README's count line, from the cases' statuses (task 0250)."""
+    parts = [f"{statuses.count(s)} {s}" for s in ("accepted", "missed", "in progress")
+             if statuses.count(s)]
+    line = "**" + ", ".join(parts) + "**"
+    if checks:
+        passing = checks.count("passes")
+        line += (f"; {passing} of {len(checks)} export checks pass" if passing < len(checks)
+                 else f"; {len(checks)} export checks pass")
+    return line + "."
+
+
 def readme_validation_md() -> str:
     cases = [(c, case_meta(c)) for c in case_dirs()]
     order = list(CATEGORIES_V)
     cases.sort(key=lambda cm: (order.index(cm[1]["category"]), cm[1]["task"]))
-    lines = ["Each case is meshed by hexmesh, solved with OpenFOAM, and judged by grid",
+    checks = [case_meta(c) for c in export_dirs()]
+    lines = [readme_counts([m["status"] for _, m in cases], [m["status"] for m in checks]), "",
+             "Each case is meshed by hexmesh, solved with OpenFOAM, and judged by grid",
              "convergence against gates set in advance.", "",
              "| Case | Reference | Result | Status |", "|---|---|---|---|"]
     for _, m in cases:
-        lines.append(f"| {m['title']} | {reference_md(m)} | {m.get('headline', '')} "
+        lines.append(f"| {m['title']} | {reference_md(m)} | {readme_result(m)} "
                      f"| {STATUS_ICON[m['status']]} {m['status']} |")
     planned = planned_cases({m["task"] for _, m in cases})
     if planned:
@@ -1587,14 +1611,13 @@ def readme_validation_md() -> str:
         cats = sorted({p["category"] for p in planned})
         kinds = ", ".join(f"{KIND_V[c]} ({c})" for c in cats)
         lines.append(f"| {titles} | {kinds} | | {STATUS_ICON['planned']} planned |")
-    checks = [case_meta(c) for c in export_dirs()]
     if checks:
         lines += ["", "**Export checks**: does a mesh arrive intact in "
                   "another code?  One consumer per format; each passes or fails.", "",
                   "| Check | Format | Consumer | Result | Status |", "|---|---|---|---|---|"]
         for m in checks:
             lines.append(f"| {m['title']} | {format_text(m)} | {m['consumer']['name']} "
-                         f"{m['consumer']['version']} | {m.get('headline', '')} "
+                         f"{m['consumer']['version']} | {readme_result(m)} "
                          f"| {STATUS_ICON[m['status']]} {m['status']} |")
     return "\n".join(lines)
 

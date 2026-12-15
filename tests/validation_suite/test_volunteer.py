@@ -748,15 +748,18 @@ def test_a_contribution_from_an_older_tag_is_accepted(tag, tmp_path, stored_copy
 
 
 def test_the_page_teaches_only_the_validation_command():
-    """Task 0206: VOLUNTEERS.md, every card and the README name one tag and
-    the front door; the old commands stay in the code for the old tags."""
+    """Task 0206: VOLUNTEERS.md and every card name one tag and the front
+    door, and the README links the page (task 0250); the old commands stay in the code for the old tags."""
     page = vol.render()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for text in (page, readme):
         assert "validation.volunteer" not in text
         assert "python3 -m validation run" in text or text is readme
     assert {c["hexmesh"]["tag"] for c in vol.cards().values()} == {"volunteer-5"}
-    assert "git clone --branch volunteer-5" in page and "--branch volunteer-5" in readme
+    assert "git clone --branch volunteer-5" in page
+    # the README names no tag of its own: it sends volunteers to the page (task 0250)
+    assert "--branch volunteer-" not in readme
+    assert "validation/VOLUNTEERS.md#step-by-step" in readme
     # one command per step, Windows only where activating differs (task 0247)
     assert page.count("```powershell") == 1 and r".venv\Scripts\Activate.ps1" in page
     assert "write `python` where a command says `python3`" in page

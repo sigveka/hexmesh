@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "title": "Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA",
   "headline": "two levels, time-accurate to steady: at 450 k cells within 0.060–0.096 U_b RMS of the LDA at six planes, peaks on the measured side; K 0.262 (Ito 0.263); level 3 left for volunteers",
+  "headline_short": "velocity within 0.060–0.096 U_b RMS of the LDA; K 0.262 (Ito 0.263); level 3 open",
   "gate_labels": {
     "30.82 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2)": "the axial velocity 30.82 D after the bend, its RMS error along the centre line, level 2"
   },

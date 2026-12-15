@@ -8,6 +8,14 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: the README as a front page** (task 0250, decision 0080).  It
+says who hexmesh is for and opens its validation table with the counts.
+Each result is at most 15 words, from a new optional `headline_short` in
+`case.json`.  Install, validation, development and the stability policy
+are short sections linking their pages.  The policy moved, word for
+word, to its own page, [Stability](docs/STABILITY.md).  The script's
+heading is now *A short script, one checked mesh*.
+
 **Docs: the site before 1.0** (task 0249, decision 0080).  A search box
 in the header finds pages and headings, the API's entries among them,
 without leaving the site.  Each page has a description and link-preview

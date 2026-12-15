@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "title": "Fully developed turbulent pipe flow, k-ω SST",
   "headline": "f within 2.5 % of McKeon et al. at three Re; within 3.3 % with wall functions",
+  "headline_short": "f within 2.5 % of McKeon at three Re; 3.3 % with wall functions",
   "gate_labels": {
     "lowre_550 f (k = 4)": "the friction factor, wall-resolved, at Reτ 550, level 4"
   },

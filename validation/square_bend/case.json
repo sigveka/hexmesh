@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "title": "Laminar flow in a 90° square-duct bend, Re 790",
   "headline": "peak velocity at the measured position at six stations; peak U/V_c converging (GCI ≤ 0.05 %)",
+  "headline_short": "peak velocity where measured at six stations; U/V_c converging (GCI ≤ 0.05 %)",
   "question": "Does developing laminar flow through a strongly curved bend of square section, meshed by hexmesh, reproduce measured velocity profiles?",
   "conditions": [
     {

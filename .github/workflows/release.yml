@@ -92,7 +92,7 @@ jobs:
           print(hexmesh.__version__, hexmesh.__file__)
           assert "site-packages" in hexmesh.__file__, "not the installed wheel"
           text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-          code = text.split("\n## Ten lines, one checked mesh\n")[1].split("```python\n")[1].split("```")[0]
+          code = text.split("\n## A short script, one checked mesh\n")[1].split("```python\n")[1].split("```")[0]
           exec(compile(code, "README.md", "exec"), {"__name__": "__main__"})
           assert pathlib.Path("insulated_tee.msh").stat().st_size > 0
           PY

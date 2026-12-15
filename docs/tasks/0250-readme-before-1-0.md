@@ -1,6 +1,6 @@
 # 0250 — The README before 1.0: a front page that ends at *Documentation*; who it's for; a readable validation table; "Ten lines" true
 
-- **Status:** ready (before 1.0; after 0243, done, and beside 0249,
+- **Status:** done (before 1.0; after 0243, done, and beside 0249,
   which fixes the feature table's header)
 - **Decision:** [0080](../decisions/0080-user-guide-before-1-0-promise-one-way-in.md)
   (seventh extension, 2026-12-14); [0070](../decisions/0070-docs-visual-first-reader-grouping.md)
@@ -96,6 +96,87 @@ place in the sidebar).
 
 ## Agent notes
 
+- **Step 2:** the block has 13 lines of code without the import and
+  the blank lines, and every line carries part of the network.  So the
+  heading changed, to *A short script, one checked mesh*.  The release
+  workflow finds the block by that heading
+  (`.github/workflows/release.yml`), so it changed there too.
+- **Step 4:** the limit is 15 words, by whitespace, as the test counts
+  them.  14 cases got a `headline_short`, written from their headlines
+  and RESULTS.md.  The two misses say what missed and by how much.  The
+  count line comes from the same cases the table lists: *12 accepted,
+  2 missed, 2 in progress*; *4 export checks pass*.  With a failing check
+  it reads *n of m export checks pass*.
+- **Step 5, the stability page:** `docs/STABILITY.md`, on the site under
+  *Use*, after *API by area*.  The site takes its pages from `git
+  ls-files`, so a new page builds only once it's staged.
+- **Step 6, the anchors:** links that land on the README are
+  `#validate-or-volunteer` (23), `#with-an-agent` (1) and `#develop`
+  (1).  The README itself links `#use-hexmesh`.  All four headings are
+  kept, with *Install*, *Platforms* and *Stability*.  The installation
+  chapter's setup table now links the target pages directly, not back
+  to the README.
+- **Two tests had assumed the README carries the validation commands.**
+  `test_docs_checkout` (the README among the pages with commands) and
+  `test_volunteer` (the README naming the volunteer tag).  The README
+  now shows no validation command and links the step-by-step guide, so
+  both now check that link instead.
+
 ## Questions for design
 
 ## Outcome
+
+Done 2026-12-15.
+
+- **The README:** 3 637 words to 2 366.  The second half is short
+  sections that link their pages: *Install* (the wheel line, `hexmesh
+  doctor`, the three setups each with its page), *Validate or volunteer*
+  (the clone note in one sentence, the step-by-step guide and the
+  validation guide), *Develop* (four commands, CONTRIBUTING),
+  *Platforms*, *Stability* (the promise in three sentences and the
+  page).  New: the *For* line under the promise.  The hero's caption
+  ends at "An illustration, not a validation result."
+- **What moved where** (each paragraph checked on its target before it
+  went):
+  - *You get* (the package's contents) → `docs/guide/install.md`, new
+    *What you get*;
+  - *You don't get* (no cases, tests or docs; no OpenFOAM) → the same
+    section;
+  - *Check it works*, the equal tee and its output → `install.md`, *A
+    first mesh*, under *Check it*;
+  - the `hexmesh` commands to try, Markdown output, `--json`, the old
+    `hexmesh-study` name: already in `docs/guide/cli.md`;
+  - *Other solvers*: already in `docs/guide/solvers.md`, linked from
+    `install.md`;
+  - the Windows venv line, the extras, the gmsh versions: already in
+    `install.md`;
+  - the validation setup: already in `validation/README.md`, which
+    gains the four details it lacked.  These are the folder's size
+    (12 MB), `jsonschema` for `check`, the try-out's 30 s and what `run`
+    does, and on Windows `job.sh`, Rancher Desktop with `dockerd` and
+    the "could not run" message;
+  - the volunteer tag and clone line: already in
+    `validation/VOLUNTEERS.md`;
+  - *Develop*'s opt-in markers, the pre-commit hook, the site, the
+    pull-request rules: already in `CONTRIBUTING.md`;
+  - the stability policy → `docs/STABILITY.md`, word for word (links
+    made relative to `docs/`);
+  - the hero's `hero_run.py` note → `CONTRIBUTING.md`, *The docs site*,
+    with `build.py`'s part.
+- **Files:** README, `docs/STABILITY.md` (new), `docs/guide/install.md`,
+  `validation/README.md`, `CONTRIBUTING.md`, `docs/gallery/build.py`
+  (`readme_counts`, `readme_result`), `validation/case.schema.json`
+  (`headline_short`), 14 `case.json`, `docs/site.py` (the sidebar),
+  `.github/workflows/release.yml` (the heading), CHANGELOG.
+- **Tests:** `tests/project/test_readme.py` gains 11.  They check:
+  - the count line against the cases' statuses;
+  - no result cell over 15 words (21 rows, the planned one empty);
+  - the stability page holds the policy and the README links it;
+  - the seven anchors are kept;
+  - the *For* line, the heading and no `hero_run` in the README.
+  The stability page joins the link and form checks.  Two tests were
+  updated (agent notes).  The README's sentence ceiling drops from 14.2
+  to 13.4.  Docs, README, volunteer, gallery and validation tests: all
+  pass.  The site builds with Essens 0.1.6: 88 pages, links and anchors
+  checked.
+

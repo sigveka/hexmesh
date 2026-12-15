@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "title": "Laminar Hagen–Poiseuille pipe",
   "headline": "Δp and u_max extrapolated within 0.05 % of Poiseuille at the realised flow (+0.049 %, −0.009 %)",
+  "headline_short": "Δp and u_max extrapolated within 0.05 % of Poiseuille (+0.049 %, −0.009 %)",
   "gate_labels": {
     "u_max, observed order": "the peak velocity's observed order of convergence"
   },

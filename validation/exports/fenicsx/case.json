@@ -4,6 +4,7 @@
   "name": "fenicsx_second_order",
   "title": "FEniCSx: second-order export checked end to end",
   "headline": "Q2 on Hex27 converges at L2 order 2.78–2.98 on the straight, bend and tee; on Hex8, with the exact wall's flux, 2.0–2.6",
+  "headline_short": "Q2 on Hex27 converges at order 2.78–2.98 (straight, bend, tee); Hex8, exact wall flux: 2.0–2.6",
   "references": [
     {
       "source": "manufactured: $u_m = \\sin(a x + 0.3)\\,\\sin(b y + 0.7)\\,\\sin(c z + 1.1)$, $-\\nabla^2 u = -\\nabla^2 u_m$, wall flux with the exact wall's normal",

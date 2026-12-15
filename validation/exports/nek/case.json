@@ -4,6 +4,7 @@
   "name": "nek_poiseuille",
   "title": "Nek5000: the second-order export checked end to end",
   "headline": "Nek5000 v19.0 reads every Hex27 element, boundary and periodic face through gmsh2nek; the start-up of Poiseuille converges spectrally in N to the geometry's error, order 4 in h with curved edges (u_c −3.3e-6)",
+  "headline_short": "reads every Hex27 element and boundary face; Poiseuille: spectral in N, order 4 in h",
   "gate_labels": {
     "U_b(2) against the exact start-up (curved, a2, N = 9)": "the bulk velocity at t = 2 against the exact start-up, curved edges, order 9"
   },

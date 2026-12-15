@@ -60,7 +60,8 @@ def test_pages_with_commands_are_found():
     """So the check below can't pass by finding nothing."""
     with_commands = [p for p in PAGES if COMMAND.search(shown(p))]
     names = {p.relative_to(ROOT).as_posix() for p in with_commands}
-    assert {"README.md", *SETUP, "validation/poiseuille/README.md",
+    # the README shows none since task 0250: it links the setup pages
+    assert {*SETUP, "validation/poiseuille/README.md",
             "validation/exports/su2/README.md"} <= names
     assert len(with_commands) >= 20
 

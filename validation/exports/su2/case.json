@@ -4,6 +4,7 @@
   "name": "su2_poiseuille",
   "title": "SU2: the .su2 export checked end to end",
   "headline": "SU2 v8.6.0 reads every hexahedron and marker of the .su2; laminar Poiseuille Δp and u_max converge at order 2.02 to +0.26 %",
+  "headline_short": "reads every hexahedron and marker; Poiseuille Δp, u_max converge at order 2.02 to +0.26 %",
   "gate_labels": {
     "dp_err (k = 3)": "the pressure drop's error against Poiseuille, level 3"
   },
