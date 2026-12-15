@@ -18,7 +18,7 @@ fenicsx_second_order`.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="The relative L2 error of the manufactured solution against cell size, per mesh and element.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="The relative L2 error of the manufactured solution against cell size, per mesh and element."></picture>
 
 The relative L2 error of the manufactured solution against cell size, per mesh and element.
 

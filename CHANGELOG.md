@@ -8,6 +8,16 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: pictures in dark mode** (task 0240, decision 0077).  Every
+generated picture has a dark twin beside it, `name-dark.png` (or
+`.svg`), and the pages show the two as a `<picture>`, so a reader in dark
+mode sees no white panels, on GitHub and on the site.  The twins are:
+- the gallery's renders, the validation meshes, the guide's figures and
+  the PCF preview;
+- each case's graphs, gate charts, sketches and flow pictures.
+The light pictures are unchanged.  The dark set adds 17.3 MB, against
+22.8 MB for the light.
+
 **Docs: the README as a front page** (task 0250, decision 0080).  It
 says who hexmesh is for and opens its validation table with the counts.
 Each result is at most 15 words, from a new optional `headline_short` in

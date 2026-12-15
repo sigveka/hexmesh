@@ -17,11 +17,11 @@ The tee, tee_shells and duct-tap levels, with their `_loc`, `_lsq`,
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="The L2 error of the manufactured solution on every fitting against cell size.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="The L2 error of the manufactured solution on every fitting against cell size."></picture>
 
 The L2 error of the manufactured solution on every fitting against cell size.
 
-<img src="img/slope.png" width="100%" alt="The reducer's order against its wall non-orthogonality, with the exact-flux control.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/slope-dark.png"><img src="img/slope.png" width="100%" alt="The reducer's order against its wall non-orthogonality, with the exact-flux control."></picture>
 
 The reducer's order against its wall non-orthogonality, with the exact-flux control.
 

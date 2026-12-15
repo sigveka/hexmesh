@@ -161,7 +161,8 @@ FLOW = {"stenosis", "turbulent_bend", "square_bend", "helical_pipe"}
 
 
 def test_every_flow_picture_is_a_stored_level_and_small():
-    found = sorted((ROOT / "validation").glob("*/img/flow_*.png"))
+    found = sorted(p for p in (ROOT / "validation").glob("*/img/flow_*.png")
+                   if not p.stem.endswith("-dark"))                 # twins: below (task 0240)
     assert {p.parents[1].name for p in found} >= FLOW
     for png in found:
         case = png.parents[1]
@@ -170,6 +171,8 @@ def test_every_flow_picture_is_a_stored_level_and_small():
                                                  .read_text(encoding="utf-8"))["levels"]}
         assert level in names, f"{png.relative_to(ROOT)}: no stored level {level!r}"
         assert png.stat().st_size < 100_000, f"{png.relative_to(ROOT)}: keep it under 100 kB"
+        twin = png.with_name(png.stem + "-dark.png")
+        assert twin.is_file() and twin.stat().st_size < 100_000, twin
         assert f"img/{png.name}" in sheet.content(case.name)["flow"], png
 
 

@@ -240,6 +240,8 @@ EXEMPT = {
     "tests/project/test_ci_changes.py": "record paths as data for the classification",
     "tests/project/test_docs_site.py": "record paths as data: the sitemap leaves them out; "
                                        "never opened",
+    "tests/project/test_dark_pictures.py": "record folders as data, to leave them out; "
+                                           "never opened",
 }
 
 

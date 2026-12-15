@@ -16,11 +16,11 @@ MPI processes (`decomposePar` method simple).  Reference: the DNS of
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="The throat peak's difference from the DNS against cell size.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="The throat peak's difference from the DNS against cell size."></picture>
 
 The throat peak's difference from the DNS against cell size.
 
-<img src="img/periodic.png" width="100%" alt="The pulsatile throat peak, and Womersley's pressure-gradient amplitude and phase, per level against their references.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/periodic-dark.png"><img src="img/periodic.png" width="100%" alt="The pulsatile throat peak, and Womersley's pressure-gradient amplitude and phase, per level against their references."></picture>
 
 The pulsatile throat peak, and Womersley's pressure-gradient amplitude and phase, per level against their references.
 

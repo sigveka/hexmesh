@@ -25,11 +25,11 @@ unlike the pipe.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="The H section's f·Re and centreline errors for each aspect ratio.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="The H section's f·Re and centreline errors for each aspect ratio."></picture>
 
 The H section's f·Re and centreline errors for each aspect ratio.
 
-<img src="img/layouts.png" width="100%" alt="f·Re for the four layouts: H and the Cartesian control coincide; O-H doesn't converge regularly.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/layouts-dark.png"><img src="img/layouts.png" width="100%" alt="f·Re for the four layouts: H and the Cartesian control coincide; O-H doesn't converge regularly."></picture>
 
 f·Re for the four layouts: H and the Cartesian control coincide; O-H doesn't converge regularly.
 

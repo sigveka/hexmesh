@@ -400,8 +400,12 @@ FIGURES = {"tee": tee, "bends": bends, "wye": wye, "reducer": reducer}
 
 
 def main(argv: list[str]) -> int:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from validation.tools import themes              # the dark twins (task 0240)
     for name in argv or list(FIGURES):
-        print(FIGURES[name]())
+        path = FIGURES[name]()
+        themes.dark_png(path)
+        print(path)
     return 0
 
 

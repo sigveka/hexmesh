@@ -24,7 +24,7 @@ cell, so y⁺ fell as 1/k (see *What the miss means*).
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="ξ_PG and ξ_MGb at Div a, q = 0.6, against cell size: the measurement, its gate, their CFD and ours.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="ξ_PG and ξ_MGb at Div a, q = 0.6, against cell size: the measurement, its gate, their CFD and ours."></picture>
 
 ξ_PG and ξ_MGb at Div a, q = 0.6, against cell size: the measurement, its gate, their CFD and ours.
 

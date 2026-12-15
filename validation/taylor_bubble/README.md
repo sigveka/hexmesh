@@ -10,7 +10,7 @@
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): PIV and shadowgraphy in stagnant glycerol–water: U_B and the film thickness (Table 1); the conference version of the same measurements (secondary); the Froude-number correlation for U_B, shown beside (secondary) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 6 checked from the stored results: 4 pass, 2 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
-<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/sketch-dark.svg"><img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned"></picture>
 
 **Conditions**
 
@@ -31,9 +31,9 @@
 | mu0043: δ (mu0043_k2) | within 10% of the measured | 2.40 mm, +0.0% | pass |
 | mu0043: axisymmetry (mu0043_k2) | α = 0.5 radius spread below one radial cell | 0.22 cells | pass |
 
-<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+<picture><source media="(prefers-color-scheme: dark)" srcset="gates-dark.svg"><img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses"></picture>
 
-<img src="figure.png" width="100%" alt="Taylor bubble rising in stagnant liquid: the results graph">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="Taylor bubble rising in stagnant liquid: the results graph"></picture>
 
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 

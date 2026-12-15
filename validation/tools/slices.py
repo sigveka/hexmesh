@@ -171,7 +171,17 @@ def render(s: dict, out: Path, *, u_b: float | None = None, title: str = "",
     fig.tight_layout()
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130, metadata={"Software": None})
+    _themes().dark_png(out)                      # its dark twin (task 0240)
     return out
+
+
+def _themes():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "themes", Path(__file__).resolve().parent / "themes.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def store(case_dir: Path, level: str, src: Path, *, u_b: float | None = None,

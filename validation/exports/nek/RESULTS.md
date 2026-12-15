@@ -18,7 +18,7 @@ all, two at a time.  The numbers below are recomputed from
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="The centreline velocity's error against the polynomial order N: on the mesh's own geometry, and against the exact series.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="The centreline velocity's error against the polynomial order N: on the mesh's own geometry, and against the exact series."></picture>
 
 The centreline velocity's error against the polynomial order N: on the mesh's own geometry, and against the exact series.
 

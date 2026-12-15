@@ -405,9 +405,12 @@ def _gallery():
 def main(argv: list[str] | None = None) -> int:
     figures = {"result": result, "patches": patches, "pcf": pcf, "sweep": sweep}
     names = argv or list(figures)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from validation.tools import themes              # the dark twins (task 0240)
     for name in names:
         figures[name]()
         print(f"wrote the {name} figure")
+    themes.pair_folder(IMG, skip=("hero", "social"))
     return 0
 
 

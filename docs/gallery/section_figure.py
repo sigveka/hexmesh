@@ -230,6 +230,9 @@ def main() -> int:
     print(f"wrote {OUT.relative_to(HERE.parents[1])}")
     draw_densities()
     print(f"wrote {DENSITIES.relative_to(HERE.parents[1])}")
+    from validation.tools import themes              # the dark twins (task 0240)
+    for path in (OUT, DENSITIES):
+        themes.dark_png(path)
     return 0
 
 

@@ -40,7 +40,7 @@ and for other solvers by export.
 <source srcset="docs/gallery/img/hero.webp" type="image/webp">
 <img src="docs/gallery/img/hero.png" width="66%" alt="An insulated header with a tee and a wye, a quarter cut away to show the fluid's O-grid core, the steel wall and the insulation, all hexahedra; animated, the mesh fades into the temperature as hot water fills the cold network">
 </picture>
-<img src="docs/gallery/img/insulated_tee_section.png" width="30%" alt="Cross-section: O-grid fluid core, steel wall, insulation">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/img/insulated_tee_section-dark.png"><img src="docs/gallery/img/insulated_tee_section.png" width="30%" alt="Cross-section: O-grid fluid core, steel wall, insulation"></picture>
 </p>
 
 <sub>Hot water entering a cold insulated network: fluid, steel and
@@ -80,7 +80,7 @@ cell quality and the code that made it:
 
 | [Features](docs/gallery/FEATURES.md) | [Applications](docs/gallery/APPLICATIONS.md) | [Validation](docs/gallery/VALIDATION.md) | [Studies](docs/guide/studies.md) |
 |---|---|---|---|
-| [![A wye: a pipe splitting into two at 60 degrees, all hexahedra](docs/gallery/img/wye.png)](docs/gallery/FEATURES.md) | [![An idealised aorta: the arch with its three branches](docs/gallery/img/idealised_aorta.png)](docs/gallery/APPLICATIONS.md#idealised_aorta) | [![The stenosis case: reattachment length against the DNS](validation/stenosis/figure.png)](docs/gallery/VALIDATION.md) | [![Nine bends of a parameter sweep, with the same cells in each](docs/gallery/img/study_bend_sweep.png)](docs/guide/studies.md) |
+| [<picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/img/wye-dark.png"><img src="docs/gallery/img/wye.png" alt="A wye: a pipe splitting into two at 60 degrees, all hexahedra"></picture>](docs/gallery/FEATURES.md) | [<picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/img/idealised_aorta-dark.png"><img src="docs/gallery/img/idealised_aorta.png" alt="An idealised aorta: the arch with its three branches"></picture>](docs/gallery/APPLICATIONS.md#idealised_aorta) | [<picture><source media="(prefers-color-scheme: dark)" srcset="validation/stenosis/figure-dark.png"><img src="validation/stenosis/figure.png" alt="The stenosis case: reattachment length against the DNS"></picture>](docs/gallery/VALIDATION.md) | [<picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/img/study_bend_sweep-dark.png"><img src="docs/gallery/img/study_bend_sweep.png" alt="Nine bends of a parameter sweep, with the same cells in each"></picture>](docs/guide/studies.md) |
 | bends, reducers, junctions, ducts, layers | an aorta, ventilation, a PCF line, cooling channels | each case's mesh, gates and result | one mesh topology, many variants |
 
 ---
@@ -126,7 +126,7 @@ connected network ([Current limitations](docs/guide/limitations.md)).
 
 ## From plant data (PCF)
 
-![The sample PCF line drawn as an isometric, beside the hexahedral mesh hexmesh builds from it.](docs/gallery/img/pcf_isometric_and_mesh.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/img/pcf_isometric_and_mesh-dark.png"><img src="docs/gallery/img/pcf_isometric_and_mesh.png" alt="The sample PCF line drawn as an isometric, beside the hexahedral mesh hexmesh builds from it."></picture>
 
 - **Reads PCF isometrics** (the piping component file most plant-design
   tools export) and builds the network: no geometry to redraw.

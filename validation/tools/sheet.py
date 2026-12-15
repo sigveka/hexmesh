@@ -42,6 +42,7 @@ def _load(name: str, rel: str):
 
 
 where = _load("cases", "validation/tools/cases.py")
+themes = _load("themes", "validation/tools/themes.py")
 
 
 # --- the glossary ------------------------------------------------------------------
@@ -147,7 +148,8 @@ def content(case: str) -> dict:
         "history": "history.svg" if (here / "history.svg").exists() else None,
         "mesh": _mesh_picture(here),
         "sketch": "img/sketch.svg" if (here / "img/sketch.svg").exists() else None,
-        "flow": [q.relative_to(here).as_posix() for q in sorted((here / "img").glob("flow_*.png"))],
+        "flow": [q.relative_to(here).as_posix() for q in sorted((here / "img").glob("flow_*.png"))
+                 if not q.stem.endswith("-dark")],                 # a twin isn't a picture
         "results": "RESULTS.md" if (here / "RESULTS.md").exists() else None,
         # a bundle and compare need a driver that gives the reference (task 0200)
         "bundle": (here / "problem.json").exists() and (here / "run.py").exists()
@@ -278,7 +280,8 @@ def markdown(c: dict, gl: dict | None = None) -> str:
               "## For maintainers: how this case runs", "",
               "The sheet above is the whole result.  Below: the method, the set-up, and "
               "how the case is run and checked.", "", END]
-    return "\n".join(lines)
+    # each picture with a dark twin is shown as a pair (task 0240)
+    return themes.pair_markup("\n".join(lines), where.path(c["case"], ROOT) / "README.md")
 
 
 # --- the scorecard (validation/README.md) -----------------------------------------

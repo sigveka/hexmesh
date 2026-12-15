@@ -25,7 +25,7 @@ district-heating pipe.
 
 **Line from a drum nozzle: a horizontal drum with a top nozzle, a riser, an elbow, a tee and CFD extensions on the open ends.**
 
-<p><img src="img/drum_nozzle.png" width="68%" alt="drum_nozzle"> <img src="img/drum_nozzle_section.png" width="29%" alt="drum_nozzle, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/drum_nozzle-dark.png"><img src="img/drum_nozzle.png" width="68%" alt="drum_nozzle"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/drum_nozzle_section-dark.png"><img src="img/drum_nozzle_section.png" width="29%" alt="drum_nozzle, inlet section"></picture></p>
 
 `Drum` builds no geometry; it gives the nozzle face's pose (decision
 0002).  `Assembly.from_nozzle` starts the network there, and the inlet
@@ -53,7 +53,7 @@ Source: [hexmesh/examples/applications/drum_nozzle.py](https://github.com/sigvek
 
 **Ventilation supply run: a fan's round outlet, a flat duct through the building, and a square terminal.**
 
-<p><img src="img/hvac_supply.png" width="68%" alt="hvac_supply"> <img src="img/hvac_supply_section.png" width="29%" alt="hvac_supply, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/hvac_supply-dark.png"><img src="img/hvac_supply.png" width="68%" alt="hvac_supply"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/hvac_supply_section-dark.png"><img src="img/hvac_supply_section.png" width="29%" alt="hvac_supply, inlet section"></picture></p>
 
 - A `Transition` takes the round fan outlet (Ø 0.3) to a 0.5 × 0.25
   duct.  Counts per side match (`n_arc` = `n_width` = `n_height`), so the
@@ -89,7 +89,7 @@ Source: [hexmesh/examples/applications/hvac_supply.py](https://github.com/sigvek
 
 **Branched ventilation supply: a fan's round outlet, a flat main duct with three taps, and a bend at the end of the run.**
 
-<p><img src="img/hvac_branched.png" width="68%" alt="hvac_branched"> <img src="img/hvac_branched_section.png" width="29%" alt="hvac_branched, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/hvac_branched-dark.png"><img src="img/hvac_branched.png" width="68%" alt="hvac_branched"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/hvac_branched_section-dark.png"><img src="img/hvac_branched_section.png" width="29%" alt="hvac_branched, inlet section"></picture></p>
 
 - A `Transition` takes the round fan outlet (Ø 0.3) to a 0.5 × 0.25
   duct.  Every section has `N` cells per side, which the duct taps need
@@ -131,7 +131,7 @@ Source: [hexmesh/examples/applications/hvac_branched.py](https://github.com/sigv
 
 **Cooling channels: a supply pipe split by a wye into two flat rectangular channels, each returning to a round outlet.**
 
-<p><img src="img/cooling_channels.png" width="68%" alt="cooling_channels"> <img src="img/cooling_channels_section.png" width="29%" alt="cooling_channels, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/cooling_channels-dark.png"><img src="img/cooling_channels.png" width="68%" alt="cooling_channels"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/cooling_channels_section-dark.png"><img src="img/cooling_channels_section.png" width="29%" alt="cooling_channels, inlet section"></picture></p>
 
 Each daughter of the 60° wye bends back parallel to the supply, then a
 `Transition` flattens it into a 3:1 channel (0.12 × 0.04), the kind of
@@ -160,7 +160,7 @@ Source: [hexmesh/examples/applications/cooling_channels.py](https://github.com/s
 
 **A plant line from a PCF isometric: the network comes from the file, not from Python.**
 
-<p><img src="img/pcf_line.png" width="68%" alt="pcf_line"> <img src="img/pcf_line_section.png" width="29%" alt="pcf_line, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/pcf_line-dark.png"><img src="img/pcf_line.png" width="68%" alt="pcf_line"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/pcf_line_section-dark.png"><img src="img/pcf_line_section.png" width="29%" alt="pcf_line, inlet section"></picture></p>
 
 `SAMPLE` (`pcf_line.pcf`, shipped with the package, written for
 hexmesh) is one insulated 100 mm line, A-100.  It leaves vessel V-101's
@@ -194,9 +194,9 @@ Source: [hexmesh/examples/applications/pcf_line.py](https://github.com/sigveka/h
 
 **Idealised aorta: the arch with its three branches, the tapering descending and abdominal aorta, and the iliac bifurcation.**
 
-<p><img src="img/idealised_aorta.png" width="68%" alt="idealised_aorta"> <img src="img/idealised_aorta_section.png" width="29%" alt="idealised_aorta, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/idealised_aorta-dark.png"><img src="img/idealised_aorta.png" width="68%" alt="idealised_aorta"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/idealised_aorta_section-dark.png"><img src="img/idealised_aorta_section.png" width="29%" alt="idealised_aorta, inlet section"></picture></p>
 
-<p><img src="img/idealised_aorta_cutaway.png" width="60%" alt="idealised_aorta, cut away"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/idealised_aorta_cutaway-dark.png"><img src="img/idealised_aorta_cutaway.png" width="60%" alt="idealised_aorta, cut away"></picture></p>
 
 A lumen-only model built from hexmesh's ordinary fittings.  A
 `Reducer` makes the ascending aorta, `SplinePipe` pieces a slightly
@@ -289,9 +289,9 @@ Source: [hexmesh/examples/applications/idealised_aorta.py](https://github.com/si
 
 **Rocket injector manifold: a liquid-oxygen ring feeding eight injector legs, supplied by an insulated feed line through a cavitating venturi.**
 
-<p><img src="img/rocket_injector_manifold.png" width="68%" alt="rocket_injector_manifold"> <img src="img/rocket_injector_manifold_section.png" width="29%" alt="rocket_injector_manifold, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/rocket_injector_manifold-dark.png"><img src="img/rocket_injector_manifold.png" width="68%" alt="rocket_injector_manifold"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/rocket_injector_manifold_section-dark.png"><img src="img/rocket_injector_manifold_section.png" width="29%" alt="rocket_injector_manifold, inlet section"></picture></p>
 
-<p><img src="img/rocket_injector_manifold_cutaway.png" width="60%" alt="rocket_injector_manifold, cut away"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/rocket_injector_manifold_cutaway-dark.png"><img src="img/rocket_injector_manifold_cutaway.png" width="60%" alt="rocket_injector_manifold, cut away"></picture></p>
 
 A liquid-rocket engine's oxidiser reaches the injector through a
 manifold: a ring around the injector that spreads the flow evenly to its
@@ -357,9 +357,9 @@ Source: [hexmesh/examples/applications/rocket_injector_manifold.py](https://gith
 
 **Micromixer: a T-mixer for lipid nanoparticles, with a twisted mixing channel, at its real size in micrometres.**
 
-<p><img src="img/micromixer.png" width="68%" alt="micromixer"> <img src="img/micromixer_section.png" width="29%" alt="micromixer, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/micromixer-dark.png"><img src="img/micromixer.png" width="68%" alt="micromixer"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/micromixer_section-dark.png"><img src="img/micromixer_section.png" width="29%" alt="micromixer, inlet section"></picture></p>
 
-<p><img src="img/micromixer_cutaway.png" width="60%" alt="micromixer, cut away"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/micromixer_cutaway-dark.png"><img src="img/micromixer_cutaway.png" width="60%" alt="micromixer, cut away"></picture></p>
 
 The lipid nanoparticles in mRNA vaccines form when a lipid-in-ethanol
 stream meets an mRNA-in-water stream and the two mix fast.  Lab work
@@ -421,9 +421,9 @@ Source: [hexmesh/examples/applications/micromixer.py](https://github.com/sigveka
 
 **Subsea pipeline: an insulated flowline laid over a field of sand waves, read from a seabed survey, rising at its end into a riser.**
 
-<p><img src="img/subsea_pipeline.png" width="68%" alt="subsea_pipeline"> <img src="img/subsea_pipeline_section.png" width="29%" alt="subsea_pipeline, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/subsea_pipeline-dark.png"><img src="img/subsea_pipeline.png" width="68%" alt="subsea_pipeline"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/subsea_pipeline_section-dark.png"><img src="img/subsea_pipeline_section.png" width="29%" alt="subsea_pipeline, inlet section"></picture></p>
 
-<p><img src="img/subsea_pipeline_cutaway.png" width="60%" alt="subsea_pipeline, cut away"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/subsea_pipeline_cutaway-dark.png"><img src="img/subsea_pipeline_cutaway.png" width="60%" alt="subsea_pipeline, cut away"></picture></p>
 
 The example shows the **bathymetry reader**.  `read_bathymetry` takes a
 seabed surface (here an XYZ point file) and a route of waypoints in plan,
@@ -488,9 +488,9 @@ Source: [hexmesh/examples/applications/subsea_pipeline.py](https://github.com/si
 
 **District heating: a buried pre-insulated pipe, its soil meshed with it, turning a street corner.**
 
-<p><img src="img/district_heating.png" width="68%" alt="district_heating"> <img src="img/district_heating_section.png" width="29%" alt="district_heating, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/district_heating-dark.png"><img src="img/district_heating.png" width="68%" alt="district_heating"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/district_heating_section-dark.png"><img src="img/district_heating_section.png" width="29%" alt="district_heating, inlet section"></picture></p>
 
-<p><img src="img/district_heating_cutaway.png" width="60%" alt="district_heating, cut away"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/district_heating_cutaway-dark.png"><img src="img/district_heating_cutaway.png" width="60%" alt="district_heating, cut away"></picture></p>
 
 A district-heating main is a steel service pipe, insulated with
 polyurethane foam (PUR) inside a polyethylene casing, all bonded together

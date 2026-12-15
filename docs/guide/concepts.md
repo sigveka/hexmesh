@@ -32,7 +32,7 @@ The graph above is the README's insulated tee.
 
 ## The cross-section
 
-![The README's insulated tee in cross-section.  The fluid core is a 6 by 6 cell H square (n_arc by n_arc) inside an O ring of 5 cells across (its n_radial).  Around it, the steel shell is 2 cells across and the insulation shell 3.  One arc of the outer circle, between two of the four structural corners, has n_arc = 6 cells.](../gallery/img/insulated_tee_section_annotated.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/insulated_tee_section_annotated-dark.png"><img src="../gallery/img/insulated_tee_section_annotated.png" alt="The README&#x27;s insulated tee in cross-section.  The fluid core is a 6 by 6 cell H square (n_arc by n_arc) inside an O ring of 5 cells across (its n_radial).  Around it, the steel shell is 2 cells across and the insulation shell 3.  One arc of the outer circle, between two of the four structural corners, has n_arc = 6 cells."></picture>
 
 A circular core is an [O-H face](glossary.md#o-h-face "An O-grid ring round a Cartesian square: five patches"):
 a square in the middle, a ring round it.  Every cell is a quadrilateral,
@@ -82,7 +82,7 @@ flowchart LR
 
 ## Density and cell count
 
-![The insulated pipe's cross-section twice, side by side.  Left, as written: 276 cells in the section.  Right, refined(2), every count doubled: 1104 cells, four times as many.](../gallery/img/insulated_section_densities.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/insulated_section_densities-dark.png"><img src="../gallery/img/insulated_section_densities.png" alt="The insulated pipe&#x27;s cross-section twice, side by side.  Left, as written: 276 cells in the section.  Right, refined(2), every count doubled: 1104 cells, four times as many."></picture>
 
 Doubling every count gives 4× the cells in a section and 2× along the
 axis: **8× in all.**  The README's tee, `asm.refined(k)`:

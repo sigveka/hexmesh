@@ -4,17 +4,17 @@
 
 | Fitting | What it is | In the gallery |
 |---|---|---|
-| [`Straight`](#straight) | a straight run of pipe | <img src="../gallery/img/insulated_pipe.png" width="160" alt="insulated_pipe"> |
-| [`Bend`](#bend) | a smooth turn of a given radius and angle | <img src="../gallery/img/smooth_bend.png" width="160" alt="smooth_bend"> |
-| [`Elbow`](#elbow) | a standard bend: long (1.5 D) or short (1 D) radius | <img src="../gallery/img/pipe_network.png" width="160" alt="pipe_network"> |
-| [`MiterBend`](#miterbend) | a turn in straight pieces, cut at planar joints | <img src="../gallery/img/miter_bend.png" width="160" alt="miter_bend"> |
-| [`Reducer`](#reducer) | a change of radius: a cone or a profile | <img src="../gallery/img/reducer_network.png" width="160" alt="reducer_network"> |
-| [`Transition`](#transition) | a change of section shape: a circle to a rectangle, or a rectangle to another | <img src="../gallery/img/duct_transition.png" width="160" alt="duct_transition"> |
+| [`Straight`](#straight) | a straight run of pipe | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/insulated_pipe-dark.png"><img src="../gallery/img/insulated_pipe.png" width="160" alt="insulated_pipe"></picture> |
+| [`Bend`](#bend) | a smooth turn of a given radius and angle | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/smooth_bend-dark.png"><img src="../gallery/img/smooth_bend.png" width="160" alt="smooth_bend"></picture> |
+| [`Elbow`](#elbow) | a standard bend: long (1.5 D) or short (1 D) radius | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/pipe_network-dark.png"><img src="../gallery/img/pipe_network.png" width="160" alt="pipe_network"></picture> |
+| [`MiterBend`](#miterbend) | a turn in straight pieces, cut at planar joints | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/miter_bend-dark.png"><img src="../gallery/img/miter_bend.png" width="160" alt="miter_bend"></picture> |
+| [`Reducer`](#reducer) | a change of radius: a cone or a profile | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/reducer_network-dark.png"><img src="../gallery/img/reducer_network.png" width="160" alt="reducer_network"></picture> |
+| [`Transition`](#transition) | a change of section shape: a circle to a rectangle, or a rectangle to another | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/duct_transition-dark.png"><img src="../gallery/img/duct_transition.png" width="160" alt="duct_transition"></picture> |
 | [`Switch`](#switch) | a change of a rectangular duct's section between the O-H and H layouts | — |
-| [`SplinePipe`](#splinepipe) | a pipe along a smooth curve through points | <img src="../gallery/img/spline_pipe.png" width="160" alt="spline_pipe"> |
-| [`Tee`](#tee) | a branch off a main: a run and a branch outlet | <img src="../gallery/img/tee.png" width="160" alt="tee"> |
-| [`Wye`](#wye) | a split into two equal daughters, left and right | <img src="../gallery/img/wye.png" width="160" alt="wye"> |
-| [`Closure`](#closure) | a smooth run between two existing open ends: it closes a loop | <img src="../gallery/img/loop.png" width="160" alt="loop"> |
+| [`SplinePipe`](#splinepipe) | a pipe along a smooth curve through points | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/spline_pipe-dark.png"><img src="../gallery/img/spline_pipe.png" width="160" alt="spline_pipe"></picture> |
+| [`Tee`](#tee) | a branch off a main: a run and a branch outlet | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/tee-dark.png"><img src="../gallery/img/tee.png" width="160" alt="tee"></picture> |
+| [`Wye`](#wye) | a split into two equal daughters, left and right | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/wye-dark.png"><img src="../gallery/img/wye.png" width="160" alt="wye"></picture> |
+| [`Closure`](#closure) | a smooth run between two existing open ends: it closes a loop | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/loop-dark.png"><img src="../gallery/img/loop.png" width="160" alt="loop"></picture> |
 
 A fitting fills between interfaces the assembly built; it never builds
 its own interface faces.
@@ -204,7 +204,7 @@ For a circle the wall-shear tiers come to about:
 
 A circular-arc bend.
 
-![Six drawings, from the side unless noted.  Bend(radius, angle): the centreline is an arc of the given radius about a centre point, turning through the angle.  Bend with roll=90, looking downstream: roll=0 turns up, roll=90 turns right.  Elbow(90, "long") has a radius of 1.5 D, Elbow(90, "short") 1 D.  MiterBend with n_cuts=1 turns at one planar cut, a sharp corner; with n_cuts=3 at three cuts, in straight pieces along the arc.](../gallery/img/api_bends.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/api_bends-dark.png"><img src="../gallery/img/api_bends.png" alt="Six drawings, from the side unless noted.  Bend(radius, angle): the centreline is an arc of the given radius about a centre point, turning through the angle.  Bend with roll=90, looking downstream: roll=0 turns up, roll=90 turns right.  Elbow(90, &quot;long&quot;) has a radius of 1.5 D, Elbow(90, &quot;short&quot;) 1 D.  MiterBend with n_cuts=1 turns at one planar cut, a sharp corner; with n_cuts=3 at three cuts, in straight pieces along the arc."></picture>
 
 ```python
 Bend(
@@ -345,7 +345,7 @@ Measured quality:
 A concentric cone, or a profile, from the inlet spec to `outlet`.  It
 changes sizes and radial grading; a larger outlet makes it an expander.
 
-![Four drawings.  Reducer(outlet, length), from the side: a straight cone from the inlet's radius to the outlet's over length.  Reducer with Profile.cosine(0.25): the radius narrows smoothly to half at the middle and widens back to the inlet's.  Transition(outlet, length), from above: a round inlet widens into a rectangular outlet.  The same transition looking downstream: the inlet circle inside the outlet rectangle.](../gallery/img/api_reducer.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/api_reducer-dark.png"><img src="../gallery/img/api_reducer.png" alt="Four drawings.  Reducer(outlet, length), from the side: a straight cone from the inlet&#x27;s radius to the outlet&#x27;s over length.  Reducer with Profile.cosine(0.25): the radius narrows smoothly to half at the middle and widens back to the inlet&#x27;s.  Transition(outlet, length), from above: a round inlet widens into a rectangular outlet.  The same transition looking downstream: the inlet circle inside the outlet rectangle."></picture>
 
 ```python
 Reducer(
@@ -657,7 +657,7 @@ asm.add(SplinePipe(points=[(0, 0, 0), (0.3, 0.05, 0), (0.6, 0.15, 0)], n_layers=
 A side-branch tee, perpendicular or a lateral, built as a block layout.
 On a rectangular main it is a duct tap.
 
-![Four drawings of a tee.  First, from the side: the main runs from the inlet through the junction to the run outlet; run_length is the distance from the inlet to the branch axis, branch_length from the main's axis to the branch outlet, and the branch is 2 branch_radius wide.  Second: with angle=60 the branch leans downstream, 60 degrees from the run.  Third, looking downstream: offset moves the branch axis sideways off the main's axis, here to the right.  Fourth, looking downstream: roll=0 puts the branch up, roll=90 to the right.](../gallery/img/api_tee.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/api_tee-dark.png"><img src="../gallery/img/api_tee.png" alt="Four drawings of a tee.  First, from the side: the main runs from the inlet through the junction to the run outlet; run_length is the distance from the inlet to the branch axis, branch_length from the main&#x27;s axis to the branch outlet, and the branch is 2 branch_radius wide.  Second: with angle=60 the branch leans downstream, 60 degrees from the run.  Third, looking downstream: offset moves the branch axis sideways off the main&#x27;s axis, here to the right.  Fourth, looking downstream: roll=0 puts the branch up, roll=90 to the right."></picture>
 
 ```python
 Tee(*,
@@ -1027,7 +1027,7 @@ round branch stays O-H).
 A symmetric Y-junction, built as a block layout around a hub (a
 prototype).
 
-![Two drawings of a wye.  From above: the inlet runs run_length to the hub, where it splits into two equal daughters, left and right, angle apart (60 degrees, 30 each side of the inlet's axis), each branch_length long; left is on the inlet's left, at the top.  Looking downstream: roll=0 puts left on the left and right on the right; roll=90 turns them a quarter turn, left up and right down.](../gallery/img/api_wye.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/api_wye-dark.png"><img src="../gallery/img/api_wye.png" alt="Two drawings of a wye.  From above: the inlet runs run_length to the hub, where it splits into two equal daughters, left and right, angle apart (60 degrees, 30 each side of the inlet&#x27;s axis), each branch_length long; left is on the inlet&#x27;s left, at the top.  Looking downstream: roll=0 puts left on the left and right on the right; roll=90 turns them a quarter turn, left up and right down."></picture>
 
 ```python
 Wye(*,

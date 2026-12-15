@@ -112,6 +112,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 import section_figure  # noqa: E402  (beside this file; the guide's annotated section)
 
+from validation.tools import themes  # noqa: E402  (light and dark pictures, task 0240)
+
 _spec = importlib.util.spec_from_file_location("cases", ROOT / "validation/tools/cases.py")
 where = importlib.util.module_from_spec(_spec)       # where each case lives (task 0182)
 _spec.loader.exec_module(where)
@@ -1051,6 +1053,7 @@ def update_readme(case: str, block: str) -> None:
             text = text[:m.end()] + block + "\n\n" + text[m.end():]
         else:                                    # at the end, a paragraph apart
             text = text.rstrip("\n") + "\n\n" + block + "\n"
+    text = themes.pair_markup(text, path)
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
@@ -1356,7 +1359,7 @@ def case_pictures(name: str, d: Path, title: str, url: str) -> list[str]:
     the first level's mesh and section, then the convergence figure.
     *d* is the case's folder, *url* the page's path to it."""
     out = []
-    for f in sorted((d / "img").glob("flow_*.png")):
+    for f in sorted(f for f in (d / "img").glob("flow_*.png") if not f.stem.endswith("-dark")):
         cap = flow_caption(f.name)
         out += [f'<img src="{url}/img/{f.name}" width="70%" alt="{title}: {cap[:1].lower() + cap[1:]}">',
                 "", f"*{cap}.*", ""]
@@ -1630,6 +1633,7 @@ def write_readme(metrics: dict, meta: dict) -> bool:
     if metrics.get(README_EXAMPLE) and "error" not in metrics[README_EXAMPLE] and meta:
         new = readme_block(new, "metrics", readme_metrics_md(metrics, meta))
     new = readme_block(new, "validation", readme_validation_md())
+    new = themes.pair_markup(new, README)
     if new != text:
         README.write_text(new, encoding="utf-8", newline="\n")
     return new != text
@@ -1853,10 +1857,22 @@ def markdown_pages(metrics: dict, meta: dict) -> dict[Path, str]:
     cases = [(c, case_meta(c)) for c in case_dirs()]
     checks = [(c, case_meta(c)) for c in export_dirs()]
     planned = planned_cases({m["task"] for _, m in cases})
-    return {GALLERY: landing_md(metrics, meta, cases, checks),
-            FEATURES: features_md(metrics, meta, anchors, cases, planned, checks),
-            APPLICATIONS: applications_md(metrics, meta, anchors),
-            VALIDATION: validation_page_md(meta)}
+    pages = {GALLERY: landing_md(metrics, meta, cases, checks),
+             FEATURES: features_md(metrics, meta, anchors, cases, planned, checks),
+             APPLICATIONS: applications_md(metrics, meta, anchors),
+             VALIDATION: validation_page_md(meta)}
+    # each picture with a dark twin shown as a pair (task 0240)
+    return {path: themes.pair_markup(text, path) for path, text in pages.items()}
+
+
+def pair_images(cases: list[str] | None = None) -> list[Path]:
+    """A dark twin for each light picture this script renders (task 0240):
+    the gallery's ``img/`` (not the hero's or the social card, which have
+    their own) and each validation case's ``img/``."""
+    made = themes.pair_folder(IMG, skip=("hero", "social"))
+    for case in cases if cases is not None else validation_cases():
+        made += themes.pair_folder(where.path(case, ROOT) / "img")
+    return made
 
 
 def saved_metrics() -> tuple[dict, dict]:
@@ -1931,6 +1947,7 @@ def main() -> None:
         cases = args.validation or validation_cases()
         vmetrics = saved.get("validation", {})
         vmetrics.update(run_validation(cases, args.jobs))
+        pair_images(cases)
         for case in cases:
             update_readme(case, mesh_md(case, vmetrics.get(case, {})))
             print(f"wrote {where.rel(case, ROOT)}/README.md")
@@ -1953,6 +1970,7 @@ def main() -> None:
                                       indent=1), encoding="utf-8", newline="\n")
         if not args.only:
             run_hero()
+        pair_images([])
     write_markdown(metrics, meta)
     print("wrote the gallery pages")
     print("wrote README.md" if write_readme(metrics, meta) else "README.md unchanged")

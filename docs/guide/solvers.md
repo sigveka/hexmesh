@@ -17,7 +17,7 @@ flowchart LR
 
 ## Physical groups
 
-![The README's insulated tee with its patch names: at each of its three open ends, inlet, main_end and branch_end, one patch per layer (fluid_inlet, steel_inlet, insulation_inlet and so on), and insulation_wall on the outside.](../gallery/img/insulated_tee_patches.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/insulated_tee_patches-dark.png"><img src="../gallery/img/insulated_tee_patches.png" alt="The README&#x27;s insulated tee with its patch names: at each of its three open ends, inlet, main_end and branch_end, one patch per layer (fluid_inlet, steel_inlet, insulation_inlet and so on), and insulation_wall on the outside."></picture>
 
 For a layer named `"fluid"`:
 

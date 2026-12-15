@@ -10,11 +10,11 @@ the observed order is reported, not gated.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="The centre excess ΔT₀ of both series against cell size.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="The centre excess ΔT₀ of both series against cell size."></picture>
 
 The centre excess ΔT₀ of both series against cell size.
 
-<img src="img/series.png" width="100%" alt="The uniform and graded series' L2 and maximum field errors.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/series-dark.png"><img src="img/series.png" width="100%" alt="The uniform and graded series' L2 and maximum field errors."></picture>
 
 The uniform and graded series' L2 and maximum field errors.
 

@@ -15,7 +15,7 @@ convergence, and the peak's position through the bend.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="The peak velocity at θ = 60° and 77.5° against cell size, from its extrapolated value.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="The peak velocity at θ = 60° and 77.5° against cell size, from its extrapolated value."></picture>
 
 The peak velocity at θ = 60° and 77.5° against cell size, from its extrapolated value.
 

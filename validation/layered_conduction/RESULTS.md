@@ -13,7 +13,7 @@ to the total temperature rise T₀ − 300 K.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="Point temperatures and the L2 error per region, both at second order.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="Point temperatures and the L2 error per region, both at second order."></picture>
 
 Point temperatures and the L2 error per region, both at second order.
 

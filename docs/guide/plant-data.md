@@ -2,7 +2,7 @@
 
 Building a network from plant data (PCF piping files, bathymetry surveys), how hexmesh joins their ends, and cutting, joining and merging networks.
 
-![The sample PCF line twice.  Left, drawn from the file as an isometric: from nozzle N1 on vessel V-101, a 100 mm pipe, a 100 by 50 mm tee with a 50 mm branch, a 100 mm pipe, an elbow, a reducer from 100 to 80 mm, an 80 mm pipe, a valve and a last 80 mm pipe.  Right, its hexahedral mesh, seen from the same direction.](../gallery/img/pcf_isometric_and_mesh.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/pcf_isometric_and_mesh-dark.png"><img src="../gallery/img/pcf_isometric_and_mesh.png" alt="The sample PCF line twice.  Left, drawn from the file as an isometric: from nozzle N1 on vessel V-101, a 100 mm pipe, a 100 by 50 mm tee with a 50 mm branch, a 100 mm pipe, an elbow, a reducer from 100 to 80 mm, an 80 mm pipe, a valve and a last 80 mm pipe.  Right, its hexahedral mesh, seen from the same direction."></picture>
 
 *The sample line `pcf_line.pcf`, and the mesh hexmesh builds from it
 (`docs/gallery/guide_figures.py`).*

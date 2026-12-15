@@ -165,7 +165,8 @@ def test_every_image_on_the_validation_page_has_alt_text(build):
 def test_a_case_with_a_flow_picture_shows_it_first(build):
     page = build.VALIDATION.read_text(encoding="utf-8")
     flows = sorted(p for c in build.case_dirs()
-                   for p in (build.ROOT / "validation" / c / "img").glob("flow_*.png"))
+                   for p in (build.ROOT / "validation" / c / "img").glob("flow_*.png")
+                   if not p.stem.endswith("-dark"))
     assert len(flows) >= 5
     for f in flows:
         case = f.parent.parent.name

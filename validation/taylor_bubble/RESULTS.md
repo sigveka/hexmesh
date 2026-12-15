@@ -26,7 +26,7 @@ comparison.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="The rise speed's and the film thickness's difference from the measured per level, for the two gated viscosities.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="The rise speed's and the film thickness's difference from the measured per level, for the two gated viscosities."></picture>
 
 The rise speed's and the film thickness's difference from the measured per level, for the two gated viscosities.
 

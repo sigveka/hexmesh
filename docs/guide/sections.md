@@ -4,7 +4,7 @@ What a cross-section is made of (a fluid core and its shells), circular and rect
 
 ## Cross-section specification
 
-![The README's insulated tee in cross-section.  The fluid core is a 6 by 6 cell H square (n_arc by n_arc) inside an O ring of 5 cells across (its n_radial).  Around it, the steel shell is 2 cells across and the insulation shell 3.  One arc of the outer circle, between two of the four structural corners, has n_arc = 6 cells.](../gallery/img/insulated_tee_section_annotated.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/insulated_tee_section_annotated-dark.png"><img src="../gallery/img/insulated_tee_section_annotated.png" alt="The README&#x27;s insulated tee in cross-section.  The fluid core is a 6 by 6 cell H square (n_arc by n_arc) inside an O ring of 5 cells across (its n_radial).  Around it, the steel shell is 2 cells across and the insulation shell 3.  One arc of the outer circle, between two of the four structural corners, has n_arc = 6 cells."></picture>
 
 *The README's insulated tee: `PipeSpec(n_arc=6)`, the fluid's
 `n_radial=5`, steel 2, insulation 3.  Drawn from the mesh by

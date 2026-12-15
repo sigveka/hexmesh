@@ -10,7 +10,7 @@
 | Reference | [V3](../GLOSSARY.md#v1v4 "How strong a case's reference is, strongest first"): the benchmark specification: geometry, flow rates, the measured inlet profiles; the measured PIV velocities and thermocouple temperatures downstream, digitised from its figures; the mesh resolution, the set-up and the run length (secondary) |
 | [Gates](../GLOSSARY.md#gate "A pass/fail limit on a result, written down before any run.") | 4 checked from the stored results: 2 pass, 2 [misses](../GLOSSARY.md#miss "A gate that a case doesn't meet.") |
 
-<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/sketch-dark.svg"><img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned"></picture>
 
 **Conditions**
 
@@ -30,9 +30,9 @@
 | G2 mean T* (k1) | ≥ 80 % within 2 × the plotted bar | 90% of 21 | pass |
 | G3 RMS T* (k1) | ≥ 80 % within a factor 2, where the RMS is ≥ 5 × its bar | 100% of 18 | pass |
 
-<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+<picture><source media="(prefers-color-scheme: dark)" srcset="gates-dark.svg"><img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses"></picture>
 
-<img src="figure.png" width="100%" alt="Thermal mixing in a T-junction (Vattenfall): the results graph">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="Thermal mixing in a T-junction (Vattenfall): the results graph"></picture>
 
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 

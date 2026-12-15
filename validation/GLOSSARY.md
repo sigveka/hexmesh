@@ -78,9 +78,9 @@ order, so an observed order near 2 says the levels are fine enough for
 the error to behave as the theory says (the "asymptotic range").  It
 needs three levels whose differences shrink steadily.
 
-![Three levels' values against cell size, the extrapolated value at zero
-cell size and the GCI band around the finest level's
-value](img/glossary-richardson.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/glossary-richardson-dark.png"><img src="img/glossary-richardson.png" alt="Three levels&#x27; values against cell size, the extrapolated value at zero
+cell size and the GCI band around the finest level&#x27;s
+value"></picture>
 
 ## Richardson extrapolation
 
@@ -110,8 +110,8 @@ that range is reported.  The other cases: *converging* (the differences
 shrink with the same sign), *diverging* (they don't shrink), and *zero
 difference* (two levels agree exactly).
 
-![A converging series settling from one side, and an oscillatory one
-crossing back and forth](img/glossary-oscillatory.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/glossary-oscillatory-dark.png"><img src="img/glossary-oscillatory.png" alt="A converging series settling from one side, and an oscillatory one
+crossing back and forth"></picture>
 
 ## y⁺
 

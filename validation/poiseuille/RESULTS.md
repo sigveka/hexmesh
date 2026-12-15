@@ -9,7 +9,7 @@ fixed them.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="Δp and u_max errors fall with refinement; u_max at second order, Δp below it.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="Δp and u_max errors fall with refinement; u_max at second order, Δp below it."></picture>
 
 Δp and u_max errors fall with refinement; u_max at second order, Δp below it.
 

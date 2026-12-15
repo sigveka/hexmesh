@@ -39,7 +39,7 @@ A pipe that changes direction: a smooth circular arc, a standard butt-weld elbow
 
 **Smooth 90° bend between two straight runs.**
 
-<p><img src="img/smooth_bend.png" width="68%" alt="smooth_bend"> <img src="img/smooth_bend_section.png" width="29%" alt="smooth_bend, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/smooth_bend-dark.png"><img src="img/smooth_bend.png" width="68%" alt="smooth_bend"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/smooth_bend_section-dark.png"><img src="img/smooth_bend_section.png" width="29%" alt="smooth_bend, inlet section"></picture></p>
 
 The bend places a station at every axial layer and joins them with exact
 circular arcs, so every wall node lies on the torus.
@@ -64,7 +64,7 @@ Source: [hexmesh/examples/fittings/smooth_bend.py](https://github.com/sigveka/he
 
 **Mitred bends: a single 90° miter joint and a 3-cut segmented elbow.**
 
-<p><img src="img/miter_bend.png" width="68%" alt="miter_bend"> <img src="img/miter_bend_section.png" width="29%" alt="miter_bend, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/miter_bend-dark.png"><img src="img/miter_bend.png" width="68%" alt="miter_bend"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/miter_bend_section-dark.png"><img src="img/miter_bend_section.png" width="29%" alt="miter_bend, inlet section"></picture></p>
 
 A `MiterBend` has the same ports as the smooth `Bend` with equal radius
 and angle.  Its cut faces are the exact ellipses where the straight pipe
@@ -90,7 +90,7 @@ Source: [hexmesh/examples/fittings/miter_bend.py](https://github.com/sigveka/hex
 
 **Pipe along a 3-D cubic spline through given points.**
 
-<p><img src="img/spline_pipe.png" width="68%" alt="spline_pipe"> <img src="img/spline_pipe_section.png" width="29%" alt="spline_pipe, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/spline_pipe-dark.png"><img src="img/spline_pipe.png" width="68%" alt="spline_pipe"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/spline_pipe_section-dark.png"><img src="img/spline_pipe_section.png" width="29%" alt="spline_pipe, inlet section"></picture></p>
 
 The spline leaves the inlet along its direction; cross-sections follow
 rotation-minimising (Bishop) frames, one station per axial layer.
@@ -132,7 +132,7 @@ A pipe that changes size: a concentric cone, or a profile along the axis, such a
 
 **Reducer, bend and expander: a line that narrows, turns and widens again.**
 
-<p><img src="img/reducer_network.png" width="68%" alt="reducer_network"> <img src="img/reducer_network_section.png" width="29%" alt="reducer_network, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/reducer_network-dark.png"><img src="img/reducer_network.png" width="68%" alt="reducer_network"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/reducer_network_section-dark.png"><img src="img/reducer_network_section.png" width="29%" alt="reducer_network, inlet section"></picture></p>
 
 A `Reducer` may change radii only; the layer stack and every density
 parameter must match on both sides, which `validate` checks before GMSH.
@@ -157,7 +157,7 @@ Source: [hexmesh/examples/fittings/reducer_network.py](https://github.com/sigvek
 
 **Stenosis: a smooth cosine constriction in a straight pipe, the benchmark geometry of Varghese et al. (RESEARCH §7.3).**
 
-<p><img src="img/stenosis.png" width="68%" alt="stenosis"> <img src="img/stenosis_section.png" width="29%" alt="stenosis, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/stenosis-dark.png"><img src="img/stenosis.png" width="68%" alt="stenosis"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/stenosis_section-dark.png"><img src="img/stenosis_section.png" width="29%" alt="stenosis, inlet section"></picture></p>
 
 A profiled `Reducer` with `profile=Profile.cosine(s0)` narrows the pipe to
 a throat of radius `(1 − 2·s0)·R` and widens it back over `length`.
@@ -226,7 +226,7 @@ Where a network branches: a tee puts a side branch on a pipe, a wye splits one p
 
 **Side-branch tee: straight run, tee, then a bend on the main line.**
 
-<p><img src="img/tee.png" width="68%" alt="tee"> <img src="img/tee_section.png" width="29%" alt="tee, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/tee-dark.png"><img src="img/tee.png" width="68%" alt="tee"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/tee_section-dark.png"><img src="img/tee_section.png" width="29%" alt="tee, inlet section"></picture></p>
 
 The tee is a block layout: its O-grid ring layer turns continuously from
 the main pipe into the branch, so the junction is all-hex with no merged
@@ -254,7 +254,7 @@ Source: [hexmesh/examples/fittings/tee.py](https://github.com/sigveka/hexmesh/bl
 
 **Equal tee: a branch as wide as the main.**
 
-<p><img src="img/equal_tee.png" width="68%" alt="equal_tee"> <img src="img/equal_tee_section.png" width="29%" alt="equal_tee, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/equal_tee-dark.png"><img src="img/equal_tee.png" width="68%" alt="equal_tee"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/equal_tee_section-dark.png"><img src="img/equal_tee_section.png" width="29%" alt="equal_tee, inlet section"></picture></p>
 
 A `Tee` whose `branch_radius` is the main's builds its junction
 around an oriented cube, square to all three pipes.  The cube is a
@@ -285,7 +285,7 @@ Source: [hexmesh/examples/fittings/equal_tee.py](https://github.com/sigveka/hexm
 
 **Symmetric wye: straight inlet, a 60° Y-junction, a straight on each daughter.**
 
-<p><img src="img/wye.png" width="68%" alt="wye"> <img src="img/wye_section.png" width="29%" alt="wye, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/wye-dark.png"><img src="img/wye.png" width="68%" alt="wye"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/wye_section-dark.png"><img src="img/wye_section.png" width="29%" alt="wye, inlet section"></picture></p>
 
 The wye is a block layout around a hub: the inlet core continues into the
 hub, each daughter's core leaves one side of it, and the O-grid ring layer
@@ -313,7 +313,7 @@ Source: [hexmesh/examples/fittings/wye.py](https://github.com/sigveka/hexmesh/bl
 
 **Exact junction walls: a tee and a narrow 30° wye, their wall nodes moved onto the analytic walls after surface meshing.**
 
-<p><img src="img/junction_walls.png" width="68%" alt="junction_walls"> <img src="img/junction_walls_section.png" width="29%" alt="junction_walls, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/junction_walls-dark.png"><img src="img/junction_walls.png" width="68%" alt="junction_walls"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/junction_walls_section-dark.png"><img src="img/junction_walls_section.png" width="29%" alt="junction_walls, inlet section"></picture></p>
 
 A junction's wall is not one smooth surface: the tee's is the union of two
 cylinders, the wye's the union of three tubes with a sharp crease at the
@@ -388,7 +388,7 @@ The shape of the pipe: round, or a rectangular duct, and the fittings that chang
 
 **Rectangular duct: a 2:1 duct with an easy-way and a hard-way bend.**
 
-<p><img src="img/rect_duct.png" width="68%" alt="rect_duct"> <img src="img/rect_duct_section.png" width="29%" alt="rect_duct, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/rect_duct-dark.png"><img src="img/rect_duct.png" width="68%" alt="rect_duct"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/rect_duct_section-dark.png"><img src="img/rect_duct_section.png" width="29%" alt="rect_duct, inlet section"></picture></p>
 
 The width runs along the frame's `right` and the height along `up`.
 A bend with `roll=0` turns toward `up`, across the short side: the
@@ -423,7 +423,7 @@ Source: [hexmesh/examples/sections/rect_duct.py](https://github.com/sigveka/hexm
 
 **Duct transition: a circular pipe into a 2:1 duct, a duct bend, and back.**
 
-<p><img src="img/duct_transition.png" width="68%" alt="duct_transition"> <img src="img/duct_transition_section.png" width="29%" alt="duct_transition, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/duct_transition-dark.png"><img src="img/duct_transition.png" width="68%" alt="duct_transition"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/duct_transition_section-dark.png"><img src="img/duct_transition_section.png" width="29%" alt="duct_transition, inlet section"></picture></p>
 
 `Transition` joins a circle and a rectangle with the same counts per
 side: the circle's `n_arc` equals the duct's `n_width` and `n_height`.
@@ -474,7 +474,7 @@ What surrounds the flow: a pipe wall, insulation, lagging, each its own region f
 
 **Three-layer insulated pipe: fluid, steel wall, insulation.**
 
-<p><img src="img/insulated_pipe.png" width="68%" alt="insulated_pipe"> <img src="img/insulated_pipe_section.png" width="29%" alt="insulated_pipe, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_pipe-dark.png"><img src="img/insulated_pipe.png" width="68%" alt="insulated_pipe"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_pipe_section-dark.png"><img src="img/insulated_pipe_section.png" width="29%" alt="insulated_pipe, inlet section"></picture></p>
 
 Each layer is its own physical volume, and the layers meet at conformal
 material interfaces (`interface_fluid_steel`, …) for conjugate heat transfer.
@@ -500,7 +500,7 @@ Source: [hexmesh/examples/sections/insulated_pipe.py](https://github.com/sigveka
 
 **Insulated route: a three-layer stack carried through a reducer, a miter, a spline and an elbow.**
 
-<p><img src="img/insulated_route.png" width="68%" alt="insulated_route"> <img src="img/insulated_route_section.png" width="29%" alt="insulated_route, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_route-dark.png"><img src="img/insulated_route.png" width="68%" alt="insulated_route"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_route_section-dark.png"><img src="img/insulated_route_section.png" width="29%" alt="insulated_route, inlet section"></picture></p>
 
 Every sweep fitting takes the whole layer stack, so fluid, steel and
 insulation stay separate volumes with conformal `interface_*` groups
@@ -529,7 +529,7 @@ Source: [hexmesh/examples/sections/insulated_route.py](https://github.com/sigvek
 
 **Layer outlines: a round conductor in a square filler in a round sheath.**
 
-<p><img src="img/layer_outlines.png" width="68%" alt="layer_outlines"> <img src="img/layer_outlines_section.png" width="29%" alt="layer_outlines, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/layer_outlines-dark.png"><img src="img/layer_outlines.png" width="68%" alt="layer_outlines"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/layer_outlines_section-dark.png"><img src="img/layer_outlines_section.png" width="29%" alt="layer_outlines, inlet section"></picture></p>
 
 A shell's outline need not be a circle (decision 0026).  ``.shell(name,
 outer=…)` gives a layer its own outline, `CircleShape`` or
@@ -564,7 +564,7 @@ Source: [hexmesh/examples/sections/layer_outlines.py](https://github.com/sigveka
 
 **Lagged duct: a rectangular air duct with a steel wall and lagging, through a reducer and bends both ways.**
 
-<p><img src="img/lagged_duct.png" width="68%" alt="lagged_duct"> <img src="img/lagged_duct_section.png" width="29%" alt="lagged_duct, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/lagged_duct-dark.png"><img src="img/lagged_duct.png" width="68%" alt="lagged_duct"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/lagged_duct_section-dark.png"><img src="img/lagged_duct_section.png" width="29%" alt="lagged_duct, inlet section"></picture></p>
 
 `dR` around a rectangle grows it: half_w and half_h each by `dR`,
 corners kept sharp (decision 0026).  So the wall and the lagging are
@@ -596,7 +596,7 @@ Source: [hexmesh/examples/sections/lagged_duct.py](https://github.com/sigveka/he
 
 **Insulated transition: an insulated round pipe becomes an insulated duct, turns, and the insulation stops.**
 
-<p><img src="img/insulated_transition.png" width="68%" alt="insulated_transition"> <img src="img/insulated_transition_section.png" width="29%" alt="insulated_transition, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_transition-dark.png"><img src="img/insulated_transition.png" width="68%" alt="insulated_transition"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_transition_section-dark.png"><img src="img/insulated_transition_section.png" width="29%" alt="insulated_transition, inlet section"></picture></p>
 
 `Transition` changes the shape of every layer together (task 0046):
 each station blends each layer's two end outlines, so the steel and the
@@ -628,7 +628,7 @@ Source: [hexmesh/examples/sections/insulated_transition.py](https://github.com/s
 
 **Insulated tee: a three-layer header with a side branch, the steel and the insulation running through the junction into the branch.**
 
-<p><img src="img/insulated_tee.png" width="68%" alt="insulated_tee"> <img src="img/insulated_tee_section.png" width="29%" alt="insulated_tee, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_tee-dark.png"><img src="img/insulated_tee.png" width="68%" alt="insulated_tee"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_tee_section-dark.png"><img src="img/insulated_tee_section.png" width="29%" alt="insulated_tee, inlet section"></picture></p>
 
 The branch copies the header's shells (same names, thicknesses and
 densities), so `interface_fluid_steel` and `interface_steel_insulation`
@@ -664,7 +664,7 @@ Source: [hexmesh/examples/sections/insulated_tee.py](https://github.com/sigveka/
 
 **Insulated network: a three-layer header with a tee and a wye, the steel and the insulation running through both junctions, and one branch left bare.**
 
-<p><img src="img/insulated_network.png" width="68%" alt="insulated_network"> <img src="img/insulated_network_section.png" width="29%" alt="insulated_network, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_network-dark.png"><img src="img/insulated_network.png" width="68%" alt="insulated_network"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/insulated_network_section-dark.png"><img src="img/insulated_network_section.png" width="29%" alt="insulated_network, inlet section"></picture></p>
 
 Junctions carry the whole layer stack (decision 0028): the tee's branch
 copies the header's shells, and the wye's daughters keep the header's
@@ -711,7 +711,7 @@ Where the cells go: thin cells at the wall for boundary layers, axial cells clus
 
 **CFD-ready bend: wall grading, axial cells clustered at the bend, inlet and outlet extensions, and one wall patch per fitting.**
 
-<p><img src="img/graded_bend.png" width="68%" alt="graded_bend"> <img src="img/graded_bend_section.png" width="29%" alt="graded_bend, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/graded_bend-dark.png"><img src="img/graded_bend.png" width="68%" alt="graded_bend"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/graded_bend_section-dark.png"><img src="img/graded_bend_section.png" width="29%" alt="graded_bend, inlet section"></picture></p>
 
 - `first_cell` grades the core radially toward the wall.
 - `axial_grading` is the ratio of consecutive axial cells, inlet to
@@ -784,7 +784,7 @@ Fittings join in any order and any orientation: a network is a sequence of `add`
 
 **Closed loop: three bends, a straight, and a `Closure` that joins the end back to the start.**
 
-<p><img src="img/loop.png" width="68%" alt="loop"> <img src="img/loop_section.png" width="29%" alt="loop, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/loop-dark.png"><img src="img/loop.png" width="68%" alt="loop"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/loop_section-dark.png"><img src="img/loop_section.png" width="29%" alt="loop, inlet section"></picture></p>
 
 `Assembly.close` joins two existing open interfaces.  The closure follows
 a smooth curve, absorbs any roll mismatch modulo the cross-section symmetry,
@@ -810,7 +810,7 @@ Source: [hexmesh/examples/fittings/loop.py](https://github.com/sigveka/hexmesh/b
 
 **Branched network built as a graph: a header with two side taps, each pointing a different way.**
 
-<p><img src="img/pipe_network.png" width="68%" alt="pipe_network"> <img src="img/pipe_network_section.png" width="29%" alt="pipe_network, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/pipe_network-dark.png"><img src="img/pipe_network.png" width="68%" alt="pipe_network"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/pipe_network_section-dark.png"><img src="img/pipe_network_section.png" width="29%" alt="pipe_network, inlet section"></picture></p>
 
 `add(fitting)` continues from the tail; `add(interface, fitting)`
 branches from any interface.  `toward=` gives absolute directions, so a
@@ -837,7 +837,7 @@ Source: [hexmesh/examples/networks/pipe_network.py](https://github.com/sigveka/h
 
 **3-D pipe route mixing every sweep fitting: elbow, riser, segmented miter, spline offset, reducer and a rolled bend.**
 
-<p><img src="img/pipe_rack.png" width="68%" alt="pipe_rack"> <img src="img/pipe_rack_section.png" width="29%" alt="pipe_rack, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/pipe_rack-dark.png"><img src="img/pipe_rack.png" width="68%" alt="pipe_rack"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/pipe_rack_section-dark.png"><img src="img/pipe_rack_section.png" width="29%" alt="pipe_rack, inlet section"></picture></p>
 
 Every fitting starts where the previous one ended, so the route is just a
 sequence of `add` calls.  `toward=` turns a bend toward an absolute
@@ -868,7 +868,7 @@ Source: [hexmesh/examples/networks/pipe_rack.py](https://github.com/sigveka/hexm
 
 **Two-level distribution tree: a header with two tees, and a second tee on one of the branches after a reducer.**
 
-<p><img src="img/distribution_tree.png" width="68%" alt="distribution_tree"> <img src="img/distribution_tree_section.png" width="29%" alt="distribution_tree, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/distribution_tree-dark.png"><img src="img/distribution_tree.png" width="68%" alt="distribution_tree"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/distribution_tree_section-dark.png"><img src="img/distribution_tree_section.png" width="29%" alt="distribution_tree, inlet section"></picture></p>
 
 A tee's branch outlet carries a smaller spec, so every fitting after it is
 sized from the branch.  To tee off a branch, first widen it with a
@@ -895,7 +895,7 @@ Source: [hexmesh/examples/networks/distribution_tree.py](https://github.com/sigv
 
 **Two-level bifurcation tree: one inlet, two wyes deep, four parallel outlets.**
 
-<p><img src="img/bifurcation_tree.png" width="68%" alt="bifurcation_tree"> <img src="img/bifurcation_tree_section.png" width="29%" alt="bifurcation_tree, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/bifurcation_tree-dark.png"><img src="img/bifurcation_tree.png" width="68%" alt="bifurcation_tree"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/bifurcation_tree_section-dark.png"><img src="img/bifurcation_tree_section.png" width="29%" alt="bifurcation_tree, inlet section"></picture></p>
 
 A flow-splitting manifold, or a symmetric model of a branching airway or
 artery.  A 90° wye splits the inlet; each daughter bends back parallel to
@@ -931,7 +931,7 @@ Source: [hexmesh/examples/networks/bifurcation_tree.py](https://github.com/sigve
 
 **Off-axis network: a drum on a skewed axis, a nozzle at 35° from vertical, and fittings at arbitrary angles and rolls.**
 
-<p><img src="img/skewed_network.png" width="68%" alt="skewed_network"> <img src="img/skewed_network_section.png" width="29%" alt="skewed_network, inlet section"></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/skewed_network-dark.png"><img src="img/skewed_network.png" width="68%" alt="skewed_network"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/skewed_network_section-dark.png"><img src="img/skewed_network_section.png" width="29%" alt="skewed_network, inlet section"></picture></p>
 
 Nothing in hexmesh is tied to the coordinate axes.  Every interface is a
 `Frame` (position, normal, up) in absolute coordinates, so a drum axis,

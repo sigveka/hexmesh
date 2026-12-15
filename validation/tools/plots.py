@@ -43,6 +43,8 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
+from contextlib import contextmanager
+
 import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
@@ -58,11 +60,42 @@ CASES = ("poiseuille", "heated_rod", "layered_conduction", "heated_pipe", "womer
 SIZE, DPI = (8.0, 5.0), 200          # 1600 × 1000 px
 GRAPHS_START, GRAPHS_END = "<!-- graphs:start -->", "<!-- graphs:end -->"
 SHA_KEY, SOURCES_KEY = "source-sha256", "sources"
+#: the theme being drawn (task 0240): each picture is drawn once per theme,
+#: ``name.png`` and ``name-dark.png``; :func:`C` gives its colours
+_THEME = "light"
 
-# Okabe–Ito, without yellow (too faint on white); black is the reference.
+
+def C(key: str, light: str | None = None) -> str:
+    """The current theme's colour *key* (bg, ink, muted, grid;
+    validation/tools/themes.py).  On the light ground, *light* if given:
+    the colour the graph always had, so the light pictures don't change."""
+    if _THEME == "light" and light is not None:
+        return light
+    return themes.THEMES[_THEME][key]
+
+
+@contextmanager
+def drawing(theme: str):
+    """Draw inside this for *theme*: its colours and matplotlib settings,
+    and its file names (:func:`out_path`)."""
+    global _THEME
+    before, _THEME = _THEME, theme
+    try:
+        with themes.mpl_theme(theme):
+            yield
+    finally:
+        _THEME = before
+
+
+def out_path(path: Path) -> Path:
+    """*path* for the theme being drawn: ``figure.png`` or ``figure-dark.png``."""
+    return themes.themed(path, _THEME)
+
+# Okabe–Ito, without yellow (too faint on white); black is the reference (the
+# dark theme's ink).
+REFERENCE = "#000000"
 SLOTS = ("#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9")
 MARKERS = ("o", "s", "^", "D", "v", "P")
-REFERENCE = "#000000"
 GATE = "#9a9a9a"
 # Series that recur keep their colour and marker in every graph.
 NAMED = {"h": 0, "cartesian": 1, "oh": 3, "hg": 5, "uniform": 0, "graded": 5}
@@ -77,6 +110,7 @@ def _load(name: str, rel: str):
 
 conv = _load("convergence", "validation/tools/convergence.py")
 where = _load("cases", "validation/tools/cases.py")
+themes = _load("themes", "validation/tools/themes.py")
 
 
 def style(key, index: int = 0) -> dict:
@@ -119,7 +153,7 @@ def stale(png: Path) -> str | None:
 
 
 def _figure(nrows=1, ncols=1, **kw):
-    fig = Figure(figsize=SIZE, dpi=DPI, facecolor="white")
+    fig = Figure(figsize=SIZE, dpi=DPI, facecolor=C("bg", "white"))
     FigureCanvasAgg(fig)
     axes = fig.subplots(nrows, ncols, squeeze=False, **kw)
     return fig, axes
@@ -138,7 +172,7 @@ def _plain(text: str) -> str:
 def _finish(fig, case: str, caption: str, path: Path, sources=None) -> Path:
     meta = json.loads((where.path(case, ROOT) / "case.json").read_text(encoding="utf-8"))
     fig.suptitle(meta["title"], fontsize=10)
-    fig.text(0.01, 0.01, _wrap(_plain(caption), 150), fontsize=6.5, color="0.25",
+    fig.text(0.01, 0.01, _wrap(_plain(caption), 150), fontsize=6.5, color=C("muted", "0.25"),
              va="bottom", ha="left")
     fig.tight_layout(rect=(0, 0.035 * (1 + caption.count("\n") + len(caption) // 150), 1, 1))
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -157,7 +191,7 @@ def save(fig, path: Path, sources) -> None:
     info = PngImagePlugin.PngInfo()
     info.add_text(SOURCES_KEY, ",".join(sources))
     info.add_text(SHA_KEY, source_sha(*sources))
-    img.save(path, format="PNG", pnginfo=info, optimize=True, dpi=(DPI, DPI))
+    img.save(out_path(path), format="PNG", pnginfo=info, optimize=True, dpi=(DPI, DPI))
 
 
 def _wrap(text: str, width: int) -> str:
@@ -258,7 +292,7 @@ def convergence(ax, series: list[dict], *, ylabel: str, band: tuple | None = Non
         lo, hi = ax.get_xlim()
         xs = np.geomspace(finest[0], hi, 20)
         for p, ls in ((1, (0, (5, 3))), (2, (0, (1, 2)))):
-            ax.loglog(xs, finest[1] * (xs / finest[0]) ** p, color="0.45", linewidth=1,
+            ax.loglog(xs, finest[1] * (xs / finest[0]) ** p, color=C("muted", "0.45"), linewidth=1,
                       linestyle=ls, label=f"order {p}", zorder=1)
         ax.set_xlim(lo, hi)
     lo, hi = min(ys), max(ys)
@@ -313,7 +347,7 @@ def _axes(ax, xlabel, ylabel):
     ax.set_xlabel(xlabel, fontsize=8)
     ax.set_ylabel(ylabel, fontsize=8)
     ax.tick_params(labelsize=7)
-    ax.grid(True, which="major", linewidth=0.4, color="0.85")
+    ax.grid(True, which="major", linewidth=0.4, color=C("grid", "0.85"))
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
 
@@ -454,7 +488,7 @@ def stenosis(data, out):
     a.set_ylim(a.get_ylim()[0], max(a.get_ylim()[1], 10))
     a.axhline(5, color=GATE, linewidth=1, linestyle=(0, (4, 2)))
     a.text(a.get_xlim()[0], 5, " reattachment gate: 5 %", fontsize=6.5, ha="left", va="bottom",
-           color="0.35")
+           color=C("muted", "0.35"))
     first = [_finish(fig, "stenosis", "Gates: reattachment within 5 % of the DNS's 11.03 D "
                      "(both measures); centreline x/D = −2 … 15 within 2 % of the DNS peak.  "
                      "No reference slopes: against the DNS the error has a floor, not an order; "
@@ -471,13 +505,13 @@ def stenosis(data, out):
                label=f"{l['name']} ({l['cells']:,} cells)".replace(",", " "))
     xs = sorted(float(k) for k in ref["centre"])
     a.plot(xs, [ref["centre"][_key(ref["centre"], x)] for x in xs], linestyle="none",
-           marker="o", markersize=5, markerfacecolor="white", markeredgecolor=REFERENCE,
+           marker="o", markersize=5, markerfacecolor=C("bg", "white"), markeredgecolor=C("ink", REFERENCE),
            label="DNS stations")
-    a.axvline(0, color="0.6", linewidth=0.8, linestyle=(0, (2, 2)))
-    a.text(0.15, peak + 0.05, "throat", fontsize=6.5, color="0.35")
-    a.axvline(ref["reattachment"], color=REFERENCE, linewidth=0.8, linestyle=(0, (5, 3)))
+    a.axvline(0, color=C("muted", "0.6"), linewidth=0.8, linestyle=(0, (2, 2)))
+    a.text(0.15, peak + 0.05, "throat", fontsize=6.5, color=C("muted", "0.35"))
+    a.axvline(ref["reattachment"], color=C("ink", REFERENCE), linewidth=0.8, linestyle=(0, (5, 3)))
     a.text(ref["reattachment"] + 0.15, peak, f"DNS reattachment {ref['reattachment']:.2f} D",
-           fontsize=6.5, color="0.2", va="top")
+           fontsize=6.5, color=C("ink", "0.2"), va="top")
     a.set_xlim(-3, 16)
     _axes(a, "x / D", "centreline u / U (U: bulk)")
     a.legend(fontsize=6.5, frameon=False, loc="lower center")
@@ -489,7 +523,7 @@ def stenosis(data, out):
                label=what)
     r = ref["reattachment"]
     b.axhspan(0.95 * r, 1.05 * r, color=GATE, alpha=0.18, linewidth=0, label="DNS ± 5 % (gate)")
-    b.axhline(r, color=REFERENCE, linewidth=1, label="DNS")
+    b.axhline(r, color=C("ink", REFERENCE), linewidth=1, label="DNS")
     _cells_axis(b)
     _axes(b, "cells", "reattachment x / D")
     b.legend(fontsize=6.5, frameon=False, loc="lower right")
@@ -536,7 +570,7 @@ def _periodic(pulsatile, out):
     a.plot(_col(lv, "cells"), _col(lv, "throat_peak"), color=st["color"], marker=st["marker"],
            linewidth=1.5, label="hexmesh")
     a.axhspan(0.95 * dns, 1.05 * dns, color=GATE, alpha=0.18, linewidth=0, label="DNS ± 5 %")
-    a.axhline(dns, color=REFERENCE, linewidth=1, label=f"DNS {dns}")
+    a.axhline(dns, color=C("ink", REFERENCE), linewidth=1, label=f"DNS {dns}")
     a.axhline(3.65, color=GATE, linewidth=1, linestyle=(0, (4, 2)), label="floor 3.65")
     _cells_axis(a)
     a.set_title("stenosis_pulsatile: throat peak", fontsize=8)
@@ -549,7 +583,7 @@ def _periodic(pulsatile, out):
     b.plot(cells, [100 * e for e in _col(w, "dpdx_amplitude_err")], color=st["color"],
            marker=st["marker"], linewidth=1.5, label="hexmesh")
     b.axhspan(-1, 1, color=GATE, alpha=0.18, linewidth=0, label="gate ± 1 %")
-    b.axhline(0, color=REFERENCE, linewidth=1, label="exact")
+    b.axhline(0, color=C("ink", REFERENCE), linewidth=1, label="exact")
     _cells_axis(b)
     b.set_title("womersley: ∂p/∂x amplitude", fontsize=8)
     _axes(b, "cells", "amplitude error (% of exact)")
@@ -558,7 +592,7 @@ def _periodic(pulsatile, out):
     c.plot(cells, _col(w, "dpdx_phase_deg"), color=st["color"], marker=st["marker"],
            linewidth=1.5, label="hexmesh")
     c.axhspan(-2, 2, color=GATE, alpha=0.18, linewidth=0, label="gate ± 2°")
-    c.axhline(0, color=REFERENCE, linewidth=1, label="exact")
+    c.axhline(0, color=C("ink", REFERENCE), linewidth=1, label="exact")
     _cells_axis(c)
     c.set_title("womersley: ∂p/∂x phase", fontsize=8)
     _axes(c, "cells", "phase error (°)")
@@ -665,11 +699,11 @@ def mms_slope(data, out):
             ys.append(np.log(a["focus"]["l2"] / b["focus"]["l2"]) / np.log(2))
             if not suffix:
                 ax.annotate(f"s0 = {s0:g}", (xs[-1], ys[-1]), textcoords="offset points",
-                            xytext=(6, -10), fontsize=6.5, color="0.3")
+                            xytext=(6, -10), fontsize=6.5, color=C("muted", "0.3"))
         ax.plot(xs, ys, color=st["color"], marker=st["marker"], markersize=6, linewidth=1.5,
                 label=label, zorder=3)
     for p in (1, 2):
-        ax.axhline(p, color="0.45", linewidth=1, linestyle=(0, (5, 3)) if p == 1 else (0, (1, 2)),
+        ax.axhline(p, color=C("muted", "0.45"), linewidth=1, linestyle=(0, (5, 3)) if p == 1 else (0, (1, 2)),
                    label=f"order {p}", zorder=1)
     if ("straight", 2) in by and ("straight", 4) in by:
         p = np.log(by[("straight", 2)]["focus"]["l2"] / by[("straight", 4)]["focus"]["l2"]) \
@@ -773,9 +807,9 @@ def junction_loss(data, out):
         tol = r["u"] + gate[coef]
         a.axhspan(r["measured"] - tol, r["measured"] + tol, color=GATE, alpha=0.18,
                   linewidth=0, zorder=0, label=f"gate: measured ± {tol:.3f}")
-        a.axhline(r["measured"], color=REFERENCE, linewidth=1.2, zorder=1,
+        a.axhline(r["measured"], color=C("ink", REFERENCE), linewidth=1.2, zorder=1,
                   label=f"measured {r['measured']:.3f}")
-        a.axhline(r["cfd"], color=REFERENCE, linewidth=1, linestyle=(0, (5, 3)), zorder=1,
+        a.axhline(r["cfd"], color=C("ink", REFERENCE), linewidth=1, linestyle=(0, (5, 3)), zorder=1,
                   label=f"their CFD (realizable k-ε) {r['cfd']:.3f}")
         st = style(None, 0)
         rc = rich[coef]
@@ -788,7 +822,7 @@ def junction_loss(data, out):
                linewidth=1, linestyle=(0, (1, 2)), zorder=2)
         st = style(None, 1)
         a.plot(h, _col(sst, f"{coef}_mckeon"), color=st["color"], marker=st["marker"],
-               linewidth=1, markerfacecolor="white", zorder=3,
+               linewidth=1, markerfacecolor=C("bg", "white"), zorder=3,
                label="ours, SST, McKeon's gradient (not gated)")
         for i, l in enumerate(fixed):
             st = style(None, 4 + i)
@@ -853,7 +887,7 @@ def fenicsx_second_order(data, out):
         h = np.array(sorted({x for s in series for x in s["h"]}))
         y0 = 100 * series[-1]["err"][-1]
         for p_, ls in ((2, (0, (1, 2))), (3, (0, (5, 3)))):
-            a.plot(h, y0 * (h / h.min()) ** p_, color="0.45", linewidth=1, linestyle=ls,
+            a.plot(h, y0 * (h / h.min()) ** p_, color=C("muted", "0.45"), linewidth=1, linestyle=ls,
                      label=f"order {p_}", zorder=1)
         _legend(a)
         a.set_title(case, fontsize=8)
@@ -888,9 +922,9 @@ def turbulent_bend(data, out):
     for i, z in enumerate(planes):
         a = ax.flat[i]
         x = ref["planes"][z]["x_over_R"]
-        a.plot(x, ref["planes"][z]["w_over_wvol"], "o", color="black", markersize=3.5,
+        a.plot(x, ref["planes"][z]["w_over_wvol"], "o", color=C("ink", "black"), markersize=3.5,
                label="LDA (Straka et al.)", zorder=5)
-        a.plot(x, ref["sst_ekat"]["planes"][z]["w_over_wvol_at_lda_points"], color="0.5",
+        a.plot(x, ref["sst_ekat"]["planes"][z]["w_over_wvol_at_lda_points"], color=C("muted", "0.5"),
                linestyle=(0, (1, 1.5)), linewidth=1.2, label="Ekat et al.'s SST")
         for j, l in enumerate(lv):
             st = style(None, j)
@@ -937,14 +971,14 @@ def code_saturne_mms(data, out):
     ax = ax[0, 0]
     for i, (label, key, face) in enumerate((("code_saturne 9.2.0", "focus_l2_orders", None),
                                              ("OpenFOAM v2406 (validation/mms)",
-                                              "openfoam_focus_l2_orders", "white"))):
+                                              "openfoam_focus_l2_orders", C("bg", "white")))):
         st = style(None, i)
         xs = [mms[c][key][-1] if mms[c].get(key) else np.nan for c in cases]
         ax.plot(xs, y + (0.15 if i else -0.15), linestyle="none", marker=st["marker"],
                 markersize=6, color=st["color"], markerfacecolor=face or st["color"],
                 markeredgewidth=1.2, label=label, zorder=3)
     for p, ls in ((1, (0, (5, 3))), (2, (0, (1, 2)))):
-        ax.axvline(p, color="0.45", linewidth=1, linestyle=ls, label=f"order {p}", zorder=1)
+        ax.axvline(p, color=C("muted", "0.45"), linewidth=1, linestyle=ls, label=f"order {p}", zorder=1)
     ax.set_yticks(y)
     ax.set_yticklabels(cases)
     ax.set_xlim(0, 2.3)
@@ -998,7 +1032,7 @@ def nek_poiseuille(data, out):
                        color=st["color"], linestyle="-" if geometry == "curved" else "--",
                        markersize=4, linewidth=1, label=name)
         if j == 1:
-            a.axhline(0.1, color="0.45", linewidth=1, linestyle=(0, (1, 2)),
+            a.axhline(0.1, color=C("muted", "0.45"), linewidth=1, linestyle=(0, (1, 2)),
                       label="gate: finest Hex27 level < 0.1 %")
         _axes(a, "polynomial order N",
               "|u_c(N) - u_c(9)| / u_c(9) (%)" if j == 0 else "|u_c error against exact| (%)")
@@ -1077,7 +1111,9 @@ def draw(case: str) -> list[tuple[str, str]]:
     """Draw *case*'s graphs; returns [(path relative to the case, sentence)]."""
     here = where.path(case, ROOT)
     data = json.loads((here / "results.json").read_text(encoding="utf-8"))
-    flat = globals()[case](data, here)
+    for theme in themes.NAMES:                       # light, then dark: the twin is the newer,
+        with drawing(theme):                         # so themes.pair_folder leaves it drawn
+            flat = globals()[case](data, here)
     out = []
     for path, sentence in zip(flat[::2], flat[1::2]):
         rel = Path(path).relative_to(here) if Path(path).is_absolute() else Path(path)
@@ -1093,7 +1129,7 @@ def graphs_md(graphs) -> str:
              "<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit "
              "between the markers. -->", ""]
     for rel, sentence in graphs:
-        lines += [f'<img src="{rel}" width="100%" alt="{sentence}">', "", sentence, ""]
+        lines += [themes.picture(rel, f'width="100%" alt="{sentence}"'), "", sentence, ""]
     return "\n".join(lines + [GRAPHS_END])
 
 
@@ -1138,7 +1174,7 @@ def gate_chart(case: str, out: Path | None = None) -> Path | None:
     matplotlib.rcParams["svg.hashsalt"] = "hexmesh"          # stable element ids
     matplotlib.rcParams["svg.fonttype"] = "none"             # text as text: a tenth the size
     n = len(rows)
-    fig = Figure(figsize=(7.0, 0.9 + 0.32 * n), dpi=100, facecolor="white")
+    fig = Figure(figsize=(7.0, 0.9 + 0.32 * n), dpi=100, facecolor=C("bg", "white"))
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     top = max(1.25, min(4.0, max(u for _, u in rows) * 1.1))
@@ -1166,12 +1202,9 @@ def gate_chart(case: str, out: Path | None = None) -> Path | None:
                  f"({n} with a numeric limit shown)", fontsize=8, loc="left")
     fig.tight_layout()
     if path.suffix == ".png":                                # a preview
-        fig.savefig(path, dpi=130)
-        return path
-    fig.savefig(path, format="svg", metadata={
-        "Date": None, "Creator": None,
-        "Description": f"hexmesh source-sha256 {source_sha(case)}"})
-    return path
+        fig.savefig(out_path(path), dpi=130)
+        return out_path(path)
+    return _save_svg(fig, path, case)
 
 
 HISTORY_SVG = "history.svg"
@@ -1181,10 +1214,10 @@ def _save_svg(fig, path: Path, case: str) -> Path:
     import matplotlib
     matplotlib.rcParams["svg.hashsalt"] = "hexmesh"          # stable element ids
     matplotlib.rcParams["svg.fonttype"] = "none"             # text as text: a tenth the size
-    fig.savefig(path, format="svg", metadata={
+    fig.savefig(out_path(path), format="svg", metadata={
         "Date": None, "Creator": None,
         "Description": f"hexmesh source-sha256 {source_sha(case)}"})
-    return path
+    return out_path(path)
 
 
 def history_chart(case: str, out: Path | None = None) -> Path | None:
@@ -1201,7 +1234,7 @@ def history_chart(case: str, out: Path | None = None) -> Path | None:
     path = out or where.path(case, ROOT) / HISTORY_SVG
     if not runs:
         return None
-    fig = Figure(figsize=(7.0, 3.4), dpi=100, facecolor="white")
+    fig = Figure(figsize=(7.0, 3.4), dpi=100, facecolor=C("bg", "white"))
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     for i, r in enumerate(runs.values()):
@@ -1231,8 +1264,8 @@ def history_chart(case: str, out: Path | None = None) -> Path | None:
     ax.legend(fontsize=6.5, frameon=False, loc="upper right")
     fig.tight_layout()
     if path.suffix == ".png":
-        fig.savefig(path, dpi=130)
-        return path
+        fig.savefig(out_path(path), dpi=130)
+        return out_path(path)
     return _save_svg(fig, path, case)
 
 
@@ -1259,8 +1292,8 @@ def _save_plain(fig, path: Path) -> Path:
     rgb = Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[..., :3])
     img = rgb.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path, format="PNG", optimize=True, dpi=(DPI, DPI))
-    return path
+    img.save(out_path(path), format="PNG", optimize=True, dpi=(DPI, DPI))
+    return out_path(path)
 
 
 def glossary_pictures(out: Path = GLOSSARY_IMG) -> list[Path]:
@@ -1272,11 +1305,11 @@ def glossary_pictures(out: Path = GLOSSARY_IMG) -> list[Path]:
     h = np.array([1.0, 0.5, 0.25])
     f = exact + c * h ** 2
     rich = _rich(f, h)
-    fig = Figure(figsize=(6.0, 3.6), dpi=DPI, facecolor="white")
+    fig = Figure(figsize=(6.0, 3.6), dpi=DPI, facecolor=C("bg", "white"))
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     hh = np.linspace(0, 1.05, 100)
-    ax.plot(hh, exact + c * hh ** 2, color="0.6", linewidth=1, linestyle=(0, (4, 3)),
+    ax.plot(hh, exact + c * hh ** 2, color=C("muted", "0.6"), linewidth=1, linestyle=(0, (4, 3)),
             label="the trend of order 2 through the levels")
     ax.plot(h, f, "o", color=SLOTS[0], markersize=7, label="three levels (coarse → fine)")
     ext, gci = rich["extrapolated"], rich["gci_fine"] * abs(f[-1])
@@ -1292,13 +1325,13 @@ def glossary_pictures(out: Path = GLOSSARY_IMG) -> list[Path]:
     fig.tight_layout()
     made.append(_save_plain(fig, out / "glossary-richardson.png"))
 
-    fig = Figure(figsize=(6.0, 3.6), dpi=DPI, facecolor="white")
+    fig = Figure(figsize=(6.0, 3.6), dpi=DPI, facecolor=C("bg", "white"))
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     levels = np.arange(1, 5)
     conv_ = exact + 0.08 * 0.25 ** (levels - 1)
     osc = exact + 0.06 * (-0.5) ** (levels - 1)
-    ax.axhline(exact, color=REFERENCE, linewidth=1, label="the converged answer")
+    ax.axhline(exact, color=C("ink", REFERENCE), linewidth=1, label="the converged answer")
     ax.plot(levels, conv_, "-o", color=SLOTS[0], label="converging: settles from one side")
     ax.plot(levels, osc, "-s", color=SLOTS[1], label="oscillatory: crosses back and forth")
     ax.set_xticks(levels)
@@ -1320,13 +1353,18 @@ def main(argv=None) -> int:
     # stenosis_pulsatile draws the periodic graph womersley embeds
     cases = sorted(args.cases or CASES, key=lambda c: c == "womersley")
     if not args.cases:                          # every case: the glossary's pictures too
-        for png in glossary_pictures():
-            print(f"{png.relative_to(ROOT).as_posix()}  {png.stat().st_size // 1024} kB")
+        for theme in themes.NAMES:
+            with drawing(theme):
+                for png in glossary_pictures():
+                    print(f"{png.relative_to(ROOT).as_posix()}  {png.stat().st_size // 1024} kB")
     for case in cases:
         if "exports" not in where.rel(case, ROOT):
-            for svg in (gate_chart(case), history_chart(case)):
-                if svg is not None:
-                    print(f"{svg.relative_to(ROOT).as_posix()}  {svg.stat().st_size // 1024} kB")
+            for theme in themes.NAMES:
+                with drawing(theme):
+                    for svg in (gate_chart(case), history_chart(case)):
+                        if svg is not None:
+                            print(f"{svg.relative_to(ROOT).as_posix()}  "
+                                  f"{svg.stat().st_size // 1024} kB")
         graphs = draw(case)
         embed(case, graphs)
         for rel, _ in graphs:

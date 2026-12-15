@@ -488,6 +488,28 @@ session's earlier report (2026-12-05) that fences would be drawn by
   - A single render reads Essens's history from git first ("715 new
     commits").
 
+## A light and a dark picture: `<picture>` on every page (0.1.6, 2026-12-15, task 0240)
+
+- **One way everywhere:** `<picture><source media="(prefers-color-scheme:
+  dark)" srcset="x-dark.png"><img src="x.png" …></picture>`.  GitHub
+  shows it by the reader's theme (the README's hero has used it since
+  task 0192).  Essens 0.1.6 keeps it on every `.md` page, not only the
+  README.  The 2026-12-15 site build had 50 on the Features page and 9
+  on the stenosis case's page.
+- **Essens renames both files** into `assets/` by hash
+  (`../../assets/cd5188f7ce755801.png`), keeping the `media` and adding
+  `type="image/png"`.  A check that looks for `-dark` in the shown
+  address finds nothing on the site.  Compare the `<img>`'s
+  `currentSrc` with its `<source>`'s `srcset` instead.
+- **Checked in headless Chromium** with `prefers-color-scheme` emulated,
+  at 1366 px, on seven pages (the README, the gallery and Features, a
+  case's page and its RESULTS, the sections chapter, the validation
+  glossary).  Each shows every dark source in dark and none in light,
+  with no broken picture.
+- **Not used:** GitHub's `#gh-dark-mode-only` fragment.  The site
+  doesn't read it, so a page would show both pictures there.
+- No new `HtmlNotRead`: the build's 10 warnings are the ones before.
+
 ## No site search and no meta tags (0.1.6 and 0.1.7, 2026-12-15, task 0249)
 
 - **Found:** the v0.1.7 release notes (2026-12-12, `gh release view

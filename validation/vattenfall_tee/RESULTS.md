@@ -75,9 +75,9 @@ RMS T* at 2 D, 180°.
 <!-- graphs:start -->
 ## Graphs
 
-_Drawn from `results.json` by `python3 -m validation.tools.plots`; don't edit between the markers._
+<!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="Mean and RMS wall temperature T* along the pipe at the four thermocouple angles, ours against the measured.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="Mean and RMS wall temperature T* along the pipe at the four thermocouple angles, ours against the measured."></picture>
 
 Mean and RMS wall temperature T* along the pipe at the four thermocouple angles, ours against the measured.
 

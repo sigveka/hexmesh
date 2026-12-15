@@ -17,11 +17,11 @@ code_saturne_poiseuille`.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="code_saturne's Δp error against cell size: second order to the exact value.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="code_saturne's Δp error against cell size: second order to the exact value."></picture>
 
 code_saturne's Δp error against cell size: second order to the exact value.
 
-<img src="img/mms.png" width="100%" alt="The manufactured solution's order in each fitting, code_saturne beside OpenFOAM: second order wherever the mesh is refined, where OpenFOAM's wall gradient drops to first.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/mms-dark.png"><img src="img/mms.png" width="100%" alt="The manufactured solution's order in each fitting, code_saturne beside OpenFOAM: second order wherever the mesh is refined, where OpenFOAM's wall gradient drops to first."></picture>
 
 The manufactured solution's order in each fitting, code_saturne beside OpenFOAM: second order wherever the mesh is refined, where OpenFOAM's wall gradient drops to first.
 

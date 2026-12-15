@@ -21,7 +21,7 @@ functions.
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="f and U_c/U_b at Re_τ 550 against cell size, from their extrapolated values and from McKeon et al.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="f and U_c/U_b at Re_τ 550 against cell size, from their extrapolated values and from McKeon et al."></picture>
 
 f and U_c/U_b at Re_τ 550 against cell size, from their extrapolated values and from McKeon et al.
 

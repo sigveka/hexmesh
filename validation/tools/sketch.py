@@ -36,6 +36,7 @@ def _load(name: str, rel: str):
 
 
 where = _load("cases", "validation/tools/cases.py")
+themes = _load("themes", "validation/tools/themes.py")
 
 SKETCH = "img/sketch.svg"
 #: the builder's arguments where its defaults don't give the case's geometry
@@ -50,6 +51,17 @@ ARGS: dict[str, tuple] = {
 SKIP = {"mms", "helical_pipe"}
 SVG_SHA = re.compile(r"hexmesh source-sha256 ([0-9a-f]{64})")
 INK, WALL, DIM = "#222222", "#0072b2", "#555555"
+INNER, BG = "#7fb1d6", "#FFFFFF"
+#: the sketch's colours in each theme (task 0240): ink, outer wall, dimension
+#: lines, inner layers' walls, ground
+SKETCH_COLOURS = {"light": ("#222222", "#0072b2", "#555555", "#7fb1d6", "#FFFFFF"),
+                  "dark": ("#E6EDF3", "#56B4E9", "#9DA7B3", "#3D6D91", "#0D1117")}
+
+
+def _use(theme: str) -> None:
+    """Draw in *theme*'s colours."""
+    global INK, WALL, DIM, INNER, BG
+    INK, WALL, DIM, INNER, BG = SKETCH_COLOURS[theme]
 
 
 def _mesh_module(case: str):
@@ -133,17 +145,27 @@ def _dim(ax, a, b, text, off, *, size=7.0):
         ang += 180
     ax.text(m[0], m[1], text, rotation=ang, ha="center", va="center", fontsize=size,
             color=INK, rotation_mode="anchor",
-            bbox=dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="none"))
+            bbox=dict(boxstyle="square,pad=0.15", facecolor=BG, edgecolor="none"))
 
 
 def _len(x: float, d: float, unit: str = "D") -> str:
     return f"{x:.4g} m = {x / d:.3g} {unit}" if d else f"{x:.4g} m"
 
 
-def draw(case: str, out: Path | None = None) -> Path | None:
-    """Write the case's sketch; None for a case with no assembly."""
+def draw(case: str, out: Path | None = None, theme: str = "light") -> Path | None:
+    """Write the case's sketch in *theme* (``img/sketch.svg``, or
+    ``img/sketch-dark.svg``); None for a case with no assembly."""
     if case in SKIP or not (where.path(case, ROOT) / "mesh.py").exists():
         return None
+    _use(theme)
+    try:
+        with themes.mpl_theme(theme):
+            return _draw(case, out, theme)
+    finally:
+        _use("light")
+
+
+def _draw(case: str, out: Path | None, theme: str) -> Path | None:
     asm = assembly(case)
     first = asm.interfaces[0]
     runs = _stations(asm)
@@ -161,7 +183,7 @@ def draw(case: str, out: Path | None = None) -> Path | None:
         4 * outer.half_w * outer.half_h / (outer.half_w + outer.half_h)
     unit = "D" if round_ else "D_h"
     span = float(np.ptp(pts @ e1)) or d_in
-    fig = Figure(figsize=(7.0, 2.6), dpi=100, facecolor="white")
+    fig = Figure(figsize=(7.0, 2.6), dpi=100, facecolor=BG)
     FigureCanvasAgg(fig)
     ax = fig.subplots()
     names = list(first.spec.layer_names)
@@ -181,7 +203,7 @@ def draw(case: str, out: Path | None = None) -> Path | None:
             lw = 1.4 if li == n_layers - 1 else 0.7
             for line in (lo, hi):
                 xy = np.array(line)
-                ax.plot(xy[:, 0], xy[:, 1], color=WALL if li == n_layers - 1 else "#7fb1d6",
+                ax.plot(xy[:, 0], xy[:, 1], color=WALL if li == n_layers - 1 else INNER,
                         linewidth=lw, solid_capstyle="butt")
     # the centreline
     for _, st in runs:
@@ -257,7 +279,7 @@ def draw(case: str, out: Path | None = None) -> Path | None:
     ax.axis("off")
     ax.margins(0.02, 0.1)
     fig.tight_layout(pad=0.3)
-    path = out or where.path(case, ROOT) / SKETCH
+    path = themes.themed(out or where.path(case, ROOT) / SKETCH, theme)
     path.parent.mkdir(exist_ok=True)
     if path.suffix == ".png":
         fig.savefig(path, dpi=130, bbox_inches="tight", pad_inches=0.05)
@@ -284,9 +306,10 @@ def stale(case: str) -> str | None:
 
 def main(argv: list[str] | None = None) -> int:
     for case in (argv if argv else cases()):
-        p = draw(case)
-        if p is not None:
-            print(f"{p.relative_to(ROOT).as_posix()}  {p.stat().st_size // 1024} kB")
+        for theme in themes.NAMES:
+            p = draw(case, theme=theme)
+            if p is not None:
+                print(f"{p.relative_to(ROOT).as_posix()}  {p.stat().st_size // 1024} kB")
     return 0
 
 

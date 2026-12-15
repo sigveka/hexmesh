@@ -12,9 +12,9 @@
 
 **Note.** K is not mesh-converged yet: it rises from 0.220 at level 1 to 0.262 at level 2, so the match with Ito's 0.263 needs level 3 (open to volunteers) before it means anything; with two levels there is no GCI.  The gated levels are time-accurate runs carried to a steady plateau; the flow picture is a steady RANS run of the fixed-wall level 1, not a gated level.
 
-<img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/sketch-dark.svg"><img src="img/sketch.svg" width="100%" alt="The geometry, dimensioned"></picture>
 
-<img src="img/flow_fixed_k1.png" width="100%" alt="The flow on a plane through the geometry, level fixed_k1">
+<picture><source media="(prefers-color-scheme: dark)" srcset="img/flow_fixed_k1-dark.png"><img src="img/flow_fixed_k1.png" width="100%" alt="The flow on a plane through the geometry, level fixed_k1"></picture>
 
 **Conditions**
 
@@ -46,11 +46,11 @@
 | 30.82 D: RMS of w/w_vol along y = 0 (time-accurate, k = 2) | <= 0.1 | 0.0958 | pass |
 | 30.82 D: the peak's side (time-accurate, k = 2) | outer wall, as measured | x/R -0.439 | pass |
 
-<img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses">
+<picture><source media="(prefers-color-scheme: dark)" srcset="gates-dark.svg"><img src="gates.svg" width="100%" alt="Each gate: the share of its band the stored result uses"></picture>
 
-<img src="history.svg" width="100%" alt="The gated integral through the time-accurate runs, the averaging window shaded">
+<picture><source media="(prefers-color-scheme: dark)" srcset="history-dark.svg"><img src="history.svg" width="100%" alt="The gated integral through the time-accurate runs, the averaging window shaded"></picture>
 
-<img src="figure.png" width="100%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the results graph">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the results graph"></picture>
 
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 

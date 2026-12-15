@@ -13,11 +13,11 @@ processes (`decomposePar` method simple).  Reference: the exact solution
 
 <!-- Drawn from results.json by python3 -m validation.tools.plots; don't edit between the markers. -->
 
-<img src="figure.png" width="100%" alt="Amplitude, centreline and profile errors against cell size.">
+<picture><source media="(prefers-color-scheme: dark)" srcset="figure-dark.png"><img src="figure.png" width="100%" alt="Amplitude, centreline and profile errors against cell size."></picture>
 
 Amplitude, centreline and profile errors against cell size.
 
-<img src="../stenosis_pulsatile/img/periodic.png" width="100%" alt="The pressure-gradient amplitude and phase per level against the exact solution, beside the pulsatile stenosis's throat peak (drawn with stenosis_pulsatile).">
+<picture><source media="(prefers-color-scheme: dark)" srcset="../stenosis_pulsatile/img/periodic-dark.png"><img src="../stenosis_pulsatile/img/periodic.png" width="100%" alt="The pressure-gradient amplitude and phase per level against the exact solution, beside the pulsatile stenosis's throat peak (drawn with stenosis_pulsatile)."></picture>
 
 The pressure-gradient amplitude and phase per level against the exact solution, beside the pulsatile stenosis's throat peak (drawn with stenosis_pulsatile).
 

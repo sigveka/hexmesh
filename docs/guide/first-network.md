@@ -2,7 +2,7 @@
 
 A first network from the cross-section to the `.msh` file in one script, then what happens inside, and why hexmesh meshes in hexahedra only.  Read it after [Concepts](concepts.md).
 
-![The quick start's elbow, meshed: a straight run, a 90 degree bend and a second straight run, all hexahedra, the fluid core blue inside an orange wall.](../gallery/img/smooth_bend.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/smooth_bend-dark.png"><img src="../gallery/img/smooth_bend.png" alt="The quick start&#x27;s elbow, meshed: a straight run, a 90 degree bend and a second straight run, all hexahedra, the fluid core blue inside an orange wall."></picture>
 
 *What the quick start below makes (the gallery's `smooth_bend`).  The
 ideas behind it, in pictures: [Concepts](concepts.md).*

@@ -216,7 +216,7 @@ $ hexmesh preview example --out network.png
   by their patch;
 - four views: top (x, y), front (x, z), side (y, z) and isometric.
 
-![preview of a PCF tee](../agent/preview_pcf_tee.png)
+<picture><source media="(prefers-color-scheme: dark)" srcset="../agent/preview_pcf_tee-dark.png"><img src="../agent/preview_pcf_tee.png" alt="preview of a PCF tee"></picture>
 
 **Details:** it needs matplotlib, from the `preview` extra (`pip install
 'hexmesh[preview]'`).  The figure size and DPI are fixed, and the PNG has
