@@ -77,9 +77,9 @@ class BoundaryType(Enum):
 
 @dataclass
 class CrossSection:
-    """GMSH entity tags for one layer of a pipe cross-section, as every
-    layout has them (task 0084): its patches, its outer corners and sides,
-    its shape and plane.
+    """One layer of a cross-section as GMSH entities, for a fitting's author:
+    its patches, its outer corners and sides, its shape and plane, the
+    same for every layout (task 0084).
 
     The lists follow the corner order of the section's layout: corner *k*
     of ``outer_points``, curve *k* from corner *k* to *k* + 1.  A layout

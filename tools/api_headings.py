@@ -286,34 +286,59 @@ def param_rows(obj: object, written: dict[str, str]) -> dict[str, tuple[str, str
     return out
 
 
+#: a line naming a group of parameters, between tables (task 0246): ``*Every tee*``
+GROUP = re.compile(r"\*[^*\s][^*]*\*")
+
+
 def params_table(lines: list[str], first: int, end: int, name: str, obj: object,
                  written: dict[str, str], changed: list[str]) -> None:
     """Rewrite the Type and Default cells of the entry's parameter table in
     lines[first:end] in place; note a row set that differs from the
-    signature in *changed*."""
+    signature in *changed*.
+
+    The parameters may be split by use into several tables, each after a
+    line naming its group in italics (``*Duct taps*``); together they list
+    the signature's parameters once each, in its order (task 0246).  A
+    Default cell that starts "required" stays as written where the code's
+    default is ``None``: the code checks it later."""
     try:
         at = next(k for k in range(first, end) if lines[k].strip() == PARAMS_LABEL)
     except StopIteration:
         return
-    head = next((k for k in range(at + 1, end) if lines[k].startswith("|")), None)
-    if head is None or lines[head].strip() != PARAMS_HEAD:
+    want = param_rows(obj, written)
+    seen: list[str] = []
+    k, tables = at + 1, 0
+    while k < end:
+        line = lines[k].strip()
+        if not line or GROUP.fullmatch(line):
+            k += 1
+            continue
+        if not line.startswith("|"):
+            break
+        if line != PARAMS_HEAD:
+            changed.append(f"line {k + 1}: {name}: the parameter table must start {PARAMS_HEAD}")
+            return
+        tables += 1
+        k += 2
+        while k < end and lines[k].startswith("|"):
+            cells = _cells(lines[k])
+            m = re.fullmatch(r"`(\w+)`", cells[0]) if cells else None
+            if m and m.group(1) in want:
+                typ, default = want[m.group(1)]
+                if default == "`None`" and len(cells) > 2 and cells[2].startswith("required"):
+                    default = cells[2]
+                new = (f"| `{m.group(1)}` | {typ} | {default} "
+                       f"| {cells[3] if len(cells) > 3 else ''} |")
+                if new != lines[k]:
+                    changed.append(f"line {k + 1}: {name}: the row of {m.group(1)}")
+                    lines[k] = new
+                seen.append(m.group(1))
+            else:
+                changed.append(f"line {k + 1}: {name}: a row for no parameter: {lines[k][:60]}")
+            k += 1
+    if not tables:
         changed.append(f"line {at + 1}: {name}: the parameter table must start {PARAMS_HEAD}")
         return
-    want = param_rows(obj, written)
-    k, seen = head + 2, []
-    while k < end and lines[k].startswith("|"):
-        cells = _cells(lines[k])
-        m = re.fullmatch(r"`(\w+)`", cells[0]) if cells else None
-        if m and m.group(1) in want:
-            typ, default = want[m.group(1)]
-            new = f"| `{m.group(1)}` | {typ} | {default} | {cells[3] if len(cells) > 3 else ''} |"
-            if new != lines[k]:
-                changed.append(f"line {k + 1}: {name}: the row of {m.group(1)}")
-                lines[k] = new
-            seen.append(m.group(1))
-        else:
-            changed.append(f"line {k + 1}: {name}: a row for no parameter: {lines[k][:60]}")
-        k += 1
     if seen != list(want):
         changed.append(f"line {at + 1}: {name}: the table's parameters {seen} aren't the "
                        f"signature's {list(want)}")
@@ -387,9 +412,44 @@ def _first_sentence(doc: str) -> str:
     return one.replace("|", "\\|")
 
 
+#: a parenthetical that cites the project's records, or says nothing to a
+#: reader: "(task 0106)", "(decision 0008, decision 0053)", "(rule A4)",
+#: "(module docstring)".  The index's summaries leave it out (task 0246).
+_PROCESS = re.compile(r"\s*\((?:[^()]*?\b(?:tasks?|decisions?|rule)\s+[A-Z]?\d+[^()]*"
+                      r"|module docstring)\)")
+
+
+def _plain(text: str, params: set[str] = frozenset()) -> str:
+    """A summary as Markdown, without process numbers: ``x`` → `x`; *arg*
+    → `arg` for a parameter, plain for emphasis (task 0246)."""
+    text = _PROCESS.sub("", text)
+    text = re.sub(r"``([^`]+)``", r"`\1`", text)
+    text = re.sub(r"(?<![*\w])\*([^*\s][^*]*?)\*(?![*\w])",
+                  lambda m: f"`{m.group(1)}`" if m.group(1) in params else m.group(1), text)
+    return text.strip()
+
+
+def _comment_of(name: str) -> str | None:
+    """The ``#:`` comment above *name*'s definition in hexmesh's source:
+    what a mapping maps."""
+    for f in sorted((ROOT / "hexmesh").rglob("*.py")):
+        lines = f.read_text(encoding="utf-8").split("\n")
+        for i, line in enumerate(lines):
+            if re.match(rf"{re.escape(name)}\s*[:=]", line):
+                k, doc = i - 1, []
+                while k >= 0 and lines[k].startswith("#:"):
+                    doc.insert(0, lines[k][2:].strip())
+                    k -= 1
+                if doc:
+                    return " ".join(doc)
+    return None
+
+
 def summary(module: str, name: str, entry: dict) -> str:
     """One line for *name*: its own docstring's first sentence (not one it
-    inherits); for a value, what the inventory records of it."""
+    inherits); for a value, what the inventory records of it, and for a
+    mapping the comment above it.  In Markdown, without process numbers
+    (task 0246)."""
     kind = entry.get("kind")
     if kind == "constant":
         return f"constant: `{entry['value']:.6g}`" if isinstance(entry.get("value"), float) \
@@ -397,7 +457,10 @@ def summary(module: str, name: str, entry: dict) -> str:
     if kind == "type_alias":
         return "type alias"
     if kind == "mapping":
-        return f"mapping, {len(entry.get('keys', []))} keys"
+        said = _comment_of(name)
+        n = len(entry.get("keys", []))
+        return (_plain(_first_sentence(said)) + f" ({n} key{'' if n == 1 else 's'})") if said \
+            else f"mapping, {n} keys"
     if kind == "tuple":
         items = [str(i.get("value", i.get("class", "").split(".")[-1])) for i in entry["items"]]
         return "tuple: " + ", ".join(f"`{i}`" for i in items)
@@ -408,7 +471,11 @@ def summary(module: str, name: str, entry: dict) -> str:
     # what the class is.
     if not isinstance(own, str) or own.startswith(f"{obj.__name__}("):
         own = None
-    return _first_sentence(inspect.cleandoc(own)) if own else "—"
+    try:
+        params = set(inspect.signature(obj).parameters)
+    except (TypeError, ValueError):
+        params = set()
+    return _plain(_first_sentence(inspect.cleandoc(own)), params) if own else "—"
 
 
 def _sections(path: Path) -> list[tuple[str, str, str]]:

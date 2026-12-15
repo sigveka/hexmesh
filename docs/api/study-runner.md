@@ -165,7 +165,7 @@ print([r["status"] for r in rows])         # ['checked', 'checked']
 | `output/study.csv` | hash, status, parameters, cells, `cells_meshed`, `min_sicn`, `min_sj`, `min_sj_fitting`, times, topology, warnings, error |
 | `output/study.json` | the same rows, the study file, and the versions of hexmesh, gmsh and Python |
 
-**Background:** decision 0025.
+**Background:** decision [0025](../decisions/0025-study-runner.md).
 
 ### status
 
@@ -276,4 +276,4 @@ constructions) and `substitute_case`.
 `require_version(required, allow_other=False)` raises
 `openfoam_version_mismatch` on another one.
 
-**Background:** decision 0069; tasks 0074, 0222.
+**Background:** decision [0069](../decisions/0069-no-code-path-follow-ups.md); tasks [0074](../tasks/0074-validation-mms-conduction.md), [0222](../tasks/0222-openfoam-helpers-promised-cellzonesonly.md).

@@ -45,7 +45,7 @@ written nodes once: the result is the full-size mesh × the scale to
 within 1e-15, at any scale.  The assembly, its cell count and its checks
 keep the built size ([`Assembly.write`](#assemblywrite)).
 
-**Background:** decision 0047; tasks 0139, 0150.
+**Background:** decision [0047](../decisions/0047-length-units.md); tasks [0139](../tasks/0139-relative-plate-tolerance.md), [0150](../tasks/0150-api-review-and-freeze.md).
 
 ## Types (`hexmesh.types`)
 
@@ -71,7 +71,7 @@ run, branch = asm.add(Tee(branch_length=0.2, branch_radius=0.02))   # TeeOutlets
 end = asm.add(branch, Bend(0.1, 90.0))                              # Interface
 ```
 
-**Background:** decision 0064.
+**Background:** decision [0064](../decisions/0064-typed-public-api-and-reference.md).
 
 ## Session
 
@@ -116,7 +116,7 @@ with Session():
 - A session started while a `Mesh` is open shares that gmsh, and at its
   end removes its own model and closes the `Mesh`es made inside it.
 
-**Background:** task 0167.
+**Background:** task [0167](../tasks/0167-build-without-session.md).
 
 ## Assembly
 
@@ -229,7 +229,7 @@ exception; it is stored as an override under `frames`.
   …, "arcs": [a, b, a, b]}` instead of `"n_arc"`; files without `arcs`
   load, and are written, unchanged.
 
-**Background:** decision 0035 (stage B: other section kinds); task 0147.
+**Background:** decision [0035](../decisions/0035-future-pipe-in-pipe-and-multi-core-sections.md) (stage B: other section kinds); task [0147](../tasks/0147-per-arc-counts-on-circles.md).
 
 ### Assembly.add
 
@@ -297,7 +297,7 @@ continue that line from the returned outlet.
   assembly has none.  The network builder sets it from each part's
   provenance.
 
-**Background:** task 0096.
+**Background:** task [0096](../tasks/0096-pcf-line-numbers.md).
 
 ### Assembly.close
 
@@ -334,7 +334,7 @@ loop.close(out, loop.inlet, Closure(n_layers=24))
 A network can't *end* at a nozzle: `close()` needs the target to be the
 inlet of a fitting.
 
-**Background:** task 0010 (ending at a nozzle, a question for design).
+**Background:** task [0010](../tasks/0010-equipment-nozzle-boundaries.md) (ending at a nozzle, a question for design).
 
 ### Assembly.prepend
 
@@ -480,9 +480,9 @@ with Session():
   rewrites only the physical groups.  For other options, build it again
   in a new `Session`.
 
-**Background:** projection, decision 0029; second order, tasks 0076,
-0077 and RESEARCH [§7.15](../RESEARCH.md); `n_outer = 8`, task 0088;
-once per session, task 0163.
+**Background:** projection, decision [0029](../decisions/0029-wall-exactness-by-node-projection.md); second order, tasks [0076](../tasks/0076-second-order-export.md),
+[0077](../tasks/0077-validation-fenicsx-second-order.md) and RESEARCH [§7.15](../RESEARCH.md); `n_outer = 8`, task [0088](../tasks/0088-n-outer-sub-partition.md);
+once per session, task [0163](../tasks/0163-write-twice-in-one-session.md).
 
 ### Assembly.to_mesh
 
@@ -609,7 +609,7 @@ small.write("pipe-mm.msh", scale=1e3)
   not checked in Fluent or STAR-CCM+, and a Fluent `.msh` is a different
   format.
 
-**Background:** export checks, decision 0057.
+**Background:** export checks, decision [0057](../decisions/0057-two-kinds-validation-and-export-checks.md).
 
 ### Assembly.write_openfoam
 
@@ -686,7 +686,7 @@ fine = small.refined(2)        # 8× the cells
 | geometry, topology, `arc_bump` | unchanged |
 | `first_cell` specs | keep their resolved `radial_grading` (an H core: `wall_bump`), so the levels nest |
 
-**Background:** task 0056.
+**Background:** task [0056](../tasks/0056-projection-limits-and-wye-axial-counts.md).
 
 ### AssemblyError
 
@@ -808,7 +808,7 @@ nozzle when:
 - `head_height(rho)`: the head profile.  `to_dict()` /
   `Drum.from_dict(d)` serialise the drum.
 
-**Background:** decision 0002.
+**Background:** decision [0002](../decisions/0002-equipment-nozzle-boundaries.md).
 
 ### Nozzle
 
@@ -860,4 +860,4 @@ asm.add(Straight(0.5, n_layers=10))
 prepended upstream of it, and `extend_open_ends` skips it.  Saved files
 keep the drum, which sets the pose on load.
 
-**Background:** task 0010.
+**Background:** task [0010](../tasks/0010-equipment-nozzle-boundaries.md).

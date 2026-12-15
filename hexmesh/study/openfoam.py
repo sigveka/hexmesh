@@ -459,9 +459,9 @@ def run_solver(case: Path, solver: str, *, n_proc: int = 1, log: str | None = No
 
 def convert(case: str | Path, msh: str | Path, *, split_regions: bool = False,
             keep_orientation: bool = False) -> list[str]:
-    """``gmshToFoam`` *msh* into *case* (an existing directory with a
-    ``system/``), then retype the patches from the mesh's role manifest,
-    ``<msh>.roles.json`` (decision 0013).  Returns the retyped patch names,
+    """Turn the mesh *msh* into the OpenFOAM case *case*: ``gmshToFoam``
+    into it (an existing directory with a ``system/``), then each patch's
+    type from the mesh's roles file, ``<msh>.roles.json`` (decision 0013).  Returns the retyped patch names,
     ``region/patch`` after a split.
 
     *split_regions* runs ``splitMeshRegions -cellZonesOnly -overwrite``

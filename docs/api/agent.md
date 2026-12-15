@@ -78,7 +78,7 @@ reads:
 - `hexmesh.core.shape.SHAPES`: the `to_dict()` type tag (`"circle"`,
   `"rect"`) → outline class.
 
-**Background:** task 0095.
+**Background:** task [0095](../tasks/0095-limits-and-schema.md).
 
 ### Limits
 
@@ -184,7 +184,7 @@ For a network model (`"kind": "network_model"`): `parts`, `ports`,
 parts the builder refuses (`Part.reject`, with the record and source
 line).  Lengths are in metres.
 
-**Background:** task 0097.
+**Background:** task [0097](../tasks/0097-describe-and-preview.md).
 
 ### agent.preview
 
@@ -339,7 +339,7 @@ print(r["density"])
 **The scope:** calibrated on developed laminar flow in straight runs.
 Bends, junctions and switches may be less accurate at the same counts.
 
-**Background:** decision 0040; tasks 0049 (wall functions), 0098.
+**Background:** decision [0040](../decisions/0040-user-agents-network-design-and-resolution.md); tasks [0049](../tasks/0049-validation-turbulent-pipe.md) (wall functions), [0098](../tasks/0098-advise-and-cli.md).
 
 ### agent.apply
 
@@ -425,7 +425,7 @@ and examples.
 | 1 | invalid input (including `check` errors) |
 | 2 | a failure, such as an unreachable budget or a failed required `doctor` check |
 
-**Background:** decision 0061; tasks 0066, 0114, 0204.
+**Background:** decision [0061](../decisions/0061-cli-ergonomics.md); tasks [0066](../tasks/0066-network-model-operations.md), [0114](../tasks/0114-pcf-sample-and-cli-insulation.md), [0204](../tasks/0204-hexmesh-cli.md).
 
 ## Manifest (`hexmesh.agent.manifest`, `hexmesh manifest`)
 
@@ -470,5 +470,5 @@ hexmesh.agent._probe`.  `validation` is package data too:
 validation.tools.summary`.  The tests probe and summarise again, and
 fail with these commands when the library or a case has changed.
 
-**Background:** decision 0040 (amendment 2026-11-07), decision 0057
-(export checks); task 0102.
+**Background:** decision [0040](../decisions/0040-user-agents-network-design-and-resolution.md) (amendment 2026-11-07), decision [0057](../decisions/0057-two-kinds-validation-and-export-checks.md)
+(export checks); task [0102](../tasks/0102-agent-manifest.md).

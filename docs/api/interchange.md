@@ -137,7 +137,7 @@ Each is read with `branch`, `branch2`, their bores and `skey`.
 - Other unsupported types are listed in `NetworkSpec.skipped`, with one
   warning each.
 
-**Background:** tasks 0066, 0150 (the old `hexmesh.io.readers` removed).
+**Background:** tasks [0066](../tasks/0066-network-model-operations.md), [0150](../tasks/0150-api-review-and-freeze.md) (the old `hexmesh.io.readers` removed).
 
 ### NetworkSpec.to_model
 
@@ -272,7 +272,7 @@ print([i.name for i in asm.open_interfaces()])     # ['L_1_end1', 'L_1_end2']
   (`tol_source`), the joints absorbed or dropped, and the largest
   lateral offset absorbed.
 
-**Background:** tasks 0054, 0061, 0062, 0103.
+**Background:** tasks [0054](../tasks/0054-insulated-junctions-end-to-end.md), [0061](../tasks/0061-tee-offset-taps.md), [0062](../tasks/0062-straight-twist.md), [0103](../tasks/0103-network-angled-tees.md).
 
 ### NetworkSpec.to_assemblies
 
@@ -394,7 +394,7 @@ hand.add_part(ix.Straight, [(1.3, 0.3, 0), (1.3, 1, 0)], system="L-1")
 asm = ix.build(hand, pipe)            # or hand.to_assembly(pipe)
 ```
 
-**Background:** decision 0032.
+**Background:** decision [0032](../decisions/0032-network-interchange.md).
 
 ### The model (`hexmesh.interchange.model`)
 
@@ -424,7 +424,7 @@ whose provenance has that format as `fn(part, at, name)`;
 name and the line of the record's keyword: `component 1 (ELBOW ELBOW_1
 at [1. 0. 0.], plant.pcf:7)`.
 
-**Background:** task 0096.
+**Background:** task [0096](../tasks/0096-pcf-line-numbers.md).
 
 ### Operations: select, cut, join, merge
 
@@ -474,7 +474,7 @@ m.join("p3", "p4")                 # ix.build(m, pipe) is the original line agai
   `<network>_<port id>`.  It isn't counted in the `<network>_end<k>`
   numbering.
 
-**Background:** task 0066.
+**Background:** task [0066](../tasks/0066-network-model-operations.md).
 
 ### build
 

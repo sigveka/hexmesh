@@ -24,14 +24,7 @@ its own interface faces.
 importer read; the builder turns it into the fitting of the same name
 ([Readers and interchange](interchange.md)).
 
-**For a fitting's author:** each fitting also has three pure-Python
-methods, which `Assembly` calls; a network's user doesn't.
-
-| Method | Gives |
-|---|---|
-| `ports(inlet, spec)` | where its outlets go |
-| `validate(frames, spec)` | its geometry checks |
-| `cell_count(frames, spec)` | its exact cell count |
+Writing a fitting of your own: [For a fitting's author](#for-a-fittings-author), at the end.
 
 The examples on this page start from:
 
@@ -124,8 +117,8 @@ inlet's: hexmesh meshes a network at one density; radial grading
 (radial_grading, first_cell) may change along a Reducer
 (docs/guide/sections.md, 'One density per network')".
 
-**Background:** layer termination, decision 0006 and task 0018; switch
-classes, DESIGN A4; grading-only pairs, decision 0016; one density per
+**Background:** layer termination, decision [0006](../decisions/0006-layer-stack-changes-in-sweeps.md) and task [0018](../tasks/0018-layer-termination-in-sweep.md); switch
+classes, [DESIGN A4](../../DESIGN.md); grading-only pairs, decision [0016](../decisions/0016-class-1-granularity-and-grading-changes.md); one density per
 network, the [guide](../guide/sections.md).
 
 ### Straight
@@ -205,7 +198,7 @@ For a circle the wall-shear tiers come to about:
   and the fewest layers that roll at most `STRAIGHT_TWIST_WARN` each.  A
   straight with too few layers names the `n_layers` it needs.
 
-**Background:** decision 0031; tasks 0062, 0129.
+**Background:** decision [0031](../decisions/0031-general-branch-junctions.md); tasks [0062](../tasks/0062-straight-twist.md), [0129](../tasks/0129-spline-and-roll-error-hints.md).
 
 ### Bend
 
@@ -445,9 +438,9 @@ asm.add(Reducer(pipe, length=0.2, n_layers=40, profile=Profile.cosine(0.25)))
   cheap compared with refining `n_arc` (doubling `n_arc` and `n_radial`
   quadruples the cells per layer).
 
-**Background:** graded reducers, decision 0016; profiles, decision 0008
-and RESEARCH §7.3; new kinds for flow restrictions come as new
-constructors (decision 0021).
+**Background:** graded reducers, decision [0016](../decisions/0016-class-1-granularity-and-grading-changes.md); profiles, decision [0008](../decisions/0008-profiled-sweep.md)
+and [RESEARCH §7.3](../RESEARCH.md); new kinds for flow restrictions come as new
+constructors (decision [0021](../decisions/0021-future-flow-restrictions.md)).
 
 ### Transition
 
@@ -518,7 +511,7 @@ Circles at both ends in every layer is a `Reducer`.
   names the `n_layers` needed.  The same rectangle at both ends is a
   `Switch`; H at both ends is a `Reducer`.
 
-**Background:** decisions 0009, 0026; tasks 0029, 0046, 0085, 0086.
+**Background:** decisions [0009](../decisions/0009-rectangular-sections-and-transitions.md), [0026](../decisions/0026-layer-outlines.md); tasks [0029](../tasks/0029-transition-circle-rectangle.md), [0046](../tasks/0046-multi-layer-transition.md), [0085](../tasks/0085-oh-h-switch-and-transition.md), [0086](../tasks/0086-h-ports-on-duct-junctions-and-shells.md).
 
 ### Switch
 
@@ -600,7 +593,7 @@ n_height)·n_radial_shell·n_layers`.
   starts at the rectangle's corners.  The outlet's shells must be the
   inlet's; the default H outlet copies them.
 
-**Background:** decision 0036; tasks 0085, 0086; DESIGN A4.
+**Background:** decision [0036](../decisions/0036-cartesian-rectangular-section.md); tasks [0085](../tasks/0085-oh-h-switch-and-transition.md), [0086](../tasks/0086-h-ports-on-duct-junctions-and-shells.md); [DESIGN A4](../../DESIGN.md).
 
 ### SplinePipe
 
@@ -657,7 +650,7 @@ asm.add(SplinePipe(points=[(0, 0, 0), (0.3, 0.05, 0), (0.6, 0.15, 0)], n_layers=
   (`where = {"field": "end_tangent"}`) when the same points with a free
   end bend wider than the radius there.
 
-**Background:** task 0129.
+**Background:** task [0129](../tasks/0129-spline-and-roll-error-hints.md).
 
 ### Tee
 
@@ -699,29 +692,56 @@ run, branch = asm.add(Tee(branch_radius=0.025, branch_length=0.2, angle=60))
 
 **Parameters**
 
+*Every tee*
+
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `run_length` | `float \| None` | `None` | the run outlet is `2·run_length` downstream of the inlet; `None` resolves in `add()` (Details) |
-| `branch_length` | `float \| None` | `None` | required: the branch outlet's distance from the main axis, along the branch axis |
-| `branch_radius` | `float \| None` | `None` | required for a pipe branch: its radius r (for a duct tap, the pipe shorthand of `branch`) |
+| `run_length` | `float \| None` | `None` | the run outlet is `2·run_length` downstream of the inlet; unset, `add()` takes the shortest run that clears the branch and keeps the predicted quality in its tier (*Details*, *Run length*) |
+| `branch_length` | `float \| None` | required (checked when the `Tee` is made) | the branch outlet's distance from the main axis, along the branch axis |
+| `branch_radius` | `float \| None` | required for a pipe branch, unless `branch` is given (checked when the `Tee` is made) | the branch's radius r (for a duct tap, the pipe shorthand of `branch`) |
 | `n_run` | `int` | `3` | axial layers of the runs |
 | `n_branch` | `int` | `3` | axial layers of the branch |
 | `n_turn` | `int` | `2` | axial layers of the turning blocks |
 | `roll` | `float` | `0.0` | the branch direction about the main axis: 0 `up`, 90 `right`; a multiple of the section's period |
 | `toward` | `Vec3Like \| None` | `None` | a branch direction `(x, y, z)` instead of `roll`; `add()` picks the nearest allowed roll |
+
+*Laterals and offset set-ons*
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
 | `angle` | `float` | `90.0` | degrees from the run's downstream direction to the branch axis, in (0, 90]: 90 a tee, 45 a 45° lateral leaning downstream |
 | `offset` | `float` | `0.0` | moves the branch axis off the main axis by h, along the main's `right` after the roll: an offset set-on |
+
+*Duct taps: a `Tee` on a rectangular main*
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
 | `branch` | `CircleShape \| RectShape \| None` | `None` | a duct tap's branch: `RectShape(half_w, half_h, n_width=…, n_height=…)` or `CircleShape(radius, n_arc=…)` |
 | `face` | `str \| None` | `None` | a duct tap's face: `"wide"` (the default) or `"narrow"` |
-| `margin` | `float \| None` | `None` | a duct tap's layout shape; resolved by `add()` |
-| `dome` | `float \| None` | `None` | a duct tap's layout shape; resolved by `add()` |
-| `sheet` | `float \| None` | `None` | a duct tap's layout shape; resolved by `add()` |
-| `n_wall` | `int \| None` | `None` | a duct tap's cells from a station to the hole; resolved by `add()` |
+| `margin` | `float \| None` | `None` | how far each port's station sits beyond the hole, in ring thicknesses t of the main's O-grid (tried: 0.5, 1, 2, 3); unset, `add()` picks the value with the best predicted scaled Jacobian |
+| `dome` | `float \| None` | `None` | how deep the branch's column reaches into the main's core, as a fraction of the core's depth (tried: 0.2 to 0.85); unset, chosen as `margin` is |
+| `sheet` | `float \| None` | `None` | the thickness of the branch's ring layer continued round the bottom of that column, as a fraction of its depth (tried: 0.2 to 0.5); unset, chosen as `margin` is |
+| `n_wall` | `int \| None` | `None` | cells from a station to the hole, along the main; unset, cells about as long as the branch's |
+
+*On an H main*
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
 | `n_radial` | `int \| None` | `None` | on an H main only: the junction ring's cells |
 | `radial_grading` | `float \| None` | `None` | on an H main only: the junction ring's grading |
+
+*The branch port's wall*
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
 | `branch_first_cell` | `float \| None` | `None` | the branch port's own wall cell, as `PipeSpec.core`'s `first_cell` |
 | `branch_radial_grading` | `float \| None` | `None` | the branch port's own core grading |
-| `branch_shells` | `None` | `None` | reserved; only `None` is accepted |
+
+*Reserved*
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `branch_shells` | `None` | `None` | reserved for a branch with wall and insulation layers of its own, planned for 1.x; today the branch takes the main's shells, so pass nothing ([limitations](../guide/limitations.md)) |
 
 **Returns:** `TeeOutlets(run, branch)`; `port_names = ("run",
 "branch")`.  The run outlet keeps the inlet's `up`.  The branch port's
@@ -857,9 +877,9 @@ junctions and a sweep of tees and laterals (85 cases):
 - **Above the ratio limit**, the saddle's curved sides pull the meshed
   quality below the prediction (0.30 against 0.57 at r/R 0.99).
 
-**Background:** decisions 0028, 0029, 0031, 0051; tasks 0051, 0052,
-0060, 0061, 0062, 0104, 0131, 0145; RESEARCH §3.1;
-`benchmarks/junction_nonorth.py`; DESIGN §7.1.
+**Background:** decisions [0028](../decisions/0028-multi-layer-junctions.md), [0029](../decisions/0029-wall-exactness-by-node-projection.md), [0031](../decisions/0031-general-branch-junctions.md), [0051](../decisions/0051-design-9-remaining-rows.md); tasks [0051](../tasks/0051-exact-junction-walls.md), [0052](../tasks/0052-multi-layer-tee.md),
+[0060](../tasks/0060-tee-angle-laterals.md), [0061](../tasks/0061-tee-offset-taps.md), [0062](../tasks/0062-straight-twist.md), [0104](../tasks/0104-junction-nonorthogonality-prediction.md), [0131](../tasks/0131-branch-radial-grading.md), [0145](../tasks/0145-ci-green-on-gmsh-4-15.md); [RESEARCH §3.1](../RESEARCH.md);
+`benchmarks/junction_nonorth.py`; [DESIGN §7.1](../../DESIGN.md).
 
 #### Equal tees
 
@@ -893,7 +913,7 @@ Jacobian, within 0.4 % R of crease and 2° of non-orthogonality):
   the branch, so its chord error falls only as fast as the cells shrink.
 - `n_arc` 64 needs about 5 GB of memory.
 
-**Background:** decision 0043 (amendment 2026-11-10); task 0122.
+**Background:** decision [0043](../decisions/0043-wye-layout-redesign.md) (amendment 2026-11-10); task [0122](../tasks/0122-equal-tee-oriented-cube.md).
 
 #### Duct taps
 
@@ -999,8 +1019,8 @@ round branch stays O-H).
   non-orthogonality ([`Switch`](#switch)); a round tap's SJ check takes
   the whole tee.
 
-**Background:** decisions 0031 (stage 4), 0033; tasks 0057, 0063, 0070,
-0086.
+**Background:** decisions [0031](../decisions/0031-general-branch-junctions.md) (stage 4), [0033](../decisions/0033-duct-tap-topology.md); tasks [0057](../tasks/0057-duct-tee-rectangular-tap.md), [0063](../tasks/0063-duct-shoe-taps.md), [0070](../tasks/0070-duct-tap-merge-into-tee.md),
+[0086](../tasks/0086-h-ports-on-duct-junctions-and-shells.md).
 
 ### Wye
 
@@ -1034,9 +1054,9 @@ left, right = asm.add(Wye(angle=60, run_length=0.1, branch_length=0.2))
 | `angle` | `float` | required | degrees between the daughters, each at ±`angle`/2 |
 | `run_length` | `float` | required | the bifurcation point's distance downstream of the inlet |
 | `branch_length` | `float` | required | each outlet's distance from the bifurcation point |
-| `n_run` | `int \| None` | `None` | axial layers of the inlet's straight run; `None` resolves in `add()` |
-| `n_branch` | `int \| None` | `None` | axial layers of each daughter's straight run; `None` resolves in `add()` |
-| `n_split` | `int \| None` | `None` | axial layers of each daughter's turning block; `None` resolves in `add()`, capped |
+| `n_run` | `int \| None` | `None` | axial layers of the inlet's straight run; unset, `add()` picks the fewest whose cells are no longer than the angular cell at the wall, (π/2)·R / `n_arc` |
+| `n_branch` | `int \| None` | `None` | axial layers of each daughter's straight run; unset, chosen as `n_run` is |
+| `n_split` | `int \| None` | `None` | axial layers of each daughter's turning block; unset, chosen as `n_run` is and capped at 6 (`limits.WYE_N_SPLIT_MAX`): its cells degrade as it grows |
 | `roll` | `float` | `0.0` | rolls the daughters' plane, the inlet's (normal, `right`) plane; a multiple of the period, as for `Tee` |
 | `toward` | `Vec3Like \| None` | `None` | the direction the `right` daughter turns toward, snapped as for `Tee` |
 
@@ -1105,8 +1125,8 @@ Wall chord error at the crease:
   Jacobian 0.06–0.16 depending on the angle, sit next to the hub's back
   corners.  Projection leaves them within 0.04.
 
-**Background:** decisions 0017, 0029; tasks 0030 (the quality numbers),
-0051, 0053, 0056.
+**Background:** decisions [0017](../decisions/0017-wye-junction-prototype.md), [0029](../decisions/0029-wall-exactness-by-node-projection.md); tasks [0030](../tasks/0030-wye-prototype.md) (the quality numbers),
+[0051](../tasks/0051-exact-junction-walls.md), [0053](../tasks/0053-multi-layer-wye.md), [0056](../tasks/0056-projection-limits-and-wye-axial-counts.md).
 
 ### Closure
 
@@ -1150,3 +1170,14 @@ asm.close(end, asm.inlet, Closure(n_layers=24))
 The curve leaves and arrives along the two interfaces' normals.  The
 roll mismatch is taken modulo the cross-section's symmetry period (90°
 for a circle or a square, 180° for a rectangle) and spread along the run.
+
+## For a fitting's author
+
+Each fitting also has three pure-Python methods, which `Assembly` calls;
+a network's user doesn't.
+
+| Method | Gives |
+|---|---|
+| `ports(inlet, spec)` | where its outlets go |
+| `validate(frames, spec)` | its geometry checks |
+| `cell_count(frames, spec)` | its exact cell count |

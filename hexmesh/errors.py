@@ -164,14 +164,14 @@ class ReaderFileNotFound(ReaderError, FileNotFoundError):
 
 
 class GmshUnavailable(HexmeshError, ImportError):
-    """gmsh could not be imported, so this call can't build or mesh: also
-    an ``ImportError`` (task 0107).  The commands that only read and
+    """Raised when gmsh can't be imported, so nothing can be built or
+    meshed; also an ``ImportError`` (task 0107).  The commands that only read and
     count work without gmsh."""
 
 
 class InternalError(_Fields, RuntimeError):
-    """An internal invariant that failed: a bug in hexmesh, not the user's
-    input (task 0106).  Code ``internal_invariant``; the message asks for a
+    """A bug in hexmesh, not a fault in the input: one of its internal
+    checks failed (task 0106).  Code ``internal_invariant``; the message asks for a
     report, with the input that caused it."""
 
     def __init__(self, message: str, *, where: Mapping[str, object] | None = None,
@@ -203,8 +203,9 @@ class HexmeshWarning(_Fields, UserWarning):
 
 
 class HexmeshNotice(_Fields, Exception):
-    """A notice: a fact the user must be told that isn't a fault, so not a
-    warning (decision 0046 rule 5: elements hexmesh writes).  Never
+    """Something you should know about the mesh that isn't a fault, so not
+    a warning: today, that hexmesh wrote a fitting's elements itself, not
+    gmsh (decision 0046 rule 5).  Never
     raised; collected in ``Assembly.notices``, with the fields of
     :class:`HexmeshError`."""
 
@@ -239,19 +240,19 @@ CODES: dict[str, str] = {
     "advice_regime_transitional":
         "a section in transitional flow, graded as turbulent (advice note)",
     "advice_wall_function_unsupported":
-        "wall functions asked of advise (they wait for task 0049)",
+        "wall functions asked of advise, which doesn't size for them yet",
     "agent_input_type":
         "an agent function given something other than an Assembly or its description",
     "angle_looks_like_radians":
         "a fitting angle so small it was probably given in radians (warning)",
     "angle_out_of_range": "a bend or wye angle outside its open range",
     "arc_counts_need_n_outer_4":
-        "a circle with unequal arc counts on n_outer other than 4 (task 0147)",
+        "a circle with unequal arc counts on n_outer other than 4",
     "arc_counts_not_opposite":
-        "a circle whose opposite arcs differ in count, which no layout meshes yet (task 0147)",
+        "a circle whose opposite arcs differ in count, which no layout meshes yet",
     "arcs_invalid": "a circle's arcs not four whole counts",
     "arcs_unsupported":
-        "a fitting that doesn't handle a circle with unequal arc counts (task 0147)",
+        "a fitting that doesn't handle a circle with unequal arc counts",
     "arcs_with_n_arc": "a circle given both n_arc and arcs",
     "argument_missing": "a required fitting argument is missing",
     "assembly_already_built": "fittings added or changed after the assembly was built",
@@ -301,7 +302,7 @@ CODES: dict[str, str] = {
     "duct_tap_too_wide": "a duct tap too wide for the face it sits on",
     "elbow_needs_circle": "an ASME Elbow on a non-circular section",
     "elements_written_by_hexmesh":
-        "a fitting whose elements hexmesh writes, not gmsh (notice; decision 0046)",
+        "a fitting whose elements hexmesh writes, not gmsh (a notice)",
     "extend_args_invalid": "negative extension lengths or cells_per_diameter",
     "faces_antiparallel": "two faces are antiparallel, so their corners can't be matched",
     "fill_failed": "a fitting failed while filling its volume",
@@ -481,7 +482,7 @@ CODES: dict[str, str] = {
     "second_order_inverted": "second-order hexes with a Jacobian determinant <= 0",
     "second_order_unsupported":
         "order=2 on a fitting that can't be raised to second order (the wye)",
-    "section_kind_unsupported": "a saved section kind other than concentric (decision 0035)",
+    "section_kind_unsupported": "a saved section kind other than concentric",
     "section_not_supported": "a section (layout, n_outer) the assembly does not support",
     "section_predicted_sj_below_minimum":
         "a section's predicted scaled Jacobian below PREDICTED_SJ_MIN",

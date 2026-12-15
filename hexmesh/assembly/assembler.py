@@ -70,7 +70,11 @@ _OneOutlet: TypeAlias = "Sweep | Switch"
 
 
 class Assembly:
-    """Interface-first pipe network.
+    """A pipe network you build fitting by fitting from an inlet, check, and
+    mesh: ``add`` the fittings, then ``validate``, ``write`` or ``to_mesh``.
+
+    Each fitting meets the next at an interface built once, so the mesh is
+    conformal by construction.
 
     Parameters
     ----------

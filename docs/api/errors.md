@@ -22,7 +22,7 @@ except hexmesh.HexmeshError as e:
     e.to_dict()   # JSON data for an agent or a log
 ```
 
-**Background:** decision 0040; tasks 0094, 0106, 0107.
+**Background:** decision [0040](../decisions/0040-user-agents-network-design-and-resolution.md); tasks [0094](../tasks/0094-structured-errors.md), [0106](../tasks/0106-error-coverage-and-hints.md), [0107](../tasks/0107-light-commands-without-gmsh.md).
 
 ### HexmeshError
 
@@ -117,14 +117,14 @@ it (rules cite the records that set them):
 | `advice_length_unit_suspect` | a geometry that looks like millimetres read as metres (advice note) | advice note |
 | `advice_not_validated` | advice that rests on no validated case (advice note) | advice note |
 | `advice_regime_transitional` | a section in transitional flow, graded as turbulent (advice note) | advice note |
-| `advice_wall_function_unsupported` | wall functions asked of advise (they wait for task 0049) | `AdviceError` |
+| `advice_wall_function_unsupported` | wall functions asked of advise, which doesn't size for them yet | `AdviceError` |
 | `agent_input_type` | an agent function given something other than an Assembly or its description | `AssemblyTypeError` |
 | `angle_looks_like_radians` | a fitting angle so small it was probably given in radians (warning) | `HexmeshWarning` |
 | `angle_out_of_range` | a bend or wye angle outside its open range | `AssemblyError` |
-| `arc_counts_need_n_outer_4` | a circle with unequal arc counts on n_outer other than 4 (task 0147) | `SpecError` |
-| `arc_counts_not_opposite` | a circle whose opposite arcs differ in count, which no layout meshes yet (task 0147) | `SpecError` |
+| `arc_counts_need_n_outer_4` | a circle with unequal arc counts on n_outer other than 4 | `SpecError` |
+| `arc_counts_not_opposite` | a circle whose opposite arcs differ in count, which no layout meshes yet | `SpecError` |
 | `arcs_invalid` | a circle's arcs not four whole counts | `SpecError` |
-| `arcs_unsupported` | a fitting that doesn't handle a circle with unequal arc counts (task 0147) | `AssemblyError` |
+| `arcs_unsupported` | a fitting that doesn't handle a circle with unequal arc counts | `AssemblyError` |
 | `arcs_with_n_arc` | a circle given both n_arc and arcs | `SpecError` |
 | `argument_missing` | a required fitting argument is missing | `AssemblyTypeError` |
 | `assembly_already_built` | fittings added or changed after the assembly was built | `AssemblyError` |
@@ -171,7 +171,7 @@ it (rules cite the records that set them):
 | `duct_tap_roll_invalid` | a duct tap's roll other than 0 or 180 | `AssemblyError` |
 | `duct_tap_too_wide` | a duct tap too wide for the face it sits on | `AssemblyError` |
 | `elbow_needs_circle` | an ASME Elbow on a non-circular section | `AssemblyError` |
-| `elements_written_by_hexmesh` | a fitting whose elements hexmesh writes, not gmsh (notice; decision 0046) | `HexmeshNotice` |
+| `elements_written_by_hexmesh` | a fitting whose elements hexmesh writes, not gmsh (a notice) | `HexmeshNotice` |
 | `extend_args_invalid` | negative extension lengths or cells_per_diameter | `AssemblyError` |
 | `faces_antiparallel` | two faces are antiparallel, so their corners can't be matched | `AssemblyError` |
 | `fill_failed` | a fitting failed while filling its volume | `AssemblyError` |
@@ -341,7 +341,7 @@ it (rules cite the records that set them):
 | `sampling_invalid` | a study's sampling block that is not valid | `StudyError` |
 | `second_order_inverted` | second-order hexes with a Jacobian determinant <= 0 | `AssemblyError` |
 | `second_order_unsupported` | order=2 on a fitting that can't be raised to second order (the wye) | `AssemblyError` |
-| `section_kind_unsupported` | a saved section kind other than concentric (decision 0035) | `SpecError` |
+| `section_kind_unsupported` | a saved section kind other than concentric | `SpecError` |
 | `section_nonorth_above_maximum` | a section's predicted non-orthogonality above OUTLINE_NONORTH_MAX | `AssemblyError` |
 | `section_not_supported` | a section (layout, n_outer) the assembly does not support | `AssemblyError` |
 | `section_predicted_sj_below_minimum` | a section's predicted scaled Jacobian below PREDICTED_SJ_MIN | `AssemblyError` |

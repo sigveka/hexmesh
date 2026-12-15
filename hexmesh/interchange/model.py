@@ -259,7 +259,8 @@ PART_TYPES = (Straight, InlineEquipment, Bend, Reducer, Transition, Junction, Jo
 
 @dataclass(eq=False)
 class Connection:
-    """Port ↔ port.  ``origin``: "declared" by the source (or a user), or
+    """Two ports joined in a network model, so the mesh runs on across
+    them.  ``origin``: "declared" by the source (or a user), or
     "inferred" from positions within ``distance``; ``provenance``: the
     record that declared it."""
 
@@ -273,8 +274,8 @@ class Connection:
 
 @dataclass(eq=False)
 class Cut:
-    """Ports *a* and *b*, which meet, are not connected (task 0066): the
-    builder leaves both as open ends.  Made by ``NetworkModel.cut`` and
+    """Two ports that meet but are kept apart: the builder leaves *a* and
+    *b* as open ends (task 0066).  Made by ``NetworkModel.cut`` and
     ``cut_at``, undone by ``join``."""
 
     a: str

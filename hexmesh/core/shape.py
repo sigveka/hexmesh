@@ -105,8 +105,9 @@ from ..types import JSONObject
 
 @runtime_checkable
 class Shape(Protocol):
-    """What callers ask of any shape (module docstring, "The shape
-    protocol").  ``CircleShape``, ``RectShape`` and ``BlendShape``."""
+    """What every cross-section outline provides: ``CircleShape``,
+    ``RectShape`` and ``BlendShape``.  See the module docstring, "The
+    shape protocol"."""
 
     side_curve: str
 

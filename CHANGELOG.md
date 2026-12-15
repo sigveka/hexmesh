@@ -8,6 +8,13 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: the API reference before 1.0** (task 0246, decision 0080).  The
+Tee's and `PipeSpec`'s parameters are grouped by use; required
+parameters say so; the duct tap's `margin`, `dome` and `sheet` and the
+wye's counts say what they shape.  The index's summaries say what each
+name is for, without record numbers, and every *Background* line links
+its records.
+
 **Docs: the validation pages before 1.0** (task 0245, decision 0080).
 Each case's sheet gives the command for its quickest level and shows its
 flow before the charts, then marks where the maintainers' notes begin.

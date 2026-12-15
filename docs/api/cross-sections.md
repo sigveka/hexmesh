@@ -54,12 +54,19 @@ pipe = PipeSpec(n_arc=8).core("fluid", radius=0.05, n_radial=4).shell("steel", d
 
 **Parameters**
 
+*Density: resolution only, scaled by `refined(k)`*
+
 | Name | Type | Default | Meaning |
 |---|---|---|---|
 | `n_arc` | `int \| None` | `None` | cells per 90° arc, shared by all layers (circular cores); **one per network**: every connected fitting has the same |
 | `n_width` | `int \| None` | `None` | cells along the width of a rectangular core, or a circle's first arc count (`arcs=[n_width, n_height, n_width, n_height]`); one per network |
 | `n_height` | `int \| None` | `None` | cells along the height, likewise |
 | `arc_bump` | `float` | `1.0` | angular bump factor (1 = uniform) |
+
+*Topology: where the conformal interfaces land; fixed for a network*
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
 | `rot` | `float` | `0.0` | rotation of the O-H corners, in degrees; for a rectangle, of the whole rectangle |
 | `n_outer` | `int` | `4` | structural corners: 4, or 8 (the 4-corner face cut along its middle grid lines) |
 
@@ -77,8 +84,8 @@ return the spec.
 - `PipeSpec.KIND` is `"concentric"`: the section kind every spec saves.
   Pipe-in-pipe and multi-core sections will be other kinds.
 
-**Background:** `n_outer = 8`, decision 0005 and task 0088; section
-kinds, decisions 0053 and 0035 (stage B).
+**Background:** `n_outer = 8`, decision [0005](../decisions/0005-n-outer-as-sub-partition.md) and task [0088](../tasks/0088-n-outer-sub-partition.md); section
+kinds, decisions [0053](../decisions/0053-api-hardening-before-freeze.md) and [0035](../decisions/0035-future-pipe-in-pipe-and-multi-core-sections.md) (stage B).
 
 ### PipeSpec.core
 
@@ -216,9 +223,9 @@ thickness, `0.4·min(half_w, half_h)`, so every corner radial runs at 45°
 to the walls.  `n_radial` is the cells across the ring.  `first_cell` is
 not supported.  It stays for comparison and for saved descriptions.
 
-**Background:** the H face, decision 0036 (option B) and tasks 0084,
-0085, 0087, RESEARCH [§7.11](../RESEARCH.md); duct taps, tasks 0057 and 0070; the symmetry period,
-DESIGN §6.1.
+**Background:** the H face, decision [0036](../decisions/0036-cartesian-rectangular-section.md) (option B) and tasks [0084](../tasks/0084-h-section-layout-and-sweeps.md),
+[0085](../tasks/0085-oh-h-switch-and-transition.md), [0087](../tasks/0087-h-default-flip.md), RESEARCH [§7.11](../RESEARCH.md); duct taps, tasks [0057](../tasks/0057-duct-tee-rectangular-tap.md) and [0070](../tasks/0070-duct-tap-merge-into-tee.md); the symmetry period,
+[DESIGN §6.1](../../DESIGN.md).
 
 ### PipeSpec.shell
 
@@ -310,8 +317,8 @@ lagged = (PipeSpec(n_arc=4).core("air", shape=RectShape(0.1, 0.05, n_width=4, n_
 - A saved `square_shell` loads as that ring; to build one, use
   `.shell(name, outer=RectShape(...))`.
 
-**Background:** decisions 0026, 0036 (option B), 0041; task 0086; the
-non-orthogonality tiers, task 0047.
+**Background:** decisions [0026](../decisions/0026-layer-outlines.md), [0036](../decisions/0036-cartesian-rectangular-section.md) (option B), [0041](../decisions/0041-per-side-counts-on-rectangles.md); task [0086](../tasks/0086-h-ports-on-duct-junctions-and-shells.md); the
+non-orthogonality tiers, task [0047](../tasks/0047-skewed-rectangle-quality-limit.md).
 
 ### PipeSpec.with_radii
 
@@ -385,7 +392,7 @@ and reproduces its mesh.
 |---|---|
 | `spec_key_invalid` (`SpecError`) | a key that isn't known, or a required one missing (`core`, a core's `name`, a shell's `type` and `name`, a shape's `type`).  The key is in `value`, where it is in `where["field"]` (`core.first_cel`), and the keys allowed there in `limit` |
 
-**Background:** strict reading, task 0221.
+**Background:** strict reading, task [0221](../tasks/0221-cli-openfoam-and-strict-specs.md).
 
 ### CircleShape
 
@@ -445,7 +452,7 @@ asm.add(Transition(duct2, length=0.2, n_layers=8))
   with the same counts, and `refined(k)` multiplies every arc by k and
   nests.  A topology `pattern` comes with general arcs.
 
-**Background:** decision 0041; task 0147.
+**Background:** decision [0041](../decisions/0041-per-side-counts-on-rectangles.md); task [0147](../tasks/0147-per-arc-counts-on-circles.md).
 
 ### RectShape
 
