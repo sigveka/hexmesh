@@ -94,6 +94,12 @@ TOL_TEXT = f"{FINGERPRINT_TOL:.0e}".replace("e-0", "e-")                       #
 ELEMENT_DIM = {15: 0, 1: 1, 8: 1, 26: 1, 2: 2, 3: 2, 9: 2, 10: 2, 16: 2,
                4: 3, 5: 3, 6: 3, 7: 3, 11: 3, 12: 3, 13: 3, 14: 3, 17: 3, 18: 3, 19: 3}
 STATE = "volunteer-run.json"            # a run directory's record
+#: where a volunteer sends a result: the issue form, which applies the
+#: ``volunteer-run`` label (task 0247; nobody but a maintainer can label)
+SEND_FORM = "https://github.com/sigveka/hexmesh/issues/new?template=volunteer-run.yml"
+#: where to ask before or during a run (task 0247)
+ASK = "https://github.com/sigveka/hexmesh/discussions/categories/q-a"
+BUG_FORM = "https://github.com/sigveka/hexmesh/issues/new?template=bug.yml"
 MAX_CONTRIB_BYTES = 1_000_000
 LOG_LINES = 200
 BASES = ("measured", "estimated")
@@ -267,9 +273,17 @@ def _value(req: dict) -> str:
 
 
 def requirements_table(level: dict) -> list[str]:
+    """A level's costs: one line each, ``short``, then how each number was
+    found, in full (task 0247: Essens doesn't fold ``<details>``, so a list
+    under the table, ``docs/integrations/essens.md``)."""
+    reqs = level["requirements"].values()
     lines = ["| requirement | value | basis | where it comes from |", "|---|---|---|---|"]
-    for _name, req in level["requirements"].items():
-        lines.append(f"| {req['label']} | {_value(req)} | {req['basis']} | {req['how']} |")
+    lines += [f"| {req['label']} | {_value(req)} | {req['basis']} | {req.get('short', req['how'])} |"
+              for req in reqs]
+    if any("short" in req for req in reqs):
+        lines += ["", "How each number was found:", ""]
+        lines += [f"- **{req['label']}:** {req['how']}." if not req["how"].endswith(".")
+                  else f"- **{req['label']}:** {req['how']}" for req in reqs]
     return lines
 
 
@@ -751,8 +765,7 @@ def cmd_collect(args) -> int:
     else:
         print(f"wrote {out} ({len(text.encode('utf-8')) / 1e3:.0f} kB)\n"
               f"next: {_here()} check {out}\n"
-              "then send the file: attach it to an issue labelled volunteer-run at "
-              "https://github.com/sigveka/hexmesh/issues (see validation/VOLUNTEERS.md)")
+              f"then send the file with the form at {SEND_FORM}")
     if args.delete or (not getattr(args, "keep", False) and sys.stdin.isatty() and
                        input(f"delete the run directory {d}? [y/N] ").strip().lower() == "y"):
         if housekeeping().tidy(d):          # the file is written: a failed delete only warns
@@ -1058,9 +1071,16 @@ def _tag_pending(tag: str) -> list[str]:
 
 
 def _both(unix: list[str], win: list[str]) -> list[str]:
-    """One step's commands for Linux and macOS, then for Windows."""
+    """One step's commands for Linux and macOS, then for Windows: only where
+    they differ by more than ``python`` for ``python3`` (task 0247)."""
     return ["Linux and macOS:", "", "```bash", *unix, "```", "",
             "Windows (PowerShell):", "", "```powershell", *win, "```", ""]
+
+
+def _one(lines: list[str]) -> list[str]:
+    """One step's command, as Linux and macOS write it; *Step by step*'s
+    note says what Windows changes (task 0247)."""
+    return ["```bash", *lines, "```", ""]
 
 
 def render() -> str:
@@ -1082,12 +1102,13 @@ def render() -> str:
            "hexmesh`.  The cases' drivers and reference data live in the repository's "
            "`validation/` folder, which isn't in the package.  A contribution's mesh is "
            "also checked against the exact code of that tag.  Step 1 below makes the clone; every "
-           "command after it runs from the clone's top folder.  On Windows, the steps give "
-           "the PowerShell form (`python` for `python3`).", "",
+           "command after it runs from the clone's top folder.", "",
+           f"**Questions** before or during a run: ask in [Discussions]({ASK}).  A result "
+           f"to send: the [Volunteer run result]({SEND_FORM}) form (step 6).", "",
            "**This is a trial.**  The volunteer framework is new: a test of whether people "
            "with more computing power can take the validation cases beyond what the "
            "maintainer can run on one desktop.  Expect rough edges, and tell us what went "
-           "wrong (an issue) as well as what worked.", "",
+           "wrong as well as what worked: in the form's last field, or in Discussions.", "",
            *_open_section(tag), *_try_section(tag),
            "## Before you start", "",
            "- **Python 3.11 or later and git.**  `pip install -e . jsonschema` brings "
@@ -1162,13 +1183,16 @@ def _open_section(tag: str) -> list[str]:
            f"Cheapest first; `~` marks an estimate.  All of them run from the tag "
            f"`{tag}`.  Each level's section below has its card in full.", "",
            *_tag_pending(tag),
-           "| case | level | cores | wall time | memory | disk | cells |",
-           "|---|---|--:|--:|--:|--:|--:|"]
+           "| case | level | settles | cores | wall time | memory | disk | cells |",
+           "|---|---|---|--:|--:|--:|--:|--:|"]
     for case, name, lv in rows:
+        if not lv.get("settles"):
+            raise ValueError(f"{case}/volunteer.json: the open level {name} needs `settles`: "
+                             "the question it answers, in a few words (task 0247)")
         r = lv["requirements"]
-        out.append(f"| `{case}` | `{name}` | {_short(r['cores'])} | {_short(r['wall_time'])} | "
-                   f"{_short(r['peak_memory'])} | {_short(r['peak_disk'])} | "
-                   f"{_short(r['cells'])} |")
+        out.append(f"| `{case}` | `{name}` | {lv['settles']} | {_short(r['cores'])} | "
+                   f"{_short(r['wall_time'])} | {_short(r['peak_memory'])} | "
+                   f"{_short(r['peak_disk'])} | {_short(r['cells'])} |")
     old = ", ".join(f"`{t}`" for t in OLD_TAGS)
     out += ["", f"Started from an older tag ({old})?  Its own instructions still work, "
             "and `check` accepts its contributions.", ""]
@@ -1188,9 +1212,11 @@ def _try_section(tag: str) -> list[str]:
     return [
         "## Step by step", "",
         "**You need** Python 3.11 or later, git, and OpenFOAM in one of the ways under "
-        "*Before you start*; on a desktop, "
+        "*Before you start*.  On a desktop, "
         "[Docker](https://docs.docker.com/get-started/get-docker/) running is the "
         "simplest (Docker Desktop or Rancher Desktop on Windows and macOS).", "",
+        "**On Windows** (PowerShell), write `python` where a command says `python3`.  "
+        "Step 1 gives its own Windows lines, as activating differs.", "",
         "### 1. Get the code (once)", "",
         "In a folder of your choice.  **Keep run folders outside OneDrive, Dropbox or "
         "iCloud:** syncing slows a run, uploads gigabytes and can lock files (`doctor` "
@@ -1205,12 +1231,12 @@ def _try_section(tag: str) -> list[str]:
         "CurrentUser RemoteSigned` once, then the line again.  Next time, only `cd` into "
         "`hexmesh` and activate (the fourth line).", "",
         "### 2. Check your setup", "",
-        *_both(["python3 -m validation doctor"], ["python -m validation doctor"]),
+        *_one(["python3 -m validation doctor"]),
         "It lists Python, NumPy, gmsh, OpenFOAM and Docker, each `ok` or with the fix, "
         "and says which OpenFOAM `run` will use.  Fix what it flags, then run it again.",
         "",
         "### 3. Try the workflow", "",
-        *_both([f"python3 -m validation run {case}"], [f"python -m validation run {case}"]),
+        *_one([f"python3 -m validation run {case}"]),
         f"Start here.  The try-out runs every stage of a volunteer run on a small case: "
         f"{lv['what']}  It validates nothing; it shows that your setup works.  It takes "
         "under a minute once OpenFOAM is downloaded (the first time with Docker, the "
@@ -1234,28 +1260,32 @@ def _try_section(tag: str) -> list[str]:
         "Nothing is left to send: a file to send takes `--contribute`, on a "
         "level open to volunteers (step 5).", "",
         "### 4. Choose a level", "",
-        *_both(["python3 -m validation list --open"], ["python -m validation list --open"]),
+        *_one(["python3 -m validation list --open"]),
         "The table above, with each level's command.  `python3 -m validation show "
         "<case>` prints a case's sheet: what each level does, what it needs, and how it "
         "is checked.", "",
         "### 5. Run it", "",
-        *_both(['python3 -m validation run <case> --level <level> --contribute '
-                '--name "Your Name" --machine "cluster, node type"'],
-               ['python -m validation run <case> --level <level> --contribute '
-                '--name "Your Name" --machine "cluster, node type"']),
-        "The same stages as the try-out, for as long as the card says.  `--name` and "
-        "`--machine` put your credit in the file.  If it stops, run the same line again.  "
+        *_one(['python3 -m validation run <case> --level <level> --contribute '
+               '--name "Your Name"']),
+        "The same stages as the try-out, for as long as the card says.  `--name` puts "
+        "your credit in the file; `--machine \"cluster, node type\"` adds a label for the "
+        "machine, if you like.  If it stops, run the same line again.  "
         "It ends with the verdict and the file's name, `<case>-<level>.contrib.json`.", "",
         "### 6. Send the file", "",
-        "Attach it to an issue labelled `volunteer-run` at "
-        "[github.com/sigveka/hexmesh/issues](https://github.com/sigveka/hexmesh/issues), "
-        "or open a pull request, or e-mail it.  To check a file again, as we will:", "",
-        *_both(["python3 -m validation check <case>-<level>.contrib.json"],
-               ["python -m validation check <case>-<level>.contrib.json"]),
+        "Check it once more, as we will:", "",
+        *_one(["python3 -m validation check <case>-<level>.contrib.json"]),
+        f"Then send it with the [Volunteer run result]({SEND_FORM}) form: drag the file "
+        "into it and paste what `check` printed.  Or open a pull request that adds it.", "",
+        "**What happens next:** a maintainer runs `check` on the file, then the case's "
+        "evaluate stage on its numbers.  The result goes into the case's `RESULTS.md` "
+        "under your name (from `--name`), whether it passes or misses.  The helical "
+        "pipe's last level went this way: run with this tool on a Windows laptop, then "
+        "merged by `check` ([its results](helical_pipe/RESULTS.md)).", "",
         "### If a step fails", "",
         "Its message names the problem and the next command; `doctor` first.  If that "
-        "isn't it, open an issue with the command and its whole output; `run --keep` "
-        "keeps the run folder, whose `case/log.*` files help.", ""]
+        f"isn't it, open a [bug report]({BUG_FORM}) with the command and its whole "
+        "output; `run --keep` keeps the run folder, whose `case/log.*` files help.  "
+        f"Unsure whether it's a bug?  Ask in [Discussions]({ASK}).", ""]
 
 
 def _raw_placeholders(md: str) -> list[str]:

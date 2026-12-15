@@ -4,27 +4,31 @@
 
 Each validation case has levels: most run here, and some need more computer than we have.  Those are open to volunteers.  If you have the computer, one command runs a level from start to verdict, says beforehand what it costs, and leaves one small file to send back.  We check that file mechanically: the mesh must be ours and the numbers must agree with each other.  The result is then judged against the case's pass/fail limits, fixed before any run, and reported whether it passes or not.  Contributed results are under the project's BSD-3 licence, and you are credited in the case's results.
 
-**You need a clone of the repository at the card's tag**, not only `pip install hexmesh`.  The cases' drivers and reference data live in the repository's `validation/` folder, which isn't in the package.  A contribution's mesh is also checked against the exact code of that tag.  Step 1 below makes the clone; every command after it runs from the clone's top folder.  On Windows, the steps give the PowerShell form (`python` for `python3`).
+**You need a clone of the repository at the card's tag**, not only `pip install hexmesh`.  The cases' drivers and reference data live in the repository's `validation/` folder, which isn't in the package.  A contribution's mesh is also checked against the exact code of that tag.  Step 1 below makes the clone; every command after it runs from the clone's top folder.
 
-**This is a trial.**  The volunteer framework is new: a test of whether people with more computing power can take the validation cases beyond what the maintainer can run on one desktop.  Expect rough edges, and tell us what went wrong (an issue) as well as what worked.
+**Questions** before or during a run: ask in [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a).  A result to send: the [Volunteer run result](https://github.com/sigveka/hexmesh/issues/new?template=volunteer-run.yml) form (step 6).
+
+**This is a trial.**  The volunteer framework is new: a test of whether people with more computing power can take the validation cases beyond what the maintainer can run on one desktop.  Expect rough edges, and tell us what went wrong as well as what worked: in the form's last field, or in Discussions.
 
 ## The open levels
 
 Cheapest first; `~` marks an estimate.  All of them run from the tag `volunteer-5`.  Each level's section below has its card in full.
 
-| case | level | cores | wall time | memory | disk | cells |
-|---|---|--:|--:|--:|--:|--:|
-| `stenosis` | `k5` | 4 | ~20 h | 2.4 GB | ~1.2 GB | 1,917,000 |
-| `stenosis` | `k6` | 4 | ~50 h | 4.1 GB | ~2 GB | 3,312,576 |
-| `stenosis_pulsatile` | `k4` | 4 | ~60 h | 1.5 GB | ~3.2 GB | 981,504 |
-| `vattenfall_tee` | `k2` | 4 | ~120 h | ~3 GB | ~1.5 GB | 1,389,312 |
-| `turbulent_bend` | `transient_fixed_k3` | 4 | ~150 h | ~3 GB | 3.6 GB | 1,491,840 |
+| case | level | settles | cores | wall time | memory | disk | cells |
+|---|---|---|--:|--:|--:|--:|--:|
+| `stenosis` | `k5` | with the fifth level: does the mesh series turn monotone, for an order and an error band? | 4 | ~20 h | 2.4 GB | ~1.2 GB | 1,917,000 |
+| `stenosis` | `k6` | with the fourth level: does the mesh series turn monotone, for an order and an error band? | 4 | ~50 h | 4.1 GB | ~2 GB | 3,312,576 |
+| `stenosis_pulsatile` | `k4` | do three levels clear of the coarsest converge at the schemes' second order? | 4 | ~60 h | 1.5 GB | ~3.2 GB | 981,504 |
+| `vattenfall_tee` | `k2` | do the mean velocity and the wall temperature match the measurements on a finer mesh? | 4 | ~120 h | ~3 GB | ~1.5 GB | 1,389,312 |
+| `turbulent_bend` | `transient_fixed_k3` | have the loss coefficient and the velocity profiles converged? | 4 | ~150 h | ~3 GB | 3.6 GB | 1,491,840 |
 
 Started from an older tag (`volunteer-4`, `volunteer-3`, `volunteer-bend-2`, `volunteer-helical-*`)?  Its own instructions still work, and `check` accepts its contributions.
 
 ## Step by step
 
-**You need** Python 3.11 or later, git, and OpenFOAM in one of the ways under *Before you start*; on a desktop, [Docker](https://docs.docker.com/get-started/get-docker/) running is the simplest (Docker Desktop or Rancher Desktop on Windows and macOS).
+**You need** Python 3.11 or later, git, and OpenFOAM in one of the ways under *Before you start*.  On a desktop, [Docker](https://docs.docker.com/get-started/get-docker/) running is the simplest (Docker Desktop or Rancher Desktop on Windows and macOS).
+
+**On Windows** (PowerShell), write `python` where a command says `python3`.  Step 1 gives its own Windows lines, as activating differs.
 
 ### 1. Get the code (once)
 
@@ -56,32 +60,16 @@ If Windows refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope Curren
 
 ### 2. Check your setup
 
-Linux and macOS:
-
 ```bash
 python3 -m validation doctor
-```
-
-Windows (PowerShell):
-
-```powershell
-python -m validation doctor
 ```
 
 It lists Python, NumPy, gmsh, OpenFOAM and Docker, each `ok` or with the fix, and says which OpenFOAM `run` will use.  Fix what it flags, then run it again.
 
 ### 3. Try the workflow
 
-Linux and macOS:
-
 ```bash
 python3 -m validation run poiseuille
-```
-
-Windows (PowerShell):
-
-```powershell
-python -m validation run poiseuille
 ```
 
 Start here.  The try-out runs every stage of a volunteer run on a small case: the coarse laminar pipe (5 184 cells), solved by simpleFoam on 2 processes, then collected and checked as a real level is.  It validates nothing; it shows that your setup works.  It takes under a minute once OpenFOAM is downloaded (the first time with Docker, the image pull, about 1.5 GB).  It prints its stages, `[1/4] prepare` to `[4/4] check`, and ends with:
@@ -107,55 +95,35 @@ Nothing is left to send: a file to send takes `--contribute`, on a level open to
 
 ### 4. Choose a level
 
-Linux and macOS:
-
 ```bash
 python3 -m validation list --open
-```
-
-Windows (PowerShell):
-
-```powershell
-python -m validation list --open
 ```
 
 The table above, with each level's command.  `python3 -m validation show <case>` prints a case's sheet: what each level does, what it needs, and how it is checked.
 
 ### 5. Run it
 
-Linux and macOS:
-
 ```bash
-python3 -m validation run <case> --level <level> --contribute --name "Your Name" --machine "cluster, node type"
+python3 -m validation run <case> --level <level> --contribute --name "Your Name"
 ```
 
-Windows (PowerShell):
-
-```powershell
-python -m validation run <case> --level <level> --contribute --name "Your Name" --machine "cluster, node type"
-```
-
-The same stages as the try-out, for as long as the card says.  `--name` and `--machine` put your credit in the file.  If it stops, run the same line again.  It ends with the verdict and the file's name, `<case>-<level>.contrib.json`.
+The same stages as the try-out, for as long as the card says.  `--name` puts your credit in the file; `--machine "cluster, node type"` adds a label for the machine, if you like.  If it stops, run the same line again.  It ends with the verdict and the file's name, `<case>-<level>.contrib.json`.
 
 ### 6. Send the file
 
-Attach it to an issue labelled `volunteer-run` at [github.com/sigveka/hexmesh/issues](https://github.com/sigveka/hexmesh/issues), or open a pull request, or e-mail it.  To check a file again, as we will:
-
-Linux and macOS:
+Check it once more, as we will:
 
 ```bash
 python3 -m validation check <case>-<level>.contrib.json
 ```
 
-Windows (PowerShell):
+Then send it with the [Volunteer run result](https://github.com/sigveka/hexmesh/issues/new?template=volunteer-run.yml) form: drag the file into it and paste what `check` printed.  Or open a pull request that adds it.
 
-```powershell
-python -m validation check <case>-<level>.contrib.json
-```
+**What happens next:** a maintainer runs `check` on the file, then the case's evaluate stage on its numbers.  The result goes into the case's `RESULTS.md` under your name (from `--name`), whether it passes or misses.  The helical pipe's last level went this way: run with this tool on a Windows laptop, then merged by `check` ([its results](helical_pipe/RESULTS.md)).
 
 ### If a step fails
 
-Its message names the problem and the next command; `doctor` first.  If that isn't it, open an issue with the command and its whole output; `run --keep` keeps the run folder, whose `case/log.*` files help.
+Its message names the problem and the next command; `doctor` first.  If that isn't it, open a [bug report](https://github.com/sigveka/hexmesh/issues/new?template=bug.yml) with the command and its whole output; `run --keep` keeps the run folder, whose `case/log.*` files help.  Unsure whether it's a bug?  Ask in [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a).
 
 ## Before you start
 
@@ -196,12 +164,21 @@ python3 -m validation run stenosis --level k5 --contribute --name "Your Name"
 
 | requirement | value | basis | where it comes from |
 |---|---|---|---|
-| cores (MPI processes) | 4 | measured | our runs of the levels done used 4 processes on one 8-core desktop; any count from 1 works, more is faster |
-| wall time at 4 cores | 20 h | estimated | about 15 000 time steps to t = 20 (the third level took 11 972, and the count grows with the mesh's 5/4), at 4.0 to 4.7 s a step, measured twice on this level at 4 processes (over the last 50 of 261 steps, and over 39 steps of a restart) (desktop, 2026-12-07): 17 to 20 h.  A run that needs a fifth chunk takes a quarter longer |
-| time to prepare (one core, no MPI) | 14 min | measured | making and checking the mesh (11.4 min) and preparing the case (2.6 min) here (desktop, 2026-12-07): 14 min |
-| peak memory | 2.4 GB | measured | the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 1.8 GB meshing, 2.4 GB solving at 4 processes |
-| peak disk | 1.2 GB | estimated | the run's directory: 0.67 GB after preparing and 0.90 GB with one saved state, both measured (desktop, 2026-12-07); a chunk keeps at most two saved states, so about 1.2 GB |
+| cores (MPI processes) | 4 | measured | 4 processes used here; any count works |
+| wall time at 4 cores | 20 h | estimated | about 15 000 steps × 4.0–4.7 s, measured at 4 cores |
+| time to prepare (one core, no MPI) | 14 min | measured | measured here, 14 min |
+| peak memory | 2.4 GB | measured | measured here, solving at 4 cores |
+| peak disk | 1.2 GB | estimated | two saved states, from measured sizes |
 | cells | 1,917,000 | measured | the mesh's exact count |
+
+How each number was found:
+
+- **cores (MPI processes):** our runs of the levels done used 4 processes on one 8-core desktop; any count from 1 works, more is faster.
+- **wall time at 4 cores:** about 15 000 time steps to t = 20: the third level took 11 972, and the count grows with the mesh's 5/4.  A step took 4.0 to 4.7 s, measured twice on this level at 4 processes (over the last 50 of 261 steps, and over 39 steps of a restart; desktop, 2026-12-07).  So 17 to 20 h.  A run that needs a fifth chunk takes a quarter longer.
+- **time to prepare (one core, no MPI):** making and checking the mesh (11.4 min) and preparing the case (2.6 min) here (desktop, 2026-12-07): 14 min.
+- **peak memory:** the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 1.8 GB meshing, 2.4 GB solving at 4 processes.
+- **peak disk:** the run's directory: 0.67 GB after preparing and 0.90 GB with one saved state, both measured (desktop, 2026-12-07); a chunk keeps at most two saved states, so about 1.2 GB.
+- **cells:** the mesh's exact count.
 
 ### Level `k6`: the fifth mesh level (3.3 million cells), from rest to a steady flow
 
@@ -213,12 +190,21 @@ python3 -m validation run stenosis --level k6 --contribute --name "Your Name"
 
 | requirement | value | basis | where it comes from |
 |---|---|---|---|
-| cores (MPI processes) | 4 | measured | measured here at 4 processes; any count from 1 works, more is faster |
-| wall time at 4 cores | 50 h | estimated | about 18 000 time steps to t = 20 (scaled from the third level's 11 972 by the mesh's 6/4), at 9.4 to 9.9 s a step, measured on this level's first 45 steps at 4 processes (desktop, 2026-12-07): 47 to 51 h.  A run that needs a fifth chunk takes a quarter longer |
-| time to prepare (one core, no MPI) | 24 min | measured | making and checking the mesh (19.6 min) and preparing the case (4.7 min) here (desktop, 2026-12-07): 24 min |
-| peak memory | 4.1 GB | measured | the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 3.0 GB meshing, 4.1 GB solving at 4 processes |
-| peak disk | 2 GB | estimated | the run's directory: 1.2 GB after preparing and 1.6 GB with one saved state, both measured (desktop, 2026-12-07); a chunk keeps at most two saved states, so about 2 GB |
+| cores (MPI processes) | 4 | measured | measured here at 4 cores; any count works |
+| wall time at 4 cores | 50 h | estimated | about 18 000 steps × 9.4–9.9 s, measured at 4 cores |
+| time to prepare (one core, no MPI) | 24 min | measured | measured here, 24 min |
+| peak memory | 4.1 GB | measured | measured here, solving at 4 cores |
+| peak disk | 2 GB | estimated | two saved states, from measured sizes |
 | cells | 3,312,576 | measured | the mesh's exact count |
+
+How each number was found:
+
+- **cores (MPI processes):** measured here at 4 processes; any count from 1 works, more is faster.
+- **wall time at 4 cores:** about 18 000 time steps to t = 20, scaled from the third level's 11 972 by the mesh's 6/4.  A step took 9.4 to 9.9 s, measured on this level's first 45 steps at 4 processes (desktop, 2026-12-07).  So 47 to 51 h.  A run that needs a fifth chunk takes a quarter longer.
+- **time to prepare (one core, no MPI):** making and checking the mesh (19.6 min) and preparing the case (4.7 min) here (desktop, 2026-12-07): 24 min.
+- **peak memory:** the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 3.0 GB meshing, 4.1 GB solving at 4 processes.
+- **peak disk:** the run's directory: 1.2 GB after preparing and 1.6 GB with one saved state, both measured (desktop, 2026-12-07); a chunk keeps at most two saved states, so about 2 GB.
+- **cells:** the mesh's exact count.
 
 **Pass/fail limits** (fixed before any run; a result is reported whether it passes or not):
 
@@ -245,12 +231,21 @@ python3 -m validation run stenosis_pulsatile --level k4 --contribute --name "You
 
 | requirement | value | basis | where it comes from |
 |---|---|---|---|
-| cores (MPI processes) | 4 | measured | measured here at 4 processes; any count from 1 works, more is faster |
-| wall time at 4 cores | 60 h | estimated | the second level's 3 cycles took 2.7 h (11 949 steps at 0.81 s), measured; the fourth level ran its first 1 136 steps after mapping in 4.3 h, 13.6 s a step, settling to 11.5 s, and needs about 8 000 steps a cycle (twice the second level's 3 983, as its cells are half the size; the third level took 6 120), so 25 to 30 h a cycle.  Two cycles at least, as the periodic test compares two: 54 to 63 h with the second level's; a third adds 25 to 30 h (desktop, 2026-12-07) |
-| time to prepare (one core, no MPI) | 4 min | measured | making and checking the fourth level's mesh and preparing its case: 4 min (desktop, 2026-12-07); the second level's mesh is made at the start of the run |
-| peak memory | 1.5 GB | measured | the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 1.0 GB meshing, 1.5 GB at most over the second level's cycles, the mapping and the fourth level's first 1 136 steps at 4 processes |
-| peak disk | 3.2 GB | estimated | the run's directory: 0.70 GB with the mapped state and the first measured moment, each saved state 0.21 GB, both measured (desktop, 2026-12-07).  A cycle keeps its 12 measured moments until it ends and then only the last, so about 3.2 GB at most; the second level's directory is deleted once it is mapped |
-| cells | 981,504 | measured | the mesh's exact count, the steady case's fourth level |
+| cores (MPI processes) | 4 | measured | measured here at 4 cores; any count works |
+| wall time at 4 cores | 60 h | estimated | 2 cycles × 25–30 h, from measured steps at 4 cores |
+| time to prepare (one core, no MPI) | 4 min | measured | measured here, 4 min |
+| peak memory | 1.5 GB | measured | measured here, through the first 1 136 steps |
+| peak disk | 3.2 GB | estimated | 12 saved moments × 0.21 GB, from measured sizes |
+| cells | 981,504 | measured | the mesh's exact count |
+
+How each number was found:
+
+- **cores (MPI processes):** measured here at 4 processes; any count from 1 works, more is faster.
+- **wall time at 4 cores:** the second level's 3 cycles took 2.7 h (11 949 steps at 0.81 s), measured.  The fourth level ran its first 1 136 steps after mapping in 4.3 h: 13.6 s a step, settling to 11.5 s.  It needs about 8 000 steps a cycle: twice the second level's 3 983, as its cells are half the size (the third level took 6 120).  So 25 to 30 h a cycle.  The periodic test compares two cycles, so at least two: 54 to 63 h with the second level's.  A third adds 25 to 30 h (desktop, 2026-12-07).
+- **time to prepare (one core, no MPI):** making and checking the fourth level's mesh and preparing its case: 4 min (desktop, 2026-12-07).  The second level's mesh is made at the start of the run.
+- **peak memory:** the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07).  1.0 GB meshing; 1.5 GB at most over the second level's cycles, the mapping and the fourth level's first 1 136 steps at 4 processes.
+- **peak disk:** the run's directory: 0.70 GB with the mapped state and the first measured moment, each saved state 0.21 GB, both measured (desktop, 2026-12-07).  A cycle keeps its 12 measured moments until it ends and then only the last, so about 3.2 GB at most; the second level's directory is deleted once it is mapped.
+- **cells:** the mesh's exact count, the steady case's fourth level.
 
 **Pass/fail limits** (fixed before any run; a result is reported whether it passes or not):
 
@@ -277,12 +272,21 @@ python3 -m validation run turbulent_bend --level transient_fixed_k3 --contribute
 
 | requirement | value | basis | where it comes from |
 |---|---|---|---|
-| cores (MPI processes) | 4 | measured | our runs of the first two levels and the start of this one used 4 processes on one 8-core desktop; any count from 1 works, more is faster |
-| wall time at 4 cores | 150 h | estimated | an upper bound from measured parts at 4 processes (desktop, 2026-11-21 and 22): the second level from rest to steady, 5.3 h; the third level's start (its inlet precursor and the mapping), 0.3 h; its first three 50-step chunks, 67, 49 and 45 s per step, falling as the flow settles.  The third level needs about 1.5 to 2.5 flow-throughs at about 4 600 steps each.  At 45 s per step that is 87 to 144 h; if the steps fall to 15 s, as the second level's fell 3.7-fold, about 30 to 50 h |
-| time to prepare (one core, no MPI) | 7 min | measured | making, converting and checking the third level's mesh (5.4 min) and the second level's (1.6 min) on the desktop, 2026-11-22 |
-| peak memory | 3 GB | estimated | measured 2.4 GB in a 50-step chunk of the third level at 4 processes: the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-11-22); the mapping step wasn't metered, so 3 GB leaves room for it |
-| peak disk | 3.6 GB | measured | the third level's directory, sampled every 20 s through its start and three chunks (desktop, 2026-11-22): 3.5 GB while a chunk's per-process copies exist, 1.8 GB between chunks; the second level's case is smaller and is deleted once mapped |
-| cells | 1,491,840 | measured | the third level's exact count (the second level, solved first, has 449920) |
+| cores (MPI processes) | 4 | measured | 4 processes used here; any count works |
+| wall time at 4 cores | 150 h | estimated | 1.5–2.5 flow-throughs × 4 600 steps at 45 s, an upper bound |
+| time to prepare (one core, no MPI) | 7 min | measured | measured here, 7 min |
+| peak memory | 3 GB | estimated | 2.4 GB measured, with room for the mapping |
+| peak disk | 3.6 GB | measured | measured here, while a chunk's copies exist |
+| cells | 1,491,840 | measured | the third level's exact count |
+
+How each number was found:
+
+- **cores (MPI processes):** our runs of the first two levels and the start of this one used 4 processes on one 8-core desktop; any count from 1 works, more is faster.
+- **wall time at 4 cores:** an upper bound from measured parts at 4 processes (desktop, 2026-11-21 and 22).  The second level from rest to steady took 5.3 h; the third level's start (its inlet precursor and the mapping), 0.3 h.  Its first three 50-step chunks took 67, 49 and 45 s per step, falling as the flow settles.  The third level needs about 1.5 to 2.5 flow-throughs at about 4 600 steps each.  At 45 s per step that is 87 to 144 h.  If the steps fall to 15 s, as the second level's fell 3.7-fold, it is about 30 to 50 h.
+- **time to prepare (one core, no MPI):** making, converting and checking the third level's mesh (5.4 min) and the second level's (1.6 min) on the desktop, 2026-11-22.
+- **peak memory:** measured 2.4 GB in a 50-step chunk of the third level at 4 processes: the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-11-22).  The mapping step wasn't metered, so 3 GB leaves room for it.
+- **peak disk:** the third level's directory, sampled every 20 s through its start and three chunks (desktop, 2026-11-22).  It held 3.5 GB while a chunk's per-process copies existed, 1.8 GB between chunks.  The second level's case is smaller and is deleted once mapped.
+- **cells:** the third level's exact count (the second level, solved first, has 449920).
 
 **Pass/fail limits** (fixed before any run; a result is reported whether it passes or not):
 
@@ -310,12 +314,21 @@ python3 -m validation run vattenfall_tee --level k2 --contribute --name "Your Na
 
 | requirement | value | basis | where it comes from |
 |---|---|---|---|
-| cores (MPI processes) | 4 | measured | our timing used 4 processes on one 8-thread desktop (4 physical cores); any count from 1 works, more is faster |
-| wall time at 4 cores | 120 h | estimated | measured at 4 processes (desktop, 2026-12-12): 6.38 s per step over 36 repeated 104-step chunks from t = 0.2 s (spread ±0.6 %), 6.57 s over the first 624 steps, at a time step of 4.8e-4 s (Courant 0.8); chunk overhead 18 s.  30 s at 4.5e-4 to 4.8e-4 s is 63 000 to 67 000 steps, 112 to 119 h, plus 18 min of overhead.  At k1 the time step held at 8.2e-4 to 8.5e-4 s through all 30 s (2026-12-13), so the start's step is used |
-| time to prepare (one core, no MPI) | 10 min | measured | the mesh stage (5.4 min) and the setup stage (conversion, checkMesh, the inlet profiles: 4.2 min) on the desktop, 2026-12-12 |
-| peak memory | 3 GB | estimated | 2.24 GB in the solver's container at t = 0.2 s (one docker stats reading, desktop, 2026-12-12); the averaging adds four fields from 5 s on, so 3 GB leaves room |
-| peak disk | 1.5 GB | estimated | the case measured 0.9 GB during a chunk (mesh, the start and latest times, the per-process copies; desktop, 2026-12-12), before the averaged fields exist; they roughly double each written time's size |
+| cores (MPI processes) | 4 | measured | 4 processes used here; any count works |
+| wall time at 4 cores | 120 h | estimated | 63 000–67 000 steps × 6.4 s, measured at 4 cores |
+| time to prepare (one core, no MPI) | 10 min | measured | measured here, 10 min |
+| peak memory | 3 GB | estimated | 2.24 GB measured, with room for the averages |
+| peak disk | 1.5 GB | estimated | 0.9 GB measured, doubled by the averaged fields |
 | cells | 1,389,312 | measured | the level's exact count |
+
+How each number was found:
+
+- **cores (MPI processes):** our timing used 4 processes on one 8-thread desktop (4 physical cores); any count from 1 works, more is faster.
+- **wall time at 4 cores:** measured at 4 processes (desktop, 2026-12-12).  6.38 s per step over 36 repeated 104-step chunks from t = 0.2 s (spread ±0.6 %); 6.57 s over the first 624 steps.  The time step was 4.8e-4 s (Courant 0.8).  Each chunk adds 18 s.  30 s at 4.5e-4 to 4.8e-4 s is 63 000 to 67 000 steps: 112 to 119 h, plus 18 min of overhead.  At k1 the time step held at 8.2e-4 to 8.5e-4 s through all 30 s (2026-12-13), so the start's step is used.
+- **time to prepare (one core, no MPI):** the mesh stage (5.4 min) and the setup stage (conversion, checkMesh, the inlet profiles: 4.2 min) on the desktop, 2026-12-12.
+- **peak memory:** 2.24 GB in the solver's container at t = 0.2 s (one docker stats reading, desktop, 2026-12-12).  The averaging adds four fields from 5 s on, so 3 GB leaves room.
+- **peak disk:** the case measured 0.9 GB during a chunk (mesh, the start and latest times, the per-process copies; desktop, 2026-12-12).  That was before the averaged fields exist; they roughly double each written time's size.
+- **cells:** the level's exact count.
 
 **Pass/fail limits** (fixed before any run; a result is reported whether it passes or not):
 

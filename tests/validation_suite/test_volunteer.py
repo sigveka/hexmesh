@@ -757,7 +757,9 @@ def test_the_page_teaches_only_the_validation_command():
         assert "python3 -m validation run" in text or text is readme
     assert {c["hexmesh"]["tag"] for c in vol.cards().values()} == {"volunteer-5"}
     assert "git clone --branch volunteer-5" in page and "--branch volunteer-5" in readme
-    assert "```powershell" in page and "python -m validation doctor" in page
+    # one command per step, Windows only where activating differs (task 0247)
+    assert page.count("```powershell") == 1 and r".venv\Scripts\Activate.ps1" in page
+    assert "write `python` where a command says `python3`" in page
     assert "pip install -e . jsonschema" in page                # check needs it
     # until the tag exists, the page says to clone main (task 0206)
     assert ("is being prepared" in page) == (not vol.TAG_READY)
@@ -1022,3 +1024,45 @@ def test_helical_solve_s_sums_each_chunk_s_last_clock(tmp_path):
     (case / "log.simpleFoam.stopped").unlink()
     (tmp_path / "source.json").unlink()
     assert helical.solve_s("re3000_n24", tmp_path) is None
+
+
+def test_every_send_back_points_at_the_form():
+    """Nobody but a maintainer can label an issue: the page, the ``run``
+    message and ``collect`` point at the form, which labels it (task
+    0247)."""
+    page = vol.render()
+    assert vol.SEND_FORM in page and vol.ASK in page and vol.BUG_FORM in page
+    assert "template=volunteer-run.yml" in vol.SEND_FORM
+    for path in (ROOT / "validation/volunteer.py", ROOT / "validation/cli.py",
+                 ROOT / "validation/VOLUNTEERS.md"):
+        text = path.read_text(encoding="utf-8")
+        label = "volunteer" + "-run"            # so a grep for the old text finds nothing
+        assert f"labelled {label}" not in text and f"labelled `{label}`" not in text, path
+    assert "template=volunteer-run.yml" in (ROOT / "validation/cli.py").read_text(encoding="utf-8")
+    assert "**What happens next:**" in page
+
+
+def test_an_open_level_says_what_it_settles_and_its_costs_in_one_line():
+    """The open-levels table has a *settles* column, from the card; each
+    cost cell is the card's one-line ``short``, with the full derivation
+    listed under the table (task 0247)."""
+    page = vol.render()
+    assert "| case | level | settles |" in page
+    for case, c in vol.cards().items():
+        for name, lv in vol._open_levels(case, c).items():
+            assert lv.get("settles"), (case, name)
+            assert lv["settles"] in page
+            for key, req in lv["requirements"].items():
+                assert req.get("short") and len(req["short"]) <= 80, (case, name, key)
+                assert f"| {req['short']} |" in page and req["how"] in page
+
+
+def test_an_open_level_without_settles_is_refused(monkeypatch):
+    cards = vol.cards()
+    case, c = next((case, c) for case, c in cards.items() if vol._open_levels(case, c))
+    name = next(iter(vol._open_levels(case, c)))
+    del c["levels"][name]["settles"]
+    monkeypatch.setattr(vol, "cards", lambda: cards)
+    with pytest.raises(ValueError, match="settles"):
+        vol.render()
+

@@ -873,8 +873,8 @@ def cmd_run(args) -> tuple[bool, dict, out.Doc]:
         doc.p("No contribution file: that takes `--contribute`."
               + (f"  The checked record is in `{contrib}`." if args.keep else ""))
     if args.contribute and ok and not trial:
-        doc.p("Send it: attach the file to an issue labelled `volunteer-run` at "
-              "https://github.com/sigveka/hexmesh/issues.")
+        doc.p("Send it with the volunteer run form: "
+              "https://github.com/sigveka/hexmesh/issues/new?template=volunteer-run.yml")
     steps = [(f"{PROG} show {args.case}", "the case's sheet")]
     if trial and ok:
         steps.append((f"{PROG} list --open", "a level that needs volunteers"))

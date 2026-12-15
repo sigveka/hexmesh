@@ -22,12 +22,14 @@
     "k2": {
       "title": "the second mesh level (1.39 million cells), 30 s of flow",
       "what": "The run starts from the bulk flow in each pipe and settles for 5 s (about one and a half passages of the 3.5 m rig).  It then averages the velocity and temperature for 25 s, as Kuczaj & Komen's 4 mm run.  It runs in 0.5 s chunks and keeps the latest state, so it can be stopped and started again, losing at most one chunk.",
+      "settles": "do the mean velocity and the wall temperature match the measurements on a finer mesh?",
       "requirements": {
         "cores": {
           "label": "cores (MPI processes)",
           "value": 4,
           "unit": "",
           "basis": "measured",
+          "short": "4 processes used here; any count works",
           "how": "our timing used 4 processes on one 8-thread desktop (4 physical cores); any count from 1 works, more is faster"
         },
         "wall_time": {
@@ -35,13 +37,15 @@
           "value": 120,
           "unit": "h",
           "basis": "estimated",
-          "how": "measured at 4 processes (desktop, 2026-12-12): 6.38 s per step over 36 repeated 104-step chunks from t = 0.2 s (spread ±0.6 %), 6.57 s over the first 624 steps, at a time step of 4.8e-4 s (Courant 0.8); chunk overhead 18 s.  30 s at 4.5e-4 to 4.8e-4 s is 63 000 to 67 000 steps, 112 to 119 h, plus 18 min of overhead.  At k1 the time step held at 8.2e-4 to 8.5e-4 s through all 30 s (2026-12-13), so the start's step is used"
+          "short": "63 000–67 000 steps × 6.4 s, measured at 4 cores",
+          "how": "measured at 4 processes (desktop, 2026-12-12).  6.38 s per step over 36 repeated 104-step chunks from t = 0.2 s (spread ±0.6 %); 6.57 s over the first 624 steps.  The time step was 4.8e-4 s (Courant 0.8).  Each chunk adds 18 s.  30 s at 4.5e-4 to 4.8e-4 s is 63 000 to 67 000 steps: 112 to 119 h, plus 18 min of overhead.  At k1 the time step held at 8.2e-4 to 8.5e-4 s through all 30 s (2026-12-13), so the start's step is used"
         },
         "prepare_time": {
           "label": "time to prepare (one core, no MPI)",
           "value": 0.16,
           "unit": "h",
           "basis": "measured",
+          "short": "measured here, 10 min",
           "how": "the mesh stage (5.4 min) and the setup stage (conversion, checkMesh, the inlet profiles: 4.2 min) on the desktop, 2026-12-12"
         },
         "peak_memory": {
@@ -49,20 +53,23 @@
           "value": 3,
           "unit": "GB",
           "basis": "estimated",
-          "how": "2.24 GB in the solver's container at t = 0.2 s (one docker stats reading, desktop, 2026-12-12); the averaging adds four fields from 5 s on, so 3 GB leaves room"
+          "short": "2.24 GB measured, with room for the averages",
+          "how": "2.24 GB in the solver's container at t = 0.2 s (one docker stats reading, desktop, 2026-12-12).  The averaging adds four fields from 5 s on, so 3 GB leaves room"
         },
         "peak_disk": {
           "label": "peak disk",
           "value": 1.5,
           "unit": "GB",
           "basis": "estimated",
-          "how": "the case measured 0.9 GB during a chunk (mesh, the start and latest times, the per-process copies; desktop, 2026-12-12), before the averaged fields exist; they roughly double each written time's size"
+          "short": "0.9 GB measured, doubled by the averaged fields",
+          "how": "the case measured 0.9 GB during a chunk (mesh, the start and latest times, the per-process copies; desktop, 2026-12-12).  That was before the averaged fields exist; they roughly double each written time's size"
         },
         "cells": {
           "label": "cells",
           "value": 1389312,
           "unit": "",
           "basis": "measured",
+          "short": "the level's exact count",
           "how": "the level's exact count"
         }
       }

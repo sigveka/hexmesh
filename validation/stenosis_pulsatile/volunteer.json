@@ -22,12 +22,14 @@
     "k4": {
       "title": "the fourth mesh level (0.98 million cells), mapped from a periodic second level",
       "what": "The run first solves the second level (120 000 cells) from rest until the flow repeats from one cycle to the next (3 cycles, about 3 h).  It maps that state onto the fourth level and runs there cycle by cycle, at most 10.  It stops when two cycles agree to 0.5 % of the centreline peak at every measured moment.  Mapping saves the fourth level the cycles from rest.  The state is saved at every measured moment, so a stopped run starts again from the last one.",
+      "settles": "do three levels clear of the coarsest converge at the schemes' second order?",
       "requirements": {
         "cores": {
           "label": "cores (MPI processes)",
           "value": 4,
           "unit": "",
           "basis": "measured",
+          "short": "measured here at 4 cores; any count works",
           "how": "measured here at 4 processes; any count from 1 works, more is faster"
         },
         "wall_time": {
@@ -35,27 +37,31 @@
           "value": 60,
           "unit": "h",
           "basis": "estimated",
-          "how": "the second level's 3 cycles took 2.7 h (11 949 steps at 0.81 s), measured; the fourth level ran its first 1 136 steps after mapping in 4.3 h, 13.6 s a step, settling to 11.5 s, and needs about 8 000 steps a cycle (twice the second level's 3 983, as its cells are half the size; the third level took 6 120), so 25 to 30 h a cycle.  Two cycles at least, as the periodic test compares two: 54 to 63 h with the second level's; a third adds 25 to 30 h (desktop, 2026-12-07)"
+          "short": "2 cycles × 25–30 h, from measured steps at 4 cores",
+          "how": "the second level's 3 cycles took 2.7 h (11 949 steps at 0.81 s), measured.  The fourth level ran its first 1 136 steps after mapping in 4.3 h: 13.6 s a step, settling to 11.5 s.  It needs about 8 000 steps a cycle: twice the second level's 3 983, as its cells are half the size (the third level took 6 120).  So 25 to 30 h a cycle.  The periodic test compares two cycles, so at least two: 54 to 63 h with the second level's.  A third adds 25 to 30 h (desktop, 2026-12-07)"
         },
         "prepare_time": {
           "label": "time to prepare (one core, no MPI)",
           "value": 0.07,
           "unit": "h",
           "basis": "measured",
-          "how": "making and checking the fourth level's mesh and preparing its case: 4 min (desktop, 2026-12-07); the second level's mesh is made at the start of the run"
+          "short": "measured here, 4 min",
+          "how": "making and checking the fourth level's mesh and preparing its case: 4 min (desktop, 2026-12-07).  The second level's mesh is made at the start of the run"
         },
         "peak_memory": {
           "label": "peak memory",
           "value": 1.5,
           "unit": "GB",
           "basis": "measured",
-          "how": "the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07): 1.0 GB meshing, 1.5 GB at most over the second level's cycles, the mapping and the fourth level's first 1 136 steps at 4 processes"
+          "short": "measured here, through the first 1 136 steps",
+          "how": "the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-12-07).  1.0 GB meshing; 1.5 GB at most over the second level's cycles, the mapping and the fourth level's first 1 136 steps at 4 processes"
         },
         "peak_disk": {
           "label": "peak disk",
           "value": 3.2,
           "unit": "GB",
           "basis": "estimated",
+          "short": "12 saved moments × 0.21 GB, from measured sizes",
           "how": "the run's directory: 0.70 GB with the mapped state and the first measured moment, each saved state 0.21 GB, both measured (desktop, 2026-12-07).  A cycle keeps its 12 measured moments until it ends and then only the last, so about 3.2 GB at most; the second level's directory is deleted once it is mapped"
         },
         "cells": {
@@ -63,6 +69,7 @@
           "value": 981504,
           "unit": "",
           "basis": "measured",
+          "short": "the mesh's exact count",
           "how": "the mesh's exact count, the steady case's fourth level"
         }
       }

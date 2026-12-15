@@ -250,7 +250,7 @@ def test_contribute_writes_the_file_here(run, stages, tmp_path):
     code, out, _ = run("run", "turbulent_bend", "--level", "transient_fixed_k3", "--contribute")
     assert code == 0 and stages[-1] == ("collect", True)        # the run folder goes after
     assert [p.name for p in tmp_path.glob("*.contrib.json")] == ["rec.contrib.json"]
-    assert "Send it: attach the file" in out
+    assert "Send it with the volunteer run form: " in out and "template=volunteer-run.yml" in out
 
 
 @pytest.mark.parametrize("argv", [("poiseuille", "--level", "coarse"),      # stages

@@ -1,6 +1,6 @@
 # 0247 — The volunteer page before 1.0: a form to send a result, a place to ask, one command per step, what each level settles
 
-- **Status:** ready (before 1.0)
+- **Status:** done (before 1.0)
 - **Decision:** [0080](../decisions/0080-user-guide-before-1-0-promise-one-way-in.md)
   (fourth extension, 2026-12-14); [0044](../decisions/0044-volunteer-runs.md)
   (volunteer runs); [0077](../decisions/0077-reach-at-1-0.md) (the issue
@@ -91,6 +91,56 @@ volunteer tests under `tests/validation_suite/`.
 
 ## Agent notes
 
+- Step 6: Essens doesn't fold `<details>`
+  ([essens.md](../integrations/essens.md), 0.1.6).  On the site a fold
+  shows its summary as a stray paragraph.  So the full derivation is a
+  plain list, *How each number was found*, under each table.  The table
+  shows a new card field, `short`.
+- Step 5: the cards have no JSON schema, so `render()` refuses an open
+  level without `settles`, and a test checks every open level.
+- Step 6's list items count as sentences for `test_docs_form`.  Seven
+  derivations were longer than 40 words.  They are split into shorter
+  sentences, with the same numbers.
+- Step 2: no maintainer address is on the site, so "or e-mail it" went.
+
 ## Questions for design
 
 ## Outcome
+
+Done 2026-12-15.
+
+- **The form:** `.github/ISSUE_TEMPLATE/volunteer-run.yml`, *Volunteer
+  run result*, with `labels: [volunteer-run]`.  Fields: the case and
+  level, the `.contrib.json` file ("Drag the file here"), the output of
+  `check` (`render: text`), all three required; anything that went
+  wrong, optional.  Whether GitHub applies the label shows only once this
+  reaches `main`: **the user checks** (the chooser lists four forms).
+- **Send-back:** the page's step 6, `run`'s final message
+  (`validation/cli.py`), `collect`'s message and `validation/README.md`
+  link the form.  `grep -rn "labelled .volunteer-run"` finds nothing
+  outside records.
+- **The page** (`validation/volunteer.py`, `VOLUNTEERS.md` regenerated):
+  - Discussions near the top and in *If a step fails*, beside the bug
+    form;
+  - one command per step, with a note on what Windows changes; step 1
+    keeps its Windows block;
+  - a *settles* column in *The open levels*;
+  - one-line cost cells, the derivations listed below;
+  - *What happens next* under step 6, with the helical pipe's last
+    level as the example (run with the tool on a Windows laptop, merged
+    by `check`);
+  - step 5 drops `--machine` from the command, matching the cards'
+    lines, and says it is optional.
+- **Cards:** `settles` on the six open levels and `short` on their 36
+  requirements; seven `how` texts split into shorter sentences.  The
+  cards keep their format (`stenosis`'s `0.40` kept).
+- **Tests:** `test_issue_forms.py`, four forms and the new one's fields
+  and label.  `test_volunteer.py` has three new tests: every send-back
+  points at the form; *settles* and `short` are on the page; an open
+  level without `settles` is refused.  The page test now checks one
+  PowerShell block.  `test_validation_cli.py`'s message check was
+  updated.  The old "labelled" wording, planted in the page, failed.
+- **Runs:** docs and volunteer tests 515 passed, 29 skipped; the
+  validation suite 669 passed.  The site builds, with its links and
+  anchors checked.  ruff and mypy are clean.
+

@@ -26,12 +26,14 @@
     "re3000_n24": {
       "title": "Re 3000 on the finest mesh (n_arc 24)",
       "what": "The run first solves the next-coarser mesh (n_arc 16, 0.8 million cells) and starts the fine one (2.7 million cells) from its mapped result, which shortens the fine solve.  Both stop when the solver converges (at most 5000 steps); the results are saved every 50 steps.",
+      "settles": "does the friction factor converge at the last Reynolds number, and within 5 % of Ito?",
       "requirements": {
         "cores": {
           "label": "cores (MPI processes)",
           "value": 4,
           "unit": "",
           "basis": "measured",
+          "short": "4 processes used here; any count works",
           "how": "our runs of this level at Re 1800 and 2400 used 4 processes on one 8-core desktop; any count from 1 works, more is faster"
         },
         "wall_time": {
@@ -39,6 +41,7 @@
           "value": 12,
           "unit": "h",
           "basis": "estimated",
+          "short": "from a measured start at 4 cores; 9 h at the Re 2400 rate",
           "how": "an upper bound from a measured start of this level at 4 processes (desktop, 2026-11-10): the coarse solve converged in 788 steps at 5.4 s/step (1.2 h); the first 50 fine steps took 70 s/step, while other jobs shared the machine; the fine solve's steps are scaled from Re 2400 (398 fine steps after 563 coarse ones) to about 560, so 10.8 h.  At Re 2400's fine rate (51 s/step) it would be about 9 h"
         },
         "prepare_time": {
@@ -46,6 +49,7 @@
           "value": 0.45,
           "unit": "h",
           "basis": "measured",
+          "short": "measured here, 27 min",
           "how": "making, converting and checking both meshes and preparing the coarse start: 27 min (desktop, 2026-11-10)"
         },
         "peak_memory": {
@@ -53,6 +57,7 @@
           "value": 3.6,
           "unit": "GB",
           "basis": "measured",
+          "short": "measured here, in the fine solve at 4 cores",
           "how": "the run's processes and Docker containers summed, sampled every 2 s (desktop, 2026-11-10): 2.6 GB preparing, 1.1 GB in the coarse solve, 1.8 GB mapping, 3.6 GB in the fine solve at 4 processes"
         },
         "peak_disk": {
@@ -60,6 +65,7 @@
           "value": 2.4,
           "unit": "GB",
           "basis": "measured",
+          "short": "measured here, through the first fine chunk",
           "how": "the run's directory, sampled every 20 s through preparing, the coarse solve, mapping and the first fine chunk (desktop, 2026-11-10): 2.4 GB at most; later chunks keep only the latest result, so it stays there"
         },
         "cells": {
@@ -67,6 +73,7 @@
           "value": 2711232,
           "unit": "",
           "basis": "measured",
+          "short": "the fine mesh's exact count",
           "how": "the fine mesh's exact count (the coarse start has 803328)"
         }
       }

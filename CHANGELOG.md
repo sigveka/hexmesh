@@ -8,6 +8,14 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: the volunteer page before 1.0** (task 0247, decision 0080).  A
+*Volunteer run result* issue form takes a `.contrib.json` and applies
+the `volunteer-run` label; the page, `run` and `collect` point to it
+(before, they asked volunteers to label an issue, which only a
+maintainer can).  The page names Discussions for questions, gives one
+command per step, says what each open level settles, and keeps each
+cost to one line, with how it was found listed below.
+
 **Docs: the API reference before 1.0** (task 0246, decision 0080).  The
 Tee's and `PipeSpec`'s parameters are grouped by use; required
 parameters say so; the duct tap's `margin`, `dome` and `sheet` and the

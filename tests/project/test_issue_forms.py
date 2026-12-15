@@ -16,8 +16,21 @@ FORMS = sorted((ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml"))
 FORMS = [f for f in FORMS if f.name != "config.yml"]
 
 
-def test_the_three_forms_are_there():
-    assert {f.stem for f in FORMS} == {"bug", "meshing", "feature"}
+def test_the_four_forms_are_there():
+    assert {f.stem for f in FORMS} == {"bug", "meshing", "feature", "volunteer-run"}
+
+
+def test_the_volunteer_form_takes_the_file_and_applies_the_label():
+    """A volunteer can't label an issue; the form does it (task 0247)."""
+    data = yaml.safe_load((ROOT / ".github/ISSUE_TEMPLATE/volunteer-run.yml")
+                          .read_text(encoding="utf-8"))
+    assert data["labels"] == ["volunteer-run"]
+    fields = {b["id"]: b for b in data["body"] if "id" in b}
+    assert set(fields) == {"level", "contrib", "check", "wrong"}
+    for need in ("level", "contrib", "check"):
+        assert fields[need]["validations"]["required"] is True
+    assert "drag the file here" in fields["contrib"]["attributes"]["description"].lower()
+    assert fields["check"]["attributes"]["render"] == "text"
 
 
 @pytest.mark.parametrize("form", FORMS, ids=lambda f: f.stem)
