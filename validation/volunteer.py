@@ -1144,8 +1144,8 @@ def render() -> str:
            "  - the last 200 lines of the solver log.",
            "",
            "  No host name, user name or paths; no fields, no mesh.", "",
-           "The general guide to running validation cases is "
-           "[validation/README.md](README.md).", ""]
+           "Running any validation case, not only these: [the validation "
+           "guide](README.md).", ""]
     for case, c in cards().items():
         if not _open_levels(case, c):
             continue

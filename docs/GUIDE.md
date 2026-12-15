@@ -8,8 +8,8 @@ has a tee and a wye in three materials (18 012 cells).  It is 29 lines of
 Python, and meshes in about 15 s.  Blocking one junction by hand takes
 hours ([Why hexmesh?](WHY.md)).
 
-The project overview is the [README](../README.md).  Every signature is
-in [API.md](../API.md).
+The project overview is the [home page](../README.md).  Every signature is
+in [the API reference](../API.md).
 
 Stuck? Ask in [Discussions](https://github.com/sigveka/hexmesh/discussions/categories/q-a); a network that won't mesh: [an issue](https://github.com/sigveka/hexmesh/issues/new/choose).
 
@@ -35,8 +35,8 @@ conversion and solve 10 s.
 | run a CFD simulation on the mesh | [Your first simulation](guide/first-simulation.md) |
 | mesh a PCF isometric, without code | [From an isometric, without code](guide/pcf-without-code.md) |
 | let an agent drive it | [With an agent](../README.md#with-an-agent) |
-| run a validation case, or volunteer one | [validation/README](../validation/README.md) |
-| change hexmesh itself | [CONTRIBUTING](../CONTRIBUTING.md) |
+| run a validation case, or volunteer one | [Validation](../validation/README.md) |
+| change hexmesh itself | [The contributing guide](../CONTRIBUTING.md) |
 
 A word you don't know: the [glossary](guide/glossary.md).
 

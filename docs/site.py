@@ -59,14 +59,22 @@ import sys
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "docs" / "site"
 #: the files of hexmesh's profile, copied to _static/ (decision 0065)
-STATIC = ("hexmesh.css", "oh-mark.svg", "toc.js")
+STATIC = ("hexmesh.css", "oh-mark.svg", "toc.js", "search.js")
 #: the Essens release the site is built with (the docs workflow's pin)
 ESSENS_VERSION = (0, 1, 6)
 REPO_URL = "https://github.com/sigveka/hexmesh"
+#: where the site is served (the README's link): link previews and the sitemap
+#: need absolute addresses (task 0249)
+SITE_URL = "https://sigveka.github.io/hexmesh/"
+#: the link preview's picture, 1280×640 (``docs/gallery/build.py --social``)
+SOCIAL = ROOT / "docs" / "gallery" / "img" / "social-preview.png"
+#: the project's records: in the site, not in the sitemap or the search
+RECORDS = ("docs/decisions/", "docs/tasks/", "docs/integrations/")
 
 #: the sidebar, grouped by reader (decision 0070 point 2, task 0225): each
 #: group is (title, folded, entries).  An entry is (source, label): a page
@@ -235,6 +243,179 @@ class _Scan(HTMLParser):
     def handle_data(self, data):
         if self._in_h1:
             self._h1_text.append(data)
+
+
+class _Text(HTMLParser):
+    """The main column's first paragraph with text, and its headings
+    (h2 to h4, with their ids): a page's description and search entries."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.first: str | None = None
+        self.heads: list[tuple[str, str]] = []
+        self._main = self._skip = 0
+        self._p: list[str] | None = None
+        self._h: tuple[str, list[str]] | None = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "main":
+            self._main += 1
+        if not self._main:
+            return
+        if tag in ("script", "style", "nav"):
+            self._skip += 1
+        elif tag == "p" and self.first is None and not self._skip:
+            self._p = []
+        elif tag in ("h2", "h3", "h4") and a.get("id"):
+            self._h = (a["id"], [])
+
+    def handle_endtag(self, tag):
+        if tag == "main":
+            self._main -= 1
+        elif tag in ("script", "style", "nav") and self._skip:
+            self._skip -= 1
+        elif tag == "p" and self._p is not None:
+            text = " ".join("".join(self._p).split())
+            self.first, self._p = (text or None), None
+        elif tag in ("h2", "h3", "h4") and self._h is not None:
+            text = " ".join("".join(self._h[1]).split())
+            if text:
+                self.heads.append((text, self._h[0]))
+            self._h = None
+
+    def handle_data(self, data):
+        if self._p is not None:
+            self._p.append(data)
+        if self._h is not None:
+            self._h[1].append(data)
+
+
+def description(text: str, limit: int = 160) -> str:
+    """A page's description for link previews (task 0249): its first
+    paragraph's first sentence, plain text, at most *limit* characters.  A
+    short one, a label such as "The question.", takes the next sentences
+    up to 60 characters."""
+    t = _Text()
+    t.feed(text)
+    para = t.first or ""
+    parts = [x for x in re.split(r"(?<=[.!?])\s+", para) if x]
+    one = ""
+    for part in parts:
+        one = f"{one} {part}".strip()
+        if len(one) >= 60:
+            break
+    if len(one) > limit:
+        one = one[:limit - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return one
+
+
+def page_url(page: str) -> str:
+    """A built page's absolute address; the front page is the site's root."""
+    return SITE_URL if page in ("README.html", "index.html") else SITE_URL + page
+
+
+def full_title(src: str, title: str) -> str:
+    """The ``<title>``: ``hexmesh`` on the front page, ``<page> · hexmesh``
+    on the others (task 0249)."""
+    return "hexmesh" if src == "README.md" else f"{title} · hexmesh"
+
+
+def meta_tags(src: str, title: str, desc: str) -> str:
+    """The page's description and link-preview tags (Open Graph, Twitter):
+    content only, nothing a browser fetches (task 0249)."""
+    e = html.escape
+    url = page_url(page_of(src))
+    tags = [("name", "description", desc), ("property", "og:title", full_title(src, title)),
+            ("property", "og:description", desc), ("property", "og:url", url),
+            ("property", "og:type", "website"), ("property", "og:site_name", "hexmesh"),
+            ("property", "og:image", SITE_URL + "_static/social-preview.png"),
+            ("property", "og:image:width", "1280"), ("property", "og:image:height", "640"),
+            ("name", "twitter:card", "summary_large_image")]
+    return "\n".join(f'<meta {k}="{e(n)}" content="{e(v)}">' for k, n, v in tags)
+
+
+#: what every reader page's head must carry (``check_meta``)
+META_NEEDED = ("description", "og:title", "og:description", "og:url", "og:image",
+               "twitter:card")
+
+
+def check_meta(out: Path, pages: list[str]) -> list[str]:
+    """Pages missing a description or a link-preview tag, and a missing
+    preview picture (task 0249)."""
+    bad = []
+    if not (out / "_static" / "social-preview.png").is_file():
+        bad.append("_static/social-preview.png: missing")
+    for page in pages:
+        head = (out / page).read_text(encoding="utf-8").split("</head>")[0]
+        for name in META_NEEDED:
+            m = re.search(rf'<meta (?:name|property)="{re.escape(name)}" content="([^"]*)"', head)
+            if not m or not m.group(1).strip():
+                bad.append(f"{page}: no {name}")
+    return bad
+
+
+def is_reader_page(src: str) -> bool:
+    return not src.startswith(RECORDS)
+
+
+def sitemap(srcs: list[str]) -> str:
+    """``sitemap.xml``: every reader page, the records left out (task 0249)."""
+    urls = sorted({page_url(page_of(s)) for s in srcs if is_reader_page(s)})
+    body = "\n".join(f"  <url><loc>{html.escape(u)}</loc></url>" for u in urls)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"{body}\n</urlset>\n")
+
+
+def robots() -> str:
+    return f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n"
+
+
+def search_index(entries: list[tuple[str, str, list[tuple[str, str]]]]) -> str:
+    """``_static/search-index.js``: each reader page's title, address
+    (from the site's root) and headings with their ids (task 0249)."""
+    data = [[title, page, [[h, i] for h, i in heads]] for title, page, heads in entries]
+    return ("window.HEXMESH_SEARCH = "
+            + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
+
+
+_NOT_FOUND = """<h1 id="page-not-found">This page isn't here</h1>
+<p>It may have moved: the API reference is split into pages by area, and the
+validation cases have pages of their own.  Try the search box above, or:</p>
+<ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="docs/GUIDE.html">The user guide</a></li>
+<li><a href="API.html">The API reference</a></li>
+<li><a href="docs/GALLERY.html">The gallery</a></li>
+</ul>
+"""
+
+
+def not_found(front: str) -> str:
+    """``404.html`` from the built front page: the same header and sidebar,
+    the main column saying the page isn't here.  GitHub Pages serves it at
+    any address, so its links go from the site's root path, not from where
+    the reader is (task 0249)."""
+    base = urlparse(SITE_URL).path
+    text = re.sub(r"<title>.*?</title>", "<title>Page not found · hexmesh</title>", front,
+                  count=1, flags=re.S)
+    text = re.sub(r'<meta (?:name|property)="(?:description|og:[\w:]+|twitter:\w+)"[^>]*>\n?',
+                  "", text)
+    text = text.replace("</title>", '</title>\n<meta name="robots" content="noindex">', 1)
+    start = text.index('<main class="site-main">') + len('<main class="site-main">')
+    end = text.index('<footer class="site-footer">', start)
+    text = (text[:start] + "\n" + _NOT_FOUND + '<footer class="site-footer">hexmesh\'s documentation'
+            + text[text.index("</footer>", end):])
+    text = re.sub(r'<aside class="site-toc"[^>]*>.*?</aside>\n?', "", text, flags=re.S)
+    text = text.replace(' aria-current="page"', "")
+
+    def root(m: re.Match) -> str:
+        url = m.group(2)
+        if url.startswith(("#", "/", "data:", "mailto:")) or _OUTSIDE.match(url):
+            return m.group(0)
+        return m.group(1) + base + url + m.group(3)
+    return _HREF.sub(root, text)
 
 
 def scan(text: str) -> _Scan:
@@ -589,13 +770,16 @@ def main(argv=None) -> int:
         titles[src] = s.h1 or Path(src).stem
 
     coloured = 0
+    entries: list[tuple[str, str, list[tuple[str, str]]]] = []
     for src in files:
         page = page_of(src)
         f = out / page
         text = f.read_text(encoding="utf-8")
         root = posixpath.relpath(".", posixpath.dirname(page) or ".")
         root = "" if root == "." else root + "/"
-        text = (text.replace("@@TITLE@@", html.escape(titles[src]))
+        text = (text.replace("@@FULLTITLE@@", html.escape(full_title(src, titles[src])))
+                    .replace("@@META@@", meta_tags(src, titles[src], description(text)))
+                    .replace("@@TITLE@@", html.escape(titles[src]))
                     .replace("@@ROOT@@", root)
                     .replace("@@NAV@@", nav_html(titles, page))
                     .replace("@@SOURCE@@", html.escape(f"{blob}/{src}"))
@@ -608,12 +792,25 @@ def main(argv=None) -> int:
         text, n = colour_code(text, pyg)
         coloured += n
         f.write_text(rewrite_links(text, page, out, blob), encoding="utf-8")
+        if is_reader_page(src):
+            t = _Text()
+            t.feed(text)
+            entries.append((titles[src], "index.html" if src == "README.md" else page, t.heads))
 
     (out / "_static").mkdir(exist_ok=True)
     for name in STATIC:
         shutil.copy2(SITE / name, out / "_static" / name)
     shutil.copy2(out / "README.html", out / "index.html")
     (out / ".nojekyll").write_text("", encoding="utf-8")    # serve _static/ as is
+    # link previews, a 404 page, a sitemap and the search index (task 0249)
+    shutil.copy2(SOCIAL, out / "_static" / "social-preview.png")
+    (out / "404.html").write_text(not_found((out / "index.html").read_text(encoding="utf-8")),
+                                  encoding="utf-8")
+    (out / "sitemap.xml").write_text(sitemap(files), encoding="utf-8")
+    (out / "robots.txt").write_text(robots(), encoding="utf-8")
+    index = search_index(entries)
+    (out / "_static" / "search-index.js").write_text(index, encoding="utf-8")
+    print(f"site: search index {len(entries)} pages, {len(index.encode('utf-8')) / 1e3:.0f} kB")
 
     shutil.rmtree(diagrams.tmp, ignore_errors=True)
     if diagrams.left:
@@ -634,6 +831,11 @@ def main(argv=None) -> int:
         print(f"  outside request: {b}", file=sys.stderr)
     if outside:
         sys.exit(f"site: {len(outside)} request(s) to outside the site (decision 0049)")
+    meta = check_meta(out, [page_of(s) for s in files if is_reader_page(s)])
+    for b in meta[:50]:
+        print(f"  meta: {b}", file=sys.stderr)
+    if meta:
+        sys.exit(f"site: {len(meta)} missing description or link-preview tag(s) (task 0249)")
     toc = check_toc(out)
     for b in toc[:50]:
         print(f"  toc: {b}", file=sys.stderr)

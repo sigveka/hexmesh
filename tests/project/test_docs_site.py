@@ -405,3 +405,111 @@ def test_diagram_labels_are_svg_text(scheme):
     # CI's fonts measured, and readers' wider fonts were clipped
     config = _site().mermaid_config(scheme)
     assert config["htmlLabels"] is False and config["flowchart"]["htmlLabels"] is False
+
+
+# --- link previews, the 404 page, the sitemap, search (task 0249) ------------
+
+_PAGE = ('<html><head><title>x</title></head><body><nav><p>Contents</p></nav>'
+         '<main class="site-main"><h1 id="t">T</h1><p><img alt="badge"></p>'
+         '<p><strong>The question.</strong>  Does a smooth constriction, meshed by '
+         'hexmesh, reproduce the jet?  More follows.</p>'
+         '<h2 id="a">First</h2><h3 id="b">Tee</h3><h5 id="c">deep</h5></main></body></html>')
+
+
+def test_a_page_s_description_is_its_first_sentences_as_plain_text():
+    site = _site()
+    assert site.description(_PAGE) == ("The question. Does a smooth constriction, meshed by "
+                                       "hexmesh, reproduce the jet?")
+    long = _PAGE.replace("More follows.", "") .replace("the jet?", "the jet " + "and more " * 30 + ".")
+    got = site.description(long)
+    assert len(got) <= 160 and got.endswith("…")
+
+
+def test_every_page_gets_its_preview_tags_and_the_front_page_is_hexmesh():
+    site = _site()
+    tags = site.meta_tags("docs/GUIDE.md", "User guide", 'a "quoted" line')
+    for name in site.META_NEEDED:
+        assert f'"{name}" content="' in tags, name
+    assert 'content="a &quot;quoted&quot; line"' in tags
+    assert f'content="{site.SITE_URL}docs/GUIDE.html"' in tags
+    assert f'content="{site.SITE_URL}_static/social-preview.png"' in tags
+    assert site.full_title("README.md", "hexmesh") == "hexmesh"
+    assert site.full_title("docs/GUIDE.md", "User guide") == "User guide · hexmesh"
+    assert site.page_url("README.html") == site.SITE_URL
+    layout = LAYOUT.read_text(encoding="utf-8")
+    assert "<title>@@FULLTITLE@@</title>\n@@META@@\n" in layout
+    assert site.SOCIAL.is_file() and site.SITE_URL.endswith("/")
+
+
+def test_the_build_fails_a_page_without_its_preview_tags(tmp_path):
+    site = _site()
+    (tmp_path / "_static").mkdir()
+    (tmp_path / "a.html").write_text(
+        "<head>" + site.meta_tags("a.md", "A", "about a") + "</head>", encoding="utf-8")
+    (tmp_path / "b.html").write_text("<head><title>B</title></head>", encoding="utf-8")
+    bad = site.check_meta(tmp_path, ["a.html", "b.html"])
+    assert "_static/social-preview.png: missing" in bad
+    assert not [b for b in bad if b.startswith("a.html")]
+    assert "b.html: no description" in bad
+
+
+def test_the_sitemap_lists_reader_pages_and_robots_names_it():
+    site = _site()
+    xml = site.sitemap(["README.md", "docs/GUIDE.md", "docs/decisions/0001-x.md",
+                        "docs/tasks/0001-y.md", "docs/integrations/gmsh.md"])
+    assert f"<loc>{site.SITE_URL}</loc>" in xml and f"<loc>{site.SITE_URL}docs/GUIDE.html</loc>" in xml
+    assert "decisions" not in xml and "tasks" not in xml and "integrations" not in xml
+    assert f"Sitemap: {site.SITE_URL}sitemap.xml" in site.robots()
+
+
+def test_the_404_page_links_back_from_the_site_s_root():
+    site = _site()
+    front = ('<html><head><title>hexmesh</title>\n<meta name="description" content="d">\n'
+             '<meta property="og:title" content="t">\n'
+             '<link rel="stylesheet" href="_static/hexmesh.css"></head><body>'
+             '<a href="docs/GUIDE.html" aria-current="page">Guide</a>'
+             '<a href="https://github.com/sigveka/hexmesh">GitHub</a>'
+             '<main class="site-main"><h1>hexmesh</h1><p>front</p>'
+             '<footer class="site-footer">f</footer></main>'
+             '<aside class="site-toc" aria-label="On this page"><nav>toc</nav></aside></body></html>')
+    page = site.not_found(front)
+    assert "<title>Page not found · hexmesh</title>" in page and "This page isn't here" in page
+    assert 'href="/hexmesh/_static/hexmesh.css"' in page and 'href="/hexmesh/docs/GUIDE.html"' in page
+    assert 'href="/hexmesh/API.html"' in page and 'href="/hexmesh/docs/GALLERY.html"' in page
+    assert 'href="https://github.com/sigveka/hexmesh"' in page
+    assert "<p>front</p>" not in page and "<nav>toc</nav>" not in page and "og:title" not in page
+    assert 'content="noindex"' in page
+    assert "site-toc" not in page and "Rendered from" not in page
+
+
+def test_search_runs_on_the_site_alone():
+    """The index is a script the box loads; nothing leaves the site, and the
+    results are built as text, not HTML (task 0249)."""
+    site = _site()
+    js = (SITE / "search.js").read_text(encoding="utf-8")
+    assert "http" not in js and "fetch(" not in js and "innerHTML" not in js
+    assert '_static/search-index.js' in js and "textContent" in js
+    index = site.search_index([("Fittings", "docs/api/fittings.html", [("Tee", "tee")])])
+    assert index.startswith("window.HEXMESH_SEARCH = ") and index.endswith(";\n")
+    assert json.loads(index[len("window.HEXMESH_SEARCH = "):-2]) == [
+        ["Fittings", "docs/api/fittings.html", [["Tee", "tee"]]]]
+    layout = LAYOUT.read_text(encoding="utf-8")
+    assert 'id="site-search"' in layout and 'data-root="@@ROOT@@"' in layout
+    assert '<script src="@@ROOT@@_static/search.js" defer></script>' in layout
+
+
+#: the reader pages whose link texts must say what they link to (task 0249)
+READER_PAGES = ["README.md", "docs/GUIDE.md", "docs/WHY.md", *sorted(
+    str(p.relative_to(ROOT)) for p in (ROOT / "docs" / "guide").glob("*.md")),
+    "docs/GALLERY.md", "docs/gallery/VALIDATION.md", "docs/gallery/FEATURES.md",
+    "docs/gallery/APPLICATIONS.md", "validation/README.md", "validation/VOLUNTEERS.md"]
+
+
+@pytest.mark.parametrize("page", READER_PAGES)
+def test_no_file_name_is_a_link_s_text(page):
+    text = (ROOT / page).read_text(encoding="utf-8")
+    names = "README|CONTRIBUTING|CHANGELOG|DESIGN|RESEARCH|GALLERY|GLOSSARY|VOLUNTEERS|" \
+            "MAINTAINING|RELEASING|GUIDE|RESULTS"
+    bad = re.findall(rf"\[`?((?:[\w./-]+/)?(?:(?:{names})(?:\.md)?|[\w-]+\.(?:md|json)))`?"
+                     r"(?:, [^\]]*)?\]\((?!http)", text)
+    assert not bad, f"{page}: link texts that are file names: {bad}"

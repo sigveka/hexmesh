@@ -44,11 +44,12 @@ chtMultiRegionFoam, 100 minutes simulated.  An illustration, not a
 validation result; rebuilt by <code>docs/gallery/hero_run.py</code>.</sub>
 
 <!-- readme:features:start -->
-| | |
-|---|---|
-| ✔ **All-hex everywhere**, including tees, wyes and duct taps | ✔ **Exact walls**: every wall node on the true surface |
-| ✔ **Multi-region**: fluid, steel, insulation, conformal interfaces | ✔ **Cell count exact before meshing** (`cell_count()`) |
-| ✔ **Writes OpenFOAM cases** (patches, regions, CHT setup) | ✔ **Same connectivity across a parameter sweep** (studies, surrogates) |
+- **All-hex everywhere**, including tees, wyes and duct taps.
+- **Exact walls:** every wall node on the true surface.
+- **Multi-region:** fluid, steel, insulation, with conformal interfaces.
+- **Cell count exact before meshing** (`cell_count()`).
+- **Writes OpenFOAM cases:** patches, regions, conjugate heat transfer setup.
+- **Same connectivity across a parameter sweep**, for studies and surrogates.
 <!-- readme:features:end -->
 
 ## Get started
@@ -65,7 +66,7 @@ hexmesh estimate example      # the exact cell count of a shipped network, per f
 | mesh a PCF isometric, without code | [From an isometric, without code](docs/guide/pcf-without-code.md) |
 | let an agent drive it | [With an agent](#with-an-agent) |
 | run a validation case, or volunteer one | [Validate or volunteer](#validate-or-volunteer) |
-| change hexmesh itself | [CONTRIBUTING](CONTRIBUTING.md) |
+| change hexmesh itself | [The contributing guide](CONTRIBUTING.md) |
 
 A venv, Windows, and the other setups: [Install](#install).
 
@@ -107,7 +108,7 @@ What it gives (the gallery's `hexmesh.examples.sections.insulated_tee`):
 |---|---|---|---|---|
 | 13 164 = 13 164 | fluid · steel · insulation | 0.32 (the tee) | 0.11 | 11.5 s |
 
-<sub>gmsh 4.12.1, one core, 2026-12-14.  Every example's numbers: [GALLERY.md](docs/GALLERY.md).</sub>
+<sub>gmsh 4.12.1, one core, 2026-12-14.  Every example's numbers: [the gallery](docs/GALLERY.md).</sub>
 <!-- readme:metrics:end -->
 
 Doubling every density parameter doubles the nodes in each direction:
@@ -225,7 +226,7 @@ pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@v0.9.0"   # or: th
 - the 35 gallery examples as `hexmesh.examples`;
 - the `hexmesh` command;
 - types (`py.typed`): `mypy` or Pyright checks your script's calls
-  before a long meshing run ([API.md](docs/api/network.md#types-hexmeshtypes)).
+  before a long meshing run ([the API reference](docs/api/network.md#types-hexmeshtypes)).
 
 Run `hexmesh` with no arguments for where to start:
 
@@ -246,13 +247,13 @@ still works).
 or the docs: they live in the repository, not in the package (see the
 next setup).  Neither do you get OpenFOAM.  hexmesh writes OpenFOAM's input
 without it.  To *run* a case or a study's solves, install OpenFOAM
-yourself (Docker is enough; [validation/README.md](validation/README.md#what-you-need)).
+yourself (Docker is enough; [running the validation cases](validation/README.md#what-you-need)).
 
 **Other solvers:** `write("….unv")`, `"….su2"` or `"….cgns"` writes
 gmsh's other formats with the group names.  They are **experimental**:
 checked in code_saturne and SU2 (the groups, the hex cells, a laminar
 solve), not in Fluent or STAR-CCM+; a Fluent `.msh` is not a gmsh
-`.msh` ([GUIDE](docs/guide/solvers.md#other-solvers-experimental)).
+`.msh` ([Other solvers](docs/guide/solvers.md#other-solvers-experimental)).
 
 **Check it works**, from any folder:
 
@@ -312,7 +313,7 @@ plus the cases and their one front door, `python3 -m validation`
 OpenFOAM v2406.**  The easiest way is
 [Docker](https://docs.docker.com/get-started/get-docker/): the image
 downloads itself on the first run (about 1.5 GB).  Apptainer and an
-installed OpenFOAM work too ([validation/README.md](validation/README.md#what-you-need)).
+installed OpenFOAM work too ([running the validation cases](validation/README.md#what-you-need)).
 
 **Check it works**, from the clone's top folder:
 
@@ -355,7 +356,7 @@ python3 tools/local_check.py  # OpenFOAM, which CI doesn't run: about 5 minutes 
 opt-in parts (`-m slow`: the wheel built and installed into a fresh
 venv; `-m openfoam`: cases with an installed OpenFOAM), the pre-commit
 hook, the docs site and the rules for a pull request are in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[the contributing guide](CONTRIBUTING.md).
 
 ### Platforms
 
@@ -369,7 +370,7 @@ hook, the docs site and the rules for a pull request are in
 
 **From 1.0, nothing promised breaks until 2.0.**  Before 1.0 a change
 to what is promised is still possible; every breaking change is marked
-**Breaking** in the [CHANGELOG](CHANGELOG.md), with what to do.
+**Breaking** in the [changelog](CHANGELOG.md), with what to do.
 
 - **What is promised** is listed in
   [`docs/api-1.0.json`](docs/api-1.0.json), generated from the code and
@@ -420,7 +421,7 @@ to what is promised is still possible; every breaking change is marked
 
 ## Documentation
 
-| | |
+| Page | What it holds |
 |---|---|
 | [Website](https://sigveka.github.io/hexmesh/) | all of these pages as a website, with a sidebar and each page's contents, built from `main` |
 | [Guide](docs/GUIDE.md) | a learning path and chapters: every fitting, cross-sections, physical groups, OpenFOAM output, studies, plant data |

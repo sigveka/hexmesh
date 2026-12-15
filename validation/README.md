@@ -35,7 +35,7 @@ python3 -m validation run <case>         # any case, its quickest level; --level
 Each command ends with what to do next.  A case has levels, and each
 level runs here (by the maintainers), as a try-out, or is open to
 volunteers (`list --open`).  The drivers' own options are the
-maintainers' tools: [MAINTAINING.md](MAINTAINING.md).
+maintainers' tools: [for maintainers](MAINTAINING.md).
 
 **Contents:** [What you need](#what-you-need) · [Scorecard](#scorecard) ·
 [The cases](#the-cases) · [Reading the results](#reading-the-results) ·
@@ -183,7 +183,7 @@ date and names the command that refreshes it.
 ## Sending results back
 
 - **A heavy level we can't run ourselves:** see
-  [VOLUNTEERS.md](VOLUNTEERS.md), and start with its
+  [Volunteer runs](VOLUNTEERS.md), and start with its
   [step-by-step guide](VOLUNTEERS.md#step-by-step), for Linux, macOS
   and Windows.  You send one small file with the
   [volunteer run form](https://github.com/sigveka/hexmesh/issues/new?template=volunteer-run.yml).
@@ -197,11 +197,11 @@ date and names the command that refreshes it.
     already recorded in `results.json`.
   - Don't change a case's gates: they were fixed before the runs, and
     changing them is a design decision
-    ([CONTRIBUTING](../CONTRIBUTING.md)).
+    ([the contributing guide](../CONTRIBUTING.md)).
 
 ## For maintainers
 
 How a case runs, running one in your own solver, adding a case, the
-drivers' own options and the tools: [MAINTAINING.md](MAINTAINING.md).
+drivers' own options and the tools: [for maintainers](MAINTAINING.md).
 
 <a id="running-a-case"></a> <a id="how-a-case-runs"></a> <a id="run-a-case-in-your-own-solver"></a> <a id="adding-a-case"></a> <a id="tools"></a>

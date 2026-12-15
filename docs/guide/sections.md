@@ -40,7 +40,7 @@ PipeSpec(n_arc=6).core("fluid", radius=0.05, n_radial=4).shell("pipe_wall", dR=0
 flow.  In a shell it is exact all the way round; in the core it is the
 largest wall cell, and the corner cells are about 0.81× it.  Every
 parameter, with its limits, is in
-[API.md, *Cross-section specification*](../api/cross-sections.md#cross-section-specification).
+[the API reference, *Cross-section specification*](../api/cross-sections.md#cross-section-specification).
 
 ```python
 PipeSpec(n_arc=6).core("fluid", radius=0.05, n_radial=12, first_cell=2e-4)
@@ -70,7 +70,7 @@ square avoids the singular pole of a pure O-grid (the figure above).
 
 `PipeSpec(n_outer=8)` cuts the same mesh along its middle grid lines
 into 8 corners.  It changes the blocks, not the resolution, and junctions
-need the default 4 ([API.md](../api/cross-sections.md#cross-section-specification)).
+need the default 4 ([the API reference](../api/cross-sections.md#cross-section-specification)).
 
 *Background:* [task 0139](../tasks/0139-relative-plate-tolerance.md)
 
@@ -114,7 +114,7 @@ PipeSpec(n_width=16, n_height=8).core("air", half_w=0.1, half_h=0.05, first_cell
   0.1 m-high duct's wide face that is 0.05 m at 45°, 0.087 m at 30°.
 
 The details (counts in a stack, the H face's grading, duct taps) are in
-[API.md, *Cross-section specification*](../api/cross-sections.md#cross-section-specification)
+[the API reference, *Cross-section specification*](../api/cross-sections.md#cross-section-specification)
 and [`Tee`](../api/fittings.md#fittings).
 
 **A round pipe into a duct with unequal counts.**  A circle with one
@@ -134,7 +134,7 @@ The pipe's cells are then uneven around it: 8 per arc on top and bottom,
 4 at the sides.  `Straight`, `Bend`, `Reducer` and `Transition` take such
 a circle; the other [fittings](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …") reject it by name (`arcs_unsupported`).
 
-*Background:* [task 0147](../tasks/0147-per-arc-counts-on-circles.md) · [RESEARCH §7.11](../RESEARCH.md)
+*Background:* [task 0147](../tasks/0147-per-arc-counts-on-circles.md) · [research notes §7.11](../RESEARCH.md)
 
 ## Resolution and cell count
 
@@ -230,7 +230,7 @@ sweep fitting added without `n_layers` gets `ceil(L / axial_cell)`
 layers (`L`: its centreline length), or more where it needs more to be
 valid.  An explicit `n_layers` wins; `Elbow` and `MiterBend` have
 defaults, so pass them `n_layers=None`.  `Tee` and `Wye` keep their own
-counts ([API.md, `Assembly`](../api/network.md#assembly)).
+counts ([the API reference, `Assembly`](../api/network.md#assembly)).
 
 ```python
 asm = Assembly(pipe, direction=[1, 0, 0], up=[0, 0, 1], axial_cell=0.05)
@@ -241,7 +241,7 @@ asm.add(Bend(radius=0.3, angle=90))            # 0.471 / 0.05 → 10 layers
 **Axial grading** is the ratio of consecutive axial cell lengths, inlet
 to outlet: above 1, finest at the inlet (after a tee, say); below 1,
 finest at the outlet.  The cell count is unchanged.  `MiterBend`, `Tee`
-and `Wye` aren't graded ([API.md, *Fittings*](../api/fittings.md#fittings)).
+and `Wye` aren't graded ([the API reference, *Fittings*](../api/fittings.md#fittings)).
 
 ```python
 asm.add(Straight(1.0, n_layers=20, axial_grading=1.1))   # first cell at the inlet

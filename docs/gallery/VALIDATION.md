@@ -20,7 +20,7 @@ Gates: checkMesh: Mesh OK per region, every level; energy balance: within 0.1 % 
 
 <img src="../../validation/heated_pipe/figure.png" width="70%" alt="Heated multi-layer pipe with laminar flow (full CHT): the gated quantities against cell size, with the gate bands">
 
-Case: `validation/heated_pipe/`: [README.md](../../validation/heated_pipe/README.md), [RESULTS.md](../../validation/heated_pipe/RESULTS.md), [case.json](../../validation/heated_pipe/case.json).
+Case: `validation/heated_pipe/`: [the case](../../validation/heated_pipe/README.md), [its results](../../validation/heated_pipe/RESULTS.md), [its data (`case.json`)](../../validation/heated_pipe/case.json).
 
 ### Solid rod with uniform heat generation
 
@@ -36,7 +36,7 @@ Gates: extrapolated centre excess $\Delta T_0$: within 0.1 % of exact.
 
 <img src="../../validation/heated_rod/figure.png" width="70%" alt="Solid rod with uniform heat generation: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/heated_rod/`: [README.md](../../validation/heated_rod/README.md), [RESULTS.md](../../validation/heated_rod/RESULTS.md), [case.json](../../validation/heated_rod/case.json).
+Case: `validation/heated_rod/`: [the case](../../validation/heated_rod/README.md), [its results](../../validation/heated_rod/RESULTS.md), [its data (`case.json`)](../../validation/heated_rod/case.json).
 
 ### Conduction through a heated multi-layer cylinder
 
@@ -52,7 +52,7 @@ Gates: checkMesh: Mesh OK, every region, every level; energy balance through eve
 
 <img src="../../validation/layered_conduction/figure.png" width="70%" alt="Conduction through a heated multi-layer cylinder: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/layered_conduction/`: [README.md](../../validation/layered_conduction/README.md), [RESULTS.md](../../validation/layered_conduction/RESULTS.md), [case.json](../../validation/layered_conduction/case.json).
+Case: `validation/layered_conduction/`: [the case](../../validation/layered_conduction/README.md), [its results](../../validation/layered_conduction/RESULTS.md), [its data (`case.json`)](../../validation/layered_conduction/case.json).
 
 ### Manufactured solutions for conduction on every fitting
 
@@ -68,7 +68,7 @@ Gates: volume-weighted L2 error of T, every case: falls with refinement (orders 
 
 <img src="../../validation/mms/figure.png" width="70%" alt="Manufactured solutions for conduction on every fitting: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/mms/`: [README.md](../../validation/mms/README.md), [RESULTS.md](../../validation/mms/RESULTS.md), [case.json](../../validation/mms/case.json).
+Case: `validation/mms/`: [the case](../../validation/mms/README.md), [its results](../../validation/mms/RESULTS.md), [its data (`case.json`)](../../validation/mms/case.json).
 
 ### Laminar Hagen–Poiseuille pipe
 
@@ -84,7 +84,7 @@ Gates: extrapolated $\Delta p$ and $u_\mathrm{max}$, against Poiseuille at the r
 
 <img src="../../validation/poiseuille/figure.png" width="70%" alt="Laminar Hagen–Poiseuille pipe: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/poiseuille/`: [README.md](../../validation/poiseuille/README.md), [RESULTS.md](../../validation/poiseuille/RESULTS.md), [case.json](../../validation/poiseuille/case.json).
+Case: `validation/poiseuille/`: [the case](../../validation/poiseuille/README.md), [its results](../../validation/poiseuille/RESULTS.md), [its data (`case.json`)](../../validation/poiseuille/case.json).
 
 ### Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)
 
@@ -100,7 +100,7 @@ Gates: Cartesian control: extrapolated $f\,\mathrm{Re}$ and $u_c$, every aspect 
 
 <img src="../../validation/rect_duct/figure.png" width="70%" alt="Laminar flow in rectangular ducts (aspect ratios 1, 2, 4): the gated quantities against cell size, with the gate bands">
 
-Case: `validation/rect_duct/`: [README.md](../../validation/rect_duct/README.md), [RESULTS.md](../../validation/rect_duct/RESULTS.md), [case.json](../../validation/rect_duct/case.json).
+Case: `validation/rect_duct/`: [the case](../../validation/rect_duct/README.md), [its results](../../validation/rect_duct/RESULTS.md), [its data (`case.json`)](../../validation/rect_duct/case.json).
 
 ### Womersley flow (pulsatile laminar pipe flow)
 
@@ -116,7 +116,7 @@ Gates: max profile error, finest level, every phase: $\le 1$ % of $u_c$; extrapo
 
 <img src="../../validation/womersley/figure.png" width="70%" alt="Womersley flow (pulsatile laminar pipe flow): the gated quantities against cell size, with the gate bands">
 
-Case: `validation/womersley/`: [README.md](../../validation/womersley/README.md), [RESULTS.md](../../validation/womersley/RESULTS.md), [case.json](../../validation/womersley/case.json).
+Case: `validation/womersley/`: [the case](../../validation/womersley/README.md), [its results](../../validation/womersley/RESULTS.md), [its data (`case.json`)](../../validation/womersley/case.json).
 
 ## V2: high-fidelity simulation
 
@@ -138,7 +138,7 @@ Gates: reattachment, by $u(0.48\,D) = 0$ and by wall shear stress: within 5 % of
 
 <img src="../../validation/stenosis/figure.png" width="70%" alt="Smooth cosine constriction, Re = 500: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/stenosis/`: [README.md](../../validation/stenosis/README.md), [RESULTS.md](../../validation/stenosis/RESULTS.md), [case.json](../../validation/stenosis/case.json).
+Case: `validation/stenosis/`: [the case](../../validation/stenosis/README.md), [its results](../../validation/stenosis/RESULTS.md), [its data (`case.json`)](../../validation/stenosis/case.json).
 
 ### Pulsatile flow through the cosine constriction (Varghese et al., Part 2)
 
@@ -156,7 +156,7 @@ Gates: throat centreline velocity at peak flow (p2, $x = 0$): within 5 % of the 
 
 <img src="../../validation/stenosis_pulsatile/figure.png" width="70%" alt="Pulsatile flow through the cosine constriction (Varghese et al., Part 2): the gated quantities against cell size, with the gate bands">
 
-Case: `validation/stenosis_pulsatile/`: [README.md](../../validation/stenosis_pulsatile/README.md), [RESULTS.md](../../validation/stenosis_pulsatile/RESULTS.md), [case.json](../../validation/stenosis_pulsatile/case.json).
+Case: `validation/stenosis_pulsatile/`: [the case](../../validation/stenosis_pulsatile/README.md), [its results](../../validation/stenosis_pulsatile/RESULTS.md), [its data (`case.json`)](../../validation/stenosis_pulsatile/case.json).
 
 ### Fully developed turbulent pipe flow, k-ω SST
 
@@ -172,7 +172,7 @@ Gates: friction factor $f$, wall-resolved, finest level (Re_b 19 000, 37 700, 10
 
 <img src="../../validation/turbulent_pipe/figure.png" width="70%" alt="Fully developed turbulent pipe flow, k-ω SST: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/turbulent_pipe/`: [README.md](../../validation/turbulent_pipe/README.md), [RESULTS.md](../../validation/turbulent_pipe/RESULTS.md), [case.json](../../validation/turbulent_pipe/case.json).
+Case: `validation/turbulent_pipe/`: [the case](../../validation/turbulent_pipe/README.md), [its results](../../validation/turbulent_pipe/RESULTS.md), [its data (`case.json`)](../../validation/turbulent_pipe/case.json).
 
 Planned:
 
@@ -200,7 +200,7 @@ Gates: the spline's distance from the exact helix (32 points per turn): within 0
 
 <img src="../../validation/helical_pipe/figure.png" width="70%" alt="Laminar flow in a helical pipe (the SIET coil): the gated quantities against cell size, with the gate bands">
 
-Case: `validation/helical_pipe/`: [README.md](../../validation/helical_pipe/README.md), [RESULTS.md](../../validation/helical_pipe/RESULTS.md), [case.json](../../validation/helical_pipe/case.json).
+Case: `validation/helical_pipe/`: [the case](../../validation/helical_pipe/README.md), [its results](../../validation/helical_pipe/RESULTS.md), [its data (`case.json`)](../../validation/helical_pipe/case.json).
 
 ### Equal-diameter 90° tee: loss coefficients, k-ω SST
 
@@ -222,7 +222,7 @@ Gates: geometry coefficients ξ_PG (eq. 15) and ξ_MGb (eq. 16) at γ = 90°, co
 
 <img src="../../validation/junction_loss/figure.png" width="70%" alt="Equal-diameter 90° tee: loss coefficients, k-ω SST: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/junction_loss/`: [README.md](../../validation/junction_loss/README.md), [RESULTS.md](../../validation/junction_loss/RESULTS.md), [case.json](../../validation/junction_loss/case.json).
+Case: `validation/junction_loss/`: [the case](../../validation/junction_loss/README.md), [its results](../../validation/junction_loss/RESULTS.md), [its data (`case.json`)](../../validation/junction_loss/case.json).
 
 ### Laminar flow in a 90° square-duct bend, Re 790
 
@@ -242,7 +242,7 @@ Gates: matched inlet (a plug 12.6 $D_h$ upstream, the length fitted to the X_H =
 
 <img src="../../validation/square_bend/figure.png" width="70%" alt="Laminar flow in a 90° square-duct bend, Re 790: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/square_bend/`: [README.md](../../validation/square_bend/README.md), [RESULTS.md](../../validation/square_bend/RESULTS.md), [case.json](../../validation/square_bend/case.json).
+Case: `validation/square_bend/`: [the case](../../validation/square_bend/README.md), [its results](../../validation/square_bend/RESULTS.md), [its data (`case.json`)](../../validation/square_bend/case.json).
 
 ### Taylor bubble rising in stagnant liquid
 
@@ -256,7 +256,7 @@ Gates: rise speed $U_B$, μ = 0.200 and 0.043 Pa s, at the finest level: within 
 
 <img src="../../validation/taylor_bubble/figure.png" width="70%" alt="Taylor bubble rising in stagnant liquid: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/taylor_bubble/`: [README.md](../../validation/taylor_bubble/README.md), [RESULTS.md](../../validation/taylor_bubble/RESULTS.md), [case.json](../../validation/taylor_bubble/case.json).
+Case: `validation/taylor_bubble/`: [the case](../../validation/taylor_bubble/README.md), [its results](../../validation/taylor_bubble/RESULTS.md), [its data (`case.json`)](../../validation/taylor_bubble/case.json).
 
 ### Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA
 
@@ -276,7 +276,7 @@ Gates: axial velocity $w/W_{vol}$ on the horizontal line through the axis, at th
 
 <img src="../../validation/turbulent_bend/figure.png" width="70%" alt="Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA: the gated quantities against cell size, with the gate bands">
 
-Case: `validation/turbulent_bend/`: [README.md](../../validation/turbulent_bend/README.md), [RESULTS.md](../../validation/turbulent_bend/RESULTS.md), [case.json](../../validation/turbulent_bend/case.json).
+Case: `validation/turbulent_bend/`: [the case](../../validation/turbulent_bend/README.md), [its results](../../validation/turbulent_bend/RESULTS.md), [its data (`case.json`)](../../validation/turbulent_bend/case.json).
 
 ### Thermal mixing in a T-junction (Vattenfall)
 
@@ -290,7 +290,7 @@ Gates: G1: mean U at 1.6 D, horizontal and vertical lines, at k = 2: at least 80
 
 <img src="../../validation/vattenfall_tee/figure.png" width="70%" alt="Thermal mixing in a T-junction (Vattenfall): the gated quantities against cell size, with the gate bands">
 
-Case: `validation/vattenfall_tee/`: [README.md](../../validation/vattenfall_tee/README.md), [RESULTS.md](../../validation/vattenfall_tee/RESULTS.md), [case.json](../../validation/vattenfall_tee/case.json).
+Case: `validation/vattenfall_tee/`: [the case](../../validation/vattenfall_tee/README.md), [its results](../../validation/vattenfall_tee/RESULTS.md), [its data (`case.json`)](../../validation/vattenfall_tee/case.json).
 
 ## V4: correlation or standard
 
@@ -317,7 +317,7 @@ Does a mesh arrive intact and usable in another code?  One consumer per export f
 
 <img src="../../validation/exports/code_saturne/figure.png" width="70%" alt="code_saturne: the .unv export checked end to end: the gated quantities against cell size, with the gate bands">
 
-Check: `validation/exports/code_saturne/`: [README.md](../../validation/exports/code_saturne/README.md), [RESULTS.md](../../validation/exports/code_saturne/RESULTS.md), [case.json](../../validation/exports/code_saturne/case.json).
+Check: `validation/exports/code_saturne/`: [the case](../../validation/exports/code_saturne/README.md), [its results](../../validation/exports/code_saturne/RESULTS.md), [its data (`case.json`)](../../validation/exports/code_saturne/case.json).
 
 ### FEniCSx: second-order export checked end to end
 
@@ -329,7 +329,7 @@ Check: `validation/exports/code_saturne/`: [README.md](../../validation/exports/
 
 <img src="../../validation/exports/fenicsx/figure.png" width="70%" alt="FEniCSx: second-order export checked end to end: the gated quantities against cell size, with the gate bands">
 
-Check: `validation/exports/fenicsx/`: [README.md](../../validation/exports/fenicsx/README.md), [RESULTS.md](../../validation/exports/fenicsx/RESULTS.md), [case.json](../../validation/exports/fenicsx/case.json).
+Check: `validation/exports/fenicsx/`: [the case](../../validation/exports/fenicsx/README.md), [its results](../../validation/exports/fenicsx/RESULTS.md), [its data (`case.json`)](../../validation/exports/fenicsx/case.json).
 
 ### Nek5000: the second-order export checked end to end
 
@@ -341,7 +341,7 @@ Check: `validation/exports/fenicsx/`: [README.md](../../validation/exports/fenic
 
 <img src="../../validation/exports/nek/figure.png" width="70%" alt="Nek5000: the second-order export checked end to end: the gated quantities against cell size, with the gate bands">
 
-Check: `validation/exports/nek/`: [README.md](../../validation/exports/nek/README.md), [RESULTS.md](../../validation/exports/nek/RESULTS.md), [case.json](../../validation/exports/nek/case.json).
+Check: `validation/exports/nek/`: [the case](../../validation/exports/nek/README.md), [its results](../../validation/exports/nek/RESULTS.md), [its data (`case.json`)](../../validation/exports/nek/case.json).
 
 ### SU2: the .su2 export checked end to end
 
@@ -353,7 +353,7 @@ Check: `validation/exports/nek/`: [README.md](../../validation/exports/nek/READM
 
 <img src="../../validation/exports/su2/figure.png" width="70%" alt="SU2: the .su2 export checked end to end: the gated quantities against cell size, with the gate bands">
 
-Check: `validation/exports/su2/`: [README.md](../../validation/exports/su2/README.md), [RESULTS.md](../../validation/exports/su2/RESULTS.md), [case.json](../../validation/exports/su2/case.json).
+Check: `validation/exports/su2/`: [the case](../../validation/exports/su2/README.md), [its results](../../validation/exports/su2/RESULTS.md), [its data (`case.json`)](../../validation/exports/su2/case.json).
 
 ## Coverage
 

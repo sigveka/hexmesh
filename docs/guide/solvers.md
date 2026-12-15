@@ -54,7 +54,7 @@ Cells 3–6 are bare.  Only outermost layers may stop or start, the
 others keep everything (to change those, use a `Reducer`), and a change
 sits inside the [fitting](glossary.md#fitting "One piece of a network: a Straight, Bend, Tee, Wye, Reducer …"), never at a [port](glossary.md#port "A fitting's inlet or one of its outlets").  The ending layer's annulus
 becomes the `insulation_end` patch.  The rules in full:
-[API.md, *Layer termination*](../api/fittings.md#fittings).
+[the API reference, *Layer termination*](../api/fittings.md#fittings).
 
 ### OpenFOAM
 
@@ -96,7 +96,7 @@ apply_boundary_roles_to_regions("case", "pipe.roles.json")   # every region, or 
 
 Open ends stay `patch`, and the split's `mappedWall` interfaces are left
 alone.  Verified with OpenFOAM v1912 and v2406; details in
-[docs/integrations/openfoam.md](../integrations/openfoam.md).
+[the OpenFOAM notes](../integrations/openfoam.md).
 
 **`-keepOrientation` for junctions.**  `gmshToFoam`'s orientation test
 (v1912 and v2406) can turn a valid, strongly warped hex inside out: it
@@ -115,7 +115,7 @@ The validation cases all convert this way.
 `convert(…, split_regions=True)` also runs the split, with
 `-cellZonesOnly`.  `set_runner`, `convert`, `check_mesh`, `foam` and
 `would_invert` are promised for 1.0
-([API.md](../api/study-runner.md#study-runner-hexmeshstudy)).  A non-positive
+([the API reference](../api/study-runner.md#study-runner-hexmeshstudy)).  A non-positive
 scaled Jacobian means the mesh itself has an inverted corner, which
 neither choice fixes: the mesh needs changing.
 
@@ -143,7 +143,7 @@ corners (20°–40°).
 - **What helps:** gentler slopes.  Refinement alone lowers the error,
   but not its order.
 
-*Background:* [task 0108](../tasks/0108-gmshtofoam-inversion-audit.md) · [RESEARCH §7.14](../RESEARCH.md#714-manufactured-solutions-what-limits-the-order-at-fittings-task-0074)
+*Background:* [task 0108](../tasks/0108-gmshtofoam-inversion-audit.md) · [research notes §7.14](../RESEARCH.md#714-manufactured-solutions-what-limits-the-order-at-fittings-task-0074)
 
 ### Second order
 
@@ -152,7 +152,7 @@ FEniCSx on straights, bends
 and tees, Hex27; not for wyes and equal tees (rejected), second-order
 OpenFOAM output, or flow.
 
-*Background:* [task 0077](../tasks/0077-validation-fenicsx-second-order.md) · [RESEARCH §7.15](../RESEARCH.md)
+*Background:* [task 0077](../tasks/0077-validation-fenicsx-second-order.md) · [research notes §7.15](../RESEARCH.md)
 
 ### Other solvers (experimental)
 

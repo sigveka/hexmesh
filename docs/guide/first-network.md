@@ -65,7 +65,7 @@ with asm.to_mesh() as mesh:            # no Session
 ## How it works
 
 A fixed pipeline, pictured in [Concepts](concepts.md#how-it-is-built);
-the rules are in [DESIGN.md](../../DESIGN.md).
+the rules are in [the design](../../DESIGN.md).
 
 | Step | What | GMSH? |
 |---|---|---|

@@ -144,7 +144,7 @@ Its message names the problem and the next command; `doctor` first.  If that isn
 
   No host name, user name or paths; no fields, no mesh.
 
-The general guide to running validation cases is [validation/README.md](README.md).
+Running any validation case, not only these: [the validation guide](README.md).
 
 ## Laminar flow through an axisymmetric stenosis (`stenosis`)
 

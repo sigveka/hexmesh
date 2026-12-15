@@ -3,7 +3,7 @@
 The words the guide uses for meshes, sections and quality, each in a sentence or two, with where it is explained in full.
 
 **Validation's words** (gate, level, GCI, y⁺ …) have their own
-glossary: [validation/GLOSSARY.md](../../validation/GLOSSARY.md).
+glossary: [the validation glossary](../../validation/GLOSSARY.md).
 
 | Group | Terms |
 |---|---|

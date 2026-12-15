@@ -103,6 +103,9 @@ GALLERY = ROOT / "docs" / "GALLERY.md"           # the landing page
 FEATURES = HERE / "FEATURES.md"
 APPLICATIONS = HERE / "APPLICATIONS.md"
 VALIDATION = HERE / "VALIDATION.md"
+#: a case's files as link texts: what each is, not its name (task 0249)
+CASE_LINK = {"README.md": "the case", "RESULTS.md": "its results",
+             "case.json": "its data (`case.json`)"}
 API = ROOT / "API.md"
 
 sys.path.insert(0, str(ROOT))
@@ -1418,9 +1421,9 @@ def validation_md(val: str = "../../validation/", tasks: str = "../tasks/") -> s
             if m.get("notes"):
                 out += [f"**Note:** {m['notes']}", ""]
             out += case_pictures(name, case, m["title"], f"{val}{name}")
-            links = [f"[{f}]({val}{name}/{f})" for f in ("README.md", "RESULTS.md")
+            links = [f"[{CASE_LINK[f]}]({val}{name}/{f})" for f in ("README.md", "RESULTS.md")
                      if (case / f).exists()]
-            links.append(f"[case.json]({val}{name}/case.json)")
+            links.append(f"[{CASE_LINK['case.json']}]({val}{name}/case.json)")
             out += [f"Case: `validation/{name}/`: " + ", ".join(links) + ".", ""]
         if later:
             out += ["Planned:", "", "| Task | Status |", "|---|---|",
@@ -1470,8 +1473,8 @@ def exports_md(val: str = "../../validation/") -> list[str]:
                 + (f"  **Last run:** {run['date']}." if run else ""), "",
                 f"**Result:** {m['headline']}", ""]
         out += case_pictures(name, d, m["title"], f"{val}{_sub(name)}")
-        links = [f"[{f}]({val}{_sub(name)}/{f})" for f in ("README.md", "RESULTS.md", "case.json")
-                 if (d / f).exists()]
+        links = [f"[{CASE_LINK[f]}]({val}{_sub(name)}/{f})"
+                 for f in ("README.md", "RESULTS.md", "case.json") if (d / f).exists()]
         out += [f"Check: `validation/{_sub(name)}/`: " + ", ".join(links) + ".", ""]
     return out
 
@@ -1561,7 +1564,7 @@ def readme_metrics_md(metrics: dict, meta: dict) -> str:
         f"| {cells} | {' · '.join(m['materials'])} | {m['min_sj']:.2f} (the {where}) "
         f"| {m['min_sicn']:.2f} | {m['build_s']:.1f} s |", "",
         f"<sub>gmsh {meta['gmsh']}, {cores}, {meta['date']}.  Every example's numbers: "
-        f"[GALLERY.md](docs/GALLERY.md).</sub>"])
+        f"[the gallery](docs/GALLERY.md).</sub>"])
 
 
 def readme_validation_md() -> str:

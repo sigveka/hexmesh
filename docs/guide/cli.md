@@ -111,7 +111,7 @@ hexmesh doctor                           # Python, gmsh, the extras, temp space
 hexmesh study run study.json             # a parameter study (studies.md)
 ```
 
-| | |
+| You want | Do or look for |
 |---|---|
 | a clean file | `> out.md` |
 | colour | only on a terminal, never with `NO_COLOR` set |

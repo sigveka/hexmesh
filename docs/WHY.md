@@ -30,7 +30,7 @@ hexmesh then builds it as transfinite hex blocks:
 - an **O-H cross-section**, with the same topology at every interface;
 - each fitting filled between faces that already exist, so neighbours
   share faces and the mesh is **conformal by construction**, with no
-  node merging (the rules: [DESIGN.md](../DESIGN.md)).
+  node merging (the rules: [the design](../DESIGN.md)).
 
 What that gives you:
 
@@ -64,7 +64,7 @@ What that gives you:
   [the gallery's Validation page](gallery/VALIDATION.md).
 - **Design records:** every design choice, the options rejected and the
   measurements behind it are in [decisions/](decisions/).  Fitting
-  mathematics and sources: [RESEARCH.md](RESEARCH.md).
+  mathematics and sources: [the research notes](RESEARCH.md).
 
 ## When to use something else
 

@@ -488,6 +488,23 @@ session's earlier report (2026-12-05) that fences would be drawn by
   - A single render reads Essens's history from git first ("715 new
     commits").
 
+## No site search and no meta tags (0.1.6 and 0.1.7, 2026-12-15, task 0249)
+
+- **Found:** the v0.1.7 release notes (2026-12-12, `gh release view
+  v0.1.7 -R Essens-lang/essens`) name no site search, page description,
+  Open Graph tags or sitemap.  `essens search` (0.1.6) is a
+  command-line full-text search over `.ess` files: nothing on a
+  rendered page.  `essens --help` has no command that writes an index,
+  a sitemap or a 404 page.
+- **So:** `docs/site.py` builds them itself.  The layout's
+  `@@META@@` marker takes the description and preview tags.  The site
+  gets `_static/search-index.js` (the reader pages' titles and headings,
+  42 kB) with `_static/search.js` behind a box in the header, plus
+  `404.html`, `sitemap.xml` and `robots.txt`.
+- **The HTML comments** that mark the CLI chapter's sample outputs
+  (task 0248) lint as `HtmlNotRead` warnings and are left out of the
+  page: harmless.
+
 ## `<details>` is not folded (0.1.6 release, 2026-12-09, task 0231)
 
 - **Found:** a page with `<details><summary>Details</summary>`, a

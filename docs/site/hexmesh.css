@@ -82,6 +82,26 @@ body { background: var(--c-parchment); }
 .site-repo:visited { color: var(--header-text); }
 .site-repo:hover { background: rgb(255 255 255 / 0.1); }
 .site-repo:focus-visible { outline: 2px solid var(--header-text); outline-offset: 2px; }
+/* search (task 0249): a box in the header, its results a list under it */
+.site-search { margin-left: auto; position: relative; }
+.site-search + .site-repo { margin-left: 0; }
+.site-search input {
+  width: 14rem; padding: 0.3rem 0.55rem; border-radius: 0.3rem; font: inherit; font-size: 0.9rem;
+  border: 1px solid rgb(230 237 243 / 35%); background: rgb(255 255 255 / 8%); color: var(--header-text);
+}
+.site-search input::placeholder { color: #AEB8C4; }
+.site-search input:focus-visible { outline: 2px solid var(--header-text); outline-offset: 1px; }
+#site-search-results {
+  position: absolute; right: 0; top: calc(100% + 0.3rem); z-index: 10; width: 24rem;
+  max-width: 90vw; max-height: 70vh; overflow-y: auto; margin: 0; padding: 0.3rem 0; list-style: none;
+  background: var(--c-parchment); color: var(--c-ink);
+  border: 1px solid var(--c-parchment-dark); border-radius: 0.3rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+}
+#site-search-results li { padding: 0.25rem 0.75rem; }
+#site-search-results a { color: var(--c-cerulean); text-decoration: none; display: block; }
+#site-search-results a:hover, #site-search-results a:focus-visible { text-decoration: underline; }
+#site-search-results span { color: var(--c-comment-lt); font-size: 0.85rem; }
 
 .site-body {
   display: grid; grid-template-columns: 16rem minmax(0, 1fr) 14rem;
@@ -159,6 +179,8 @@ body { background: var(--c-parchment); }
   /* one header line on a phone: the logo, and the repository's mark alone */
   .site-header { flex-wrap: nowrap; }
   .site-tag, .site-repo-word { display: none; }
+  .site-search input { width: 8rem; }
+  #site-search-results { position: fixed; top: 3.4rem; left: 0.5rem; right: 0.5rem; width: auto; max-width: none; }
   .site-body { display: block; padding: 0 1rem; }
   .site-nav { position: static; max-height: none; border-right: none; padding: 0.6rem 0;
               border-bottom: 1px solid var(--c-parchment-dark); }

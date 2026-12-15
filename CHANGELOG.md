@@ -8,6 +8,14 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: the site before 1.0** (task 0249, decision 0080).  A search box
+in the header finds pages and headings, the API's entries among them,
+without leaving the site.  Each page has a description and link-preview
+tags, so a shared link shows its summary and picture.  The home page's
+title is `hexmesh`.  A wrong address gets the site's own page with links
+back, and the site has a sitemap.  The README's feature table is a list,
+and links name what they open, not a file.
+
 **Behaviour: the `hexmesh` command's errors and its example** (task
 0248).  A mistyped command names the nearest one: `hexmesh estimat`
 says "did you mean `estimate`?" (new code `cli_command_unknown`).
