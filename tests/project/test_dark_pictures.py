@@ -33,7 +33,7 @@ def shown(page: str) -> list[str]:
     """The local pictures *page* shows, as repository paths."""
     text = (ROOT / page).read_text(encoding="utf-8")
     srcs = [a or b for a, b in re.findall(r'!\[[^\]]*\]\(([^)\s]+)\)|<img src="([^"]+)"', text)]
-    return [str((ROOT / page).parent.joinpath(s).resolve().relative_to(ROOT))
+    return [(ROOT / page).parent.joinpath(s).resolve().relative_to(ROOT).as_posix()
             for s in srcs if not s.startswith(("http:", "https:", "//", "data:"))]
 
 
