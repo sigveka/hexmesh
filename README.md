@@ -64,6 +64,9 @@ pip install https://github.com/sigveka/hexmesh/releases/download/v0.9.0/hexmesh-
 hexmesh estimate example      # the exact cell count of a shipped network, per fitting
 ```
 
+[![Open in Colab](docs/badges/colab.svg)](https://colab.research.google.com/github/sigveka/hexmesh/blob/main/docs/notebooks/try-hexmesh.ipynb)
+**No install:** mesh the insulated tee in your browser, in about a minute.
+
 | You want to | Start with |
 |---|---|
 | mesh a pipe network in Python | [Your first network](docs/guide/first-network.md) |

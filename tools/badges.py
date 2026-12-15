@@ -89,6 +89,8 @@ def values() -> dict[str, tuple[str, str, str]]:
         "openfoam": ("OpenFOAM", OPENFOAM, "#2a6ebb"),
         "version": ("version", hexmesh.__version__, "#888"),
         "licence": ("licence", meta["license"], "#2e7d32"),
+        # the try-it notebook (task 0239); white on it is 4.8:1
+        "colab": ("open in", "Colab", "#b35a00"),
     }
 
 

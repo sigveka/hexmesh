@@ -8,6 +8,13 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: try it without installing** (task 0239).  An *Open in Colab*
+badge in the README, the guide and *Installation* opens
+`docs/notebooks/try-hexmesh.ipynb`.  The notebook meshes the README's
+insulated tee in a browser, in about a minute, and shows the predicted
+count, the equal meshed count, the quality report and a picture.  A
+test runs its code with the repository's hexmesh.
+
 **Docs site: Essens marks the section being read** (task 0232).  The
 site builds on Essens 0.1.7, which marks the current entry in *On this
 page* itself.  hexmesh's marking script is gone.  A short script keeps

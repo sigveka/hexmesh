@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="20" role="img" aria-label="open in Colab">
+<title>open in Colab</title>
+<rect width="53" height="20" rx="3" fill="#555"/>
+<rect x="50" width="46" height="20" rx="3" fill="#b35a00"/>
+<rect x="50" width="3" height="20" fill="#b35a00"/>
+<g fill="#fff" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+<text x="26.5" y="14" textLength="41" lengthAdjust="spacingAndGlyphs">open in</text>
+<text x="74.5" y="14" textLength="31" lengthAdjust="spacingAndGlyphs">Colab</text>
+</g>
+</svg>

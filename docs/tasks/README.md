@@ -233,7 +233,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0236](0236-releases-0-9-and-1-0.md) | Releases 0.9.0 and 1.0.0: decision 0042's exit criteria checked, `write_openfoam_case` removed in 0.9.0, the tags | in progress (part A done: v0.9.0 released 2026-12-13; part B after its dependencies, among them 0077's 0237, 0239, 0240 and 0242) | 0042, 0068, 0076, 0077 |
 | [0237](0237-issue-forms-and-discussions.md) | Issue forms (bug, "my network won't mesh", feature), Discussions, a code of conduct | done (2026-12-13; Discussions on 2026-12-14) | 0077 |
 | [0238](0238-pypi-publishing.md) | hexmesh on PyPI: trusted publishing from the release workflow; `pip install hexmesh` | blocked (on the user's PyPI account) | 0077, 0042 |
-| [0239](0239-try-it-notebook.md) | A try-it notebook that opens in Colab: the insulated tee, its cell count, a picture | ready (before 1.0) | 0077 |
+| [0239](0239-try-it-notebook.md) | A try-it notebook that opens in Colab: the insulated tee, its cell count, a picture | done (before 1.0) | 0077 |
 | [0240](0240-dark-pictures.md) | Pictures in dark mode: a dark version of every generated picture; sketches on transparent backgrounds | done (before 1.0) | 0077, 0065 |
 | [0241](0241-launch-posts.md) | Announcing 1.0: posts for CFD Online, r/CFD and LinkedIn (drafts in the task; the user posts) | ready (at the 1.0 tag) | 0077 |
 | [0242](0242-release-guards.md) | Two release guards: the quick checks' options, and a CHANGELOG line for every done task | done (2026-12-13) | 0042 |

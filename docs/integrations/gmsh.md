@@ -887,3 +887,18 @@ so gmsh's writers decide.  Only `.msh` gets the provenance block.
   legacy wye, task 0116's two minimal experiments (B1, B2), task 0117's
   written block and task 0167's spike (two examples built, meshed and
   written on 4.15.2) were tried.
+
+## The PyPI wheel on a bare Linux: system libraries (gmsh 4.15.2, 2026-12-15, task 0239)
+
+- **Seen:** in a fresh `python:3.12-slim` container (Debian, Python
+  3.12.14), `pip install gmsh` gives 4.15.2.  `import gmsh` fails with
+  `OSError: libGLU.so.1: cannot open shared object file`.  With
+  `libglu1-mesa` added, `ldd` on `libgmsh.so` still lacks `libGL.so.1`
+  and `libgomp.so.1`.  The wheel links its GUI libraries, though hexmesh
+  never opens a window.
+- **Enough:** `apt-get install --no-install-recommends libglu1-mesa
+  libgl1 libgomp1 libxcursor1 libxft2 libxinerama1`.  After that every
+  library resolves, `gmsh.initialize()` runs, and hexmesh meshes.
+- **Used by** the try-it notebook's install cell
+  (`docs/notebooks/try-hexmesh.ipynb`).  It calls `apt-get` only if
+  `import gmsh` fails in a child Python.

@@ -15,6 +15,9 @@ Stuck? Ask in [Discussions](https://github.com/sigveka/hexmesh/discussions/categ
 
 ## Learning path
 
+**No install:** [![Open in Colab](badges/colab.svg)](https://colab.research.google.com/github/sigveka/hexmesh/blob/main/docs/notebooks/try-hexmesh.ipynb) meshes an
+insulated tee in your browser, in about a minute.
+
 | Step | Read | You will | Takes |
 |---:|---|---|---|
 | 0 | [Why hexmesh?](WHY.md) (optional) | see what it does that other routes don't, and when to use something else | minutes |

@@ -75,7 +75,7 @@ What GitHub does with a direct push under this rule is recorded in
 
 ## 2. The version
 
-One version, in five places.  `tests/project/test_readme.py`
+One version, in six places.  `tests/project/test_readme.py`
 (`test_the_version_agrees_everywhere`) fails until they agree:
 - `pyproject.toml`: `version` (`hexmesh.__version__` reads it);
 - `CITATION.cff`: `version` and `date-released`;
@@ -87,6 +87,9 @@ One version, in five places.  `tests/project/test_readme.py`
   and *Use hexmesh*): the wheel's URL
   (`pip install https://github.com/sigveka/hexmesh/releases/download/vX.Y.Z/hexmesh-X.Y.Z-py3-none-any.whl`),
   then git (`pip install "hexmesh @ git+https://github.com/sigveka/hexmesh@vX.Y.Z"`);
+- `docs/notebooks/try-hexmesh.ipynb`: its install cell's wheel URL, the
+  README's (`tests/project/test_notebook.py` checks they agree), and
+  the version in the sentence above it;
 - `CHANGELOG.md`: the newest release heading (next step).
 
 ## 3. The CHANGELOG

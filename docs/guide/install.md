@@ -2,6 +2,9 @@
 
 How to install hexmesh, what each optional extra adds, and how to check the result with `hexmesh doctor`.
 
+To try it without installing: [![Open in Colab](../badges/colab.svg)](https://colab.research.google.com/github/sigveka/hexmesh/blob/main/docs/notebooks/try-hexmesh.ipynb)
+meshes an insulated tee in your browser, in about a minute.
+
 ## Pick a setup
 
 | You want to | Setup | You need |
