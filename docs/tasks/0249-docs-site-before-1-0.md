@@ -178,3 +178,11 @@ Done 2026-12-15 (two checks wait on the deploy, below).
   - paste a page's address into a link-preview checker and see its
     description and picture.
 
+
+**After the deploy (2026-12-15, checked on the live site by the design
+session):**
+- `/nope` serves the site's 404 page, with links back;
+- the home page has its description and its `og:` and `twitter:` tags,
+  and the `og:image` is served (680 kB);
+- `sitemap.xml` and `robots.txt` return 200.
+The link-preview checker is still for the user to do.
