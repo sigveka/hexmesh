@@ -166,6 +166,12 @@ Done 2026-12-15 (two checks wait on the deploy, below).
   - search staying on the site and its index format;
   - no file name as link text on 21 reader pages.
   Docs tests: 545 passed, 29 skipped.
+- **CI caught two gaps** (run on 5b4cd5e, 2026-12-15).  First, the
+  sitemap test's synthetic record paths count as reading a record:
+  `test_ci_changes.py` now exempts them.  Second, task 0248's three
+  chapter tests in `tests/agent/test_cli.py` read a user page: they are
+  now in `DOCS_TESTS`.  The local runs had skipped `tests/project`'s
+  whole folder.
 - **After the deploy (the user, or the next session):**
   - open a wrong address, such as `https://sigveka.github.io/hexmesh/nope`,
     and see this 404 page;

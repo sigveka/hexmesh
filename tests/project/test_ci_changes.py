@@ -238,6 +238,8 @@ EXEMPT = {
     "tests/project/test_architecture.py": "cites decisions in its failure messages",
     "tests/project/test_local_check.py": "'CHANGELOG.md' is a fake staged file name, never opened",
     "tests/project/test_ci_changes.py": "record paths as data for the classification",
+    "tests/project/test_docs_site.py": "record paths as data: the sitemap leaves them out; "
+                                       "never opened",
 }
 
 
