@@ -1,6 +1,6 @@
 # 0232 — The docs site on Essens's own current-entry marking: `toc.js` goes; old anchors checked
 
-- **Status:** ready (Essens v0.1.7, released 2026-12-12, has both the TOC marking and the `<a id>` reading of 2086157: do steps 1–6)
+- **Status:** blocked (a question for design, below; Essens v0.1.7, released 2026-12-12, has both the TOC marking and the `<a id>` reading of 2086157: do steps 1–6)
 - **Decision:** [0049](../decisions/0049-docs-site-from-markdown.md),
   [0065](../decisions/0065-docs-site-visual-profile.md)
 - **Depends on:** an Essens release containing commit cc45017 or its
@@ -57,6 +57,49 @@ Pygments stays).
 
 ## Agent notes
 
+- **Steps 1, 2, 3, 5 and 6 were done and checked (2026-12-15), then
+  undone** for the question below.  The code was put back to HEAD, so
+  `main` keeps `toc.js` on 0.1.6.  Measurements are in
+  [essens.md](../integrations/essens.md), *The TOC mark and `<a id>`
+  on the 0.1.7 release*.  Redoing them takes about ten minutes:
+  - the pin in `site-build.yml`, `ESSENS_VERSION` and CONTRIBUTING's
+    archive name go to 0.1.7;
+  - `toc.js`, its layout tag and its `STATIC` entry go;
+  - `check_toc` becomes a check that each page with a TOC loads
+    `assets/essens.js` by its path to the top (`<script
+    src="../../assets/essens.js" defer>`);
+  - the CSS rule moves to `.site-toc nav.essens-toc
+    a[aria-current="location"]` with `text-decoration: none`;
+  - the version-message test's strings change from 0.1.6.
+  The site built and passed its checks so.
+- **Step 4, the look:** compared on `docs/api/fittings.html`, light and
+  dark (the marked entry, MiterBend).  Essens's own rule is ink, bold,
+  with a gold underline.  Task 0230's is cerulean, bold, with the
+  sidebar's gold bar.  The 0230 look stands out more in a long list and
+  matches the sidebar's current page, so it stays.  It needs
+  `text-decoration: none` on the stable selector, which outranks
+  hexmesh's present `.site-toc a[aria-current]`.
+- **Step 6 holds on 0.1.7:** every old anchor lands, and the link check
+  counts them (essens.md).
+
 ## Questions for design
+
+- **Keep the marked entry in sight, or not?** (2026-12-15)  `toc.js`
+  does two things: it marks the entry, and it scrolls the TOC column so
+  the entry stays in sight.  Essens 0.1.7 does the first only.  Without
+  `toc.js`, the marked entry leaves the column:
+  - on RESEARCH (74 entries) and the gallery's Features page;
+  - on `docs/api/network.html`'s end in a 650 px window.
+  The acceptance says no hexmesh TOC script, so this is a choice:
+  1. **(recommended)** a hexmesh script of about 15 lines that only
+     scrolls the column to Essens's marked entry, watching
+     `aria-current` with a `MutationObserver`.  Essens marks; the
+     acceptance changes to "no hexmesh marking".  It's dropped once
+     Essens scrolls its own TOC;
+  2. keep `toc.js` and the 0.1.6 pin until Essens keeps the entry in
+     sight.  This holds back the old anchors 0.1.7 brings to the site;
+  3. accept the loss on long TOCs.
+  Under 1 or 2, ask the Essens session, through the user, to keep the
+  marked entry in sight in a scrolling TOC, without scrolling the page.
 
 ## Outcome

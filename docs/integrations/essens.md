@@ -635,3 +635,35 @@ Reported by the Essens session (commit cc45017, not pushed or released);
 - **Code highlighting** in Essens's colours, at render time with no
   script, is a draft (`HIGHLIGHTING.ess`) awaiting the Essens user's
   decision.  hexmesh keeps Pygments (task 0228) until it ships.
+
+## The TOC mark and `<a id>` on the 0.1.7 release (2026-12-15, task 0232)
+
+Checked on the release archive `essens-v0.1.7-linux-x64.tar.gz`
+(`essens --version`: `essens 0.1.7`), with the whole site built
+(`toc.js` taken out for the check) and driven in headless Chromium.
+- **Verified:** `describe styling` lists `nav.essens-toc
+  a[aria-current="location"]` in its navigation group.  `essens.js`
+  marks on load and on scroll, at most once a frame, with the quarter
+  line and the page's-end rule as reported above.  Its default style is
+  ink, bold, with a gold underline.  On the sections page, a validation
+  sheet and RESEARCH, light and dark, the right entry is marked at the
+  top, after a jump to 60 % and at the page's end.
+- **What differs from `toc.js`:** Essens doesn't scroll a TOC that is
+  taller than its column.  The marked entry then leaves the column:
+  - on RESEARCH (74 entries) after the jump and at the end, at 900 px;
+  - on `docs/api/network.html` (27 entries) at its end, in a 650 px
+    window;
+  - pages with over 30 entries: RESEARCH, `docs/integrations/gmsh.md`,
+    the gallery's Features page.
+  `toc.js` scrolls only the TOC column, by the entry's overflow plus
+  16 px.  For the Essens session, through the user: keep the marked
+  entry in sight in a scrolling TOC, without scrolling the page.
+- **`<a id>` in `.md` (2086157) is in 0.1.7: verified.**  All 87 of
+  `API.md`'s and 20 of `docs/GUIDE.md`'s hidden anchors are `<span
+  id="…">` on the site.  The build's link check (`site.check_links`)
+  accepts a link to the longest, `API.html#tee-run_length-…`, and to a
+  GUIDE anchor, and reports `API.html#no-such-old-anchor`.  So decision
+  0072's "every old anchor still lands" holds on the site from 0.1.7, the
+  follow-up 0231 left.
+- **`HtmlNotRead`:** 10 warnings on the site's sources, as on 0.1.6; the
+  build passes.
