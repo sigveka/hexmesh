@@ -4,7 +4,9 @@
   1.0", over capping the requirement at `<5`; then "keep the <6 cap,
   no 0.9.1")
 - **Date:** 2026-12-22
-- **Tasks:** [0258](../tasks/0258-gmsh-5-support.md)
+- **Tasks:** [0258](../tasks/0258-gmsh-5-support.md),
+  [0260](../tasks/0260-weekly-newest-gmsh-job.md),
+  [0261](../tasks/0261-duct-tap-plates-across-occ.md)
 - **Amends:** [0042](0042-road-to-1-0.md): a new exit criterion (gmsh
   5 works).
 
@@ -125,3 +127,17 @@ packages are 4.12; the reference job exists for them, task 0145).
   - that a plain `pip install hexmesh` fails for users, inferred from
     the tests.
   Task 0258 checks all three first.
+- **Checked by task 0258 (2026-12-22):** all three were wrong, and
+  harmlessly so.  The tuples are a gmsh 5 API change in one function:
+  `getElementFaceNodes` lost its face-type argument and returns
+  `(nodeTags, faceSizes)`; the other getters return what 4.12.1 does.
+  *Volume 4* is the same call: the old face-type `4` is read as an
+  entity tag, and an H straight has no volume 4.  No entity numbering
+  or OCC change.  0.9.0 works on gmsh 5; only its `write()` to `.msh`
+  gives MSH 4.2.  Point 3 is answered and point 1 narrowed to the one
+  getter (`hexmesh._gmsh.face_nodes`).  Evidence in
+  `docs/integrations/gmsh.md`, *gmsh 5.0.0: what changed for hexmesh*.
+- **Follow-ups, the user 2026-12-22:** point 5's weekly job is
+  accepted (task 0260, before 1.0).  Point 6 found that nodes moved
+  up to 7.5 % at `hvac_branched`'s duct taps, from OCC 7.6 to 7.8
+  rather than from gmsh 5; task 0261 takes it up after 1.0.

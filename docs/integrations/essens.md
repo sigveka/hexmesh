@@ -781,6 +781,25 @@ record exists; the Essens user has decided none of these points.
      it never makes a slug of its own.  If it switches to `essens
      extract`, it must use the `anchor` field, never a slug made from
      the heading.
+   - **Anchors decided and built** (the Essens session, Essens main
+     24abc48, 2026-12-22; not released, not verified here):
+     - `essens outline` and `essens extract --type section` print
+       each heading's and section's `anchor`.  It comes from the same
+       DocIndex the renderers use for page ids.
+     - A contract test (`anchors_are_the_pages.rs`) holds the six
+       cases above, character for character, in `.ess` and `.md`.
+     - Command JSON goes from 2.3 to 2.4.
+     - Fixed along the way: identical headings no longer share one
+       label, and a `.md` heading with markup has its text instead of
+       `null`.
+     - Still open: a heading's `text` differs by reader (a `.ess`
+       heading keeps its backticks, a `.md` one gives plain words).
+       Anchors are unaffected; a search index showing `text` would
+       show backticks for `.ess` pages only, and hexmesh's pages are
+       `.md`.
+     - hexmesh gets it with the next Essens release, with e084317.
+       Then verify the anchors against today's HTML ids on all pages
+       before `site.py`'s index is moved to `essens extract`.
 4. **Page metadata and site files: partly there.**
    - Already in 0.1.7: `<meta name="description">`, author and
      keywords come from front matter (the `fm-description` slot).  A
