@@ -42,6 +42,7 @@ import gmsh
 import numpy as np
 import pytest
 
+from hexmesh import _gmsh
 from hexmesh.assembly import (
     Assembly, Bend, Closure, Elbow, MiterBend, Profile, Reducer, SplinePipe, Straight, Switch,
     Tee, Transition, Wye,
@@ -604,8 +605,7 @@ def _hex_nodes():
 
 def _boundary_faces():
     """Node-sets of hex faces that belong to exactly one hex."""
-    faces = gmsh.model.mesh.getElementFaceNodes(5, 4)   # 5 = hex8, quads
-    faces = np.sort(faces.reshape(-1, 4), axis=1)
+    faces = np.sort(_gmsh.face_nodes(5, 4), axis=1)    # 5 = hex8, quads
     uniq, counts = np.unique(faces, axis=0, return_counts=True)
     return {tuple(f) for f in uniq[counts == 1]}
 

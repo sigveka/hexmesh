@@ -56,7 +56,7 @@ Other solvers' formats are written too, as experimental
 |------------|--------|--------------------------------------------------------|
 | Python     | ok     | 3.12.3                                                 |
 | hexmesh    | ok     | 0.9.0                                                  |
-| gmsh       | ok     | 4.12.1 (supported: 4.12 and newer)                     |
+| gmsh       | ok     | 4.12.1 (supported: 4.12 to 5.x)                        |
 | matplotlib | ok     | found: `preview` draws with it                         |
 | psutil     | ok     | found: `study` checks for other runs with it off Linux |
 | OpenFOAM   | ok     | `gmshToFoam` at /usr/bin/gmshToFoam                    |
@@ -124,7 +124,7 @@ pip install -e ".[gallery]"       # + vtk, Pillow, jsonschema: docs/gallery/buil
 | | Tested | Notes |
 |---|---|---|
 | Python | 3.11, 3.12 and the newest | 3.11 or newer; CI runs the oldest and the newest |
-| gmsh | 4.12.1 and the one `pip` gives | CI runs both |
+| gmsh | 4.12.1, 5.0.0 and the one `pip` gives | 4.12 to 5.x (`gmsh>=4.12,<6`); CI runs 4.12.1 and the newest |
 | OpenCASCADE | 7.6.3 (gmsh 4.12.1), 7.8.1 | tee, lateral and wye meshes agree to about 1e-4 of the network's size; duct taps to 0.8 % |
 
 `hexmesh.__version__` gives the version.  The quality checks hold with

@@ -11,14 +11,20 @@ mesh.  Steps 1–3 must never call gmsh (DESIGN P3/P4).
 | gmsh | OCC | Source | Status |
 |---|---|---|---|
 | 4.12.1 | 7.6.3 | apt (`python3-gmsh`, `libgmsh4.12t64`, `gmsh-doc`), installed 2026-03-28 | **Tested**: the assembly suite runs here |
-| 4.15.2 | bundled | PyPI wheel, scratch venv | Tried only for the legacy Y-junction (see quirks) |
+| 4.15.2 | bundled | PyPI wheel, scratch venv | Ran in CI as the newest `pip` gmsh until 2026-12-18; in task 0258, the examples' nodes equal 5.0.0's to 7e-13 of the radius |
+| 5.0.0 | 8.0.1 (official builds, per its changelog) | PyPI wheel, nox `tests-gmsh5` (task 0258, 2026-12-22) | **Tested**: the whole fast suite passes; see *gmsh 5.0.0* below |
 
 To support a new version, the conformance kit
 (`tests/assembly/test_fitting_conformance.py`) and the assembly tests must pass
-unchanged.  Record the result here.
+unchanged.  Record the result here.  (gmsh 5.0 needed one change to the
+kit: its face query goes through `hexmesh._gmsh.face_nodes`, task 0258.)
 
-The gmsh version is **not pinned** in packaging.  Consider pinning it,
-because OCC behaviour differs between versions (see quirks).
+Packaging allows **`gmsh>=4.12,<6`** (decision 0082, task 0258): a new
+major is added in a minor release once the suite passes on it.  Meshes
+still differ between OCC versions (see quirks): the examples' nodes move
+up to 7.5 % of the inlet core radius between 4.12.1 (OCC 7.6.3) and
+4.15.2 or 5.0.0, at the duct taps (`hvac_branched`), and 0.07–0.4 % in tee,
+wye and plate examples.  4.15.2 and 5.0.0 agree to rounding.
 
 ## Features used
 
@@ -515,8 +521,53 @@ one arc centre per corner height) and removes them in one call.
   `getType` gives `Line`, `Circle`, `BSpline`, `BSpline`.  Checked on
   every curve of every kit case (`tests/assembly/test_build_sync.py`).
 
-### Default MSH output version is 4.1
-gmsh 4.x writes MSH 4.1 unless `Mesh.MshFileVersion` is set.  For
+### gmsh 5.0.0: what changed for hexmesh (task 0258, 2026-12-22) — *verified*
+gmsh 5.0.0, PyPI wheel (its changelog: official builds use OCC 8.0.1),
+released 2026-12-18, against
+the apt 4.12.1.  Evidence: CI run 51075202120 (161cc84), where every job
+that installed 5.0.0 failed the same 187 tests and the 4.12.1 job passed;
+then a scratch venv with `gmsh==5.0.0` (the wheel's
+`share/doc/gmsh/CHANGELOG.txt`, the docstrings, small scripts).
+- **`getElementFaceNodes` has a new signature.**  4.x:
+  `getElementFaceNodes(elementType, faceType, tag=-1, ...)` returns one
+  array.  5.0: `getElementFaceNodes(elementType, tag=-1, ...)` returns
+  `(nodeTags, faceSizes)`, every face of each element in canonical order.
+  The old behaviour is `getElementFaceNodesByType(elementType, faceType,
+  ...)`, which is new in 5.0.  The changelog lists this under
+  *Incompatible API changes*.  hexmesh had one call, in the conformance
+  kit (`_boundary_faces`: `getElementFaceNodes(5, 4)`).  Under 5.0 the
+  `4` is read as an entity tag, which explains both failures:
+  - **173 × `'tuple' object has no attribute 'reshape'`**: cases with
+    a volume 4 get the tuple back;
+  - **5 × `Volume 4 does not exist`**: the H-layout straights have fewer
+    than four volumes.
+
+  Not an OCC or numbering change, and no other getter changed type:
+  `getNodes`, `getElements` and `getElementQualities` return what 4.12.1
+  returns (arrays, and a list of arrays from `getElements`).
+- **The default `.msh` is MSH 4.2** (`Mesh.MshFileVersion` reads 4.2
+  after `initialize()`).  The changelog calls it "new revision 4.2 of
+  the MSH format".  `Assembly.write` kept gmsh's default, so it wrote
+  4.2: 7 failures in `test_export_formats` (6 × `not ASCII .msh 4.1:
+  ['4.2', '0', '8']`, and the lost-group check) and 2 in
+  `test_msh_recipe` (the header and the binary layout).  173 + 5 + 9 =
+  187.  `write_openfoam` sets 2.2 and was unaffected.
+- **hexmesh 0.9.0 still runs for a user.**  A clean venv with gmsh
+  5.0.0 and the `v0.9.0` tree on `PYTHONPATH` runs the README's insulated
+  tee: 13 164 cells, as on 4.12.1, and `write_openfoam` writes MSH 2.2.
+  Only `write()` to `.msh` changes, to MSH 4.2, and FEniCSx's reader
+  wants 4.1.  The nodes move: the largest displacement against 4.12.1 is
+  1.45e-4 m, at a core radius of 0.1 m (outer radius 0.148 m), about
+  0.1 % of the radius.  Node and element counts and tags are the same.
+  This is the OCC 7.6.3 → 7.8 difference 4.15.2 already shows: 5.0.0's
+  nodes equal 4.15.2's to rounding (*Versions*).
+- Other incompatible changes in the changelog (boolean results, renamed
+  transfinite `*_HWall` laws, `getFaces`, basis-function keys) touch
+  nothing hexmesh calls.
+
+### Default MSH output version is 4.1 (4.2 from gmsh 5.0.0)
+gmsh 4.x writes MSH 4.1 unless `Mesh.MshFileVersion` is set; gmsh 5.0.0
+writes MSH 4.2 (see *gmsh 5.0.0* below).  For
 OpenFOAM this turned out **not** to matter: v1912 `gmshToFoam` reads 4.1
 and 2.2 with identical results (task 0005).  `Assembly.write_openfoam`
 writes 2.2 anyway, which every OpenFOAM line reads, and restores the

@@ -499,6 +499,10 @@ class Assembly:
         ``.msh`` carries the recipe block unless *provenance* is false
         (:meth:`_stamp`).  *order*, *incomplete*: see :meth:`mesh`.
 
+        A ``.msh`` is MSH 4.1 on every gmsh, or the older revision set in
+        gmsh's ``Mesh.MshFileVersion`` (2.2, say); gmsh 5.0's default 4.2
+        is written as 4.1, and the option is restored afterwards.
+
         *scale* multiplies the node coordinates as they are written, once
         (gmsh's ``Mesh.ScalingFactor``): the assembly, its mesh, the cell
         count and the checks keep the built size.  Build a small part at

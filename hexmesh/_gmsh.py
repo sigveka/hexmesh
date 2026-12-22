@@ -149,6 +149,42 @@ def initialize() -> None:
         os.environ["PATH"] = path
 
 
+#: the newest ``.msh`` revision ``Assembly.write`` writes: gmsh 4.x's
+#: default; gmsh 5.0 made 4.2 the default (decision 0082 point 2, task 0258)
+MSH_VERSION = 4.1
+
+
+@contextmanager
+def msh_version():
+    """``Mesh.MshFileVersion`` at most :data:`MSH_VERSION` while writing,
+    restored afterwards: an older revision the caller set (2.2 for
+    gmshToFoam or Nek) is kept, gmsh 5's default 4.2 becomes 4.1."""
+    option = load().option
+    old = option.getNumber("Mesh.MshFileVersion")
+    option.setNumber("Mesh.MshFileVersion", min(old, MSH_VERSION))
+    try:
+        yield
+    finally:
+        option.setNumber("Mesh.MshFileVersion", old)
+
+#: gmsh getters whose signature or return differ between gmsh 4.x and 5.x:
+#: called only here (tests/project/test_architecture.py)
+ADAPTED = ("getElementFaceNodes", "getElementFaceNodesByType", "getFaces", "getFacesByType")
+
+
+def face_nodes(element_type: int, face_type: int, tag: int = -1):
+    """The nodes of every *face_type*-node face of every element of
+    *element_type* on entity *tag* (all with -1), one face per row:
+    ``getElementFaceNodes(type, faceType, tag)`` on gmsh 4.x, renamed
+    ``getElementFaceNodesByType`` in 5.0, where ``getElementFaceNodes``
+    takes no face type and returns a tuple (task 0258)."""
+    import numpy as np
+
+    mesh = load().model.mesh
+    get = getattr(mesh, "getElementFaceNodesByType", None) or mesh.getElementFaceNodes
+    return np.asarray(get(element_type, face_type, tag)).reshape(-1, face_type)
+
+
 def start() -> None:
     """Initialize gmsh if nothing has, quietly, and finalize it at exit."""
     global _started

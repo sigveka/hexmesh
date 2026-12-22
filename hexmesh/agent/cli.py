@@ -68,8 +68,9 @@ from ._commands import HELP
 from ._commands import parser as _commands_parser
 
 DOCS = "https://github.com/sigveka/hexmesh"
-#: the gmsh versions hexmesh supports (pyproject's gmsh>=4.12)
+#: the gmsh versions hexmesh supports (pyproject's gmsh>=4.12,<6; decision 0082)
 GMSH_MIN = (4, 12)
+GMSH_BELOW = 6
 #: pyproject's requires-python
 PYTHON_MIN = (3, 11)
 #: commands that print JSON for people too: they are for agents
@@ -328,10 +329,12 @@ def doctor(gmsh_probe=None) -> list[dict]:
                              f"`pip install gmsh`.{linux} Only `build` needs gmsh: "
                              "the other commands work without it."))
     else:
-        low = ".".join(map(str, GMSH_MIN))
-        checks.append(_check("gmsh", _version_tuple(version)[:2] >= GMSH_MIN,
-                             f"{version} (supported: {low} and newer)",
-                             f"`pip install --upgrade gmsh` (hexmesh needs {low} or newer)"))
+        low, top = ".".join(map(str, GMSH_MIN)), GMSH_BELOW - 1
+        got = _version_tuple(version)
+        checks.append(_check("gmsh", GMSH_MIN <= got[:2] and got[0] < GMSH_BELOW,
+                             f"{version} (supported: {low} to {top}.x)",
+                             f"`pip install \"gmsh>={low},<{GMSH_BELOW}\"` (hexmesh supports "
+                             f"gmsh {low} to {top}.x)"))
     for module, extra, purpose in (("matplotlib", "preview", "`preview` draws with it"),
                                    ("psutil", "study", "`study` checks for other runs with it "
                                                        "off Linux")):

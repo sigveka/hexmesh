@@ -13,7 +13,7 @@ requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",      # spline stations (assembly/blocks.py)
-    "gmsh>=4.12",       # an existing system gmsh satisfies this
+    "gmsh>=4.12,<6",    # an existing system gmsh satisfies this; 5.x since task 0258 (decision 0082)
 ]
 
 [project.optional-dependencies]

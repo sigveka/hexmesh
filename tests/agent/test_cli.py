@@ -362,13 +362,21 @@ def test_doctor_without_gmsh_gives_the_fix(run, monkeypatch):
 def test_doctor_flags_an_old_gmsh(monkeypatch):
     checks = cli.doctor(gmsh_probe=lambda: ("4.11.1", None))
     gmsh = next(c for c in checks if c["name"] == "gmsh")
-    assert not gmsh["ok"] and "--upgrade gmsh" in gmsh["fix"]
+    assert not gmsh["ok"] and '"gmsh>=4.12,<6"' in gmsh["fix"]
+
+
+@pytest.mark.parametrize("version, ok", [("4.12.1", True), ("4.15.2", True), ("5.0.0", True),
+                                         ("6.0.0", False)])
+def test_doctor_knows_the_supported_majors(version, ok):
+    """gmsh 4.12 to 5.x (decision 0082, task 0258)."""
+    gmsh = next(c for c in cli.doctor(gmsh_probe=lambda: (version, None)) if c["name"] == "gmsh")
+    assert gmsh["ok"] is ok and "(supported: 4.12 to 5.x)" in gmsh["detail"]
 
 
 def test_doctor_s_floors_are_pyproject_s():
     text = Path(cli.__file__).parents[2].joinpath("pyproject.toml").read_text(encoding="utf-8")
     low = ".".join(map(str, cli.GMSH_MIN))
-    assert f'"gmsh>={low}"' in text
+    assert f'"gmsh>={low},<{cli.GMSH_BELOW}"' in text
     assert f'requires-python = ">={".".join(map(str, cli.PYTHON_MIN))}"' in text
 
 

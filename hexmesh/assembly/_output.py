@@ -21,6 +21,7 @@ import math
 import os
 from contextlib import contextmanager
 
+from .. import _gmsh
 from .._gmsh import gmsh
 from .errors import AssemblyError
 from ..sections import add_physical_group
@@ -127,7 +128,7 @@ def write(asm, path: str, dim: int = 3, *, order: int = 1, incomplete: bool = Fa
     scale = _check_scale(scale)
     check_folder(path)
     asm.mesh(dim, order=order, incomplete=incomplete, walls_by_fitting=walls_by_fitting)
-    with _scaled(scale):
+    with _scaled(scale), _gmsh.msh_version():
         gmsh.write(path)
     if str(path).endswith(".msh"):
         msh_comments.to_lf(path)

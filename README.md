@@ -15,7 +15,7 @@
 ```
 
 ![Python ≥ 3.11](docs/badges/python.svg)
-![gmsh 4.12](docs/badges/gmsh.svg)
+![gmsh 4.12 – 5](docs/badges/gmsh.svg)
 ![OpenFOAM v1912 · v2406](docs/badges/openfoam.svg)
 ![version 0.9.0](docs/badges/version.svg)
 ![BSD 3-Clause](docs/badges/licence.svg)

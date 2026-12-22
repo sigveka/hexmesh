@@ -1405,3 +1405,51 @@ def test_no_call_in_a_plain_template_field():
 def test_the_template_rule_finds_a_planted_call():
     assert _CALL_IN_FIELD.search("endTime  {of.num(end)};")
     assert not _CALL_IN_FIELD.search("endTime  {end};  {{ name {n}Set; }}")
+
+
+# --- gmsh getters that differ between majors (decision 0082, task 0258) -------------
+
+RULE_ADAPTED = "decision 0082 point 1, gmsh's version-dependent getters only in hexmesh/_gmsh.py"
+ADAPTED_TREES = ("hexmesh", "tests", "validation", "tools", "docs/gallery")
+
+
+def adapted_names(root: Path) -> set[str]:
+    """``hexmesh/_gmsh.py``'s ``ADAPTED``, read from its source."""
+    for node in _parse(root / "hexmesh" / "_gmsh.py").body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and getattr(node.targets[0], "id", None) == "ADAPTED"):
+            return set(ast.literal_eval(node.value))
+    return set()
+
+
+def adapted_violations(root: Path, names: set[str]) -> list[str]:
+    """Each attribute read of an adapted getter outside ``hexmesh/_gmsh.py``."""
+    bad = []
+    for tree_name in ADAPTED_TREES:
+        for path in sorted((root / tree_name).rglob("*.py")):
+            rel = path.relative_to(root).as_posix()
+            if rel == "hexmesh/_gmsh.py" or "__pycache__" in path.parts:
+                continue
+            for node in ast.walk(_parse(path)):
+                if isinstance(node, ast.Attribute) and node.attr in names:
+                    bad.append(f"{rel}:{node.lineno}: {node.attr}")
+    return bad
+
+
+def test_version_dependent_gmsh_getters_go_through_the_adapter():
+    names = adapted_names(ROOT)
+    assert "getElementFaceNodes" in names
+    bad = adapted_violations(ROOT, names)
+    assert not bad, (f"{RULE_ADAPTED}; use hexmesh._gmsh.face_nodes (or add an adapter "
+                     "there):\n  " + "\n  ".join(bad))
+
+
+def test_planted_direct_face_nodes_call(tmp_path):
+    (tmp_path / "hexmesh").mkdir()
+    (tmp_path / "hexmesh" / "_gmsh.py").write_text(
+        'ADAPTED = ("getElementFaceNodes",)\n', encoding="utf-8")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_x.py").write_text(
+        "f = gmsh.model.mesh.getElementFaceNodes(5, 4)\n", encoding="utf-8")
+    names = adapted_names(tmp_path)
+    assert adapted_violations(tmp_path, names) == ["tests/test_x.py:1: getElementFaceNodes"]

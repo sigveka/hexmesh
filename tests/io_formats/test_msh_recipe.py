@@ -125,6 +125,7 @@ def test_provenance_false_is_todays_file(tmp_path):
     with Session("w"):
         asm = _pipe()
         asm.mesh()
+        gmsh.option.setNumber("Mesh.MshFileVersion", 4.1)   # write's revision (gmsh 5: 4.2)
         gmsh.write(str(tmp_path / "plain.msh"))
     _write(tmp_path / "on.msh")
     off = (tmp_path / "off.msh").read_bytes()
@@ -321,3 +322,14 @@ def test_gmshToFoam_ignores_the_block(runner, tmp_path, restore_runner):
         poly = case / "constant" / "polyMesh"
         meshes[which] = {f.name: f.read_bytes() for f in sorted(poly.iterdir()) if f.is_file()}
     assert meshes["on"] == meshes["off"] and "points" in meshes["on"]
+
+
+@pytest.mark.parametrize("option, written", [(4.2, b"4.1"), (4.1, b"4.1"), (2.2, b"2.2")])
+def test_write_caps_the_msh_revision_at_4_1(tmp_path, option, written):
+    """gmsh 5.0's default 4.2 is written as 4.1, an older revision the
+    caller set is kept, and the option is restored (decision 0082, task 0258)."""
+    with Session("w"):
+        gmsh.option.setNumber("Mesh.MshFileVersion", option)
+        _pipe().write(str(tmp_path / "p.msh"), provenance=False)
+        assert gmsh.option.getNumber("Mesh.MshFileVersion") == option
+    assert (tmp_path / "p.msh").read_bytes().startswith(b"$MeshFormat\n" + written + b" 0 8\n")

@@ -79,8 +79,10 @@ def values() -> dict[str, tuple[str, str, str]]:
     """file stem -> (label, value, colour), from what the repository states."""
     meta = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     python = re.fullmatch(r">=\s*([\d.]+)", meta["requires-python"]).group(1)
-    gmsh = next(re.fullmatch(r"gmsh>=([\d.]+)", d).group(1)
-                for d in meta["dependencies"] if d.startswith("gmsh"))
+    low, below = next(re.fullmatch(r"gmsh>=([\d.]+)(?:,<(\d+))?", d).groups()
+                      for d in meta["dependencies"] if d.startswith("gmsh"))
+    # ">=4.12,<6" reads "4.12 – 5": the last major supported (task 0258)
+    gmsh = low if below is None else f"{low} – {int(below) - 1}"
     sys.path.insert(0, str(ROOT))
     import hexmesh
     return {

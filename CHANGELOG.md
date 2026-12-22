@@ -8,6 +8,19 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**gmsh 5 supported** (task 0258, decision 0082).  hexmesh runs on gmsh
+4.12 to 5.x, and the dependency is now `gmsh>=4.12,<6`.  The whole test
+suite passes on 4.12.1 and on 5.0.0.  `write()` writes MSH 4.1 on every
+gmsh: gmsh 5.0 made 4.2 its default.  An older revision you set in
+`Mesh.MshFileVersion` (2.2, say) is kept.  `hexmesh doctor` says
+"supported: 4.12 to 5.x".  Meshes from gmsh 5.0.0 equal 4.15.2's to
+rounding.  Against 4.12.1 the nodes move as they already did on 4.15.2:
+- up to 0.4 % of the pipe radius at tees, wyes and plates;
+- 7.5 % at the duct taps of `hvac_branched`.
+
+hexmesh 0.9.0 runs on gmsh 5.0 too, but its `write()` gives MSH 4.2
+there.  Install `gmsh<5` beside 0.9.0 if a reader needs 4.1.
+
 **Docs: every validation case in the cases table** (task 0255).  The
 table in `validation/README.md` lists all 16 cases and all 4 export checks.
 It is generated from each `case.json`, by the command that writes the

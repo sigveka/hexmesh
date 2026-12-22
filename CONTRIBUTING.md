@@ -227,12 +227,12 @@ them (task 0145).  Before pushing a change to junction or plate code
 surfaces in `hexmesh/core/` and `hexmesh/sections/`, run both:
 
 ```bash
-uvx nox                                   # both sessions, the junction tests
+uvx nox                                   # gmsh 4.12.1, 5.0.0 and the newest: the junction tests
 uvx nox -s tests-gmsh412 -- -k tee        # one session, your pytest arguments
 ```
 
-Each session keeps its venv under `.nox/` (git-ignored, about 0.5 GB for
-both).  Without arguments they run `JUNCTIONS` in `noxfile.py`: the tee,
+Each session keeps its venv under `.nox/` (git-ignored, about 0.5 GB
+each).  Without arguments they run `JUNCTIONS` in `noxfile.py`: the tee,
 equal-tee, wye, duct-tap, branch-grading, junction-quality, PCF-junction
 and unit tests, at `-n 2`.  (`pip install nox` works too, in place of
 `uvx`.)

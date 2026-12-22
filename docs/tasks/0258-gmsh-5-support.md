@@ -1,6 +1,6 @@
 # 0258 — gmsh 5: the suite passes on 5.x and on 4.12.1
 
-- **Status:** ready (before 1.0; first: it blocks every code promotion)
+- **Status:** in progress (code and records done 2026-12-22; acceptance waits on CI on `next`)
 - **Decision:** [0082](../decisions/0082-gmsh-5-before-1-0.md)
 - **Depends on:** —
 - **Blocks:** promoting any code commit to `main`;
@@ -77,6 +77,96 @@ lives), every `gmsh.model.mesh.get*` call site in `hexmesh/` and
 
 ## Agent notes
 
+- **Step 1's three assumptions** (decision 0082, *Verified vs. assumed*);
+  details and evidence in `docs/integrations/gmsh.md`, *gmsh 5.0.0: what
+  changed for hexmesh*:
+  - *Tuples:* a documented gmsh 5 API change, but in one function only.
+    `getElementFaceNodes` lost its face-type argument and returns
+    `(nodeTags, faceSizes)`.  4.x's behaviour is the new
+    `getElementFaceNodesByType`.  `getNodes`, `getElements` and
+    `getElementQualities` return what 4.12.1 returns.  hexmesh had one
+    call, in the conformance kit.
+  - *Volume 4:* not entity numbering and not OCC.  The same call's `4`
+    (the face type in 4.x) is read as an entity tag in 5.0, and the
+    H-layout straights have no volume 4.  So no question for design.
+  - *Users:* 0.9.0 still works on gmsh 5.0.  The README's insulated tee
+    meshes (13 164 cells) and `write_openfoam` writes MSH 2.2.  Only
+    `write()` to `.msh` changes, to 4.2.  So the CHANGELOG has no
+    "0.9.0 needs gmsh<5" line; it says what differs.
+- **Step 2, narrowed.**  The adapter is `hexmesh._gmsh.face_nodes`,
+  for the one changed getter.  `ADAPTED` in `_gmsh.py` lists the
+  getters whose signature differs between majors.  The architecture
+  test forbids those names outside `_gmsh.py`, in `hexmesh/`, `tests/`,
+  `validation/`, `tools/` and `docs/gallery/`.  I didn't wrap
+  `getNodes`/`getElements`: they don't differ, and the reshapes on
+  them work on both.
+- **Step 3, how.**  `write()` caps the revision rather than setting it:
+  `_gmsh.msh_version()` writes `min(option, 4.1)` and restores the
+  option.  A caller's older revision is kept (the Nek export and
+  several tests set 2.2), and gmsh 5's 4.2 default becomes 4.1.  This
+  also covers gmsh started by the caller's own code, where a
+  Session-time default would not apply (the `gmsh_session` fixture
+  showed it).  The cost: `write()` can't produce 4.2; `gmsh.write` can.
+  `write_openfoam` already set 2.2.
+- **Step 5:** `tests-gmsh5` in `noxfile.py`, pinned to 5.0.0, in the
+  default sessions.
+- **Step 7, the badge and doctor.**  `tools/badges.py` now reads
+  `>=4.12,<6` as "4.12 – 5".  `hexmesh doctor` checks the upper bound
+  too (`GMSH_BELOW = 6`, "supported: 4.12 to 5.x").
+- **Step 7, the proposed job** (not added; design's call): a weekly
+  scheduled workflow, not in the gate.  One ubuntu job installs
+  `pip install --pre --upgrade gmsh` and runs the fast suite.
+  Cost: one job of about 35 minutes a week, about 150 runner-minutes a
+  month on the free Linux runners.  It would have caught 5.0.0 on its
+  first Monday instead of at the next push.  It would also see gmsh 6
+  before users of a released hexmesh do, while `<6` keeps them safe.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `hexmesh/_gmsh.py` (`face_nodes`, `ADAPTED`,
+  `MSH_VERSION`, `msh_version`); `hexmesh/assembly/_output.py` (`write`
+  under `msh_version`); `hexmesh/assembly/assembler.py` (`write`'s
+  docstring); `hexmesh/agent/cli.py` (`doctor`: 4.12 to 5.x);
+  `pyproject.toml` (`gmsh>=4.12,<6`); `noxfile.py` (`tests-gmsh5`);
+  `tools/badges.py` and `docs/badges/gmsh.svg` ("4.12 – 5"); `README.md`
+  (the badge's alt text); `docs/guide/install.md`; `CONTRIBUTING.md`;
+  `docs/integrations/gmsh.md` (Versions, the pin note, the 5.0.0
+  findings, the MSH default); `CHANGELOG.md`; tests:
+  `test_fitting_conformance.py` (the kit uses `face_nodes`),
+  `test_msh_recipe.py` (the plain write at 4.1; a new cap test, 3
+  cases), `test_architecture.py` (the adapter rule and a planted test),
+  `tests/agent/test_cli.py` (doctor's range, 4 cases).
+- **Tests, gmsh 5.0.0** (the `tests-gmsh5` venv), the whole fast suite
+  in batches: core, agent, interchange and validation_suite 1485 passed
+  (3 skipped); fittings and assembly 2927 passed (14 skipped);
+  io_formats 198 passed (35 of them round trips); project 741 passed
+  (31 skipped).  0 failures; the 187 CI failures are gone.  The nox
+  session's default junction tests: 263 passed in 3 min.
+- **Tests, gmsh 4.12.1:** the areas changed (conformance kit, blocks,
+  io_formats) 723 passed (1 skipped); agent and project 962 passed (39
+  skipped).  The rest of the fast suite passed on this tree's parent
+  earlier the same day.  `tools/local_check.py`: every step passes (a–e
+  with the system Python, 251 s; s/l/t with ruff 0.17.6 and mypy 2.4.1).
+- **Step 6, moved nodes** (all 35 examples, written under 4.12.1 and
+  5.0.0): none byte-identical (they never were across versions).  Node
+  and cell counts and node tags are the same everywhere.  The largest
+  node displacement, relative to the inlet's core radius:
+  - 22 examples at rounding (≤ 1e-11);
+  - 12 with tees, wyes or plates at 0.07–0.4 % (`fittings.tee` 0.17 %,
+    `idealised_aorta` 0.36 %);
+  - `hvac_branched` 7.5 % (11 mm at r = 0.15 m), at its duct taps.
+
+  On four of them (`hvac_branched`, `tee`, `insulated_tee`,
+  `idealised_aorta`), gmsh 4.15.2 gives the same nodes as 5.0.0 to
+  7e-13 of the radius.  So all the movement is the OCC 7.6.3 → 7.8
+  difference CI's newest-gmsh job already had, not gmsh 5.  The
+  CHANGELOG says so.
+- **0.9.0 for users:** not broken.  On gmsh 5 its `write()` gives MSH
+  4.2 (FEniCSx reads 4.1); the CHANGELOG says to install `gmsh<5` beside
+  0.9.0 if a reader needs 4.1.
+- **Surprise:** gmsh 5.0.0's wheel, with OCC 8 by its changelog, meshes
+  like 4.15.2's OCC 7.8.1 to rounding.
+- **Follow-ups (proposed):** the weekly newest-gmsh job (*Agent
+  notes*).
