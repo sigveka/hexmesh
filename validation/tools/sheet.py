@@ -99,23 +99,24 @@ def _plain(text):
     return _RECORD.sub("", text) if isinstance(text, str) else text
 
 
-def _table_time(case: str) -> str | None:
-    """The cases table's *Quick* time for *case* in ``validation/README.md``,
-    or None where it has none or only a qualified one."""
-    readme = (ROOT / "validation" / "README.md").read_text(encoding="utf-8")
-    readme = readme.split("\n## The cases\n", 1)[-1].split("\n## ", 1)[0]
-    m = re.search(rf"^\| \[{re.escape(case)}\]\([^)]*\) \|(?:[^|\n]*\|){{3}}([^|\n]*)\|",
-                  readme, re.M)
-    t = m.group(1).strip() if m else ""
-    # a qualified time ("45 s* (lowre_550)", "7 min* (16 fittings)") is for
-    # another level or several: left out rather than shown against this one
-    return t if t and t != "—" and "(" not in t and "*" not in t else None
+def _meta(case: str) -> dict:
+    return json.loads((where.path(case, ROOT) / "case.json").read_text(encoding="utf-8"))
+
+
+def run_time(t: dict | None) -> str:
+    """A ``case.json`` time as the cases tables and the sheets show it:
+    the time, * for an upper bound, its note in brackets (task 0255)."""
+    if not t:
+        return "not recorded"
+    return t["time"] + ("*" if t.get("upper_bound") else "") + (
+        f" ({t['note']})" if t.get("note") else "")
 
 
 def quick(case: str) -> dict | None:
     """The level ``python3 -m validation run <case>`` picks (its quickest),
-    and its time: the stored wall time, else the cases table's; None when
-    no level runs from the command."""
+    and ``case.json``'s quick time (task 0255): ``same`` when that time is
+    for this level (or names none), else ``for`` the level it was measured
+    on; None when no level runs from the command."""
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     import validation.cli as cli
@@ -123,8 +124,10 @@ def quick(case: str) -> dict | None:
     q = cli._quickest(info) if info else None
     if q is None:
         return None
-    return {"level": q["name"],
-            "time": cli._hours(q["hours"]) if q["hours"] is not None else _table_time(case)}
+    t = _meta(case).get("run_time", {}).get("quick")
+    shown = run_time(t).replace("`", "")          # shown in a bash comment
+    return {"level": q["name"], "time": None if shown == "not recorded" else shown,
+            "for": None if not t or t.get("level") in (None, q["name"]) else t["level"]}
 
 
 def content(case: str) -> dict:
@@ -265,10 +268,11 @@ def markdown(c: dict, gl: dict | None = None) -> str:
               "([the setup](../../README.md#validate-or-volunteer)).", ""]
     q = c["quick"]
     if q:
+        when = ("" if not q["time"] else f": about {q['time']}" if not q["for"]
+                else f"; quick, for {q['for']}: {q['time']}")
         lines += ["```bash",
                   f"python3 -m validation run {c['case']}"
-                  f"   # its quickest level, {q['level']}"
-                  + (f": about {q['time']}" if q["time"] else ""), "```", "",
+                  f"   # its quickest level, {q['level']}{when}", "```", "",
                   f"On Windows: `py -m validation run {c['case']}`.  Every level: "
                   f"`python3 -m validation show {c['case']}`.", ""]
     else:
@@ -387,16 +391,66 @@ def scorecard() -> str:
         *tables["export"], "", SCORE_END])
 
 
+# --- the cases tables (validation/README.md, task 0255) ----------------------------
+
+CASES_START, CASES_END = "<!-- cases:start -->", "<!-- cases:end -->"
+EXPORTS_START, EXPORTS_END = "<!-- exports:start -->", "<!-- exports:end -->"
+_REFERENCE = {"V1": "exact", "V2": "simulation", "V3": "experiment", "V4": "correlation"}
+
+
+def listed(root: Path = ROOT) -> list[str]:
+    """Every case and export check with a ``case.json``, in the scorecard's
+    order (recheck's ``CASES``), any other after them by name."""
+    rc = _load("recheck", "validation/tools/recheck.py")
+    found = [n for n, d in where.found(root).items() if (d / "case.json").exists()]
+    return [c for c in rc.CASES if c in found] + sorted(set(found) - set(rc.CASES))
+
+
+def cases_tables(root: Path = ROOT) -> tuple[str, str]:
+    """The cases table and the export checks table, each between its
+    markers: every column from ``case.json``."""
+    val = ["| Case | Checks | Reference | OpenFOAM default | Quick | Everything |",
+           "|---|---|---|---|---|---|"]
+    exp = ["| Check | Format | Consumer | Quick | Everything |", "|---|---|---|---|---|"]
+    for case in listed(root):
+        here = where.path(case, root)
+        meta = json.loads((here / "case.json").read_text(encoding="utf-8"))
+        rel = here.relative_to(root / "validation").as_posix()
+        rt = meta.get("run_time", {})
+        times = f"{_cell(run_time(rt.get('quick')))} | {_cell(run_time(rt.get('everything')))}"
+        tool = meta["tags"]["toolchain"]
+        if meta.get("kind") == "export":
+            fmt, who = meta["format"], meta["consumer"]
+            docker = " in Docker" if tool["runner"] == "docker" else ""
+            exp.append(f"| [{case}]({rel}/README.md) | `{fmt['extension']}`, "
+                       f"{' and '.join(fmt['elements'])} | {who['name']} {who['version']}"
+                       f"{docker} | {times} |")
+        else:
+            cat = meta["category"]
+            foam = "native" if tool["runner"] == "native" else f"Docker {tool['openfoam']}"
+            val.append(f"| [{case}]({rel}/README.md) | {_cell(meta.get('subject'))} "
+                       f"| {_REFERENCE[cat]} ({cat}) | {foam} | {times} |")
+    return ("\n".join([CASES_START, "", *val, "", CASES_END]),
+            "\n".join([EXPORTS_START, "", *exp, "", EXPORTS_END]))
+
+
+def _between(text: str, start: str, end: str, block: str) -> str:
+    a, b = text.index(start), text.index(end) + len(end)
+    return text[:a] + block + text[b:]
+
+
 def write_scorecard() -> Path:
+    """The scorecard and the two cases tables, into ``validation/README.md``."""
     readme = ROOT / "validation" / "README.md"
     text = readme.read_text(encoding="utf-8")
     card = scorecard()
     if SCORE_START in text:
-        a, b = text.index(SCORE_START), text.index(SCORE_END) + len(SCORE_END)
-        text = text[:a] + card + text[b:]
+        text = _between(text, SCORE_START, SCORE_END, card)
     else:
         a = text.index("\n## The cases")
         text = text[:a] + "\n## Scorecard\n\n" + card + "\n" + text[a:]
+    val, exp = cases_tables()
+    text = _between(_between(text, CASES_START, CASES_END, val), EXPORTS_START, EXPORTS_END, exp)
     readme.write_text(text, encoding="utf-8", newline="\n")
     return readme
 

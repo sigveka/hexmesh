@@ -42,7 +42,7 @@
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 
 ```bash
-python3 -m validation run turbulent_pipe   # its quickest level, wf_550_k1
+python3 -m validation run turbulent_pipe   # its quickest level, wf_550_k1; quick, for lowre_550_k1: 45 s* (lowre_550)
 ```
 
 On Windows: `py -m validation run turbulent_pipe`.  Every level: `python3 -m validation show turbulent_pipe`.

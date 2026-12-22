@@ -34,6 +34,14 @@
   },
   "status": "passes",
   "task": "0181",
+  "run_time": {
+    "quick": {
+      "time": "not recorded"
+    },
+    "everything": {
+      "time": "not recorded"
+    }
+  },
   "format": {
     "extension": ".unv",
     "version": "I-DEAS universal: datasets 2411, 2412, 2477",

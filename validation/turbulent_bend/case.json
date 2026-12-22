@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Turbulent flow in a 90° bend, k-ω SST, against the PTB LDA",
+  "subject": "turbulent flow round a 90° pipe bend",
   "headline": "two levels, time-accurate to steady: at 450 k cells within 0.060–0.096 U_b RMS of the LDA at six planes, peaks on the measured side; K 0.262 (Ito 0.263); level 3 left for volunteers",
   "headline_short": "velocity within 0.060–0.096 U_b RMS of the LDA; K 0.262 (Ito 0.263); level 3 open",
   "gate_labels": {
@@ -56,6 +57,14 @@
   },
   "status": "in progress",
   "task": "0050",
+  "run_time": {
+    "quick": {
+      "time": "not recorded"
+    },
+    "everything": {
+      "time": "not recorded"
+    }
+  },
   "gates": [
     {
       "quantity": "axial velocity $w/W_{vol}$ on the horizontal line through the axis, at the six LDA planes (2.43 to 30.82 D after the bend), finest level",

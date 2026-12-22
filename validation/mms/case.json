@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Manufactured solutions for conduction on every fitting",
+  "subject": "conduction on every fitting, manufactured solutions",
   "headline": "L2 error falls on all 16 fittings; 5 converge at the straight's order, the rest reported",
   "headline_short": "L2 error falls on all 16 fittings; 5 converge at the straight's order",
   "question": "Does the error of a heat-conduction solution fall at the expected rate on the mesh of every hexmesh fitting, when the exact answer is a chosen smooth field?",
@@ -50,6 +51,16 @@
   },
   "status": "accepted",
   "task": "0074",
+  "run_time": {
+    "quick": {
+      "time": "7 min",
+      "note": "16 fittings",
+      "upper_bound": true
+    },
+    "everything": {
+      "time": "not recorded"
+    }
+  },
   "gates": [
     {
       "quantity": "volume-weighted L2 error of T, every case",

@@ -39,7 +39,7 @@
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 
 ```bash
-python3 -m validation run stenosis   # its quickest level, k2: about 13 min
+python3 -m validation run stenosis   # its quickest level, k2: about 13 min of solver time (k2)
 ```
 
 On Windows: `py -m validation run stenosis`.  Every level: `python3 -m validation show stenosis`.

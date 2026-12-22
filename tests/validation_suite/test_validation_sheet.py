@@ -238,3 +238,72 @@ def test_the_maintainers_material_has_its_own_page():
         assert f"\n## {h}\n" in page and f"\n## {h}\n" not in readme, h
         assert f'<a id="{sheet.slug(h)}"></a>' in readme, h      # old links still land
     assert "](MAINTAINING.md)" in readme
+
+
+# --- the cases tables (task 0255) ---------------------------------------------------
+
+def _table(start: str, end: str) -> str:
+    text = (ROOT / "validation/README.md").read_text(encoding="utf-8")
+    return text[text.index(start):text.index(end) + len(end)]
+
+
+def test_the_cases_tables_are_current():
+    """Both tables are generated: ``python3 -m validation.tools.sheet``."""
+    val, exp = sheet.cases_tables()
+    assert _table(sheet.CASES_START, sheet.CASES_END) == val, "stale: python3 -m validation.tools.sheet"
+    assert _table(sheet.EXPORTS_START, sheet.EXPORTS_END) == exp, "stale: python3 -m validation.tools.sheet"
+
+
+def test_every_case_with_a_case_json_is_in_its_table_once():
+    val, exp = sheet.cases_tables()
+    found = {n: d for n, d in sheet.where.found(ROOT).items() if (d / "case.json").exists()}
+    assert len(found) >= 20
+    for name, d in found.items():
+        table = exp if "exports" in d.relative_to(ROOT).parts else val
+        assert len(re.findall(rf"^\| \[{re.escape(name)}\]\(", table, re.M)) == 1, name
+        meta = json.loads((d / "case.json").read_text(encoding="utf-8"))
+        assert "run_time" in meta, f"{name}: no run_time in case.json"
+        if meta.get("kind") != "export":
+            assert meta.get("subject"), f"{name}: no subject in case.json"
+
+
+def test_the_readme_has_no_hand_written_case_row():
+    """Outside the generated blocks, *The cases* has no table row."""
+    text = (ROOT / "validation/README.md").read_text(encoding="utf-8")
+    sec = text.split("\n## The cases\n", 1)[1].split("\n## ", 1)[0]
+    for a, b in ((sheet.CASES_START, sheet.CASES_END), (sheet.EXPORTS_START, sheet.EXPORTS_END)):
+        sec = sec[:sec.index(a)] + sec[sec.index(b) + len(b):]
+    assert not re.search(r"^\|", sec, re.M), sec
+
+
+def test_a_planted_case_appears_in_the_table(tmp_path):
+    """A new case's ``case.json`` is enough: no README edit."""
+    meta = json.loads((ROOT / "validation/poiseuille/case.json").read_text(encoding="utf-8"))
+    meta.update(subject="a planted case", run_time={"quick": {"time": "9 s", "upper_bound": True},
+                                                  "everything": {"time": "1 h", "note": "`--np 4`"}})
+    (tmp_path / "validation" / "planted").mkdir(parents=True)
+    (tmp_path / "validation" / "planted" / "case.json").write_text(json.dumps(meta), encoding="utf-8")
+    val, _ = sheet.cases_tables(tmp_path)
+    assert ("| [planted](planted/README.md) | a planted case | exact (V1) | native "
+            "| 9 s* | 1 h (`--np 4`) |") in val
+
+
+def test_a_time_shows_its_upper_bound_and_note():
+    assert sheet.run_time({"time": "45 s", "note": "lowre_550", "upper_bound": True}) == "45 s* (lowre_550)"
+    assert sheet.run_time({"time": "5 s"}) == "5 s"
+    assert sheet.run_time(None) == "not recorded"
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_the_sheets_quick_time_is_the_tables(case):
+    """The sheet's quick time is ``case.json``'s, as the table shows it."""
+    q = sheet.quick(case)
+    row = re.search(rf"^\| \[{re.escape(case)}\]\(.*\| ([^|]*) \| [^|]* \|$",
+                    _table(sheet.CASES_START, sheet.CASES_END), re.M)
+    assert row, case
+    if q and q["time"]:
+        assert q["time"] == row.group(1).replace("`", ""), case
+        when = f": about {q['time']}" if not q["for"] else f"; quick, for {q['for']}: {q['time']}"
+        assert f"# its quickest level, {q['level']}{when}\n" in _sheet_of(case)
+    elif q:
+        assert row.group(1) == "not recorded", case

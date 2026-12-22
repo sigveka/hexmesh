@@ -1,6 +1,6 @@
 # 0255 — The validation cases table, generated from `case.json` so it lists every case
 
-- **Status:** ready (before 1.0)
+- **Status:** done (2026-12-22)
 - **Decision:** [0057](../decisions/0057-two-kinds-validation-and-export-checks.md)
   (validation cases and export checks); no new decision.  Proposed by
   task [0245](0245-validation-pages-before-1-0.md) (its *Outcome*).
@@ -65,6 +65,67 @@ markers, like `<!-- scorecard:start -->`), `validation/tools/sheet.py`
 
 ## Agent notes
 
+- **The *Checks* column's source is a new `subject`, not `checks`.**  An
+  export check's `checks` is an object (import, exact, order), and the
+  schema forbids `checks` on a validation case, so the few words the
+  table shows went into an optional `subject` (5 to 80 characters).
+- **`run_time` = `{quick, everything}`**, each `{time, level?, note?,
+  upper_bound?}`: `time` free text ("1 min per variant", "about a
+  day", "not recorded"), `note` the bracketed qualifier, `upper_bound`
+  the old *, and `level` the level the time is for, by its driver name.
+  The table shows `time`, `*`, `(note)`.  Written out twice in the schema,
+  not as `$ref`: the schema's relative `$id` breaks `$ref` resolution
+  under the system jsonschema.
+- **The *OpenFOAM default* column is derived**, from
+  `tags.toolchain` (`native`, else `Docker <openfoam>`).  It needed no
+  new field.  It corrected one row: the hand table had `stenosis` as
+  *native*, but its `case.json`, its driver and its README all say
+  v2406 in Docker.
+- **One order for both tables: the scorecard's** (recheck's `CASES`),
+  with any other case with a `case.json` after it, by name.  A planted
+  case therefore appears in the cases table at once.  The scorecard
+  still needs it in `CASES`, as before.
+- **The sheet's quick time.**  The sheet now reads it from `case.json`,
+  not from stored wall times or the README.  Where the time is for the
+  level `run` picks, or names no level: `# its quickest level, k1: about
+  15 min`.  Where it is for another level, it says so: `# its quickest
+  level, try_np2; quick, for coarse: 5 s` (poiseuille, square_bend,
+  turbulent_pipe).  Backticks are dropped there, inside the bash block.
+- **The 7 new rows' times** (0245's rule: a stored time for the level):
+  junction_loss 20 min (fixed_div_a_q0.6_k1), everything not recorded
+  (two levels have no stored time); taylor_bubble 19 min (mu1500_k1),
+  about 22 h (`--np 4`, its README; the stored six sum to 22.8 h);
+  turbulent_bend not recorded for both (k1 has no stored time);
+  vattenfall_tee 13.8 h (k1, `--np 4`) for both, with k = 2 as a volunteer
+  run; su2 2 min (k1) and 1.5 h; nek 57 s (curved_a1_N3) and 4.5 h (all
+  20 stored); code_saturne not recorded for both (k1 to k3 have no
+  stored time).  helical_pipe's quick "—" became "not recorded".
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `validation/case.schema.json` (`subject`, `run_time`);
+  the 20 `case.json` (16 cases, 4 export checks);
+  `validation/tools/sheet.py` (`run_time`, `listed`, `cases_tables`,
+  `quick` from `case.json`; `_table_time` gone; `write_scorecard` also
+  writes the two tables between `<!-- cases:… -->` and
+  `<!-- exports:… -->`); `validation/README.md` (both tables generated,
+  the paragraphs around them hand-written, plus one saying how they are
+  made); 8 regenerated sheets (mms, poiseuille, rect_duct, square_bend,
+  stenosis, stenosis_pulsatile, turbulent_pipe, vattenfall_tee);
+  `tests/validation_suite/test_validation_sheet.py`; `CHANGELOG.md`.
+- **Tests:** 21 new (the tables current; every case with a `case.json`
+  once in its table, with `run_time` and, for a validation case,
+  `subject`; no hand-written row left; a planted case appears; a time's
+  `*` and note; the sheet's quick time is the table's, per case).
+  `tests/validation_suite` and the agent manifest: 702 passed.
+  `tests/project`: 776 passed, 39 skipped, after one fix (the paragraph
+  above the table went over 60 words, so I split it).  ruff 0.17.6 and
+  mypy 2.4.1 clean.  The site build is left to CI.
+- **Surprise:** the hand table's `stenosis` *native* was wrong (Docker
+  v2406).
+- **Follow-up (proposed):** the scorecard iterates recheck's fixed
+  `CASES`.  A new case reaches the cases table by itself, but reaches
+  the scorecard only when it's added to `CASES`.  `cases.found()` could
+  order both, if design wants one source.

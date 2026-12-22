@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Conduction through a heated multi-layer cylinder",
+  "subject": "conduction through pipe, wall and insulation",
   "headline": "temperatures extrapolated within 0.001 %; second order in every region",
   "question": "Does heat conducted through a rod, a steel shell and an insulation layer, meshed as one hexmesh layer stack, cross the material interfaces as the exact solution says?",
   "conditions": [
@@ -46,6 +47,15 @@
   },
   "status": "accepted",
   "task": "0034",
+  "run_time": {
+    "quick": {
+      "time": "1 min per variant",
+      "level": "fixed-1"
+    },
+    "everything": {
+      "time": "45 min"
+    }
+  },
   "gates": [
     {
       "quantity": "checkMesh",

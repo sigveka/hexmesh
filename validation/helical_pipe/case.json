@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Laminar flow in a helical pipe (the SIET coil)",
+  "subject": "laminar flow in a coil",
   "headline": "f within 0.6 % of Ito at n_arc 24 (Re 1800 to 3000), converging at order 1.8 to 1.9; GCI at most 1.4 %",
   "headline_short": "f within 0.6 % of Ito, Re 1800–3000; order 1.8–1.9; GCI ≤ 1.4 %",
   "gate_labels": {
@@ -48,6 +49,15 @@
   },
   "status": "accepted",
   "task": "0075",
+  "run_time": {
+    "quick": {
+      "time": "not recorded"
+    },
+    "everything": {
+      "time": "5–6 h per Reynolds number on the finest mesh",
+      "note": "`--np 4`; Re 3000 is [a volunteer run](VOLUNTEERS.md)"
+    }
+  },
   "gates": [
     {
       "quantity": "the spline's distance from the exact helix (32 points per turn)",

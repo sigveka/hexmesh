@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Thermal mixing in a T-junction (Vattenfall)",
+  "subject": "hot and cold water mixing in a tee (LES)",
   "headline": "k = 1 (0.29 M cells) run here and reported; the gates are judged at k = 2, a run open to volunteers and not yet done",
   "headline_short": "0.29 M-cell level reported; the gates wait for k = 2, open to volunteers",
   "gate_labels": {
@@ -64,6 +65,17 @@
   },
   "status": "in progress",
   "task": "0120",
+  "run_time": {
+    "quick": {
+      "time": "13.8 h",
+      "level": "k1",
+      "note": "`--np 4`"
+    },
+    "everything": {
+      "time": "13.8 h",
+      "note": "`--np 4`; k = 2 is [a volunteer run](VOLUNTEERS.md)"
+    }
+  },
   "gates": [
     {
       "quantity": "G1: mean U at 1.6 D, horizontal and vertical lines, at k = 2",

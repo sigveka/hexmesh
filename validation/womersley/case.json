@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Womersley flow (pulsatile laminar pipe flow)",
+  "subject": "pulsating pipe flow",
   "headline": "profile error at most 0.31 % of u_c at every phase",
   "question": "Does pulsating laminar flow in a straight pipe meshed by hexmesh follow the exact Womersley solution through the cycle?",
   "conditions": [
@@ -53,6 +54,16 @@
   },
   "status": "accepted",
   "task": "0067",
+  "run_time": {
+    "quick": {
+      "time": "2 min",
+      "level": "k1"
+    },
+    "everything": {
+      "time": "6 h",
+      "note": "`--np 4`"
+    }
+  },
   "gates": [
     {
       "quantity": "max profile error, finest level, every phase",

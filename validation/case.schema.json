@@ -18,6 +18,10 @@
       "pattern": "^[a-z0-9_]+$"
     },
     "title": {"type": "string", "minLength": 1},
+    "subject": {
+      "description": "What a validation case checks, in a few words: the Checks column of validation/README.md's cases table (task 0255).",
+      "type": "string", "minLength": 5, "maxLength": 80
+    },
     "category": {
       "description": "The strongest reference: V1 exact solution, V2 high-fidelity simulation, V3 experiment, V4 correlation or standard.",
       "enum": ["V1", "V2", "V3", "V4"]
@@ -97,6 +101,36 @@
       }
     },
     "task": {"type": "string", "pattern": "^[0-9]{4}$"},
+    "run_time": {
+      "description": "Wall time on the maintainers' 8-core desktop: quick (the coarsest or quickest level alone) and everything (every level), as the cases tables and the sheets show them (task 0255).  A time is free text (\"5 s\", \"about a day\", \"not recorded\").",
+      "type": "object",
+      "required": ["quick", "everything"],
+      "additionalProperties": false,
+      "properties": {
+        "quick": {
+          "type": "object",
+          "required": ["time"],
+          "additionalProperties": false,
+          "properties": {
+            "time": {"type": "string", "minLength": 1},
+            "level": {"description": "The level it was measured for, by its name in the driver; absent when it is for several.", "type": "string"},
+            "note": {"description": "Its qualifier, shown in brackets after it (a level's short name, `--np 4`, a volunteer run).", "type": "string"},
+            "upper_bound": {"description": "Measured while other jobs shared the machine: an upper bound, shown with *.", "const": true}
+          }
+        },
+        "everything": {
+          "type": "object",
+          "required": ["time"],
+          "additionalProperties": false,
+          "properties": {
+            "time": {"type": "string", "minLength": 1},
+            "level": {"description": "The level it was measured for, by its name in the driver; absent when it is for several.", "type": "string"},
+            "note": {"description": "Its qualifier, shown in brackets after it (a level's short name, `--np 4`, a volunteer run).", "type": "string"},
+            "upper_bound": {"description": "Measured while other jobs shared the machine: an upper bound, shown with *.", "const": true}
+          }
+        }
+      }
+    },
     "question": {
       "description": "What the case asks, in one plain sentence: the top of its sheet (task 0199).",
       "type": "string", "minLength": 20, "maxLength": 300

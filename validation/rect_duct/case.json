@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Laminar flow in rectangular ducts (aspect ratios 1, 2, 4)",
+  "subject": "laminar flow in rectangular ducts",
   "headline": "f·Re extrapolated within 0.011 % at aspect ratios 1, 2 and 4 (H section)",
   "gate_labels": {
     "u_c, observed order (control, a/b 2)": "the centre velocity's observed order, aspect ratio 2 (control)"
@@ -46,6 +47,15 @@
   },
   "status": "accepted",
   "task": "0071",
+  "run_time": {
+    "quick": {
+      "time": "1 s",
+      "note": "solver"
+    },
+    "everything": {
+      "time": "1.5 h of solver time, 30 meshes"
+    }
+  },
   "gates": [
     {
       "quantity": "Cartesian control: extrapolated $f\\,\\mathrm{Re}$ and $u_c$, every aspect ratio",

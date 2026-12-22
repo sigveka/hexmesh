@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Solid rod with uniform heat generation",
+  "subject": "conduction in a heated rod",
   "headline": "centre ΔT extrapolated within 0.01 % (uniform and graded cells)",
   "question": "Does a solid rod meshed by hexmesh, heated uniformly inside and held cold at its surface, give the exact temperature profile?",
   "conditions": [
@@ -41,6 +42,16 @@
   },
   "status": "accepted",
   "task": "0033",
+  "run_time": {
+    "quick": {
+      "time": "2 s",
+      "level": "uniform-1"
+    },
+    "everything": {
+      "time": "3 min",
+      "upper_bound": true
+    }
+  },
   "gates": [
     {
       "quantity": "extrapolated centre excess $\\Delta T_0$",

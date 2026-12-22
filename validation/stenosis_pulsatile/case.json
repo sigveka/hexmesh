@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Pulsatile flow through the cosine constriction (Varghese et al., Part 2)",
+  "subject": "pulsating flow through the constriction",
   "headline": "throat peak at peak flow −1.3 % from the DNS; the five flow features of its §3.1 as in the DNS",
   "headline_short": "throat peak −1.3 % from the DNS at peak flow; all five flow features reproduced",
   "gate_labels": {
@@ -54,6 +55,16 @@
   },
   "status": "accepted",
   "task": "0068",
+  "run_time": {
+    "quick": {
+      "time": "5 min",
+      "note": "one period"
+    },
+    "everything": {
+      "time": "about a day",
+      "note": "`--np 4`"
+    }
+  },
   "gates": [
     {
       "quantity": "throat centreline velocity at peak flow (p2, $x = 0$)",

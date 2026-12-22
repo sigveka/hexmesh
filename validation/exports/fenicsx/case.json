@@ -31,6 +31,15 @@
   },
   "status": "passes",
   "task": "0077",
+  "run_time": {
+    "quick": {
+      "time": "4 min",
+      "upper_bound": true
+    },
+    "everything": {
+      "time": "not recorded"
+    }
+  },
   "format": {
     "extension": ".msh",
     "version": "4.1",

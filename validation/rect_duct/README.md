@@ -70,7 +70,7 @@
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 
 ```bash
-python3 -m validation run rect_duct   # its quickest level, cart_ar1_k1
+python3 -m validation run rect_duct   # its quickest level, cart_ar1_k1: about 1 s (solver)
 ```
 
 On Windows: `py -m validation run rect_duct`.  Every level: `python3 -m validation show rect_duct`.

@@ -133,29 +133,47 @@ marked * were measured on 2026-11-11 while other jobs shared the
 machine, so they are upper bounds.  Each finer level costs roughly 8×
 the one before.
 
+Both tables are generated from each case's `case.json` (`subject`,
+`run_time`) by `python3 -m validation.tools.sheet`.
+
+<!-- cases:start -->
+
 | Case | Checks | Reference | OpenFOAM default | Quick | Everything |
 |---|---|---|---|---|---|
 | [poiseuille](poiseuille/README.md) | laminar pipe flow | exact (V1) | native | 5 s | 22 min |
 | [heated_rod](heated_rod/README.md) | conduction in a heated rod | exact (V1) | native | 2 s | 3 min* |
 | [layered_conduction](layered_conduction/README.md) | conduction through pipe, wall and insulation | exact (V1) | native | 1 min per variant | 45 min |
+| [heated_pipe](heated_pipe/README.md) | flow and heat through a pipe wall and insulation (CHT) | exact (V1) | Docker v2406 | 15 min | 17 h (`--np 4`) |
 | [womersley](womersley/README.md) | pulsating pipe flow | exact (V1) | Docker v2406 | 2 min | 6 h (`--np 4`) |
+| [stenosis](stenosis/README.md) | steady flow through a constriction | simulation (V2) | Docker v2406 | 13 min of solver time (k2) | 7 h (`--np 4`) |
+| [stenosis_pulsatile](stenosis_pulsatile/README.md) | pulsating flow through the constriction | simulation (V2) | Docker v2406 | 5 min (one period) | about a day (`--np 4`) |
 | [rect_duct](rect_duct/README.md) | laminar flow in rectangular ducts | exact (V1) | Docker v2406 | 1 s (solver) | 1.5 h of solver time, 30 meshes |
 | [mms](mms/README.md) | conduction on every fitting, manufactured solutions | exact (V1) | Docker v2406 | 7 min* (16 fittings) | not recorded |
-| [heated_pipe](heated_pipe/README.md) | flow and heat through a pipe wall and insulation (CHT) | exact (V1) | Docker v2406 | 15 min | 17 h (`--np 4`) |
-| [stenosis](stenosis/README.md) | steady flow through a constriction | simulation (V2) | native | 13 min of solver time (k2) | 7 h (`--np 4`) |
-| [stenosis_pulsatile](stenosis_pulsatile/README.md) | pulsating flow through the constriction | simulation (V2) | Docker v2406 | 5 min (one period) | about a day (`--np 4`) |
 | [turbulent_pipe](turbulent_pipe/README.md) | turbulent pipe flow, wall-resolved and wall functions | simulation (V2) | Docker v2406 | 45 s* (lowre_550) | not recorded |
 | [square_bend](square_bend/README.md) | laminar flow round a square-duct bend | experiment (V3) | Docker v2406 | 13 min* (matched inlet) | not recorded |
-| [helical_pipe](helical_pipe/README.md) | laminar flow in a coil | experiment (V3) | Docker v2406 | — | 5–6 h per Reynolds number on the finest mesh (`--np 4`); Re 3000 is [a volunteer run](VOLUNTEERS.md) |
+| [helical_pipe](helical_pipe/README.md) | laminar flow in a coil | experiment (V3) | Docker v2406 | not recorded | 5–6 h per Reynolds number on the finest mesh (`--np 4`; Re 3000 is [a volunteer run](VOLUNTEERS.md)) |
+| [junction_loss](junction_loss/README.md) | turbulent flow dividing at an equal tee: its loss coefficients | experiment (V3) | Docker v2406 | 20 min | not recorded |
+| [turbulent_bend](turbulent_bend/README.md) | turbulent flow round a 90° pipe bend | experiment (V3) | Docker v2406 | not recorded | not recorded |
+| [taylor_bubble](taylor_bubble/README.md) | a gas slug rising through viscous liquid (VOF) | experiment (V3) | Docker v2406 | 19 min | about 22 h (`--np 4`) |
+| [vattenfall_tee](vattenfall_tee/README.md) | hot and cold water mixing in a tee (LES) | experiment (V3) | Docker v2406 | 13.8 h (`--np 4`) | 13.8 h (`--np 4`; k = 2 is [a volunteer run](VOLUNTEERS.md)) |
+
+<!-- cases:end -->
 
 **Export checks** ask a different question: does a mesh
 arrive intact and usable in another code?  One consumer per export
 format, coarse meshes, exact answers; each passes or fails, with no
 V-category.  They live in `exports/<consumer>/`.
 
+<!-- exports:start -->
+
 | Check | Format | Consumer | Quick | Everything |
 |---|---|---|---|---|
-| [fenicsx_second_order](exports/fenicsx/README.md) | `.msh` 4.1, Hex8 and Hex27 | FEniCSx (dolfinx v0.11.0) in Docker | 4 min* | not recorded |
+| [fenicsx_second_order](exports/fenicsx/README.md) | `.msh`, Hex8 and Hex27 | FEniCSx (dolfinx) v0.11.0 in Docker | 4 min* | not recorded |
+| [code_saturne_poiseuille](exports/code_saturne/README.md) | `.unv`, Hex8 | code_saturne 9.2.0 in Docker | not recorded | not recorded |
+| [su2_poiseuille](exports/su2/README.md) | `.su2`, Hex8 | SU2 v8.6.0 in Docker | 2 min | 1.5 h |
+| [nek_poiseuille](exports/nek/README.md) | `.msh`, Hex27 | Nek5000 v19.0 in Docker | 57 s | 4.5 h |
+
+<!-- exports:end -->
 
 *Background:* [decision 0057](../docs/decisions/0057-two-kinds-validation-and-export-checks.md)
 

@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Equal-diameter 90° tee: loss coefficients, k-ω SST",
+  "subject": "turbulent flow dividing at an equal tee: its loss coefficients",
   "headline": "ξ_MGb 0.459 against 0.437 measured (gate 0.025); ξ_PG 0.605 against 0.50 missed (gate 0.03), at every level; whether the gap is the model and set-up or the mesh is open: y+ fell with each level, and the finer levels with the wall cell held fixed are not yet run",
   "headline_short": "ξ_MGb 0.459 vs 0.437 measured, within gate; ξ_PG 0.605 vs 0.50, missed by 0.105",
   "gate_labels": {
@@ -52,6 +53,15 @@
   },
   "status": "missed",
   "task": "0162",
+  "run_time": {
+    "quick": {
+      "time": "20 min",
+      "level": "fixed_div_a_q0.6_k1"
+    },
+    "everything": {
+      "time": "not recorded"
+    }
+  },
   "gates": [
     {
       "quantity": "geometry coefficients ξ_PG (eq. 15) and ξ_MGb (eq. 16) at γ = 90°, configurations Div a, Com a, Div c, Com c, q = 0.2, 0.4, 0.6, 0.8, 1.0 (40 values, 20 flow points), finest level, Re 10⁵ on the combined branch; each branch's pressure carried to the centre along the solution's own gradient (a line through the stations 10–18 D), as the paper's CFD does (§3); the developed McKeon gradient, the experiment's way, reported beside it",

@@ -34,6 +34,15 @@
   },
   "status": "passes",
   "task": "0183",
+  "run_time": {
+    "quick": {
+      "time": "2 min",
+      "level": "k1"
+    },
+    "everything": {
+      "time": "1.5 h"
+    }
+  },
   "format": {
     "extension": ".su2",
     "version": "SU2 native ASCII (NDIME 3, VTK cell types)",

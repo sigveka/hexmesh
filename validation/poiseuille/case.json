@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Laminar Hagen–Poiseuille pipe",
+  "subject": "laminar pipe flow",
   "headline": "Δp and u_max extrapolated within 0.05 % of Poiseuille at the realised flow (+0.049 %, −0.009 %)",
   "headline_short": "Δp and u_max extrapolated within 0.05 % of Poiseuille (+0.049 %, −0.009 %)",
   "gate_labels": {
@@ -51,6 +52,15 @@
   },
   "status": "accepted",
   "task": "0020",
+  "run_time": {
+    "quick": {
+      "time": "5 s",
+      "level": "coarse"
+    },
+    "everything": {
+      "time": "22 min"
+    }
+  },
   "gates": [
     {
       "quantity": "extrapolated $\\Delta p$ and $u_\\mathrm{max}$, against Poiseuille at the realised flow (decision 0063)",

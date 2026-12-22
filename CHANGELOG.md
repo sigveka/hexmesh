@@ -8,6 +8,13 @@
 any meshing.  Before, `write_openfoam` failed on a temporary file and
 `write` with gmsh's "Unable to open file".
 
+**Docs: every validation case in the cases table** (task 0255).  The
+table in `validation/README.md` lists all 16 cases and all 4 export checks.
+It is generated from each `case.json`, by the command that writes the
+scorecard; before, it was written by hand and listed 12 cases and 1 check.
+`case.json` takes an optional `subject` and `run_time`, and the sheets
+read their quick time from it.
+
 **Docs: try it without installing** (task 0239).  An *Open in Colab*
 badge in the README, the guide and *Installation* opens
 `docs/notebooks/try-hexmesh.ipynb`.  The notebook meshes the README's

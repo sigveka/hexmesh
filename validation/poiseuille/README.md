@@ -42,7 +42,7 @@
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 
 ```bash
-python3 -m validation run poiseuille   # its quickest level, try_np2: about 3 min
+python3 -m validation run poiseuille   # its quickest level, try_np2; quick, for coarse: 5 s
 ```
 
 On Windows: `py -m validation run poiseuille`.  Every level: `python3 -m validation show poiseuille`.

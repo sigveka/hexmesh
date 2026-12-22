@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Smooth cosine constriction, Re = 500",
+  "subject": "steady flow through a constriction",
   "headline": "reattachment 10.97 D vs the database's 11.03 D (−0.5 %)",
   "gate_labels": {
     "reattachment, τ_w = 0 (k4)": "the reattachment length (zero wall shear), level 4"
@@ -48,6 +49,17 @@
   },
   "status": "accepted",
   "task": "0032",
+  "run_time": {
+    "quick": {
+      "time": "13 min of solver time",
+      "level": "k2",
+      "note": "k2"
+    },
+    "everything": {
+      "time": "7 h",
+      "note": "`--np 4`"
+    }
+  },
   "gates": [
     {
       "quantity": "reattachment, by $u(0.48\\,D) = 0$ and by wall shear stress",

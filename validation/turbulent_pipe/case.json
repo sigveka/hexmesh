@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Fully developed turbulent pipe flow, k-ω SST",
+  "subject": "turbulent pipe flow, wall-resolved and wall functions",
   "headline": "f within 2.5 % of McKeon et al. at three Re; within 3.3 % with wall functions",
   "headline_short": "f within 2.5 % of McKeon at three Re; 3.3 % with wall functions",
   "gate_labels": {
@@ -51,6 +52,17 @@
   },
   "status": "accepted",
   "task": "0049",
+  "run_time": {
+    "quick": {
+      "time": "45 s",
+      "level": "lowre_550_k1",
+      "note": "lowre_550",
+      "upper_bound": true
+    },
+    "everything": {
+      "time": "not recorded"
+    }
+  },
   "gates": [
     {
       "quantity": "friction factor $f$, wall-resolved, finest level (Re_b 19 000, 37 700, 10⁵)",

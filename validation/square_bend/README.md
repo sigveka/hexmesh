@@ -42,7 +42,7 @@
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 
 ```bash
-python3 -m validation run square_bend   # its quickest level, rig_k1
+python3 -m validation run square_bend   # its quickest level, rig_k1; quick, for matched_k1: 13 min* (matched inlet)
 ```
 
 On Windows: `py -m validation run square_bend`.  Every level: `python3 -m validation show square_bend`.

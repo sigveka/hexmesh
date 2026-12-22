@@ -34,6 +34,15 @@
   },
   "status": "passes",
   "task": "0189",
+  "run_time": {
+    "quick": {
+      "time": "57 s",
+      "level": "curved_a1_N3"
+    },
+    "everything": {
+      "time": "4.5 h"
+    }
+  },
   "format": {
     "extension": ".msh",
     "version": "gmsh MSH 2.2 ASCII, read by Nek5000's gmsh2nek",

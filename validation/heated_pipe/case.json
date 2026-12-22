@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Heated multi-layer pipe with laminar flow (full CHT)",
+  "subject": "flow and heat through a pipe wall and insulation (CHT)",
   "headline": "Nu extrapolated +0.08 % from 48/11; shell ΔTs within 0.001 %",
   "gate_labels": {
     "nu, extrapolated": "the Nusselt number, extrapolated"
@@ -60,6 +61,16 @@
   },
   "status": "accepted",
   "task": "0035",
+  "run_time": {
+    "quick": {
+      "time": "15 min",
+      "level": "k1"
+    },
+    "everything": {
+      "time": "17 h",
+      "note": "`--np 4`"
+    }
+  },
   "gates": [
     {
       "quantity": "checkMesh",

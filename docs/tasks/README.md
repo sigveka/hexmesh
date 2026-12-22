@@ -249,7 +249,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0252](0252-example-bronchial-tree.md) | Example: an idealised bronchial tree (Weibel's symmetric model, 16 or 32 outlets from wyes and reducers in a loop) | ready (best before the 1.0 posts) | — |
 | [0253](0253-example-pot-still.md) | Example: a whisky pot still's neck, lyne arm and helical worm, vapour and copper (the helical-pipe geometry) | ready (best before the 1.0 posts) | — |
 | [0254](0254-example-switch.md) | Example: a `Switch` (when to add one by hand; H ↔ O-H with a graded wall), so every fitting on the Fittings page has a picture | ready | — |
-| [0255](0255-generated-cases-table.md) | The validation cases table generated from `case.json` (it lists 12 of 16 cases and 1 of 4 export checks); run times into `case.json` | ready (before 1.0) | 0057 |
+| [0255](0255-generated-cases-table.md) | The validation cases table generated from `case.json` (it lists 12 of 16 cases and 1 of 4 export checks); run times into `case.json` | done | 0057 |
 
 ### Validation
 

@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "title": "Taylor bubble rising in stagnant liquid",
+  "subject": "a gas slug rising through viscous liquid (VOF)",
   "headline": "film thickness within 3 % of the measured at k = 2; rise speed 8–10 % slow, beside Viana's correlation",
   "headline_short": "film thickness within 3 %; rise speed 8–10 % slow, missing its 5 % gate",
   "gate_labels": {
@@ -61,6 +62,16 @@
   },
   "status": "missed",
   "task": "0079",
+  "run_time": {
+    "quick": {
+      "time": "19 min",
+      "level": "mu1500_k1"
+    },
+    "everything": {
+      "time": "about 22 h",
+      "note": "`--np 4`"
+    }
+  },
   "gates": [
     {
       "quantity": "rise speed $U_B$, μ = 0.200 and 0.043 Pa s, at the finest level",

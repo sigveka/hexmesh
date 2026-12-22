@@ -37,7 +37,7 @@
 **Run it** from a clone of the repository, in its top folder: a `pip install` of hexmesh has no `validation` ([the setup](../../README.md#validate-or-volunteer)).
 
 ```bash
-python3 -m validation run vattenfall_tee   # its quickest level, k1: about 13.8 h
+python3 -m validation run vattenfall_tee   # its quickest level, k1: about 13.8 h (--np 4)
 ```
 
 On Windows: `py -m validation run vattenfall_tee`.  Every level: `python3 -m validation show vattenfall_tee`.
