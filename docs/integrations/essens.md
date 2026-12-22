@@ -531,8 +531,9 @@ session's earlier report (2026-12-05) that fences would be drawn by
 - **The HTML comments** that mark the CLI chapter's sample outputs
   (task 0248) are left out of the page.  *Corrected 2026-12-22:* the
   `HtmlNotRead` warnings for them were 0.1.6's.  The 0.1.7 release
-  lints them without a warning (see *Seven questions answered*, item
-  6).
+  lints them without a warning.  The build's remaining 10 warnings come
+  from `<sub>` and from placeholders in records (see *Seven questions
+  answered*, item 6).
 
 ## `<details>` is not folded (0.1.6 release, 2026-12-09, task 0231)
 
@@ -768,7 +769,17 @@ record exists; the Essens user has decided none of these points.
        outside the records that hold a comment: no comment warnings
        (only two for `<sub>`);
      - `docs/guide/cli.md` rendered to HTML: no comment in the output.
-     So the warnings seen in builds were 0.1.6's, and none remain.
+     **The build's 10 `HtmlNotRead` warnings are not comments.**  Task
+     0232 counted 10 on the 0.1.7 archive.  `essens lint --scratch`
+     over every tracked `.md` (the local `0.1.7+dev.9d29b6a`,
+     2026-12-22) gives exactly 10:
+     - two `<sub>` in the README's captions;
+     - eight placeholder words written as tags outside code spans, in
+       four task records (`<case>` ×2, `<t>` ×3, `<label>`,
+       `<level>`, `<path>`; tasks 0175, 0196, 0235, 0244).
+     The comment warnings task 0248 met were 0.1.6's.  Putting the
+     eight placeholders in backticks would leave the build with the two
+     `<sub>` only.
    - **`<sub>`/`<sup>`: no Essens form.**  They still lint
      `HtmlNotRead` (`<sub>` checked again here: one warning), an open
      point in `::gr-open`.
