@@ -1,6 +1,6 @@
 # 0258 — gmsh 5: the suite passes on 5.x and on 4.12.1
 
-- **Status:** in progress (code and records done 2026-12-22; acceptance waits on CI on `next`)
+- **Status:** done (2026-12-23)
 - **Decision:** [0082](../decisions/0082-gmsh-5-before-1-0.md)
 - **Depends on:** —
 - **Blocks:** promoting any code commit to `main`;
@@ -125,6 +125,7 @@ lives), every `gmsh.model.mesh.get*` call site in `hexmesh/` and
 
 ## Outcome
 
+- **CI:** run 51180244419 on `next` (6280715) is green on every job, gmsh 5.0.0 and the 4.12.1 job included (the macOS jobs had no runner twice and passed on rerun).  `main` was promoted to 6280715 on 2026-12-23.
 - **Files:** `hexmesh/_gmsh.py` (`face_nodes`, `ADAPTED`,
   `MSH_VERSION`, `msh_version`); `hexmesh/assembly/_output.py` (`write`
   under `msh_version`); `hexmesh/assembly/assembler.py` (`write`'s
