@@ -1,7 +1,8 @@
 # 0082 — gmsh 5 supported before 1.0, next to gmsh 4.12 and up
 
 - **Status:** accepted (2026-12-22, the user: "Support gmsh 5 before
-  1.0", over capping the requirement at `<5`)
+  1.0", over capping the requirement at `<5`; then "keep the <6 cap,
+  no 0.9.1")
 - **Date:** 2026-12-22
 - **Tasks:** [0258](../tasks/0258-gmsh-5-support.md)
 - **Amends:** [0042](0042-road-to-1-0.md): a new exit criterion (gmsh
@@ -81,9 +82,8 @@ packages are 4.12; the reference job exists for them, task 0145).
    don't reach.  The finding goes to `docs/integrations/gmsh.md`.
 4. **CI tests both:** the reference job keeps 4.12.1, the others take
    the newest gmsh.
-5. **An upper bound at the next major: `gmsh>=4.12,<6`.**  It is part
-   of this decision's recommendation and the user may change it.
-   After 1.0, a new gmsh major that breaks hexmesh would break users
+5. **An upper bound at the next major: `gmsh>=4.12,<6`** (the user
+   confirmed it, 2026-12-22).  After 1.0, a new gmsh major that breaks hexmesh would break users
    of a released version, as 5.0 did to 0.9.0.  A tested major is
    added in a 1.x minor release.  This doesn't stop CI from seeing a
    new major early: a scheduled, non-gating job on gmsh's newest
@@ -101,9 +101,9 @@ packages are 4.12; the reference job exists for them, task 0145).
 - **Tasks:** [0258](../tasks/0258-gmsh-5-support.md), first in the
   order because it blocks every code promotion.  Task 0236 part B
   depends on it.
-- **Users of 0.9.0** stay broken on a fresh install until a release
-  carries the fix or a cap.  Whether a 0.9.1 with `<5` is worth it in
-  the meantime is open (the user's call; 1.0 may come soon enough).
+- **Users of 0.9.0** stay broken on a fresh install until 1.0 carries
+  the fix: **no 0.9.1** (the user, 2026-12-22).  A user who meets it
+  can install `gmsh<5` themselves.  The 1.0 CHANGELOG says so.
 - **`docs/integrations/gmsh.md`:** its *Versions* table gets 5.0.0,
   and its "not pinned" note is replaced by the bound of point 5.
 - **Harder:** two gmsh majors to keep passing.  Point 1 keeps the

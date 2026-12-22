@@ -69,10 +69,10 @@ lives), every `gmsh.model.mesh.get*` call site in `hexmesh/` and
   step 2.
 - `docs/integrations/gmsh.md` records step 1's findings with evidence.
 - *Outcome* gives step 6's comparison, and whether 0.9.0 installs were
-  broken for users (for the user's 0.9.1 question, decision 0082
-  *Consequences*).
+  broken for users.  If they were, the CHANGELOG's *Unreleased* says
+  that 0.9.0 needs `gmsh<5`.
 
-**Out of scope.**  A 0.9.1 release (the user decides).  Dropping gmsh
+**Out of scope.**  A 0.9.1 release (the user: none).  Dropping gmsh
 4.x (decision 0082 option C, rejected).
 
 ## Agent notes
