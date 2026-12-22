@@ -23,7 +23,9 @@
   (decision 0080), [0255](0255-generated-cases-table.md) (decision 0057),
   [0256](0256-dev-setup-and-pre-push-check.md) and
   [0257](0257-claude-md-skills-and-settings.md) (decision
-  [0081](../decisions/0081-developer-agent-setup.md); the others decision
+  [0081](../decisions/0081-developer-agent-setup.md)),
+  [0258](0258-gmsh-5-support.md) (decision
+  [0082](../decisions/0082-gmsh-5-before-1-0.md)); the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.
