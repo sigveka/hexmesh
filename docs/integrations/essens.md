@@ -759,6 +759,24 @@ record exists; the Essens user has decided none of these points.
      without its own slugs or HTML parsing.  It could also index body
      text, which today's 42 kB index (titles and headings only) leaves
      out.  Until then, no change.
+   - **How a `.md` heading's id is made** (the Essens session, checked
+     on e084317, 2026-12-22; not verified here):
+     - "## The \`run\` command" → `the-run-command`;
+     - "## What's new in 0.4?" → `whats-new-in-04`;
+     - "## Štigler" → `štigler`: non-ASCII letters are kept and
+       lowercased, as GitHub does;
+     - a repeated heading takes `-1`, `-2`, … (`notes`, `notes-1`);
+     - a heading with no letters or digits → `sec-N`, its position;
+     - **a repeat never takes an address already in use, a label
+       included.**  "## Notes", "## Notes", "## Notes ::notes-1" give
+       `notes`, `notes-2`, `notes-1`.  A slug function outside Essens's
+       shared projection would get this wrong.  The ANCHORS.ess draft
+       reads its `anchor` field from that projection.
+   - **hexmesh today is safe:** `site.py` reads each h2–h4's id from
+     the rendered HTML (`docs/site.py`, class `_Text`), so
+     it never makes a slug of its own.  If it switches to `essens
+     extract`, it must use the `anchor` field, never a slug made from
+     the heading.
 4. **Page metadata and site files: partly there.**
    - Already in 0.1.7: `<meta name="description">`, author and
      keywords come from front matter (the `fm-description` slot).  A
