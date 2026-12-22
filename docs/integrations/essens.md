@@ -5,54 +5,10 @@ concerns hexmesh's docs.  **Role:** it renders the docs site from the
 Markdown (decision 0049, task 0137): `docs/site.py`, `essens.yaml`,
 `docs/site/`.
 
-## Open questions for the Essens session (design session, 2026-12-15)
+## Open questions for the Essens session
 
-To ask through the user when the Essens session is live.  Each says
-what hexmesh does today and what it would drop.  Record the answers in
-the matching section below (with the version and date), and strike the
-question here.
-
-1. **Keep the marked TOC entry in sight.**  0.1.7 marks the entry
-   (`aria-current="location"`) but doesn't scroll a TOC column taller
-   than the window, so on long TOCs (RESEARCH's 74 entries, the
-   gallery's Features page, `docs/api/network.html` at 650 px) the
-   mark leaves the column.  Would Essens scroll the TOC column (never
-   the page) to keep it in sight, respecting `prefers-reduced-motion`?
-   In which release?  *hexmesh today:* `docs/site/toc-follow.js`, 19
-   lines (task 0232); it goes when Essens does this.
-2. **`<details>` and `<summary>` in `.md`.**  GitHub folds them; Essens
-   lints `HtmlNotRead` and shows the summary as a stray paragraph
-   (0.1.6).  Will the GitHub reader fold them, or is there an Essens
-   form to map them to?  *hexmesh today:* plain subsections and lists
-   (tasks 0231, 0247).
-3. **Site search.**  Is a search over a rendered site planned (`essens
-   search` is a command-line search over `.ess` files)?  If so: built
-   at render time, no outside request, and what would it index?
-   *hexmesh today:* `docs/site.py` writes a 42 kB index of the reader
-   pages' titles and headings, and `search.js` behind a header box
-   (task 0249).
-4. **Page metadata and site files.**  A page description, Open Graph
-   and Twitter tags (with a site-wide image), a canonical URL, and a
-   site's `sitemap.xml`, `robots.txt` and `404.html`: planned, or a
-   layout hook Essens would fill?  *hexmesh today:* `site.py` fills an
-   `@@META@@` marker from each page's first sentence and writes the
-   three files (task 0249).
-5. **Highlighting other languages.**  Where does the draft
-   `HIGHLIGHTING.ess` stand, and would it colour ` ```python `,
-   ` ```bash `, ` ```json ` and ` ```cpp ` fences?  *hexmesh today:*
-   Pygments at build time, pinned in `site-build.yml` (task 0228).
-6. **HTML comments in `.md`.**  `<!-- … -->` lints as `HtmlNotRead`
-   (task 0248 marks each sample output with one; GitHub hides them).
-   Could comments be read as comments, with no warning?  And are there
-   Essens forms for `<sub>` and `<sup>` (the README's captions use
-   `<sub>`)?  *hexmesh today:* about 10 warnings per build, ignored.
-7. **A large sidebar on every page.**  hexmesh's sidebar has 427 links
-   (most in folded groups: decisions, tasks, integrations), about
-   100 kB of each page, and grows with every record.  Does `&[nav]`
-   (or a planned feature) let a site share one navigation file, or
-   load a folded group's links only when opened?  *hexmesh today:*
-   `site.py` writes the whole sidebar into each page (decision 0080
-   item 16 leaves its size for after 1.0).
+None open.  The seven questions of 2026-12-15 were answered on
+2026-12-22: see the last section, *Seven questions answered*.
 
 ## Essens 0.1.4 (2026-11-10)
 
@@ -754,3 +710,66 @@ Checked on the release archive `essens-v0.1.7-linux-x64.tar.gz`
   - **When an Essens release scrolls its own TOC,** delete
     `toc-follow.js`, its layout tag, its `STATIC` entry and its entry in
     `site.TOC_SCRIPTS`.
+
+## Seven questions answered (0.1.7+dev.9d29b6a, 2026-12-22, from the Essens session)
+
+The design session asked these on 2026-12-15.  The Essens session
+answered on 2026-12-22.  It checked against its tree at 9d29b6a (0.1.7
+plus one commit) and its design records.  "Planned" means only a draft
+record exists; the Essens user has decided none of these points.
+
+1. **Keep the marked TOC entry in sight: not planned.**  `markPlace()`
+   in Essens's `essens.js` sets and clears `aria-current` and never
+   scrolls.  No Essens record mentions scrolling the TOC.  The Essens
+   session calls it a small change to propose, but nobody has decided
+   it.  *So:* keep `docs/site/toc-follow.js`.
+2. **`<details>`/`<summary>`: not built, an open point.**
+   `GITHUB-READER.ess` (`::gr-open`) lists "`<details>`, `<sup>`,
+   `<sub>`, when Essens has forms for them".  Essens has no fold
+   form.  Both tags still lint `HtmlNotRead` and keep their content as
+   text.  *So:* plain subsections, as now.
+3. **Site search: not planned.**  `CODE-PROJECTS.ess`
+   (`::cp-why-site`): "A site is not Essens's to build".  Navigation,
+   index pages and templates are the project's.  `essens search`
+   stays command-line only.  *So:* keep `site.py`'s index and
+   `search.js`.
+4. **Page metadata and site files: partly there.**
+   - Already in 0.1.7: `<meta name="description">`, author and
+     keywords come from front matter (the `fm-description` slot).  A
+     `.md` page has no front matter, so hexmesh's pages get none of
+     them.
+   - Layouts (`LAYOUTS.ess`, decided) read variables from front
+     matter or `essens.yaml` `variables:`.  Text that isn't a slot
+     passes through, so the `@@META@@` marker keeps working.
+   - Not planned, for the same "a site is the project's" reason:
+     Open Graph and Twitter tags, a canonical URL, `sitemap.xml`,
+     `robots.txt`, `404.html`.  No hook takes a page's first
+     sentence.
+   - *So:* keep `site.py`'s step.
+5. **Highlighting: a draft, no release.**  `HIGHLIGHTING.ess`
+   (2026-11-14) is still under discussion.  It proposes syntect at
+   render time, with `tok-*` classes in Essens's colours, no script
+   and no network.  Its languages include Python, Bash, JSON and C++,
+   with aliases (`py`, `sh`, `shell`, …).  A fence in an unknown
+   language stays plain.  If it is decided, it colours all four of
+   hexmesh's fence languages.  *So:* keep Pygments until it ships.
+6. **HTML comments, `<sub>`, `<sup>`.**
+   - **Comments: quiet on the current build.**  The scanner drops
+     comment tokens and removes an HTML block left empty.  The Essens
+     session linted an inline comment, a block comment before a code
+     fence and a multi-line one: no diagnostics.  The design session
+     checked the same on the local `essens 0.1.7+dev.9d29b6a5b88d`
+     (an inline comment and one before a fence: no warning).  The
+     ~10 warnings in hexmesh's builds may be 0.1.6's.  Re-check on
+     the pinned 0.1.7 release; if it is quiet, the note in *No site
+     search and no meta tags* above is stale.
+   - **`<sub>`/`<sup>`: no Essens form.**  They still lint
+     `HtmlNotRead` (`<sub>` checked again here: one warning), an open
+     point in `::gr-open`.
+7. **One navigation for every page: not planned.**  `&[nav]` was
+   hexmesh's advice 8 (`CODE-PROJECTS.ess` `::tbl-cp-advice`).
+   Navigation was decided the project's (2026-11-10), and the Essens
+   user put item 8 among those that wait for design records
+   (2026-12-05).  No record exists.  Neither a shared navigation file
+   nor groups loaded when opened is designed.  *So:* decision 0080
+   item 16's deferral to after 1.0 stands; it is hexmesh's to solve.
