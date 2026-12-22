@@ -250,6 +250,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0253](0253-example-pot-still.md) | Example: a whisky pot still's neck, lyne arm and helical worm, vapour and copper (the helical-pipe geometry) | ready (best before the 1.0 posts) | — |
 | [0254](0254-example-switch.md) | Example: a `Switch` (when to add one by hand; H ↔ O-H with a graded wall), so every fitting on the Fittings page has a picture | ready | — |
 | [0255](0255-generated-cases-table.md) | The validation cases table generated from `case.json` (it lists 12 of 16 cases and 1 of 4 export checks); run times into `case.json` | done | 0057 |
+| [0256](0256-dev-setup-and-pre-push-check.md) | A developer's setup in one command (`tools/dev_setup.py`), and `local_check.py --before-push`: missing ruff/mypy fail loudly, the whole suite, links in changed records, derived files | ready (before 1.0) | 0081 |
+| [0257](0257-claude-md-skills-and-settings.md) | CLAUDE.md for every developer, the machine's rules in a git-ignored `CLAUDE.local.md`, five skills (coding, design, pre-push, push and promote, integration note), a read-only `.claude/settings.json`, agents in CONTRIBUTING | ready (before 1.0, after 0256) | 0081 |
 
 ### Validation
 

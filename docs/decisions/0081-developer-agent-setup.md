@@ -1,8 +1,12 @@
-# 0081 — Agent setup for hexmesh developers: shared rules, procedures as scripts and skills
+# 0081 — Agent setup for hexmesh developers: CLAUDE.md for the project's rules, the machine's rules local, checks as scripts, five skills
 
-- **Status:** proposed
+- **Status:** accepted (2026-12-22, the user: "1: claude only, 2:
+  machine-specific rules stay local, 3: add push and promote skill, 4:
+  only read-only, 5: pre-1.0 should be a part of the how to contribute
+  description")
 - **Date:** 2026-12-22
-- **Tasks:** none
+- **Tasks:** [0256](../tasks/0256-dev-setup-and-pre-push-check.md),
+  [0257](../tasks/0257-claude-md-skills-and-settings.md)
 
 ## Context
 
@@ -129,48 +133,74 @@ re-learns.
 
 ## Decision
 
-**Recommended: B with D**, in this order:
-1. the scripts (`tools/pre_push_check.py`, `tools/dev_setup.py`), so
-   each rule is code before it is text;
-2. `AGENTS.md` and a shorter CLAUDE.md that imports it, with the
-   maintainer's rules marked as such;
-3. the skills, each a few lines over a script or a rule;
-4. the shared `.claude/settings.json`.
+**Option B without `AGENTS.md`, with D, before 1.0.**  The proposal of
+2026-12-22 recommended B with D.  The user settled its five questions:
 
-**To settle first (the user):**
-1. **AGENTS.md or not.**  Is serving agents other than Claude Code
-   worth a second file?  Without it, B becomes "CLAUDE.md, scripts,
-   skills".
-2. **The maintainer's machine in the repository.**  Should the
-   shared-machine and disk-space rules stay in the committed
-   CLAUDE.md (as now), or move to a git-ignored `CLAUDE.local.md`?
-   They don't apply to an outside contributor.
-3. **Which skills.**  Are the five above right?  Is
-   `push-and-promote` wanted as a skill, given that it needs the
-   user's OK at every step?
-4. **The shared allow-list.**  Is committing a permissions file
-   acceptable, and how far may it go?  Read-only only, or the fast
-   suite too?
-5. **When.**  It isn't a 1.0 criterion (decision 0042), so before the
-   1.0 posts (task 0241) or after the tag?
+1. **Claude Code only.**  No `AGENTS.md`: `CLAUDE.md` stays the file of
+   the project's rules for a developer's agent.  Another agent's user
+   reads CONTRIBUTING.md and runs the same scripts.
+2. **The machine's rules stay local.**  Two sessions at once, never
+   kill by name pattern, the disk limit, scratch paths and the one
+   slow `gh` watcher move out of the committed `CLAUDE.md` to a
+   git-ignored `CLAUDE.local.md` in the maintainer's checkout.  The
+   committed file keeps only rules that hold for every developer.
+3. **Five skills**, under `.claude/skills/`: `coding-session`,
+   `design-session`, `pre-push`, `push-and-promote` and
+   `integration-note`.  `push-and-promote` is for those who can push
+   to `next` (the maintainer) and says so first.  It asks for the
+   user's OK before the push, as CLAUDE.md requires.  An outside
+   contributor's route is a pull request.
+4. **A read-only allow-list.**  The committed `.claude/settings.json`
+   allows only commands that change nothing: `git status`, `log`,
+   `diff`, `show`; `gh run list`, `view`; `ls`, `cat`, `grep`; the
+   version flags.  No test runs, no writes, no paths, no secrets.
+5. **Before 1.0, and part of how to contribute.**  CONTRIBUTING.md's
+   *How changes are made* says how to set up an agent session: the
+   setup script, the skills, what CLAUDE.md is for.  This joins
+   decision 0042's work before the tag; task 0236 part B waits for it.
+
+**Checks as code first.**  The checks before a push extend
+`tools/local_check.py`, which already has the syntax, lint and type
+steps, rather than a second script.  A missing ruff or mypy fails
+loudly instead of being skipped silently.  `tools/dev_setup.py` makes
+the venv with the `dev` extra's pins and turns on the hooks.  A skill
+runs a script or links a rule; it never restates one.
+
+**The private-memory rules** in the table go to the committed
+CLAUDE.md, or into a check (lint, the suite, links in records, derived
+files), except the `gh` watcher rule, which concerns the maintainer's
+account and goes to `CLAUDE.local.md`.
 
 ## Consequences
 
 - **DESIGN.md:** none; this is process, not mesh design.
-- **CLAUDE.md:** shorter.  Its project rules move to `AGENTS.md`,
-  which it imports.  Decision 0066's push rules, and this file's rules
-  on records, keep their substance and only move.
-- **CONTRIBUTING.md:** a short *Working with an AI agent* section
-  pointing to `AGENTS.md`, `tools/dev_setup.py` and the skills.
-- **CI:** `tools/ci_changes.py` must classify `AGENTS.md` and
-  `.claude/**` (docs tier for AGENTS.md, full for scripts).  A test
-  checks that every skill's script and every link exists, so a
-  renamed tool doesn't leave a dead skill.
-- **The maintainer's memory:** the rules in the table are then in the
-  repository, and the memory entries become pointers or are deleted.
-- **Harder:** three places (AGENTS.md, CLAUDE.md, skills) to keep from
-  restating each other.  The test above and the rule "a skill runs a
-  script or links a rule, never restates it" carry that.
+- **CLAUDE.md:** the machine's rules leave it (point 2).  The push
+  rules keep their substance (decisions 0052, 0066, 0071), shortened to
+  the rule, with the steps in `push-and-promote`.  The record rules and
+  the `n_outer` notes stay.  The private-memory rules join it as short
+  lines, or as a pointer to the check that enforces them.
+- **`CLAUDE.local.md`:** git-ignored, so it has no history and no
+  backup in the repository.  Keeping it is the maintainer's (a note
+  in CONTRIBUTING's maintainer part says it exists and what it holds,
+  without its machine details).
+- **CONTRIBUTING.md:** *How changes are made* gets the agent setup
+  (point 5).  *Working on the code* names `tools/dev_setup.py` and the
+  check before a push.
+- **CI:** `tools/ci_changes.py` classifies `CLAUDE.md` and
+  `.claude/**`.  They are read by agents, not the site, so the full
+  tier unless a decision says otherwise.  A test checks that every
+  skill's commands and links exist, so a renamed tool can't leave a
+  dead skill, and that `settings.json` holds only read-only commands.
+- **Tasks:** [0256](../tasks/0256-dev-setup-and-pre-push-check.md) (the
+  scripts), then [0257](../tasks/0257-claude-md-skills-and-settings.md)
+  (CLAUDE.md, `CLAUDE.local.md`, the skills, the settings,
+  CONTRIBUTING).  Both before 1.0; task 0236 part B depends on 0257.
+- **The maintainer's memory:** once 0257 is done, the memory entries
+  for rules now in the repository are deleted or become pointers.
+- **Harder:** CLAUDE.md and five skills to keep from restating each
+  other.  The test and the rule "a skill runs a script or links a
+  rule" carry that.  Claude Code's skill format may change; the
+  scripts don't depend on it.
 - **Future expansions:** none affected.  0018, 0021, 0030 and 0035 are
   mesh and study design.  0019/0040 (agents for users) stays separate:
   `hexmesh/agent/` serves users' agents, and these files serve
@@ -185,16 +215,14 @@ re-learns.
   `tools/local_check.py` as described; the table's rules and their
   causes, from the maintainer's agent memory, which cites the commits
   and dates.
-- **Assumed, to check before tasks:**
-  - Claude Code reads `CLAUDE.md`, follows an `@AGENTS.md` import,
-    discovers `.claude/skills/<name>/SKILL.md`, merges a committed
-    `.claude/settings.json` with the local one, and reads a
-    git-ignored `CLAUDE.local.md`.  This is from general knowledge of
-    Claude Code, not checked against the installed version's docs.
-    Record it in `docs/integrations/claude-code.md` when checked.
-  - That other agent tools read `AGENTS.md` at the repository root.
-    It's a convention several tools follow; which ones hexmesh's
-    contributors use is unknown.
-  - That a single pre-push script finishes in reasonable time.  The
+- **Assumed, checked in task 0257's first step:**
+  - Claude Code reads `CLAUDE.md` and a git-ignored `CLAUDE.local.md`
+    beside it, discovers `.claude/skills/<name>/SKILL.md`, and merges
+    a committed `.claude/settings.json` with the local one.  This is
+    from general knowledge of Claude Code, not checked against the
+    installed version's docs.  Record it in
+    `docs/integrations/claude-code.md` when checked.
+  - That the check before a push finishes in reasonable time.  The
     fast suite was slow on 2026-12-15 (io_formats alone over 10
-    minutes), so the script may need the suite split per folder.
+    minutes), so the check may need the suite split per folder (task
+    0256 measures it).
