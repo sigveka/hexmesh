@@ -736,6 +736,29 @@ record exists; the Essens user has decided none of these points.
    index pages and templates are the project's.  `essens search`
    stays command-line only.  *So:* keep `site.py`'s index and
    `search.js`.
+   **Follow-up (2026-12-22, from the Essens session; after 0.1.7,
+   unreleased, not verified here):**
+   - **Fixed:** Essens's commit e084317 (on its `main`, in the next
+     release) fixed `essens extract --type section`.  Until then every
+     section's `"text"` was empty.
+   - **What it gives now:** one entry per section, `{doc_id, heading,
+     level, label?, text, subsections}`.
+     - `text` is the section's own body, up to the next heading of any
+       level, so nothing is counted twice.
+     - `.md` files work the same.
+     - `--section LABEL` selects one section.
+     - `subsections` is still always `[]`.
+   - **Still missing:** the anchor of an unlabelled heading.  A
+     labelled heading's anchor is its label.  A draft record,
+     `docs/ANCHORS.ess` (180b56d, under discussion, not decided),
+     proposes an `anchor` field in `essens outline` and `essens
+     extract`, read from where the renderers decide ids, for indexes,
+     sidebars and TOCs.  Lasting links stay labels.
+   - **For hexmesh:** once both are released, `site.py`'s search index
+     could come from `essens extract --type section docs/*.md …`,
+     without its own slugs or HTML parsing.  It could also index body
+     text, which today's 42 kB index (titles and headings only) leaves
+     out.  Until then, no change.
 4. **Page metadata and site files: partly there.**
    - Already in 0.1.7: `<meta name="description">`, author and
      keywords come from front matter (the `fm-description` slot).  A
