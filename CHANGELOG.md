@@ -21,6 +21,12 @@ rounding.  Against 4.12.1 the nodes move as they already did on 4.15.2:
 hexmesh 0.9.0 runs on gmsh 5.0 too, but its `write()` gives MSH 4.2
 there.  Install `gmsh<5` beside 0.9.0 if a reader needs 4.1.
 
+**Development: a weekly run on gmsh's newest release** (task 0260).  A
+scheduled workflow, `gmsh-newest.yml`, runs the fast suite every Monday
+on the newest gmsh, pre-releases and versions past `<6` included.  It
+doesn't gate pushes.  A new gmsh shows up in the week it appears, not at
+the next red push.
+
 **Docs: every validation case in the cases table** (task 0255).  The
 table in `validation/README.md` lists all 16 cases and all 4 export checks.
 It is generated from each `case.json`, by the command that writes the

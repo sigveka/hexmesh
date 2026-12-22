@@ -12,7 +12,7 @@ mesh.  Steps 1–3 must never call gmsh (DESIGN P3/P4).
 |---|---|---|---|
 | 4.12.1 | 7.6.3 | apt (`python3-gmsh`, `libgmsh4.12t64`, `gmsh-doc`), installed 2026-03-28 | **Tested**: the assembly suite runs here |
 | 4.15.2 | bundled | PyPI wheel, scratch venv | Ran in CI as the newest `pip` gmsh until 2026-12-18; in task 0258, the examples' nodes equal 5.0.0's to 7e-13 of the radius |
-| 5.0.0 | 8.0.1 (official builds, per its changelog) | PyPI wheel, nox `tests-gmsh5` (task 0258, 2026-12-22) | **Tested**: the whole fast suite passes; see *gmsh 5.0.0* below |
+| 5.0.0 | 8.0.1 (`General.BuildInfo`'s `OCC version`, checked in task 0260) | PyPI wheel, nox `tests-gmsh5` (task 0258, 2026-12-22) | **Tested**: the whole fast suite passes; see *gmsh 5.0.0* below |
 
 To support a new version, the conformance kit
 (`tests/assembly/test_fitting_conformance.py`) and the assembly tests must pass
@@ -25,6 +25,16 @@ still differ between OCC versions (see quirks): the examples' nodes move
 up to 7.5 % of the inlet core radius between 4.12.1 (OCC 7.6.3) and
 4.15.2 or 5.0.0, at the duct taps (`hvac_branched`), and 0.07–0.4 % in tee,
 wye and plate examples.  4.15.2 and 5.0.0 agree to rounding.
+
+**The weekly newest-gmsh run** (task 0260, 2026-12-22,
+`.github/workflows/gmsh-newest.yml`) installs hexmesh, then `pip
+install --pre --upgrade gmsh`, and runs the fast suite.  pip 26.3.1
+installs past an installed package's upper bound: in a scratch venv, a
+package requiring `packaging<24` didn't stop `--upgrade packaging` from
+installing 26.4.  pip prints a dependency conflict and exits 0, while
+`pip check` exits 1.  So the job sees gmsh 6 without `--no-deps`.  The
+OCC version is in `General.BuildInfo` as `OCC version: 8.0.1` (5.0.0)
+or `7.6.3` (4.12.1); the job's summary shows it.
 
 ## Features used
 

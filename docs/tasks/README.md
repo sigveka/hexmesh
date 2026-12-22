@@ -254,7 +254,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0257](0257-claude-md-skills-and-settings.md) | CLAUDE.md for every developer, the machine's rules in a git-ignored `CLAUDE.local.md`, five skills (coding, design, pre-push, push and promote, integration note), a read-only `.claude/settings.json`, agents in CONTRIBUTING | ready (before 1.0, after 0256) | 0081 |
 | [0258](0258-gmsh-5-support.md) | gmsh 5: the suite passes on 5.x and on 4.12.1 (tuples for arrays, MSH 4.2 by default, *Volume 4 does not exist*); one adapter, explicit formats, `<6` | in progress (code done; waits on CI on `next`) | 0082 |
 | [0259](0259-scorecard-from-found-cases.md) | The validation scorecard and the cases tables from one list of cases (`cases.found()`), so a new case can't miss the scorecard | ready (after 1.0) | 0060 |
-| [0260](0260-weekly-newest-gmsh-job.md) | A weekly, non-gating CI job on gmsh's newest release, pre-releases included: one Ubuntu job, the fast suite, the gmsh and OCC versions in its summary | ready (before 1.0, after 0258) | 0082 |
+| [0260](0260-weekly-newest-gmsh-job.md) | A weekly, non-gating CI job on gmsh's newest release, pre-releases included: one Ubuntu job, the fast suite, the gmsh and OCC versions in its summary | in progress (workflow written; the hand run waits for it on `main`) | 0082 |
 | [0261](0261-duct-tap-plates-across-occ.md) | Duct taps that don't move with the OCC version: measure `hvac_branched`'s 7.5 % between gmsh 4.12.1 and 5.0.0, then Stretch fillings for the tap's interior faces as the tee has | ready (after 1.0) | 0082 |
 
 ### Validation

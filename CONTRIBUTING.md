@@ -249,7 +249,19 @@ the tests that read a page, and the docs site's build (decision 0071).
 Anything else, `docs/site/` included, runs everything.  `python3 tools/ci_changes.py --base origin/main` says which
 your branch gets.  One check, `tests passed`, says whether the run is
 good.  CI doesn't run OpenFOAM (decision 0055).  OpenFOAM runs in the
-**local check**, about 5 minutes with Docker:
+**local check**, about 5 minutes with Docker (below).
+
+**The weekly newest-gmsh run** (`.github/workflows/gmsh-newest.yml`,
+task 0260) tests gmsh's newest release, pre-releases and versions past
+the `<6` bound included, every Monday.  It never gates a push.  Its
+summary names the gmsh and OCC versions.
+
+A red weekly run means a new gmsh changed something.  Record what
+changed in `docs/integrations/gmsh.md` and raise it with design.  It
+blocks nothing, and GitHub mails it to whoever last changed the
+schedule.  To run it by hand: `gh workflow run gmsh-newest.yml`.
+
+The local check:
 
 ```bash
 python3 tools/local_check.py              # every step

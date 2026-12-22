@@ -1,6 +1,6 @@
 # 0260 — A weekly CI job on gmsh's newest release
 
-- **Status:** ready (before 1.0)
+- **Status:** in progress (workflow written 2026-12-22; step 6 waits for it on `main`)
 - **Decision:** [0082](../decisions/0082-gmsh-5-before-1-0.md) point 5;
   proposed by task [0258](0258-gmsh-5-support.md) (*Agent notes*,
   step 7), accepted by the user 2026-12-22 ("add the weekly job").
@@ -56,6 +56,33 @@ job (one job is the agreed cost, about 35 minutes a week).  Raising
 the `<6` bound (a minor release, decision 0082 point 5).
 
 ## Agent notes
+
+- **Step 1, pip and the `<6` bound (checked 2026-12-22).**  pip 26.3.1
+  installs past an installed package's upper bound.  In a scratch venv
+  a package requiring `packaging>=22,<24`, with 23.2 installed, didn't
+  stop `pip install --pre --upgrade packaging` from installing 26.4.
+  pip printed *dependency conflicts* (`... requires packaging<24,>=22,
+  but you have packaging 26.4`) and exited 0; `pip check` then exited 1.
+  So the job installs with plain `--pre --upgrade` and no `--no-deps`.
+  A comment says so, and that `pip check` must not be added.
+- **Step 2.**  `General.BuildInfo` names the OCC version as
+  `OCC version: 8.0.1` (gmsh 5.0.0) and `7.6.3` (4.12.1).  The step
+  writes gmsh, OCC, hexmesh and Python to the log and the job summary,
+  and the whole BuildInfo to the log only.  `tests.yml`'s *Versions*
+  step prints no OCC version; it's left as it is.
+- **Step 6 needs the file on `main`.**  GitHub dispatches
+  `workflow_dispatch`, and runs `schedule`, only for a workflow file on
+  the default branch.  So the hand run is `gh workflow run
+  gmsh-newest.yml` after the promotion, not before.
+- `tools/ci_changes.py` lists no workflows: a push of the new file is
+  a *full* push and needs no change there.  A test,
+  `test_the_weekly_newest_gmsh_run_never_gates`
+  (`tests/project/test_ci_changes.py`), checks the triggers (schedule,
+  Mondays, and by hand only), that `tests.yml`, `promote.py` and
+  `ci_changes.py` don't name it, the install line, and the summary.
+- When a gmsh past the bound is installed, `hexmesh doctor` reports it
+  as unsupported.  The doctor tests mock the version, so this doesn't
+  fail the suite; a red weekly run means a real change.
 
 ## Questions for design
 

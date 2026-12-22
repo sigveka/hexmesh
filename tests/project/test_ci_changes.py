@@ -381,3 +381,22 @@ def test_the_page_check_finds_a_planted_reader(tmp_path):
     quiet = tmp_path / "quiet.py"
     quiet.write_text('"""About README.md and docs/guide."""\nx = 1\n', encoding="utf-8")
     assert not reads_a_user_page(quiet)
+
+
+WEEKLY = ROOT / ".github" / "workflows" / "gmsh-newest.yml"
+
+
+def test_the_weekly_newest_gmsh_run_never_gates():
+    """Task 0260: the weekly run on gmsh's newest release is a workflow of
+    its own, on a schedule and by hand only, so neither the gate nor
+    ``tools/promote.py`` waits for it."""
+    text = WEEKLY.read_text(encoding="utf-8")
+    on = text.split("\non:\n", 1)[1].split("\n\n", 1)[0]
+    triggers = re.findall(r"^  (\w+):", on, re.M)
+    assert triggers == ["schedule", "workflow_dispatch"]
+    assert re.search(r'cron: "\d+ \d+ \* \* 1"', on), "once a week, on Mondays"
+    for gating in (WORKFLOW, ROOT / "tools" / "promote.py", ROOT / "tools" / "ci_changes.py"):
+        assert "gmsh-newest" not in gating.read_text(encoding="utf-8"), gating.name
+    assert "pip install --pre --upgrade gmsh" in text
+    assert "OCC version" in text and "GITHUB_STEP_SUMMARY" in text
+    assert "python -m pytest -q -rfE" in text
