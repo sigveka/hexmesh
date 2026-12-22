@@ -529,8 +529,10 @@ session's earlier report (2026-12-05) that fences would be drawn by
   42 kB) with `_static/search.js` behind a box in the header, plus
   `404.html`, `sitemap.xml` and `robots.txt`.
 - **The HTML comments** that mark the CLI chapter's sample outputs
-  (task 0248) lint as `HtmlNotRead` warnings and are left out of the
-  page: harmless.
+  (task 0248) are left out of the page.  *Corrected 2026-12-22:* the
+  `HtmlNotRead` warnings for them were 0.1.6's.  The 0.1.7 release
+  lints them without a warning (see *Seven questions answered*, item
+  6).
 
 ## `<details>` is not folded (0.1.6 release, 2026-12-09, task 0231)
 
@@ -754,15 +756,19 @@ record exists; the Essens user has decided none of these points.
    language stays plain.  If it is decided, it colours all four of
    hexmesh's fence languages.  *So:* keep Pygments until it ships.
 6. **HTML comments, `<sub>`, `<sup>`.**
-   - **Comments: quiet on the current build.**  The scanner drops
+   - **Comments: quiet, on the 0.1.7 release too.**  The scanner drops
      comment tokens and removes an HTML block left empty.  The Essens
      session linted an inline comment, a block comment before a code
-     fence and a multi-line one: no diagnostics.  The design session
-     checked the same on the local `essens 0.1.7+dev.9d29b6a5b88d`
-     (an inline comment and one before a fence: no warning).  The
-     ~10 warnings in hexmesh's builds may be 0.1.6's.  Re-check on
-     the pinned 0.1.7 release; if it is quiet, the note in *No site
-     search and no meta tags* above is stale.
+     fence and a multi-line one on 0.1.7+dev.9d29b6a: no diagnostics.
+     The design session checked the **0.1.7 release** (2026-12-22, the
+     `essens-v0.1.7-linux-x64.tar.gz` archive, `essens 0.1.7`, the
+     version CI pins):
+     - the same three forms: no warning, exit 0;
+     - `essens lint --scratch` on each of the 45 tracked `.md` files
+       outside the records that hold a comment: no comment warnings
+       (only two for `<sub>`);
+     - `docs/guide/cli.md` rendered to HTML: no comment in the output.
+     So the warnings seen in builds were 0.1.6's, and none remain.
    - **`<sub>`/`<sup>`: no Essens form.**  They still lint
      `HtmlNotRead` (`<sub>` checked again here: one warning), an open
      point in `::gr-open`.
