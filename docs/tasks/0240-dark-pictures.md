@@ -175,4 +175,7 @@ Done 2026-12-15.
   the graphs, if `slices.store` recorded its title, scale and view
   beside the slice.  Today a new one gets its twin by recolouring, which
   reads well.
+  **Design answer (2026-12-22, the user: "yes"): declined.**  The
+  recoloured flow pictures read well, and drawing them twice would make
+  `slices.store` keep more for no change a reader sees.  No task.
 

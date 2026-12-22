@@ -83,7 +83,7 @@ broken for NumPy scalars under NumPy 2.
      not a silent loop.  The message names the chunk's start time,
      which series wrote no rows, and the log to read, for example:
      "the chunk from t = … wrote no pBefore/pAfter/lda rows; see
-     log.pimpleFoam.<t>".  A chunk that ran yet wrote nothing is the
+     log.pimpleFoam.`<t>`".  A chunk that ran yet wrote nothing is the
      real fault, and the message should point the user at it.
 4. **Why the user's first chunk left no rows:** found (above): the
    probes' NumPy 2 repr.  Check after the fix that the same run
@@ -126,8 +126,8 @@ goes into commits, task files or messages (the repository is public).
   `empty_series` names the series with none (`HISTORIES`: `SERIES` was
   taken, the GCI quantities); `histories` returns None while any is empty.
   The loop's top already took None as "no history yet".  After a chunk:
-  `SystemExit` "[source] the chunk from t = <t> wrote no pBefore/pAfter/lda
-  rows; see transient/log.pimpleFoam.<t>"; the final call alike.
+  `SystemExit` "[source] the chunk from t = `<t>` wrote no pBefore/pAfter/lda
+  rows; see transient/log.pimpleFoam.`<t>`"; the final call alike.
 - **Step 0, the root cause** (the user's log, via the design session):
   `hexmesh.study.openfoam.num(x)` = `repr(float(x))`, the one way to put
   a number into OpenFOAM text.  The library's `_format` (case-template

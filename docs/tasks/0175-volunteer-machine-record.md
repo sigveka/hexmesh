@@ -109,7 +109,7 @@ beside `wall_s`, and each record (short form and JSON) before writing;
 **`check`** notes a missing record; `--merge` stores `machine_record`
 and `solve_s` under `environment.contributed`.  The `--machine` label
 stays `contributed.machine`.  The credit line (`python3 -m validation
-show`, the level table) adds ", on <label>", else the first record's
+show`, the level table) adds ", on `<label>`", else the first record's
 short form.  RESULTS.md has no credit line today, so nothing changed
 there.  The stored Re 3000 n_arc 24 level is untouched and still shows
 its label.

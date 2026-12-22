@@ -33,8 +33,8 @@ blocks, the footer), `validation/tools/sheet.py` (the flow pictures:
    first in the entry, before the mesh picture and the convergence
    figure, with its caption.  Pick the level the sheet uses.
 3. **Alt text** on every image the Validation page writes (37 have
-   none): the mesh pictures ("<case>, mesh at <level>"), the
-   convergence figure ("<case>: the gated quantities against cell
+   none): the mesh pictures ("`<case>`, mesh at `<level>`"), the
+   convergence figure ("`<case>`: the gated quantities against cell
    size, with the gate bands"), the flow picture (its caption).
 4. **The code.**  Each example's entry on Features and Applications
    links its source on GitHub (`hexmesh/examples/<family>/<name>.py`,

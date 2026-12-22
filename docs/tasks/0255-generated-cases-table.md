@@ -129,3 +129,6 @@ markers, like `<!-- scorecard:start -->`), `validation/tools/sheet.py`
   `CASES`.  A new case reaches the cases table by itself, but reaches
   the scorecard only when it's added to `CASES`.  `cases.found()` could
   order both, if design wants one source.
+  **Design answer (2026-12-22, the user: "yes"): one source, after
+  1.0.**  Task [0259](0259-scorecard-from-found-cases.md).  No new case
+  is expected before the tag, so nothing is missed meanwhile.

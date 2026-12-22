@@ -253,6 +253,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0256](0256-dev-setup-and-pre-push-check.md) | A developer's setup in one command (`tools/dev_setup.py`), and `local_check.py --before-push`: missing ruff/mypy fail loudly, the whole suite, links in changed records, derived files | ready (before 1.0) | 0081 |
 | [0257](0257-claude-md-skills-and-settings.md) | CLAUDE.md for every developer, the machine's rules in a git-ignored `CLAUDE.local.md`, five skills (coding, design, pre-push, push and promote, integration note), a read-only `.claude/settings.json`, agents in CONTRIBUTING | ready (before 1.0, after 0256) | 0081 |
 | [0258](0258-gmsh-5-support.md) | gmsh 5: the suite passes on 5.x and on 4.12.1 (tuples for arrays, MSH 4.2 by default, *Volume 4 does not exist*); one adapter, explicit formats, `<6` | ready (before 1.0; first, it blocks every code promotion) | 0082 |
+| [0259](0259-scorecard-from-found-cases.md) | The validation scorecard and the cases tables from one list of cases (`cases.found()`), so a new case can't miss the scorecard | ready (after 1.0) | 0060 |
 
 ### Validation
 

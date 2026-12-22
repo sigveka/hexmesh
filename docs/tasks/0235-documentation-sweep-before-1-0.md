@@ -261,7 +261,7 @@ So far (design session, branch `design-0235`, landed 2026-12-13):
     (`stigler_and_klas_etal_2014`, 26 characters, no break).  Now
     `.site-main > article { overflow-wrap: break-word; }` in
     `hexmesh.css`; `docs/gallery/build.py` writes "Štigler et al. 2014"
-    for every key and drops the "(digitised: <path>)" note, as the case
+    for every key and drops the "(digitised: `<path>`)" note, as the case
     sheet already did; `validation/turbulent_pipe/case.json` names its
     data set by DOI (the `_data` BibTeX entry has no year).  After: all
     79 pages fit 390 px.
