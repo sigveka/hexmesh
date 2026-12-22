@@ -772,6 +772,10 @@ record exists; the Essens user has decided none of these points.
        `notes`, `notes-2`, `notes-1`.  A slug function outside Essens's
        shared projection would get this wrong.  The ANCHORS.ess draft
        reads its `anchor` field from that projection.
+     - The draft now states the rule (`::an-test`, "Character for
+       character", Essens afccf44, 2026-12-22).  Its test is to cover
+       these six cases in both `.ess` and `.md` files.  It's still a
+       draft, and nothing is built.
    - **hexmesh today is safe:** `site.py` reads each h2–h4's id from
      the rendered HTML (`docs/site.py`, class `_Text`), so
      it never makes a slug of its own.  If it switches to `essens
