@@ -139,6 +139,15 @@ point 1).  A permissions file allowing writes or test runs.
 - **Step 6:** `tools/ci_changes.py` already classifies `CLAUDE.md` and
   `.claude/**` as full (neither is a record or a user page).  The new
   test keeps it so; no code change.
+- **The site on `next` (docs run 51411113559):** `docs/site.py` took
+  every tracked `.md`, so the five `SKILL.md` went to Essens, which
+  names a page by its file name: lint failed with "duplicate document
+  ids" ('SKILL').  `sources()` now leaves out any path with a
+  dot-folder; two tests keep dot-folders out and allow a shared file
+  name only for README and `essens.yaml`'s folder-pages.  The local
+  build on Essens 0.1.9: 452 pages (449, plus 0083, 0264 and
+  `claude-code.md`), 2 HtmlNotRead, links and anchors checked.  The
+  docs tests don't run Essens, so `--before-push` missed it.
 
 ## Questions for design
 
@@ -165,7 +174,8 @@ point 1).  A permissions file allowing writes or test runs.
   `CLAUDE.local.md` (checked with a headless session).
 - **Surprises:** an untrusted folder loads no memory file and ignores
   the project's allow-list; a folder under the session's temporary
-  directory loads no memory file even when trusted.
+  directory loads no memory file even when trusted.  The skills broke
+  the docs site on `next` (same-named `SKILL.md`); fixed in `docs/site.py`.
 - **Follow-ups:** step 8, the maintainer's memory, is the design
   session's after the push.  The `--output` caveat of step 4 is
   answered: the three git commands left the allow-list.

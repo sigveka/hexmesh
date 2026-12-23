@@ -121,8 +121,11 @@ def sources() -> list[str]:
     """Tracked Markdown files to render, repository-relative."""
     out = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, check=True,
                          capture_output=True, text=True).stdout.split()
+    # a dot-folder holds tool files, not pages: .claude/skills/*/SKILL.md
+    # share a name, which Essens refuses as one document id (task 0257)
     return sorted(p for p in out
-                  if not p.startswith(("hexmesh/", "tests/")) and p not in SKIP)
+                  if not p.startswith(("hexmesh/", "tests/")) and p not in SKIP
+                  and not any(part.startswith(".") for part in p.split("/")))
 
 
 def essens(*args: str) -> subprocess.CompletedProcess:

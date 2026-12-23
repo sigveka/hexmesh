@@ -186,6 +186,21 @@ def test_the_build_says_whether_its_essens_is_a_release(reported, says):
     assert says in _site().which_build(reported)
 
 
+def test_no_page_comes_from_a_dot_folder_or_an_ignored_file():
+    # task 0257: the five .claude/skills/*/SKILL.md failed lint on next as one id
+    sources = _site().sources()
+    assert not [s for s in sources if any(p.startswith(".") for p in s.split("/"))]
+    assert "CLAUDE.md" not in sources and "CLAUDE.local.md" not in sources
+
+
+def test_pages_that_share_a_file_name_are_folder_pages():
+    # Essens names a page by its file name; README and essens.yaml's folder-pages
+    # are named by their folder instead (docs/integrations/essens.md)
+    folder = set(re.findall(r"^  - (\w+)$", (ROOT / "essens.yaml").read_text(encoding="utf-8"), re.M))
+    names = [Path(s).stem for s in _site().sources()]
+    assert {n for n in names if names.count(n) > 1} <= folder | {"README"}
+
+
 def test_the_sidebar_is_grouped_by_reader():
     # decision 0070 point 2, task 0225: Start, Use, Evidence, Project (folded)
     site = _site()
