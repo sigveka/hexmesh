@@ -1,6 +1,6 @@
 # 0257 — CLAUDE.md for every developer, the machine's rules local, five skills, a read-only allow-list, and how to contribute with an agent
 
-- **Status:** ready (before 1.0, after 0256)
+- **Status:** in progress (code and records done 2026-12-23; acceptance waits on CI on `next`)
 - **Decision:** [0081](../decisions/0081-developer-agent-setup.md)
 - **Depends on:** [0256](0256-dev-setup-and-pre-push-check.md) (the
   scripts the skills run)
@@ -106,6 +106,59 @@ point 1).  A permissions file allowing writes or test runs.
 
 ## Agent notes
 
+- **Step 1 (Claude Code 2.1.355, 2026-12-23):** all three of decision
+  0081's assumptions hold (`docs/integrations/claude-code.md`).
+  - A git-ignored `CLAUDE.local.md` loads beside `CLAUDE.md`: checked
+    in this checkout, where a headless session quoted it.
+  - `.claude/skills/<name>/SKILL.md` is found.  Frontmatter isn't
+    required, but with it `name` and `description` are what's listed.
+  - A committed `settings.json` and `settings.local.json` merge:
+    commands allowed in either ran, files on disk confirming it.
+
+  Two quirks were recorded: an untrusted folder gets neither memory
+  file nor the project allow-list, and memory files don't load from a
+  folder under the session's temporary directory.  For the trusted
+  check, the user let me add a trust entry for the scratch folder to
+  `~/.claude.json`; I removed it afterwards.  No questions for design.
+- **Step 2:** the machine block went to `CLAUDE.local.md` whole, with
+  the one-`gh`-watcher rule.  I added two machine rules of 2026-12-23
+  there too: long runs at `-n 4`, and the user's "leave the hooks off
+  here".  *Pushing* is now the rule and the three tiers by name.  Its
+  steps moved into `push-and-promote`: rerun only a job a runner
+  dropped, the push's OK covering the promotion, the site build, tags
+  on `main`'s commits.
+- **Step 3:** each skill links its rule (CLAUDE.md's paragraph, the
+  task or decision README) and lists the commands; none restates a
+  rule.  Relative links from `.claude/skills/<name>/` go up three
+  levels; the test checks they resolve.
+- **Step 4:** the allow-list is step 4's commands as prefix rules
+  (`Bash(git log:*)`), plus five exact version commands.  One caveat
+  for design, not changed: `git diff` and `git log` take `--output=<file>`,
+  which writes a file.  Claude Code's prefix rule would allow it.  The
+  decision lists both commands, so they stay.
+- **Step 6:** `tools/ci_changes.py` already classifies `CLAUDE.md` and
+  `.claude/**` as full (neither is a record or a user page).  The new
+  test keeps it so; no code change.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `CLAUDE.md` (the machine block out; *Before a push* in;
+  *Pushing* shortened), `CLAUDE.local.md` (new, git-ignored, this
+  checkout only), `.gitignore`, `.claude/skills/{coding-session,
+  design-session,pre-push,push-and-promote,integration-note}/SKILL.md`
+  (new), `.claude/settings.json` (new), `CONTRIBUTING.md` (*Working
+  with an agent*), `docs/integrations/claude-code.md` (new),
+  `tests/project/test_agent_setup.py` (new, 15 tests), `CHANGELOG.md`.
+- **Tests:** the new file and the docs and CI-tier tests pass (715
+  passed, 30 skipped).
+- **Accept:** a fresh clone gets a `CLAUDE.md` with no machine path or
+  rule (the test's pattern finds none); here both sessions read
+  `CLAUDE.local.md` (checked with a headless session).
+- **Surprises:** an untrusted folder loads no memory file and ignores
+  the project's allow-list; a folder under the session's temporary
+  directory loads no memory file even when trusted.
+- **Follow-ups:** step 8, the maintainer's memory, is the design
+  session's after the push.  The `--output` caveat of step 4, for
+  design if it matters.

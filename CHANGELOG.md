@@ -26,6 +26,14 @@ pipes and bends as hexes by itself, layers included.  A tee's junction
 still gets tetrahedra and pyramids.  *Why hexmesh?* now says both, with
 the quality numbers.  The table is in `docs/integrations/gmsh.md`.
 
+**Development: working with an agent** (task 0257, decision 0081).
+`CLAUDE.md` now holds only rules for every developer.  A maintainer's
+machine rules go in a git-ignored `CLAUDE.local.md`.  Five Claude Code
+skills under `.claude/skills/` run the scripts for the common jobs:
+coding, design, the check before a push, pushing and promoting, and
+recording tool behaviour.  `.claude/settings.json` allows only commands
+that change nothing.  CONTRIBUTING says how to set up an agent session.
+
 **Development: setup in one command, and a check before every push**
 (task 0256, decision 0081).  `python3 tools/dev_setup.py` makes a
 `.venv` with the `dev` extra's pins, turns on the hooks, and reports

@@ -37,3 +37,6 @@ validation/kth_duct/data/
 
 # The developer venv (tools/dev_setup.py, task 0256)
 .venv/
+
+# The maintainer's machine rules for Claude Code (decision 0081, task 0257)
+CLAUDE.local.md

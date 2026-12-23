@@ -143,6 +143,25 @@ For a contribution, this means:
 Contributions written with AI tools are welcome on the same terms: you
 are responsible for the change, and it must follow the same rules.
 
+**Working with an agent** (decision 0081, task 0257).  Run `python3
+tools/dev_setup.py` first.  Claude Code then reads
+[CLAUDE.md](CLAUDE.md), the project's rules for an agent, and offers
+the skills in `.claude/skills/` by name.  `.claude/settings.json`
+allows only commands that change nothing, such as `git status` and
+`gh run list`.
+
+Which skill for which job:
+- `coding-session`: work a ready task, from the index to its Outcome;
+- `design-session`: answer questions, record decisions, write tasks;
+- `pre-push`: the check before a push, and which commits are yours;
+- `push-and-promote`: the maintainer's push to `next` and promotion;
+- `integration-note`: record a tool's version-specific behaviour.
+
+A maintainer may keep rules about their own machine in a git-ignored
+`CLAUDE.local.md`, which Claude Code reads beside `CLAUDE.md`.  With
+another agent, follow the same rules and run the same scripts:
+`tools/dev_setup.py`, then `tools/local_check.py --before-push`.
+
 ## Working on the code
 
 ```bash

@@ -34,49 +34,26 @@ version, evidence and date.  Check those files, and the installed
 `help(gmsh…)` docstrings, before the vendor manuals in `docs/manuals/`.
 The gmsh 3.0 PDF there is outdated.
 
-**Both sessions, shared machine:** the design and coding sessions may run
-at the same time on this machine.
-- Stop only processes you started, by their task or process ID.
-  **Never kill by name pattern** (`pkill -f pytest`, `killall python3`):
-  it hits the other session's test runs.
-- Before a long or CPU-heavy run (the full suite, OpenFOAM cases,
-  benchmarks), check for another session's run (`pgrep -af pytest`).
-  Don't start timing measurements while one is active.
-- Write scratch output to your own session's scratchpad or a
-  `tmp_path`, never to shared fixed paths.
-- **Disk space is limited** (the user, 2026-11-02).  Delete large
-  outputs (OpenFOAM cases, meshes, renders) when the task or check that
-  made them is done.  Keep the numbers, not the runs: results go to
-  committed JSON or the task file.  Delete only your own outputs, by
-  exact path.  Before a run likely to write more than ~1 GB, check
-  free space (`df -h .`) and say so in the task.
+**Before a push** (decision 0081; task 0256):
+- `python3 tools/local_check.py --before-push`: syntax, lint, types, the
+  links in changed records and pages, derived validation files, and the
+  tests for the push's tier.  A missing ruff or mypy fails; `python3
+  tools/dev_setup.py` sets them up.
+- Never `git stash`: another session's uncommitted edits may share the
+  working tree.  To see a file as committed, `git show HEAD:<path>`.
+- In shared files such as `docs/tasks/README.md`, stage only your own
+  hunks (`git add -p`), and leave others' edits unstaged.
+- No local paths, cloud-folder names or employer in any file: the
+  repository is public.
+- `python3`, never `python`.
 
-**Both sessions, pushing** (decisions 0052, 0066; tasks 0156, 0215):
-`main` only moves to a commit CI has passed.
-- Push to `next`, never to `main`: `git push origin HEAD:next`, with
-  the user's OK as before.  The local tree stays on `main`.
-- When the run's `tests passed` gate is green (`gh run watch`), `python3
-  tools/promote.py <sha>` fast-forwards `main` to it.  The gate is the
-  only required check.  The user's OK for the push covers this
-  promotion; a fixed commit is a new push and needs a new OK.
-- Three kinds of push (decision 0071); `tools/ci_changes.py` decides
-  which:
-  - **record-only** (only `docs/decisions/*.md`, `docs/tasks/*.md`,
-    `docs/integrations/*.md`, `docs/RESEARCH.md`, `CHANGELOG.md`): lint
-    and the record tests, about a minute;
-  - **docs** (records and user pages only: README, `docs/*.md`, the
-    guide and gallery pages, validation READMEs, CONTRIBUTING, images
-    under `docs/`): lint, the docs tests and the site build, which the
-    gate waits for, about 2.5 minutes;
-  - **full** (anything else, any `.py`, test or workflow): the whole
-    matrix, about 45 minutes.
-- Every push to `next` also builds the docs site; each move of `main`
-  deploys it (task 0216).  Outside docs pushes the site build isn't
-  required, but fix a failure before the next promotion.
-- A tag (a release, a volunteer tag) goes only on a commit `main`
-  carries.  `docs/RELEASING.md` has the commands.
-- A job that fails on a timing limit or a runner's network: rerun that
-  job only, and promote only when the gate is green.
+**Pushing** (decisions 0052, 0066, 0071): only the maintainer pushes,
+and only to `next`, with the user's OK.  `main` moves only to a commit
+whose CI run's `tests passed` gate is green (`tools/promote.py`).
+`tools/ci_changes.py` sorts a push into one of three tiers:
+**record-only**, **docs** or **full**.  The steps are the
+`push-and-promote` skill (`.claude/skills/push-and-promote/`).  Outside
+contributors open a pull request.
 
 **Design session:** start by reading tasks that are `blocked` or newly
 `done`.  Move measurements into `RESEARCH.md` and answer questions.

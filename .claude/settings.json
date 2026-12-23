@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(python3 --version)",
+      "Bash(git --version)",
+      "Bash(gh --version)",
+      "Bash(gmsh --version)",
+      "Bash(essens --version)",
+      "Bash(docker --version)"
+    ]
+  }
+}
