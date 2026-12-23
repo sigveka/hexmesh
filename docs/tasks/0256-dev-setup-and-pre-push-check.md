@@ -155,6 +155,20 @@ learnt from a failed CI run (decision 0081, *Context*, the table):
 
 ## Questions for design
 
+- **The hook's suite step (Agent notes, *Proposed split*).**  Design
+  answer, the user 2026-12-23: **split by tier, as proposed.**  The
+  hook picks tests from the pushed files, as `tools/ci_changes.py` does
+  for CI:
+  - record-only push: the record tests;
+  - docs push: `ci_changes.DOCS_TESTS`;
+  - full push changing `hexmesh/`, `validation/` or `tests/`: the whole
+    fast suite;
+  - full push of workflows, tools or `pyproject.toml` alone:
+    `tests/project`.
+
+  No finer split by package.  Build it as a step of this task, before
+  0256 is done.  Measure each tier once and put the times here.
+
 ## Outcome
 
 - **Files:** `tools/dev_setup.py` (new), `tools/md_links.py` (new; the
