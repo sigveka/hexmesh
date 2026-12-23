@@ -1,6 +1,6 @@
 # 0260 — A weekly CI job on gmsh's newest release
 
-- **Status:** in progress (workflow written 2026-12-22; step 6 waits for it on `main`)
+- **Status:** done (2026-12-23)
 - **Decision:** [0082](../decisions/0082-gmsh-5-before-1-0.md) point 5;
   proposed by task [0258](0258-gmsh-5-support.md) (*Agent notes*,
   step 7), accepted by the user 2026-12-22 ("add the weekly job").
@@ -87,3 +87,21 @@ the `<6` bound (a minor release, decision 0082 point 5).
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `.github/workflows/gmsh-newest.yml` (new),
+  `tests/project/test_ci_changes.py`
+  (`test_the_weekly_newest_gmsh_run_never_gates`), `CONTRIBUTING.md`
+  (*The weekly newest-gmsh run*), `docs/integrations/gmsh.md` (pip and
+  the bound; the OCC version in `General.BuildInfo`), `CHANGELOG.md`.
+- **The hand run (step 6):** run 51247929329, `workflow_dispatch` on
+  `next` at 6e284ae (= `main`), 2026-12-23: **green**.  gmsh 5.0.0,
+  OpenCASCADE 8.0.1, Python 3.15.3; 5345 passed, 59 skipped in 20 min
+  51 s of pytest, 22 min for the job.  The summary names gmsh, OCC,
+  hexmesh and Python.  So the weekly cost is about 22 runner-minutes,
+  below the 35 estimated.
+- **The gate is unchanged:** the workflow is its own, runs on schedule
+  and by hand only, and `tests.yml`, `promote.py` and `ci_changes.py`
+  don't name it (the test checks).
+- **Python:** `setup-python`'s 3.x gave 3.15.3; the suite passes on it.
+- **Follow-ups:** none.  When gmsh 6 appears, a red Monday run is the
+  signal; raising the `<6` bound is a minor release (decision 0082).

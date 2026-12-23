@@ -34,3 +34,6 @@ validation/exports/*/work/
 
 # KTH duct DNS: fetched at run time, no licence stated (task 0180)
 validation/kth_duct/data/
+
+# The developer venv (tools/dev_setup.py, task 0256)
+.venv/

@@ -27,7 +27,6 @@ import json
 import re
 import sys
 import tomllib
-from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -92,43 +91,14 @@ def test_the_readme_block_runs_as_written(tmp_path, monkeypatch):
 
 # --- links ---------------------------------------------------------------------
 
-def _strip_code(text: str) -> str:
-    text = re.sub(r"^```.*?^```", "", text, flags=re.M | re.S)
-    return re.sub(r"`[^`\n]*`", "", text)
-
-
-def slugs(path: Path) -> set[str]:
-    """GitHub's anchors for *path*'s headings, and explicit ids."""
-    text = re.sub(r"^```.*?^```", "", path.read_text(encoding="utf-8"), flags=re.M | re.S)
-    out, seen = set(), Counter()
-    for h in re.findall(r"^#{1,6} +(.+?) *#*$", text, re.M):
-        s = re.sub(r"[^\w\- ]", "", h.lower().replace("`", "")).replace(" ", "-")
-        out.add(s if not seen[s] else f"{s}-{seen[s]}")
-        seen[s] += 1
-    out |= set(re.findall(r'<a (?:id|name)="([^"]+)"', text))
-    return out
-
-
-def links(path: Path) -> list[str]:
-    text = _strip_code(path.read_text(encoding="utf-8"))
-    found = re.findall(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)", text)
-    found += re.findall(r'<img[^>]*\bsrc="([^"]+)"', text)
-    found += re.findall(r'<source[^>]*\bsrcset="([^"\s]+)', text)
-    found += re.findall(r'<a[^>]*\bhref="([^"]+)"', text)
-    return [u for u in found if not re.match(r"^[a-z]+:", u)]   # http:, mailto:, ...
+_md = importlib.util.spec_from_file_location("md_links", ROOT / "tools" / "md_links.py")
+md_links = importlib.util.module_from_spec(_md)
+_md.loader.exec_module(md_links)
+slugs, links = md_links.slugs, md_links.links          # the checker is tools/md_links.py (task 0256)
 
 
 def broken(path: Path) -> list[str]:
-    bad = []
-    for link in links(path):
-        target, _, anchor = link.partition("#")
-        dest = path if not target else (path.parent / target).resolve()
-        if not dest.exists():
-            bad.append(f"{link}: no such file")
-        elif anchor and dest.suffix == ".md" and anchor not in slugs(dest):
-            where = dest.relative_to(ROOT) if dest.is_relative_to(ROOT) else dest.name
-            bad.append(f"{link}: no heading #{anchor} in {where}")
-    return bad
+    return md_links.broken(path, ROOT)
 
 
 @pytest.mark.parametrize("doc", DOCS, ids=lambda p: str(p.relative_to(ROOT)))
@@ -162,6 +132,15 @@ def test_a_planted_broken_link_and_anchor(tmp_path):
     assert sorted(broken(doc)) == ["a.md#nope: no heading #nope in a.md",
                                    "b.md: no such file", "c.png: no such file",
                                    "d.webp: no such file"]
+
+
+def test_an_elided_target_is_broken(tmp_path):
+    """Task 0256: a target shortened with an ellipsis, a URL too."""
+    doc = tmp_path / "doc.md"
+    doc.write_text("[a](https://github.com/x/\u2026/y) [b](docs/\u2026/z.md) `[c](\u2026)`\n",
+                   encoding="utf-8")
+    assert sorted(broken(doc)) == ["docs/\u2026/z.md: elided (\u2026), so it leads nowhere",
+                                   "https://github.com/x/\u2026/y: elided (\u2026), so it leads nowhere"]
 
 
 # --- versions --------------------------------------------------------------------

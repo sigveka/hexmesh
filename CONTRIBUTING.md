@@ -146,12 +146,20 @@ are responsible for the change, and it must follow the same rules.
 ## Working on the code
 
 ```bash
-pip install -e ".[dev]"     # from a checkout
+python3 tools/dev_setup.py  # from a checkout: a .venv with the dev pins, the hooks on, a report
+source .venv/bin/activate   # (Windows: .venv\Scripts\activate)
 python3 -m pytest -q        # the suite, in parallel; OpenFOAM and slow tests excluded
 python3 -m pytest -q -m openfoam   # needs an installed OpenFOAM: most of these skip with Docker only
 python3 tools/local_check.py       # what CI doesn't run: OpenFOAM, in about 5 minutes (below)
+python3 tools/local_check.py --before-push   # the check before a push (below)
 python3 -m pytest -q -m slow       # the package installed into a venv; the README example meshed
 ```
+
+`tools/dev_setup.py` (task 0256) makes the venv with `pip install -e
+".[dev]"`, so ruff and mypy come at the pinned versions, and turns on
+the hooks below.  It reports gmsh, Essens, an OpenFOAM runner and `gh`
+without installing them.  Run again, it changes only what is missing;
+`--dry-run` says what it would change.
 
 The tests live in `tests/` by subject: `core/` (shapes, sections,
 specs), `fittings/` (one file per fitting), `assembly/` (the
@@ -166,6 +174,10 @@ through every contract check; give it its own file in `fittings/` only
 for what is particular to it.
 
 Before a pull request:
+- **The check before a push passes:** `python3 tools/local_check.py
+  --before-push` runs the syntax, lint and type steps, the links in the
+  records and pages you changed, the files derived from a changed
+  `results.json` or `case.json`, and the whole fast suite (below).
 - **The suite passes**, including `tests/project/test_architecture.py`, which
   checks the package layers and that every error a user can meet is a
   coded `HexmeshError`.  A new error needs a registered code in
@@ -282,11 +294,27 @@ with neither, the OpenFOAM steps say "skipped" (`--require` makes that a
 failure).
 
 **When to run it:** before a push that changes `hexmesh/study/`, the
-OpenFOAM writer (`hexmesh/assembly/_output.py`) or `validation/`.  The
-same `core.hooksPath` as above enables a **pre-push hook** that runs it
-for such a push and stops the push if it fails; for a push that changes
-other Python files, it runs the syntax, lint and type steps alone.  `git push
---no-verify` skips it once.
+OpenFOAM writer (`hexmesh/assembly/_output.py`) or `validation/`.
+
+**Before every push:** `python3 tools/local_check.py --before-push`
+(task 0256), on what your branch changes since `origin/next`.  It runs
+the syntax, lint and type steps; a missing ruff or mypy fails and names
+`python3 tools/dev_setup.py`.  Then it checks every relative link in
+the records and user pages you changed.
+
+If a `results.json` or `case.json` changed, it checks that the file is
+as `stored.dumps` writes it.  It also checks that the graphs, sheets
+and the agent's validation summary made from it are current, naming
+the command that fixes a stale one.
+
+Then it runs the whole fast suite, or the record tests alone for a
+record-only push, as CI does.  It stops if another pytest is running.
+For a push that changes the paths above, the OpenFOAM steps follow.
+`--no-suite` leaves the suite out.
+
+The same `core.hooksPath` as above enables a **pre-push hook** that runs
+`--before-push` on the pushed files and stops the push if it fails.
+`git push --no-verify` skips it once.
 
 Questions about the code are welcome as issues too.
 

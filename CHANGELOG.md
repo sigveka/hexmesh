@@ -21,6 +21,19 @@ rounding.  Against 4.12.1 the nodes move as they already did on 4.15.2:
 hexmesh 0.9.0 runs on gmsh 5.0 too, but its `write()` gives MSH 4.2
 there.  Install `gmsh<5` beside 0.9.0 if a reader needs 4.1.
 
+**Development: setup in one command, and a check before every push**
+(task 0256, decision 0081).  `python3 tools/dev_setup.py` makes a
+`.venv` with the `dev` extra's pins, turns on the hooks, and reports
+gmsh, Essens, an OpenFOAM runner and `gh`.  `python3
+tools/local_check.py --before-push`, which the pre-push hook now runs,
+adds three checks to the syntax, lint and type steps:
+- the links in changed records and pages;
+- the files derived from a changed `results.json` or `case.json`;
+- the whole fast suite.
+
+A missing ruff or mypy now names the setup script, and `.venv`'s are
+used when the running Python has none.
+
 **Development: a weekly run on gmsh's newest release** (task 0260).  A
 scheduled workflow, `gmsh-newest.yml`, runs the fast suite every Monday
 on the newest gmsh, pre-releases and versions past `<6` included.  It

@@ -19,10 +19,12 @@ repository root::
     python3 tools/local_check.py              # every step
     python3 tools/local_check.py --order      # and the MMS k = 2 levels
     python3 tools/local_check.py --require    # no OpenFOAM runner is a failure
+    python3 tools/local_check.py --before-push   # the check before a push (task 0256)
 
-``tools/hooks/pre-push`` (opt-in) runs it before a push whose commits
-touch :data:`WATCHED`, and steps s, l and t alone before one that
-touches other Python files: ``git config core.hooksPath tools/hooks``.
+``--before-push`` runs steps s, l and t, then k, v and f on the files the
+push changes, and the OpenFOAM steps only when those touch
+:data:`WATCHED`.  ``tools/hooks/pre-push`` (opt-in; ``python3
+tools/dev_setup.py`` turns the hooks on) runs it with the pushed files.
 
 Steps:
 
@@ -45,6 +47,23 @@ d. every volunteer card valid, and its levels known to its driver (no
    solving);
 e. every export check's coarsest level, compared with its stored values,
    when its image is on this machine (``--no-exports`` leaves them out).
+
+With ``--before-push`` only (task 0256):
+
+k. links: every relative link in the records and user pages the push
+   changes resolves, anchors included, and no target is elided
+   (``tools/md_links.py``);
+v. derived files: when a ``results.json`` or ``case.json`` changed, each
+   changed ``results.json`` is the bytes ``stored.dumps`` writes, and the
+   tests that regenerate the graphs, sheets, scorecard and the agent's
+   validation summary pass, or the command that fixes them is named;
+f. the whole fast suite (``python3 -m pytest -q``), unless another pytest
+   is running, which it reports; a record-only push (``tools/ci_changes.py``)
+   runs the record tests, as CI does, and ``--no-suite`` leaves it out.
+
+A missing ruff or mypy fails steps s, l and t and names the fix,
+``python3 tools/dev_setup.py``; ``.venv``'s are used when this Python has
+none.
 
 The runner is ``HEXMESH_OPENFOAM`` if set, else Docker's
 ``opencfd/openfoam-default:2406`` when ``docker`` answers.  Without one,
@@ -96,6 +115,10 @@ PASS, FAIL, SKIP = "pass", "FAIL", "skipped"
 WATCHED = ("hexmesh/study/", "hexmesh/assembly/_output.py", "validation/")
 #: what the hook passes when it can't list the pushed files: check anyway
 UNKNOWN = "?"
+#: the venv tools/dev_setup.py makes; its ruff and mypy serve when this Python has none
+VENV = ROOT / ".venv"
+#: what a missing ruff or mypy says
+SETUP = "python3 tools/dev_setup.py"
 
 
 def touched(files) -> list[str]:
@@ -113,11 +136,30 @@ def python_floor() -> str:
     return f"py{major}{minor}"
 
 
+def _venv_python(venv: Path = VENV) -> Path:
+    return venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def _in_venv(module: str, venv: Path = VENV) -> bool:
+    py = _venv_python(venv)
+    return py.exists() and subprocess.run(
+        [str(py), "-c", f"import importlib.util, sys; sys.exit(not importlib.util.find_spec({module!r}))"],
+        capture_output=True).returncode == 0
+
+
+def _tool(module: str, venv: Path = VENV) -> list[str] | None:
+    """How to run *module* (``dev`` pins it): this Python's, else the
+    venv's (:data:`VENV`), else ``PATH``'s."""
+    if importlib.util.find_spec(module):
+        return [sys.executable, "-m", module]
+    if _in_venv(module, venv):
+        return [str(_venv_python(venv)), "-m", module]
+    return [module] if shutil.which(module) else None
+
+
 def ruff_argv() -> list[str] | None:
-    """How to run ruff (``dev`` pins it): this Python's module, else ``PATH``."""
-    if importlib.util.find_spec("ruff"):
-        return [sys.executable, "-m", "ruff"]
-    return ["ruff"] if shutil.which("ruff") else None
+    """How to run ruff: see :func:`_tool`."""
+    return _tool("ruff")
 
 
 #: what the lint covers (task 0209); CI's lint job runs the same
@@ -130,10 +172,8 @@ def lint_argv() -> list[str]:
 
 
 def mypy_argv() -> list[str] | None:
-    """How to run mypy (``dev`` pins it): this Python's module, else ``PATH``."""
-    if importlib.util.find_spec("mypy"):
-        return [sys.executable, "-m", "mypy"]
-    return ["mypy"] if shutil.which("mypy") else None
+    """How to run mypy: see :func:`_tool`."""
+    return _tool("mypy")
 
 
 def types_argv() -> list[str]:
@@ -258,7 +298,7 @@ def compare_levels(new_file: Path, stored_file: Path, rel: float = REL_TOL,
 
 def step_syntax(runner: str | None, tmp: Path, args) -> tuple[str, str]:
     if ruff_argv() is None:
-        return FAIL, "ruff isn't installed: pip install -e \".[dev]\""
+        return FAIL, f"ruff isn't installed: {SETUP}"
     files = subprocess.run(["git", "ls-files", "-z", "*.py"], cwd=ROOT, capture_output=True,
                            text=True, check=True).stdout.split("\0")
     files = [f for f in files if f]
@@ -272,7 +312,7 @@ def step_syntax(runner: str | None, tmp: Path, args) -> tuple[str, str]:
 
 def step_lint(runner: str | None, tmp: Path, args) -> tuple[str, str]:
     if ruff_argv() is None:
-        return FAIL, "ruff isn't installed: pip install -e \".[dev]\""
+        return FAIL, f"ruff isn't installed: {SETUP}"
     p = subprocess.run(lint_argv(), cwd=ROOT, capture_output=True, text=True)
     if p.returncode == 0:
         return PASS, f"ruff check {' '.join(LINT_PATHS)}: no findings"
@@ -285,7 +325,7 @@ def step_lint(runner: str | None, tmp: Path, args) -> tuple[str, str]:
 
 def step_types(runner: str | None, tmp: Path, args) -> tuple[str, str]:
     if mypy_argv() is None:
-        return FAIL, "mypy isn't installed: pip install -e \".[dev]\""
+        return FAIL, f"mypy isn't installed: {SETUP}"
     p = subprocess.run(types_argv(), cwd=ROOT, capture_output=True, text=True)
     if p.returncode == 0:
         return PASS, (p.stdout.strip().splitlines() or ["mypy: no issues"])[-1]
@@ -409,9 +449,150 @@ def step_exports(runner: str | None, tmp: Path, args) -> tuple[str, str]:
     return status, "; ".join(parts)
 
 
+# --- the steps before a push (task 0256) ---------------------------------------------------
+
+#: the tests that regenerate what a results.json or case.json feeds, and the
+#: command that fixes each when it fails
+DERIVED = (
+    ("tests/validation_suite/test_validation_meta.py::test_every_graph_is_current_small_and_embedded",
+     "python3 -m validation.tools.plots <case>"),
+    ("tests/validation_suite/test_validation_sheet.py", "python3 -m validation.tools.sheet"),
+    ("tests/agent/test_agent_manifest.py::test_the_validation_summary_matches_the_cases",
+     "python3 -m validation.tools.summary"),
+)
+
+
+def pushed(files) -> list[str]:
+    """The pushed paths, without blanks and repeats, in order."""
+    return list(dict.fromkeys(f.strip() for f in files if f.strip()))
+
+
+def branch_files(base: str = "origin/next") -> list[str]:
+    """What ``HEAD`` changes since its merge base with *base*: the files a
+    push of it to ``next`` sends; :data:`UNKNOWN` when git can't say."""
+    try:
+        mb = subprocess.run(["git", "merge-base", base, "HEAD"], cwd=ROOT, capture_output=True,
+                            text=True, check=True).stdout.strip()
+        out = subprocess.run(["git", "diff", "--name-only", mb, "HEAD"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return [UNKNOWN]
+    return pushed(out.splitlines())
+
+
+def page_files(files, root: Path = ROOT) -> list[Path]:
+    """The records and user pages among *files* (``tools/ci_changes.py``'s
+    lists) that are Markdown and still exist."""
+    cc = _load("ci_changes", "tools/ci_changes.py")
+    return [root / f for f in files if f.endswith(".md") and (root / f).is_file()
+            and (cc.is_record(f) or cc.is_user_page(f))]
+
+
+def link_problems(files, root: Path = ROOT) -> list[str]:
+    md = _load("md_links", "tools/md_links.py")
+    return [f"{p.relative_to(root).as_posix()}: {b}" for p in page_files(files, root)
+            for b in md.broken(p, root)]
+
+
+def step_links(runner: str | None, tmp: Path, args) -> tuple[str, str]:
+    pages = page_files(args.files)
+    if not pages:
+        return PASS, "not needed: the push changes no record or user page"
+    bad = link_problems(args.files)
+    if bad:
+        return FAIL, "; ".join(bad[:5]) + (f" (and {len(bad) - 5} more)" if len(bad) > 5 else "")
+    return PASS, f"{len(pages)} changed records and pages: every relative link resolves"
+
+
+def results_files(files) -> list[str]:
+    """The ``results.json`` and ``case.json`` files among *files*."""
+    return [f for f in files if f.startswith("validation/")
+            and f.rsplit("/", 1)[-1] in ("results.json", "case.json")]
+
+
+def hand_written(files, root: Path = ROOT) -> list[str]:
+    """The changed ``results.json`` files that aren't the bytes
+    ``stored.dumps`` writes (a hand ``json.dump`` failed every CI job,
+    2026-12-02)."""
+    stored = _load("stored", "validation/tools/results.py")
+    bad = []
+    for f in results_files(files):
+        path = root / f
+        if f.endswith("results.json") and path.is_file():
+            raw = path.read_text(encoding="utf-8")
+            try:
+                same = stored.dumps(json.loads(raw)) == raw
+            except ValueError as e:
+                bad.append(f"{f}: not JSON ({e})")
+                continue
+            if not same:
+                bad.append(f"{f}: not as stored.dumps writes it; write it with "
+                           "validation/tools/results.py's write() or dumps()")
+    return bad
+
+
+def step_derived(runner: str | None, tmp: Path, args) -> tuple[str, str]:
+    changed = results_files(args.files)
+    if not changed and UNKNOWN not in args.files:
+        return PASS, "not needed: no results.json or case.json changed"
+    bad = hand_written(args.files)
+    log = tmp / "v-derived.log"
+    rc = _run([sys.executable, "-m", "pytest", "-q", "-n", "0", "-p", "no:cacheprovider", "-rf",
+               *(t for t, _ in DERIVED)], log)
+    if rc != 0:
+        text = log.read_text(encoding="utf-8", errors="replace")
+        for test, fix in DERIVED:
+            if f"FAILED {test}" in text:
+                bad.append(f"{test.rsplit('/', 1)[-1]} fails: {fix}")
+        if not any("fails:" in b for b in bad):
+            bad.append(f"the derived-file tests failed; log {log}")
+    if bad:
+        return FAIL, "; ".join(bad)
+    return PASS, f"{len(changed) or 'unknown'} changed: stored as dumps writes them; " \
+                 "graphs, sheets and the agent's summary current"
+
+
+def other_pytest(me: int | None = None) -> list[str]:
+    """Other pytest runs on this machine (``pgrep -af pytest``), not this
+    process or its parents: CLAUDE.md asks to check before a long run."""
+    if not shutil.which("pgrep"):
+        return []
+    mine = {me or os.getpid(), os.getppid()}
+    out = subprocess.run(["pgrep", "-af", "pytest"], capture_output=True, text=True).stdout
+    return [line for line in out.splitlines()
+            if line.split(maxsplit=1)[0].isdigit() and int(line.split(maxsplit=1)[0]) not in mine
+            and "pgrep" not in line]
+
+
+def step_suite(runner: str | None, tmp: Path, args) -> tuple[str, str]:
+    busy = other_pytest()
+    if busy:
+        return FAIL, f"another pytest is running ({busy[0][:120]}" + \
+            (f", and {len(busy) - 1} more" if len(busy) > 1 else "") + \
+            "): wait for it, then run the check again"
+    cc = _load("ci_changes", "tools/ci_changes.py")
+    record_only = UNKNOWN not in args.files and \
+        cc.classify([("M", f) for f in args.files]) == cc.RECORD_ONLY
+    tests = list(cc.RECORD_TESTS) if record_only else []
+    log = tmp / "f-suite.log"
+    rc = _run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE", *tests],
+              log, timeout=2 * 3600)
+    text = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+    tail = text[-1] if text else f"exit {rc}"
+    what = "the record tests (a record-only push, as CI)" if record_only else "the fast suite"
+    if rc == 0:
+        return PASS, f"{what}: {tail}"
+    failed = [line.removeprefix("FAILED ").removeprefix("ERROR ").split(" - ")[0]
+              for line in text if line.startswith(("FAILED ", "ERROR "))]
+    return FAIL, f"{what}: {tail}" + (f"; first {failed[0]}" if failed else "") + f"; log {log}"
+
+
 STEPS = (("s", "syntax at the Python floor", step_syntax, False),
          ("l", "lint (ruff: pyflakes, bugbear)", step_lint, False),
          ("t", "type check (mypy)", step_types, False),
+         ("k", "links in changed records and pages", step_links, False),
+         ("v", "derived files of changed results", step_derived, False),
+         ("f", "the fast suite", step_suite, False),
          ("a", "OpenFOAM runner and recipe tests", step_tests, True),
          ("b", "volunteer try-out end to end", step_try, True),
          ("c", "every fitting (MMS k = 1)", step_fittings, True),
@@ -428,7 +609,9 @@ def main(argv=None) -> int:
     ap.add_argument("--require", action="store_true",
                     help="fail, rather than skip, when there is no OpenFOAM runner")
     ap.add_argument("--no-exports", action="store_true", help="leave out step e")
-    ap.add_argument("--steps", default="sltabcde", help="the steps to run (default %(default)s)")
+    ap.add_argument("--steps", default="sltabcde",
+                    help="the steps to run (default %(default)s; k, v and f need the "
+                         "pushed files, from --before-push)")
     ap.add_argument("--jobs", type=int, default=physical_cores(),
                     help="levels run at once in step c (default: the physical cores, "
                          "%(default)s); check for other runs first")
@@ -437,12 +620,33 @@ def main(argv=None) -> int:
                     help="read the pushed files from stdin, one per line (the pre-push "
                          "hook), and run only if one is under " + ", ".join(WATCHED)
                          + "; steps s, l and t alone if only other Python files are")
+    ap.add_argument("--before-push", action="store_true",
+                    help="the check before a push: s, l, t, then k, v and f on the pushed "
+                         "files, and the OpenFOAM steps if those touch " + ", ".join(WATCHED))
+    ap.add_argument("--files-from", metavar="FILE",
+                    help="with --before-push: the pushed files, one per line ('-': stdin, "
+                         "as the pre-push hook gives them); default: what HEAD changes "
+                         "since its merge base with origin/next")
+    ap.add_argument("--no-suite", action="store_true", help="with --before-push: leave out step f")
     args = ap.parse_args(argv)
     args.record = {}
-    if args.if_touched:
-        pushed = [f.strip() for f in sys.stdin.read().splitlines()]
-        hits = touched(pushed)
-        python = [f for f in pushed if f.endswith(".py")]
+    args.files = []
+    if args.before_push:
+        if args.files_from:
+            with (sys.stdin if args.files_from == "-" else
+                  open(args.files_from, encoding="utf-8")) as f:
+                args.files = pushed(f.read().splitlines())
+        else:
+            args.files = branch_files()
+        hits = touched(args.files)
+        args.steps = "sltkv" + ("" if args.no_suite else "f") + ("abcde" if hits else "")
+        print(f"before push: {len(args.files)} changed files"
+              + (f"; OpenFOAM steps for {hits[0]}" if hits else "; no OpenFOAM steps"),
+              flush=True)
+    elif args.if_touched:
+        listed = [f.strip() for f in sys.stdin.read().splitlines()]
+        hits = touched(listed)
+        python = [f for f in listed if f.endswith(".py")]
         if not hits and not python:
             print("local check: not needed (the push changes nothing under "
                   f"{', '.join(WATCHED)}, and no Python file)")

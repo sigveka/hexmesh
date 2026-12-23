@@ -172,7 +172,8 @@ def test_the_hook_passes_the_pushed_files(tmp_path):
     (repo / "tools" / "hooks").mkdir(parents=True)
     shutil.copy(ROOT / "tools/hooks/pre-push", repo / "tools/hooks/pre-push")
     (repo / "tools" / "local_check.py").write_text(
-        "import sys; print('GOT', sorted(sys.stdin.read().split()))", encoding="utf-8")
+        "import sys; print('ARGS', sys.argv[1:]); print('GOT', sorted(sys.stdin.read().split()))",
+        encoding="utf-8")
     git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
     subprocess.run([*git[:3], "init", "-q"], check=True)
     (repo / "a.txt").write_text("a", encoding="utf-8")
@@ -187,6 +188,7 @@ def test_the_hook_passes_the_pushed_files(tmp_path):
     out = subprocess.run(["sh", "tools/hooks/pre-push"], cwd=repo, capture_output=True, text=True,
                          input=f"refs/heads/main {head} refs/heads/next {base}\n")
     assert out.returncode == 0 and "GOT ['validation/x.py']" in out.stdout
+    assert "ARGS ['--before-push', '--files-from', '-']" in out.stdout      # task 0256
 
 
 # --- step l: the lint (task 0209) -------------------------------------------------------
@@ -300,3 +302,117 @@ def test_compare_levels_by_name(tmp_path):
                                           {"name": "y_k1", "v": 2.0}]}), encoding="utf-8")
     got = lc.compare_levels(new, stored, root=tmp_path)
     assert got == ["y_k1: not in stored.json"]
+
+
+# --- before a push (task 0256) ----------------------------------------------------------
+
+def test_a_missing_ruff_or_mypy_fails_and_names_the_setup(monkeypatch):
+    monkeypatch.setattr(lc, "_tool", lambda module, venv=lc.VENV: None)
+    for step in (lc.step_syntax, lc.step_lint, lc.step_types):
+        status, detail = step(None, None, None)
+        assert status == lc.FAIL and "python3 tools/dev_setup.py" in detail, step.__name__
+
+
+def test_the_venvs_tools_serve_when_this_python_has_none(monkeypatch, tmp_path):
+    monkeypatch.setattr(lc.importlib.util, "find_spec", lambda name: None)
+    monkeypatch.setattr(lc.shutil, "which", lambda name: None)
+    assert lc._tool("ruff", tmp_path / "none") is None
+    monkeypatch.setattr(lc, "_in_venv", lambda module, venv: True)
+    assert lc._tool("ruff", tmp_path / "v") == [str(lc._venv_python(tmp_path / "v")), "-m", "ruff"]
+
+
+def test_a_broken_link_in_a_changed_record_fails(tmp_path):
+    task = tmp_path / "docs" / "tasks" / "9999-x.md"
+    task.parent.mkdir(parents=True)
+    (tmp_path / "docs" / "tasks" / "README.md").write_text("# Tasks\n\n## Ground rules\n",
+                                                           encoding="utf-8")
+    task.write_text("[ok](README.md#ground-rules) [gone](9998-y.md) "
+                    "[short](https://github.com/x/…/y)\n"
+                    "`[wrapped\ncode](nowhere.md)` in a sentence.\n", encoding="utf-8")
+    files = ["docs/tasks/9999-x.md", "hexmesh/x.py", "docs/tasks/gone.md"]
+    assert [p.name for p in lc.page_files(files, tmp_path)] == ["9999-x.md"]
+    assert sorted(lc.link_problems(files, tmp_path)) == [
+        "docs/tasks/9999-x.md: 9998-y.md: no such file",
+        "docs/tasks/9999-x.md: https://github.com/x/…/y: elided (…), so it leads nowhere"]
+
+
+def test_a_hand_written_results_json_fails(tmp_path):
+    stored = lc._load("stored", "validation/tools/results.py")
+    data = {"case": "x", "format": stored.FORMAT, "version": stored.VERSION, "levels": [{"a": 1.5}]}
+    good, bad = tmp_path / "validation/good/results.json", tmp_path / "validation/bad/results.json"
+    for p in (good, bad):
+        p.parent.mkdir(parents=True)
+    good.write_text(stored.dumps(data), encoding="utf-8")
+    bad.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    files = ["validation/good/results.json", "validation/bad/results.json",
+             "validation/bad/case.json", "validation/bad/README.md"]
+    assert lc.results_files(files) == files[:3]
+    found = lc.hand_written(files, tmp_path)
+    assert len(found) == 1 and found[0].startswith("validation/bad/results.json: not as "
+                                                   "stored.dumps writes it")
+
+
+def test_the_derived_step_runs_only_for_changed_results(tmp_path):
+    args = type("A", (), {"files": ["docs/tasks/0256-x.md"]})()
+    assert lc.step_derived(None, tmp_path, args) == (
+        lc.PASS, "not needed: no results.json or case.json changed")
+    assert lc.step_links(None, tmp_path, type("A", (), {"files": ["hexmesh/x.py"]})())[0] == lc.PASS
+    for test, fix in lc.DERIVED:                       # each named test exists
+        file, _, name = test.partition("::")
+        assert (ROOT / file).is_file() and (not name or f"def {name}(" in
+                                            (ROOT / file).read_text(encoding="utf-8")), test
+        assert fix.startswith("python3 -m validation.tools.")
+
+
+def test_another_pytest_stops_the_suite_step(monkeypatch, tmp_path):
+    out = "101 python3 -m pytest -q\n202 pgrep -af pytest\n%d python3 -m pytest me\n" % lc.os.getpid()
+    monkeypatch.setattr(lc.shutil, "which", lambda name: "/usr/bin/pgrep")
+    monkeypatch.setattr(lc.subprocess, "run",
+                        lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=out))
+    assert lc.other_pytest() == ["101 python3 -m pytest -q"]
+    args = type("A", (), {"files": ["hexmesh/x.py"]})()
+    status, detail = lc.step_suite(None, tmp_path, args)
+    assert status == lc.FAIL and detail.startswith("another pytest is running (101 ")
+
+
+@pytest.mark.parametrize("files, record_only", [
+    (["docs/tasks/0256-x.md", "CHANGELOG.md"], True),
+    (["docs/tasks/0256-x.md", "hexmesh/x.py"], False),
+    (["?"], False)])
+def test_the_suite_step_runs_the_whole_suite_unless_record_only(monkeypatch, tmp_path, files,
+                                                                record_only):
+    ran = []
+    monkeypatch.setattr(lc, "other_pytest", lambda: [])
+
+    def fake(argv, log, env=None, timeout=3600):
+        ran.append(argv)
+        log.write_text("5 passed in 1.00s\n", encoding="utf-8")
+        return 0
+    monkeypatch.setattr(lc, "_run", fake)
+    status, detail = lc.step_suite(None, tmp_path, type("A", (), {"files": files})())
+    cc = lc._load("ci_changes", "tools/ci_changes.py")
+    assert status == lc.PASS
+    assert ran[0][ran[0].index("-rfE") + 1:] == (list(cc.RECORD_TESTS) if record_only else [])
+    assert ("record tests" in detail) == record_only
+
+
+@pytest.mark.parametrize("files, extra, steps", [
+    (["docs/tasks/0256-x.md"], [], "sltkvf"),
+    (["docs/tasks/0256-x.md"], ["--no-suite"], "sltkv"),
+    (["validation/poiseuille/run.py"], [], "sltkvfabcde")])
+def test_before_push_runs_its_steps_on_the_pushed_files(monkeypatch, capsys, tmp_path, files,
+                                                        extra, steps):
+    seen, got = [], []
+
+    def fake(key):
+        def step(runner, tmp, args):
+            seen.append(key)
+            got.append(args.files)
+            return lc.PASS, "ok"
+        return step
+    monkeypatch.setattr(lc, "STEPS", tuple((k, t, fake(k), False) for k, t, _, _ in lc.STEPS))
+    monkeypatch.setattr(lc, "pick_runner", lambda: None)
+    listed = tmp_path / "files.txt"
+    listed.write_text("\n".join([*files, "", files[0]]) + "\n", encoding="utf-8")
+    assert lc.main(["--before-push", "--files-from", str(listed), *extra]) == 0
+    assert "".join(seen) == steps and got[0] == files

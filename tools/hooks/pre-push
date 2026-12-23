@@ -1,16 +1,18 @@
 #!/bin/sh
-# hexmesh pre-push hook (decision 0055; task 0178): the local check,
-# `python3 tools/local_check.py`, when the pushed commits change
-# hexmesh/study/, the OpenFOAM writer (hexmesh/assembly/_output.py) or
-# validation/.  CI doesn't run OpenFOAM; this does, in about 5 minutes.
-# A push that changes other Python files gets its syntax, lint and type
-# steps only: every file parses at the oldest supported Python (task 0194),
-# ruff's pyflakes and bugbear rules pass (task 0209), and mypy passes on
-# the packages pyproject.toml lists (task 0211).
+# hexmesh pre-push hook (decisions 0055, 0081; tasks 0178, 0256): the check
+# before a push, `python3 tools/local_check.py --before-push`, on the files
+# the pushed commits change.  Every push: syntax at the Python floor, the
+# lint and the type check (missing ruff or mypy fails, naming
+# `python3 tools/dev_setup.py`); the links in changed records and pages;
+# the files derived from a changed results.json or case.json; the fast
+# suite (the record tests alone for a record-only push).  A push that
+# changes hexmesh/study/, the OpenFOAM writer (hexmesh/assembly/_output.py)
+# or validation/ also gets the OpenFOAM steps, about 5 minutes.
 #
-# Opt in, per clone:   git config core.hooksPath tools/hooks
-# Skip it once:        git push --no-verify
-# Another Python:      PYTHON=python git push ...
+# Turn it on, per clone:   python3 tools/dev_setup.py
+#                          (or git config core.hooksPath tools/hooks)
+# Skip it once:            git push --no-verify
+# Another Python:          PYTHON=python git push ...
 #
 # Without an OpenFOAM runner (HEXMESH_OPENFOAM, or Docker running) its
 # OpenFOAM steps say "skipped" and the push goes ahead.
@@ -24,7 +26,7 @@ while read -r _ local_sha _ remote_sha; do
     else
         git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null || echo "?"
     fi
-done | "${PYTHON:-python3}" tools/local_check.py --if-touched || {
+done | "${PYTHON:-python3}" tools/local_check.py --before-push --files-from - || {
     echo "pre-push: the local check failed; fix it, or push with --no-verify" >&2
     exit 1
 }

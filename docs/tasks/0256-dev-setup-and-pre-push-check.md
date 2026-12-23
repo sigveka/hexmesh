@@ -1,6 +1,6 @@
 # 0256 — A developer's setup in one command, and the check before a push that fails loudly
 
-- **Status:** ready (before 1.0)
+- **Status:** in progress (code and records done 2026-12-23; acceptance waits on CI on `next`)
 - **Decision:** [0081](../decisions/0081-developer-agent-setup.md)
   (checks as code first; D, the setup script)
 - **Depends on:** —
@@ -87,6 +87,98 @@ learnt from a failed CI run (decision 0081, *Context*, the table):
 
 ## Agent notes
 
+- **Step 2 was mostly done already.**  Steps s, l and t have failed,
+  not skipped, on a missing ruff or mypy since tasks 0194 and 0209
+  (checked 2026-12-23: all three FAIL on the system Python).  What
+  remained: the fix text said `pip install -e ".[dev]"`, and a
+  Python without ruff couldn't use a venv's.  Now the fix names
+  `python3 tools/dev_setup.py`, and ruff and mypy are looked up in this
+  Python, then in `.venv` (`local_check.VENV`), then on `PATH`.  So the
+  pre-push hook, run by the system `python3`, finds the venv's tools
+  without an activated venv.  CI doesn't run `local_check.py`, so no
+  `--allow-missing`.
+- **Step 3, links:** the checker moved from `test_readme.py` into
+  `tools/md_links.py`, which the test and step k share.  It also flags
+  elided targets (`…`, URLs too), and inline code that wraps to the next
+  line no longer counts as a link.  Before that change, a scan of all
+  361 records found 8 false hits, all inside wrapped code.  After it
+  found none, so every record's links resolve today.
+- **Step 3, derived files:** step v doesn't regenerate in a temporary
+  copy.  It runs the suite's own regenerate-and-compare tests: the
+  graphs, every sheet, the scorecard and tables, the charts, and the
+  agent's validation summary.  On a failure it names the fixing
+  command.  It also checks each changed `results.json` against
+  `stored.dumps` directly.  The tests already regenerate in memory, so
+  a second copy would only repeat them.
+- **Step 3, the suite:** a record-only push (`ci_changes.classify` on
+  the pushed names, all as modified) runs `ci_changes.RECORD_TESTS`, as
+  CI's record tier does; everything else runs the whole fast suite.
+  `--no-suite` leaves it out.  Another pytest on the machine fails the
+  step and names it (`pgrep -af pytest`, without this process and its
+  parent).
+- **The hook** runs `--before-push --files-from -` with the pushed
+  files; `--if-touched` stays for anyone calling it.  By hand,
+  `--before-push` takes what `HEAD` changes since its merge base with
+  `origin/next`.
+- **`dev_setup.py` in a temporary clone (real pip, 2026-12-23):** the
+  first run made the venv, installed `-e ".[dev]"` (gmsh 5.0.0 from
+  pip) and set `core.hooksPath`: 41 s, 536 MB.  The second run printed
+  "nothing to change".  The system `python3`'s `local_check.py --steps
+  slt` then passed with the clone's `.venv` tools.  The shared checkout
+  here still has no `core.hooksPath`, which is the user's choice.
+- **Step 4, first try:** a `--before-push` run at the default `-n auto`
+  (8 workers) was stopped by the session's low-memory guard during the
+  suite.  Steps s, l, t, k and v had passed, each under a second.  The
+  user chose a rerun at `-n 4` (`PYTEST_ADDOPTS`).
+- **Step 4, measured (2026-12-23, nothing else running):** `--before-push`
+  on ecc4cc6 plus this task's 13 files, in a scratch clone, system
+  `python3` (gmsh 4.12.1) with the clone's `.venv` tools,
+  `PYTEST_ADDOPTS="-n 4"`: **3437 s, passed**.  s, l, t, k and v took
+  1 s together (mypy from a warm cache; cold, about 26 s); the suite
+  took 3435 s (5385 passed, 48 skipped).  CI runs the same suite in
+  about 21 min on its 4-core runner, and its record tier in about a
+  minute.  So the suite is ~99.9 % of the check, and an hour before every
+  push is too long for a hook.
+- **Proposed split (for design; not built):** pick the tests by tier,
+  from the pushed files, as `tools/ci_changes.py` already does for CI:
+  - record-only push: the record tests (built: about 10 s);
+  - docs push: `ci_changes.DOCS_TESTS` (about 45 s here), the tier CI
+    runs for it;
+  - full push: the whole suite, but in the hook only when the push
+    changes `hexmesh/`, `validation/` or `tests/`; a push of
+    workflows, tools or `pyproject.toml` alone runs `tests/project`
+    (about 7 min at `-n 4`).
+  That keeps the whole suite before every code push, which is what
+  caught the three failures of 2026-12-03/04.  A finer split, by
+  package to test folder, would miss cross-package failures, so I
+  don't propose one.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `tools/dev_setup.py` (new), `tools/md_links.py` (new; the
+  link checker from `test_readme.py`), `tools/local_check.py`
+  (`--before-push`, `--files-from`, `--no-suite`; steps k, v, f; ruff and
+  mypy from `.venv`; the fix text), `tools/hooks/pre-push` (runs
+  `--before-push`), `.gitignore` (`.venv/`), `CONTRIBUTING.md`
+  (*Working on the code*: the setup first, the check before a push),
+  `CHANGELOG.md`; tests: `tests/project/test_dev_setup.py` (new, 9),
+  `tests/project/test_local_check.py` (+8 before-push tests, and the
+  hook's arguments), `tests/project/test_readme.py` (uses
+  `md_links`; +1 elision test).
+- **Tests:** the new and changed test files pass (655 with the docs
+  and record tests, 39 skipped).  The whole fast suite passes on 4.12.1
+  inside the measured run: 5385 passed, 48 skipped.  ruff and mypy are
+  clean (steps l and t).
+- **Measured:** `--before-push` takes 3437 s at `-n 4`, almost all of
+  it the suite (*Agent notes*).  `dev_setup.py`: 41 s and 536 MB for a
+  new venv; a second run changes nothing.
+- **Surprises:** step 2 was already in place (the steps failed, not
+  skipped); what made ruff "missing" was a Python without it, which
+  the `.venv` lookup now covers.  The default `-n auto` run was
+  stopped by the session's low-memory guard during the suite.
+- **Follow-ups:** the tier split for the hook's suite step (*Agent
+  notes*, for design).  This shared checkout has no `core.hooksPath`;
+  whether to turn the hooks on here is the user's choice, since both
+  sessions would then run them.
