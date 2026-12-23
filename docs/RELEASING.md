@@ -30,7 +30,7 @@ push (records and user pages; decision 0071) runs lint, one Linux job
 and the site build.  Skipped jobs count only when the run's `tests
 passed` gate succeeded, and `promote.py` says which kind of run it
 promoted.  Then tag the
-promoted commit (step 6).
+promoted commit (step 7).
 
 ### Branch protection on `main` (the maintainer; once)
 
@@ -133,7 +133,26 @@ foreground call: run them detached, with `-v -rfE` to a log.  Record each check'
 the release task.  A check that can't run is reported, not skipped
 silently.
 
-## 5. The gallery
+## 5. gmsh releases since the last tag
+
+Read gmsh's changelog for every gmsh release since the last hexmesh tag
+(PyPI's release history for `gmsh`; the changelog ships in the wheel,
+`share/doc/gmsh/CHANGELOG.txt`).  Record the reading in the release
+task's *Outcome*, even when it finds nothing ("gmsh 5.1: nothing for
+hexmesh").
+- **Breaking changes** to anything hexmesh calls: the weekly
+  newest-gmsh run (task 0260) has usually shown them already.  Each
+  goes to `docs/integrations/gmsh.md`.
+- **New capabilities**: hex or hex-dominant meshing, junctions,
+  automatic transfinite or extruded meshes, or the OCC surfaces hexmesh
+  fills.  If one could reach a junction, rerun task 0263's cases (a
+  bend, layers, an equal and a reducing tee) on that gmsh.  Update
+  `docs/WHY.md` if its claims change, and add the result to the table
+  in `docs/integrations/gmsh.md`.
+- **A new major** beyond the `gmsh<6` bound: decision 0082 point 5 (a
+  tested major is added in a minor release).
+
+## 6. The gallery
 
 Rebuild the gallery from a clean tree: commit every change of the
 release but the gallery's pages first, then
@@ -153,7 +172,7 @@ the newest run it shows.
 Between releases, `--only <name> …` regenerates single examples, one at a
 time so the timings compare.
 
-## 6. The tag and the GitHub release
+## 7. The tag and the GitHub release
 
 After the release commit is promoted to `main` (step 1).  **The user
 approves both commands first.**
@@ -205,9 +224,9 @@ existing release by hand: Actions → release → Run workflow, with its
 tag.  That works only for tags whose commit has the workflow, so not
 for 0.6.0 or earlier.
 
-## 7. After the tag: the install line
+## 8. After the tag: the install line
 
-The workflow checked the wheel's URL (step 6).  Check the git line by
+The workflow checked the wheel's URL (step 7).  Check the git line by
 hand, in a fresh venv with no system packages, outside the checkout:
 
 ```sh

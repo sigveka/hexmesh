@@ -101,6 +101,10 @@ of 2026-11-16).
    validation pages, `docs/WHY.md`, the badges) and set it to 1.0.  The
    records (decisions, tasks) keep their history.
 8. **Release 1.0.0** as in step 4, with the user's OK for the tag.
+   `RELEASING.md` now has eight steps: §5, *gmsh releases since the
+   last tag*, was added 2026-12-23 (the user).  For 1.0 it reads gmsh
+   5.0.0's changelog, which task 0263 has checked, and any gmsh release
+   after it.
 9. **After the tag:** the README's install line and the site show 1.0.0;
    open a `## Unreleased` for 1.x.
 10. **The DOI** (decision 0077 item 6): the user connects Zenodo to the
