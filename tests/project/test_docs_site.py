@@ -167,13 +167,14 @@ def test_the_site_pins_the_workflows_essens():
 
 
 @pytest.mark.parametrize("reported, ok", [
-    ("essens 0.1.7", True), ("essens 0.1.7+dev.e575b9d08856", True), ("essens 0.2.0", True),
-    ("essens 1.0.0\n", True), ("essens 0.1.6", False), ("", False), ("essens", False)])
+    ("essens 0.1.9", True), ("essens 0.1.9+dev.e575b9d08856", True), ("essens 0.2.0", True),
+    ("essens 1.0.0\n", True), ("essens 0.1.8", False), ("essens 0.1.7", False),
+    ("essens 0.1.7+dev.9d29b6a5b88d", False), ("", False), ("essens", False)])
 def test_an_older_essens_gets_a_message_naming_the_archive(reported, ok):
     why = _site().need_version(reported)
     assert (why is None) == ok
     if not ok:
-        assert "0.1.7" in why and "CONTRIBUTING" in why
+        assert "0.1.9" in why and "CONTRIBUTING" in why
 
 
 @pytest.mark.parametrize("reported, says", [

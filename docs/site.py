@@ -66,7 +66,7 @@ SITE = ROOT / "docs" / "site"
 #: the files of hexmesh's profile, copied to _static/ (decision 0065)
 STATIC = ("hexmesh.css", "oh-mark.svg", "toc-follow.js", "search.js")
 #: the Essens release the site is built with (the docs workflow's pin)
-ESSENS_VERSION = (0, 1, 7)
+ESSENS_VERSION = (0, 1, 9)
 REPO_URL = "https://github.com/sigveka/hexmesh"
 #: where the site is served (the README's link): link previews and the sitemap
 #: need absolute addresses (task 0249)

@@ -41,6 +41,11 @@ adds three checks to the syntax, lint and type steps:
 A missing ruff or mypy now names the setup script, and `.venv`'s are
 used when the running Python has none.
 
+**Development: the docs site on Essens 0.1.9** (task 0262).  The site
+build, `docs/site.py` and CONTRIBUTING pin Essens 0.1.9, so a local build
+and CI's use the same release.  The site is unchanged: 449 pages, every
+anchor as before.
+
 **Development: a weekly run on gmsh's newest release** (task 0260).  A
 scheduled workflow, `gmsh-newest.yml`, runs the fast suite every Monday
 on the newest gmsh, pre-releases and versions past `<6` included.  It
