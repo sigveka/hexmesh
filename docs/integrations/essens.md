@@ -919,3 +919,27 @@ The Essens session says nothing else changed since 0.1.8.
   now index page text and tables with the right anchors.  Whether to
   move `site.py`'s index to it is a design question, not decided;
   today's index (titles and headings) stays.
+
+## Essens 0.1.10, the release: alt text of inline images (2026-12-23, design session)
+
+Checked on the release archive, `essens-v0.1.10-linux-x64.tar.gz` (tag
+v0.1.10; `essens --version` says `essens 0.1.10`; the archive checks
+against `SHA256SUMS`), in this session's scratch folder, deleted
+after.  The Essens session says the alt text fix (f3f7a7e) is the
+only change since 0.1.9.
+
+- **The whole site builds** (`docs/site.py`, 449 pages, commit
+  5e21d4e, which pins 0.1.9; 0.1.10 passes its version check): links
+  and anchors checked, the same two `HtmlNotRead` warnings, the search
+  index unchanged (88 pages, 42 kB).
+- **`anchor` still equals the page's id** on all 449 pages (2829
+  headings).
+- **Every image gives its alt text** in `extract --type section`: on
+  its own, in a sentence, in a link and in a table cell.  The test file
+  of the 0.1.9 section gives `Before. block alt Text inline alt after.
+  linked alt linked. a b cell alt 1 kg`.  The GUIDE's *Learning path*
+  now includes *Open in Colab* (1169 characters).
+- **The pin stays 0.1.9** (task 0262): the site doesn't use extract's
+  text, so 0.1.10 changes nothing it shows.  A full-text search index
+  from `essens extract` would want 0.1.10 or later; that is a design
+  question, not decided.
