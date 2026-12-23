@@ -575,6 +575,37 @@ then a scratch venv with `gmsh==5.0.0` (the wheel's
   transfinite `*_HWall` laws, `getFaces`, basis-function keys) touch
   nothing hexmesh calls.
 
+### gmsh 5.0.0's automatic sweeps: pipes and bends as hex, junctions not (task 0263, 2026-12-23) — *verified*
+gmsh 5.0.0 PyPI wheel (`.nox/tests-gmsh5`), scratch scripts with the
+plain gmsh API and no hexmesh.  Sources: `RecombineAll` and
+`Mesh.Algorithm` 8 (quads), `MeshSizeMax` 0.02 at R = 0.1.
+`setExtrudedAutomatic` is new in 5.0; `setTransfiniteAutomatic` is
+in 4.12.1 already.  Quality is gmsh's `minSJ`
+(`getElementQualities`); conformity is "`removeDuplicateNodes`
+removes nothing".
+
+| Case | Cells | Swept | gmsh min SJ |
+|---|---|---|---|
+| straight cylinder | 4600 hex, 100 prism | yes | 0.215 |
+| 90° bend (`addPipe`, line + arc + line) | 6072 hex, 132 prism | yes | 0.215 |
+| 3 layers, straight (concentric cylinders fragmented) | 6275 hex, 50 prism | all 3, conformal | 0.183 |
+| 3 layers, bend, `addPipe` of the fragmented profile | — | fails: `Could not find extruded vertex` (also separately swept faces, `CorrectedFrenet`) | — |
+| 3 layers, bend by `extrude` + `revolve` + `extrude` | 16566 hex, 132 prism | all 9, conformal | 0.170 |
+| equal tee, fused | 75830 tet, 3056 pyramid | none | 0.134 |
+| equal tee, 3 arms + junction block | arms 6576 hex, 96 prism; junction 13998 tet, 725 pyramid | arms only | 0.198 |
+| reducing tee r/R 0.5, likewise | arms hex; junction 12249 tet, 636 pyramid | arms only | **−0.161** |
+| equal tee, `setTransfiniteAutomatic` | — | fails: "non-manifold quadrangle boundaries are not supported" | — |
+| equal tee, junction with `Recombine3DAll` (Delaunay) | junction 6470 tet, 274 pyramid | arms only | 0.198 |
+| equal tee, fused, `SubdivisionAlgorithm` 2 (all hex) | 572248 hex | — | **−3.97** |
+
+- The source keeps 4 triangles (the quad algorithm's), so a few prisms
+  run along every sweep; `SubdivisionAlgorithm` 1 didn't remove them.
+- The worst cells are the source's unstructured quads; an O-grid
+  source built by hand (transfinite patches) would sweep as well.
+- hexmesh's meshes on the same measure, gmsh 4.12.1 and 5.0.0 alike:
+  `smooth_bend` 6528 hex, min 0.809; `insulated_pipe` 10800 hex,
+  0.813; `equal_tee` 8000 hex, 0.575; `tee` 7464 hex, 0.566.
+
 ### Default MSH output version is 4.1 (4.2 from gmsh 5.0.0)
 gmsh 4.x writes MSH 4.1 unless `Mesh.MshFileVersion` is set; gmsh 5.0.0
 writes MSH 4.2 (see *gmsh 5.0.0* below).  For
