@@ -891,3 +891,31 @@ folder, deleted after.
 - **Command JSON 2.4.**  `outline`'s headings carry `level`, `text`,
   `label`, `anchor`, `children`; `extract`'s sections carry `doc_id`,
   `heading`, `level`, `anchor`, `text`, `subsections`.
+
+## Essens 0.1.9, the release: tables in the section text (2026-12-23, design session)
+
+Checked on the release archive, `essens-v0.1.9-linux-x64.tar.gz` (tag
+v0.1.9; `essens --version` says `essens 0.1.9`; the archive checks
+against `SHA256SUMS`), in this session's scratch folder, deleted after.
+The Essens session says nothing else changed since 0.1.8.
+
+- **The whole site builds** (`docs/site.py`, 449 pages, commit
+  a916a89): links and anchors checked, the same two `HtmlNotRead`
+  warnings, the search index unchanged (88 pages, 42 kB).
+- **`anchor` still equals the page's id** on all 449 pages (2828
+  headings), compared as for 0.1.8.
+- **`extract --type section`'s `text` now has table cells**, in
+  document order, and a cell's words without its markup (`**1** kg`
+  → `1 kg`).  The GUIDE's *Learning path* text grows to 1156
+  characters, with both tables.  Code blocks stay out (the Essens
+  owner's decision).
+- **Alt text only for an image in its own paragraph.**  `![block
+  alt](x.svg)` alone in a paragraph gives `block alt`; an image inside a
+  sentence or a link (`Text ![inline alt](x.svg) after.`, `[![linked
+  alt](b.svg)](…)`) gives nothing.  In hexmesh that is the badges (the
+  README, the GUIDE's *Open in Colab*, `guide/install.md`), so an index
+  of `text` would miss little.  Told to the Essens session, 2026-12-23.
+- **For hexmesh's search index:** `essens extract --type section` could
+  now index page text and tables with the right anchors.  Whether to
+  move `site.py`'s index to it is a design question, not decided;
+  today's index (titles and headings) stays.

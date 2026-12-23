@@ -256,7 +256,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0259](0259-scorecard-from-found-cases.md) | The validation scorecard and the cases tables from one list of cases (`cases.found()`), so a new case can't miss the scorecard | ready (after 1.0) | 0060 |
 | [0260](0260-weekly-newest-gmsh-job.md) | A weekly, non-gating CI job on gmsh's newest release, pre-releases included: one Ubuntu job, the fast suite, the gmsh and OCC versions in its summary | in progress (workflow written; the hand run waits for it on `main`) | 0082 |
 | [0261](0261-duct-tap-plates-across-occ.md) | Duct taps that don't move with the OCC version: measure `hvac_branched`'s 7.5 % between gmsh 4.12.1 and 5.0.0, then Stretch fillings for the tap's interior faces as the tee has | ready (after 1.0) | 0082 |
-| [0262](0262-essens-0-1-8.md) | The docs site on Essens 0.1.8: the pin in the workflow, `site.py` and CONTRIBUTING (every anchor already checked equal to the page ids) | ready | 0049 |
+| [0262](0262-essens-0-1-8.md) | The docs site on Essens 0.1.9: the pin in the workflow, `site.py` and CONTRIBUTING (every anchor already checked equal to the page ids, on 0.1.8 and 0.1.9) | ready | 0049 |
 | [0263](0263-gmsh-5-automatic-hex-vs-why.md) | What gmsh 5's automatic sweeps mesh as hex (pipes, bends, layers: yes; tee junctions: tets and pyramids), and WHY.md to match | done | 0082 |
 
 ### Validation
