@@ -148,7 +148,7 @@ tools/dev_setup.py` first.  Claude Code then reads
 [CLAUDE.md](CLAUDE.md), the project's rules for an agent, and offers
 the skills in `.claude/skills/` by name.  `.claude/settings.json`
 allows only commands that change nothing, such as `git status` and
-`gh run list`.
+`gh run list`; allow more in your own `.claude/settings.local.json`.
 
 Which skill for which job:
 - `coding-session`: work a ready task, from the index to its Outcome;

@@ -2,9 +2,6 @@
   "permissions": {
     "allow": [
       "Bash(git status:*)",
-      "Bash(git log:*)",
-      "Bash(git diff:*)",
-      "Bash(git show:*)",
       "Bash(gh run list:*)",
       "Bash(gh run view:*)",
       "Bash(ls:*)",

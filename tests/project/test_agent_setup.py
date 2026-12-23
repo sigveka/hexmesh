@@ -40,8 +40,7 @@ ci_changes = importlib.util.module_from_spec(_cc)
 _cc.loader.exec_module(ci_changes)
 
 #: decision 0081 point 4: commands that change nothing, and the version flags
-READ_ONLY = {"Bash(git status:*)", "Bash(git log:*)", "Bash(git diff:*)", "Bash(git show:*)",
-             "Bash(gh run list:*)", "Bash(gh run view:*)", "Bash(ls:*)", "Bash(cat:*)",
+READ_ONLY = {"Bash(git status:*)", "Bash(gh run list:*)", "Bash(gh run view:*)", "Bash(ls:*)", "Bash(cat:*)",
              "Bash(grep:*)", "Bash(python3 --version)", "Bash(git --version)",
              "Bash(gh --version)", "Bash(gmsh --version)", "Bash(essens --version)",
              "Bash(docker --version)"}
@@ -115,6 +114,13 @@ def test_the_allow_list_is_read_only():
     allow = data["permissions"]["allow"]
     assert len(allow) == len(set(allow)) and set(allow) <= READ_ONLY, set(allow) - READ_ONLY
     assert not any("/" in a or "~" in a for a in allow)
+
+
+def test_the_allow_list_has_no_command_that_writes_with_output():
+    """``git log``, ``diff`` and ``show`` take ``--output=<file>`` (design answer, task 0257)."""
+    allow = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    for cmd in ("git log", "git diff", "git show"):
+        assert not any(a.startswith(f"Bash({cmd}") for a in allow["permissions"]["allow"]), cmd
 
 
 def test_claude_md_holds_nothing_of_one_machine():

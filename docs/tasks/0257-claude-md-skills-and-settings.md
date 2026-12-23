@@ -133,14 +133,21 @@ point 1).  A permissions file allowing writes or test runs.
   levels; the test checks they resolve.
 - **Step 4:** the allow-list is step 4's commands as prefix rules
   (`Bash(git log:*)`), plus five exact version commands.  One caveat
-  for design, not changed: `git diff` and `git log` take `--output=<file>`,
-  which writes a file.  Claude Code's prefix rule would allow it.  The
-  decision lists both commands, so they stay.
+  for design: `git diff` and `git log` take `--output=<file>`,
+  which writes a file.  Claude Code's prefix rule would allow it.
+  Design's answer (below) dropped them, and `git show`.
 - **Step 6:** `tools/ci_changes.py` already classifies `CLAUDE.md` and
   `.claude/**` as full (neither is a record or a user page).  The new
   test keeps it so; no code change.
 
 ## Questions for design
+
+- **The `--output` caveat (step 4).**  `git log`, `git diff` and
+  `git show` take `--output=<file>`, so their prefix rules allow a
+  write.  *Answer (design, from the user, 2026-12-23):* drop the three
+  from `.claude/settings.json`; the allow-list stays strictly
+  read-only, as decision 0081 says.  A developer can allow them in
+  their own `settings.local.json`.  Done; a test keeps them out.
 
 ## Outcome
 
@@ -150,7 +157,7 @@ point 1).  A permissions file allowing writes or test runs.
   design-session,pre-push,push-and-promote,integration-note}/SKILL.md`
   (new), `.claude/settings.json` (new), `CONTRIBUTING.md` (*Working
   with an agent*), `docs/integrations/claude-code.md` (new),
-  `tests/project/test_agent_setup.py` (new, 15 tests), `CHANGELOG.md`.
+  `tests/project/test_agent_setup.py` (new, 16 tests), `CHANGELOG.md`.
 - **Tests:** the new file and the docs and CI-tier tests pass (715
   passed, 30 skipped).
 - **Accept:** a fresh clone gets a `CLAUDE.md` with no machine path or
@@ -160,5 +167,5 @@ point 1).  A permissions file allowing writes or test runs.
   the project's allow-list; a folder under the session's temporary
   directory loads no memory file even when trusted.
 - **Follow-ups:** step 8, the maintainer's memory, is the design
-  session's after the push.  The `--output` caveat of step 4, for
-  design if it matters.
+  session's after the push.  The `--output` caveat of step 4 is
+  answered: the three git commands left the allow-list.
