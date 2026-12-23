@@ -9,20 +9,19 @@ to use something else.
 Pipe and duct networks look simple and mesh badly.
 
 - **Straight runs and bends** are easy to sweep as hexes.  gmsh 5
-  (2026) does it automatically, insulation layers included.  Its
-  cross-section is an unstructured quad mesh with a few prisms, though:
-  worst cells near 0.2 scaled Jacobian, where hexmesh's O-H section
-  gives 0.8 (gmsh's measure on both; [the
-  comparison](integrations/gmsh.md)).
+  (2026) does it automatically, layers included.  Its cross-section is
+  unstructured, though: its worst cells score about 0.2 in scaled
+  Jacobian.  hexmesh's O-H section scores 0.8, on the same measure
+  ([the comparison](integrations/gmsh.md)).
 - **Junctions** are where it breaks down: tees, wyes, taps, transitions.
   - **Unstructured meshers** fill them with tetrahedra and pyramids, or
     with split hexes and polyhedra (snappyHexMesh, cfMesh).  The cells
     are badly aligned with the flow exactly where it separates and
     mixes.
-  - **gmsh 5's automatic sweeps** mesh a tee's arms as hexes, but
-    the junction itself still gets tetrahedra and pyramids.  Its
-    hex-dominant and all-hex options don't change that; the all-hex
-    one inverts cells.
+  - **gmsh 5's automatic sweeps** mesh a tee's arms as hexes.  The
+    junction itself still gets tetrahedra and pyramids.  Its
+    hex-dominant option doesn't change that.  Its all-hex option
+    inverts cells.
   - **Hand-built block topologies** (blockMesh, ICEM CFD Hexa,
     Pointwise) give good hexes, but every junction is hours of manual
     blocking.  It is redone for each variant, which rules out parameter

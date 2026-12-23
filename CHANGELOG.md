@@ -21,6 +21,11 @@ rounding.  Against 4.12.1 the nodes move as they already did on 4.15.2:
 hexmesh 0.9.0 runs on gmsh 5.0 too, but its `write()` gives MSH 4.2
 there.  Install `gmsh<5` beside 0.9.0 if a reader needs 4.1.
 
+**Docs: why hexmesh, next to gmsh 5** (task 0263).  gmsh 5 sweeps
+pipes and bends as hexes by itself, layers included.  A tee's junction
+still gets tetrahedra and pyramids.  *Why hexmesh?* now says both, with
+the quality numbers.  The table is in `docs/integrations/gmsh.md`.
+
 **Development: setup in one command, and a check before every push**
 (task 0256, decision 0081).  `python3 tools/dev_setup.py` makes a
 `.venv` with the `dev` extra's pins, turns on the hooks, and reports
