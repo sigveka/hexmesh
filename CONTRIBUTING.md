@@ -177,7 +177,8 @@ Before a pull request:
 - **The check before a push passes:** `python3 tools/local_check.py
   --before-push` runs the syntax, lint and type steps, the links in the
   records and pages you changed, the files derived from a changed
-  `results.json` or `case.json`, and the whole fast suite (below).
+  `results.json` or `case.json`, and the tests for what you changed
+  (below).
 - **The suite passes**, including `tests/project/test_architecture.py`, which
   checks the package layers and that every error a user can meet is a
   coded `HexmeshError`.  A new error needs a registered code in
@@ -307,8 +308,12 @@ as `stored.dumps` writes it.  It also checks that the graphs, sheets
 and the agent's validation summary made from it are current, naming
 the command that fixes a stale one.
 
-Then it runs the whole fast suite, or the record tests alone for a
-record-only push, as CI does.  It stops if another pytest is running.
+Then it runs the tests for what the push changes.  A record-only push
+runs the record tests, about 10 s, and a docs push the docs tests,
+about a minute.  A push that changes `hexmesh/`, `validation/` or
+`tests/` runs the whole fast suite, about an hour here at `-n 4`.  Any
+other push (workflows, tools, `pyproject.toml`) runs `tests/project`,
+about 7 minutes.  It stops if another pytest is running.
 For a push that changes the paths above, the OpenFOAM steps follow.
 `--no-suite` leaves the suite out.
 

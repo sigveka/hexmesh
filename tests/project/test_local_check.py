@@ -375,12 +375,22 @@ def test_another_pytest_stops_the_suite_step(monkeypatch, tmp_path):
     assert status == lc.FAIL and detail.startswith("another pytest is running (101 ")
 
 
-@pytest.mark.parametrize("files, record_only", [
-    (["docs/tasks/0256-x.md", "CHANGELOG.md"], True),
-    (["docs/tasks/0256-x.md", "hexmesh/x.py"], False),
-    (["?"], False)])
-def test_the_suite_step_runs_the_whole_suite_unless_record_only(monkeypatch, tmp_path, files,
-                                                                record_only):
+@pytest.mark.parametrize("files, tier", [
+    (["docs/tasks/0256-x.md", "CHANGELOG.md"], "record"),
+    (["docs/tasks/0256-x.md", "CONTRIBUTING.md"], "docs"),
+    ([".github/workflows/tests.yml", "tools/promote.py", "pyproject.toml"], "project"),
+    (["tools/promote.py", "tests/project/test_promote.py"], "suite"),
+    (["docs/tasks/0256-x.md", "hexmesh/x.py"], "suite"),
+    (["validation/poiseuille/run.py"], "suite"),
+    (["?"], "suite")])
+def test_the_suite_step_picks_its_tests_by_tier(monkeypatch, tmp_path, files, tier):
+    """The design answer of 2026-12-23 (task 0256): record tests, docs
+    tests, tests/project, or the whole fast suite."""
+    cc = lc._load("ci_changes", "tools/ci_changes.py")
+    want = {"record": list(cc.RECORD_TESTS), "docs": list(cc.DOCS_TESTS),
+            "project": ["tests/project", *(t for t in cc.DOCS_TESTS
+                                           if not t.startswith("tests/project/"))],
+            "suite": []}[tier]
     ran = []
     monkeypatch.setattr(lc, "other_pytest", lambda: [])
 
@@ -390,10 +400,16 @@ def test_the_suite_step_runs_the_whole_suite_unless_record_only(monkeypatch, tmp
         return 0
     monkeypatch.setattr(lc, "_run", fake)
     status, detail = lc.step_suite(None, tmp_path, type("A", (), {"files": files})())
+    assert status == lc.PASS and ran[0][ran[0].index("-rfE") + 1:] == want
+    assert detail.startswith(lc.suite_tests(files)[0])
+
+
+def test_the_tools_tier_covers_every_docs_test():
+    """A push of tools that also changes a page loses no page test."""
     cc = lc._load("ci_changes", "tools/ci_changes.py")
-    assert status == lc.PASS
-    assert ran[0][ran[0].index("-rfE") + 1:] == (list(cc.RECORD_TESTS) if record_only else [])
-    assert ("record tests" in detail) == record_only
+    _, tests = lc.suite_tests(["tools/promote.py", "CONTRIBUTING.md"])
+    assert tests[0] == "tests/project"
+    assert all(t.startswith("tests/project/") or t in tests for t in cc.DOCS_TESTS)
 
 
 @pytest.mark.parametrize("files, extra, steps", [

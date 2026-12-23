@@ -57,9 +57,11 @@ v. derived files: when a ``results.json`` or ``case.json`` changed, each
    changed ``results.json`` is the bytes ``stored.dumps`` writes, and the
    tests that regenerate the graphs, sheets, scorecard and the agent's
    validation summary pass, or the command that fixes them is named;
-f. the whole fast suite (``python3 -m pytest -q``), unless another pytest
-   is running, which it reports; a record-only push (``tools/ci_changes.py``)
-   runs the record tests, as CI does, and ``--no-suite`` leaves it out.
+f. the tests for the push's tier (``tools/ci_changes.py``; the design
+   answer in task 0256): a record-only push runs the record tests, a docs
+   push the docs tests, a full push the whole fast suite when it changes
+   :data:`CODE`, and ``tests/project`` with the docs tests when it doesn't.  Another pytest on
+   the machine stops it; ``--no-suite`` leaves it out.
 
 A missing ruff or mypy fails steps s, l and t and names the fix,
 ``python3 tools/dev_setup.py``; ``.venv``'s are used when this Python has
@@ -564,22 +566,43 @@ def other_pytest(me: int | None = None) -> list[str]:
             and "pgrep" not in line]
 
 
+#: a full push touching these runs the whole fast suite; one that touches
+#: none (workflows, tools, pyproject.toml) runs tests/project (task 0256,
+#: the design answer of 2026-12-23)
+CODE = ("hexmesh/", "validation/", "tests/")
+
+
+def suite_tests(files) -> tuple[str, list[str]]:
+    """Which tests step f runs for the pushed *files*, by
+    ``tools/ci_changes.py``'s tier: what it is, and pytest's paths (none:
+    the whole fast suite)."""
+    cc = _load("ci_changes", "tools/ci_changes.py")
+    if UNKNOWN in files or not files:
+        return "the fast suite (the pushed files unknown)", []
+    kind = cc.classify([("M", f) for f in files])
+    if kind == cc.RECORD_ONLY:
+        return "the record tests (a record-only push)", list(cc.RECORD_TESTS)
+    if kind == cc.DOCS:
+        return "the docs tests (a docs push)", list(cc.DOCS_TESTS)
+    if not any(f.startswith(CODE) for f in files):
+        rest = [t for t in cc.DOCS_TESTS if not t.startswith("tests/project/")]
+        return "tests/project and the docs tests (no file under " + ", ".join(CODE) + ")", \
+            ["tests/project", *rest]
+    return "the fast suite", []
+
+
 def step_suite(runner: str | None, tmp: Path, args) -> tuple[str, str]:
     busy = other_pytest()
     if busy:
         return FAIL, f"another pytest is running ({busy[0][:120]}" + \
             (f", and {len(busy) - 1} more" if len(busy) > 1 else "") + \
             "): wait for it, then run the check again"
-    cc = _load("ci_changes", "tools/ci_changes.py")
-    record_only = UNKNOWN not in args.files and \
-        cc.classify([("M", f) for f in args.files]) == cc.RECORD_ONLY
-    tests = list(cc.RECORD_TESTS) if record_only else []
+    what, tests = suite_tests(args.files)
     log = tmp / "f-suite.log"
     rc = _run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rfE", *tests],
               log, timeout=2 * 3600)
     text = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()
     tail = text[-1] if text else f"exit {rc}"
-    what = "the record tests (a record-only push, as CI)" if record_only else "the fast suite"
     if rc == 0:
         return PASS, f"{what}: {tail}"
     failed = [line.removeprefix("FAILED ").removeprefix("ERROR ").split(" - ")[0]

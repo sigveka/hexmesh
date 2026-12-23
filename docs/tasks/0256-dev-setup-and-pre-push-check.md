@@ -112,7 +112,8 @@ learnt from a failed CI run (decision 0081, *Context*, the table):
   a second copy would only repeat them.
 - **Step 3, the suite:** a record-only push (`ci_changes.classify` on
   the pushed names, all as modified) runs `ci_changes.RECORD_TESTS`, as
-  CI's record tier does; everything else runs the whole fast suite.
+  CI's record tier does; everything else ran the whole fast suite
+  until the tier split (*Questions for design*).
   `--no-suite` leaves it out.  Another pytest on the machine fails the
   step and names it (`pgrep -af pytest`, without this process and its
   parent).
@@ -139,7 +140,8 @@ learnt from a failed CI run (decision 0081, *Context*, the table):
   about 21 min on its 4-core runner, and its record tier in about a
   minute.  So the suite is ~99.9 % of the check, and an hour before every
   push is too long for a hook.
-- **Proposed split (for design; not built):** pick the tests by tier,
+- **Proposed split (for design; built after its answer, see
+  *Questions for design*):** pick the tests by tier,
   from the pushed files, as `tools/ci_changes.py` already does for CI:
   - record-only push: the record tests (built: about 10 s);
   - docs push: `ci_changes.DOCS_TESTS` (about 45 s here), the tier CI
@@ -169,30 +171,44 @@ learnt from a failed CI run (decision 0081, *Context*, the table):
   No finer split by package.  Build it as a step of this task, before
   0256 is done.  Measure each tier once and put the times here.
 
+  *Built 2026-12-23 (coding session):* `local_check.suite_tests`.  The
+  tools tier runs `tests/project` and the 7 docs tests outside it, so a
+  push of tools and a page loses no page test.  Times at `-n 4`, gmsh
+  4.12.1, nothing else running:
+  - record-only: 9 s (49 passed);
+  - docs: 59 s (611 passed, 30 skipped);
+  - workflows, tools or `pyproject.toml` alone: 441 s (941 passed,
+    39 skipped);
+  - a push changing `hexmesh/`, `validation/` or `tests/`: the whole
+    suite, 3435 s (5385 passed, 48 skipped; *Agent notes*).
+
 ## Outcome
 
 - **Files:** `tools/dev_setup.py` (new), `tools/md_links.py` (new; the
   link checker from `test_readme.py`), `tools/local_check.py`
-  (`--before-push`, `--files-from`, `--no-suite`; steps k, v, f; ruff and
+  (`--before-push`, `--files-from`, `--no-suite`; steps k, v, f, with
+  f's tests by tier (`suite_tests`); ruff and
   mypy from `.venv`; the fix text), `tools/hooks/pre-push` (runs
   `--before-push`), `.gitignore` (`.venv/`), `CONTRIBUTING.md`
   (*Working on the code*: the setup first, the check before a push),
   `CHANGELOG.md`; tests: `tests/project/test_dev_setup.py` (new, 9),
-  `tests/project/test_local_check.py` (+8 before-push tests, and the
+  `tests/project/test_local_check.py` (+8 before-push tests, the tier
+  split among them, and the
   hook's arguments), `tests/project/test_readme.py` (uses
   `md_links`; +1 elision test).
 - **Tests:** the new and changed test files pass (655 with the docs
   and record tests, 39 skipped).  The whole fast suite passes on 4.12.1
   inside the measured run: 5385 passed, 48 skipped.  ruff and mypy are
   clean (steps l and t).
-- **Measured:** `--before-push` takes 3437 s at `-n 4`, almost all of
-  it the suite (*Agent notes*).  `dev_setup.py`: 41 s and 536 MB for a
+- **Measured:** `--before-push` takes 3437 s at `-n 4` for a push of
+  code, almost all of it the suite.  The tier split (*Questions for
+  design*) makes a record-only push about 10 s, a docs push about a
+  minute, and a push of tools alone about 7.5 minutes.  `dev_setup.py`: 41 s and 536 MB for a
   new venv; a second run changes nothing.
 - **Surprises:** step 2 was already in place (the steps failed, not
   skipped); what made ruff "missing" was a Python without it, which
   the `.venv` lookup now covers.  The default `-n auto` run was
   stopped by the session's low-memory guard during the suite.
-- **Follow-ups:** the tier split for the hook's suite step (*Agent
-  notes*, for design).  This shared checkout has no `core.hooksPath`;
-  whether to turn the hooks on here is the user's choice, since both
-  sessions would then run them.
+- **Follow-ups:** none.  The tier split is built.  This shared
+  checkout keeps no `core.hooksPath` (the user, 2026-12-23: "leave the
+  hooks off here").

@@ -34,7 +34,9 @@ tools/local_check.py --before-push`, which the pre-push hook now runs,
 adds three checks to the syntax, lint and type steps:
 - the links in changed records and pages;
 - the files derived from a changed `results.json` or `case.json`;
-- the whole fast suite.
+- the tests for what the push changes: the whole fast suite when it
+  changes `hexmesh/`, `validation/` or `tests/`, fewer for records,
+  pages or tools alone.
 
 A missing ruff or mypy now names the setup script, and `.venv`'s are
 used when the running Python has none.

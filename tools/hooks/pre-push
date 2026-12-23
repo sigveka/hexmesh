@@ -4,8 +4,9 @@
 # the pushed commits change.  Every push: syntax at the Python floor, the
 # lint and the type check (missing ruff or mypy fails, naming
 # `python3 tools/dev_setup.py`); the links in changed records and pages;
-# the files derived from a changed results.json or case.json; the fast
-# suite (the record tests alone for a record-only push).  A push that
+# the files derived from a changed results.json or case.json; the tests
+# for the push's tier (the whole fast suite when it changes hexmesh/,
+# validation/ or tests/; fewer for records, pages or tools alone).  A push that
 # changes hexmesh/study/, the OpenFOAM writer (hexmesh/assembly/_output.py)
 # or validation/ also gets the OpenFOAM steps, about 5 minutes.
 #
