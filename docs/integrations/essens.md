@@ -854,3 +854,40 @@ record exists; the Essens user has decided none of these points.
    (2026-12-05).  No record exists.  Neither a shared navigation file
    nor groups loaded when opened is designed.  *So:* decision 0080
    item 16's deferral to after 1.0 stands; it is hexmesh's to solve.
+
+## Essens 0.1.8, the release: anchors match the site (2026-12-23, design session)
+
+Checked on the release archive itself, `essens-v0.1.8-linux-x64.tar.gz`
+(tag v0.1.8; `essens --version` says `essens 0.1.8`; the archive
+checks against the release's `SHA256SUMS`), in this session's scratch
+folder, deleted after.
+
+- **The whole site builds** with it (`docs/site.py`, 447 pages,
+  commit 6e284ae): links and anchors checked, the same two
+  `HtmlNotRead` warnings as 0.1.7 (the README's `<sub>`), the search
+  index unchanged (88 pages, 42 kB).
+- **The one breaking change doesn't touch hexmesh:** 0.1.8 refuses a
+  `types:` entry named after an Essens element (`BadSettings`), and
+  `essens.yaml` has no `types:`.
+- **`anchor` equals the page's id, on every page.**  For each of the
+  447 rendered pages with a `.md` source, the `anchor`s of `essens
+  outline`, in order, were compared with the `id`s of the page's
+  `<h1>`–`<h6>`: identical on all 447, 2817 headings, 22 of them with
+  non-ASCII letters and 185 ending in `-N`.  So an index built from
+  `outline` or `extract` would link where today's does.
+- **`extract --type section`'s `text` keeps prose and list items
+  only.**  Tables, code blocks and an image's alt text are left out.
+  A test file with a paragraph, a table, an image, a list and a code
+  fence gave `Before. after. item one item two`.  On the GUIDE's
+  *Learning path*, both tables (the five steps and *Or start where you
+  are*) are missing.  hexmesh puts much of its content in tables (the
+  learning path, the API tables, the cases tables), so an index of
+  `text` would miss it.  Today's index (titles and headings) is
+  unaffected.  The Essens session (2026-12-23): not a decision.  The
+  e084317 fix gathered only what the old code had tried to read, and
+  the help promises "the section's own body".  It has recommended
+  including table cells, captions and alt text, and asked about code
+  blocks; the change and its timing are the Essens owner's to decide.
+- **Command JSON 2.4.**  `outline`'s headings carry `level`, `text`,
+  `label`, `anchor`, `children`; `extract`'s sections carry `doc_id`,
+  `heading`, `level`, `anchor`, `text`, `subsections`.
