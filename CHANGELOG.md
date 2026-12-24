@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Docs: a whisky pot still in the gallery** (task 0253).
+`applications.pot_still`: a spirit still's swan neck, lyne arm and a
+four-turn helical copper worm, with vapour and copper regions, at
+illustrative dimensions.
+
 **Docs: an idealised bronchial tree in the gallery** (task 0252).
 `applications.bronchial_tree`: Weibel's symmetric airway model, from
 the trachea through five generations of splits to 32 outlets, each

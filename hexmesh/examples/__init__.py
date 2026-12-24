@@ -28,7 +28,7 @@ CATEGORIES: dict[str, list[str]] = {
     "applications": ["drum_nozzle", "hvac_supply", "hvac_branched", "cooling_channels",
                      "pcf_line", "idealised_aorta", "rocket_injector_manifold", "micromixer",
                      "subsea_pipeline", "district_heating", "exhaust_header", "intake_plenum",
-                     "bronchial_tree"],
+                     "bronchial_tree", "pot_still"],
 }
 
 #: Every example as ``"<category>.<name>"``, in reading order.

@@ -119,3 +119,33 @@ def test_the_bronchial_tree_keeps_weibel_s_sizes():
         built = m.generation_length(g)
         assert built >= m.LENGTH[g] * 0.9999
         assert (g in m.LENGTHENED) == (built > m.LENGTH[g] * 1.0001)
+
+
+# --- the pot still (task 0253) --------------------------------------------------
+
+def test_the_pot_still_s_worm_is_a_true_helix():
+    """Task 0253: the worm's spline (clamped as ``SplinePipe`` clamps it)
+    stays within 1e-3 bore of the exact helix, the helical-pipe
+    validation case's gate (``DEV_LIMIT``)."""
+    import math
+    import numpy as np
+    from hexmesh.assembly.fittings import _cubic_spline
+    from hexmesh.examples.applications import pot_still as m
+    _, (point, tangent) = m.worm_frames(m.build())
+    T = 2 * math.pi * m.TURNS
+    curve = _cubic_spline(point(np.linspace(0, T, m.TURNS * m.PER_TURN + 1)),
+                          tangent(0.0), tangent(T))
+    u = np.linspace(0, 1, 4001)
+    on_curve = curve(u)[0]
+    # the nearest helix point, searched near the spline's own parameter
+    window = np.linspace(-0.05, 0.05, 2001)
+    dist = [np.linalg.norm(point(np.clip(ui * T + window, 0, T)) - p, axis=1).min()
+            for ui, p in zip(u, on_curve)]
+    assert max(dist) < 1e-3 * m.WORM
+
+
+def test_the_pot_still_has_vapour_and_copper_from_neck_to_spirit():
+    from hexmesh.examples.applications import pot_still as m
+    asm = m.build()
+    assert {i.name for i in asm.open_interfaces()} == {"neck", "spirit"}
+    assert list(m.spec(m.WORM).layer_names) == ["vapour", "copper"]
