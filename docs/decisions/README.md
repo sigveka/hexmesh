@@ -98,6 +98,8 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0081](0081-developer-agent-setup.md) | Agent setup for hexmesh developers: CLAUDE.md for every developer (Claude Code only, no `AGENTS.md`), the machine's rules in a git-ignored `CLAUDE.local.md`, the checks before a push as code, five skills including push and promote, a read-only allow-list, in CONTRIBUTING; before 1.0 | accepted |
 | [0082](0082-gmsh-5-before-1-0.md) | gmsh 5 supported before 1.0, next to 4.12 and up: gmsh's arrays adapted in one place, every written format set explicitly, the *Volume 4* failure understood first, CI on both, `gmsh>=4.12,<6`; amends 0042 | accepted |
 | [0083](0083-ci-macos-not-gating.md) | CI: macOS runs on every full push but doesn't gate promotion (GitHub's macOS arm64 capacity); a release still needs it green; amends 0052 | accepted |
+| [0084](0084-shape-variants-one-mesh-layout.md) | Shape variants on one mesh layout: a preflight check that a sweep keeps one topology key, a warm start from a neighbouring variant's solution, the docs; outside the 1.0 promise | accepted |
+| [0085](0085-centreline-graph-importer.md) | Networks from a centreline graph: a plain JSON format first (VMTK later), junction rules from the skeleton literature, a writer for round trips; outside the 1.0 promise | accepted |
 
 ## Future expansions
 

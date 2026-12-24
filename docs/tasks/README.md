@@ -260,6 +260,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0263](0263-gmsh-5-automatic-hex-vs-why.md) | What gmsh 5's automatic sweeps mesh as hex (pipes, bends, layers: yes; tee junctions: tets and pyramids), and WHY.md to match | done | 0082 |
 | [0264](0264-ci-macos-not-gating.md) | macOS out of the gate, still in every run: the gate and `promote.py` skip macOS's outcome, report a macOS failure, and a release still needs it green | in progress (code done; waits on a full run on `next`) | 0083 |
 | [0265](0265-before-push-builds-the-site.md) | The check before a push builds the site when a push touches `site.py`, its setup or adds a Markdown path; passes with a note without Essens | in progress (code done; waits on CI on `next`) | 0081 |
+| [0266](0266-shape-variants-check-and-warm-start.md) | Shape variants on one mesh layout: `"layout": "fixed"` checked in preflight, a warm start between variants with one topology key, *One mesh layout, many shapes* in the studies page | ready (before 1.0) | 0084 |
+| [0267](0267-centreline-graph-importer.md) | Networks from a centreline graph: `read_centrelines` / `write_centrelines`, tee or wye by angle, high-valence nodes split on request | ready (before 1.0; its round-trip test after 0252) | 0085 |
 
 ### Validation
 

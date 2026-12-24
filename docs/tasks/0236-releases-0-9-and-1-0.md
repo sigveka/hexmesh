@@ -25,7 +25,12 @@
   [0257](0257-claude-md-skills-and-settings.md) (decision
   [0081](../decisions/0081-developer-agent-setup.md)),
   [0258](0258-gmsh-5-support.md) (decision
-  [0082](../decisions/0082-gmsh-5-before-1-0.md)); the others decision
+  [0082](../decisions/0082-gmsh-5-before-1-0.md)),
+  [0266](0266-shape-variants-check-and-warm-start.md) and
+  [0267](0267-centreline-graph-importer.md) (decisions
+  [0084](../decisions/0084-shape-variants-one-mesh-layout.md) and
+  [0085](../decisions/0085-centreline-graph-importer.md): new names outside
+  the 1.0 promise, so step 6's "fixes only" holds); the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.
