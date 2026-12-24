@@ -1,6 +1,6 @@
 # 0265 — The check before a push builds the site when a push can break it
 
-- **Status:** in progress (code and records done 2026-12-24; acceptance checked locally; waits on CI on `next`)
+- **Status:** done
 - **Decision:** [0081](../decisions/0081-developer-agent-setup.md)
 - **Depends on:** 0257 (on `next` with it), 0264 (both change the push
   steps; do this one after).
@@ -96,3 +96,8 @@ push; diagrams and code colours in the local build (CI keeps those).
     diagrams, since `mmdc` is installed); 181 s for the whole check
     without the suite.  The worktree was removed.
 - **Surprises:** none.
+- **CI:** run 51603763159 on `next` at 3d1b4fb, gate green (macOS 3.x
+  got no runner; 0264's `promote.py` left it out); the docs run
+  51603762976 green; `main` promoted to 3d1b4fb on 2026-12-24.  The
+  step's first real use was that push: it built the site for the
+  design session's new records in 197 s.
