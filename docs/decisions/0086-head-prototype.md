@@ -29,6 +29,12 @@ hexmesh meshes no closed end: a network ends at an open port, and
   0.657.
 - No published work joins a head to a pipe's O-grid or places nozzles
   in one.
+- **Note (2026-12-24, later the same day):** one open-source code does
+  join them: classy_blocks' `Hemisphere` (four eighth-spheres) chains
+  onto its cylinder, its outer blocks projected onto the sphere, marked
+  "TODO: TEST" in its source (RESEARCH §15).  Task 0270 should read it
+  before building; the decision stands, since its core is a flat-sided
+  four-core disk, not hexmesh's curved O-H core.
 
 ## Options
 

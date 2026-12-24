@@ -18,7 +18,9 @@ in HVAC, process plant and district heating read LinkedIn.
 the user posts.
 
 **Do.**
-1. **At the 1.0 tag, the design session** updates the drafts below:
+1. **At the 1.0 tag, the design session** checks every claim of novelty
+   against RESEARCH §15 (other open-source tools; its "safe" and "not
+   safe" lines), then updates the drafts below:
    the version, the install line (0238), the Colab link (0239), and the
    numbers, each checked against the README's validation table on the
    tagged commit.

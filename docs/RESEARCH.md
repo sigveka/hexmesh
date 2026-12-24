@@ -3306,8 +3306,10 @@ ANSYS forum advice, and a recent open-source implementation
 ([FieldCraft PR 1313](https://github.com/tangency-labs/fieldcraft/pull/1313):
 inner-cube circumradius 0.5 R by default, central projection after
 Ronchi, min scaled Jacobian 0.725 on 3,400 hexes, one ratio only).  No
-source found studies the best inner-cube size, joins a hemisphere to a
-pipe's O-grid, or puts nozzles in a head.
+paper found studies the best inner-cube size, joins a hemisphere to a
+pipe's O-grid, or puts nozzles in a head.  One code does join them:
+classy_blocks' `Hemisphere` chains onto its cylinder (§15, found the
+same day).
 
 **It fits hexmesh's section.**  Cut the ball through its centre,
 parallel to a cube face: the centre cube leaves a square, and the four
@@ -3392,6 +3394,56 @@ walls (decision 0015) would place them on it.
    0003, proposed).
 4. **Order:** a new fitting, after 1.0 unless the user wants it sooner.
    A prototype measures the curved version against the table above.
+
+## 15. Open-source tools that mesh pipes with hexes (surveyed 2026-12-24, design session)
+
+Why: the 1.0 posts (task 0241) and WHY.md say what hexmesh does that
+others don't.  This survey checks those claims against the tools a
+reader could name.  Read from each tool's own README, source or report
+on 2026-12-24; nothing below was run.
+
+| Tool | What it is | Junctions | Walls through junctions | Joins pipes to junctions | Output |
+|---|---|---|---|---|---|
+| [classy_blocks](https://github.com/damogranlabs/classy_blocks) (MIT, about 240 stars, active in 2026) | Python classes that write OpenFOAM's `blockMeshDict` | `TJoint` and `LJoint` at right angles; `NJoint`, *n* branches evenly spaced in a plane; one radius for every branch (`construct/assemblies/joints.py`).  The README also names an X-joint; no such class in the source. | No: rings (annuli) exist for straight pipes, not at joints | Pipes chain to pipes (`Elbow` to `Cylinder`); a joint's holes are patches, joined to pipes by hand | `blockMeshDict` (blockMesh meshes it) |
+| [PTB's pipeline mesh generator](https://oar.ptb.de/resources/show/10.7795/530.20230512) (J. Polanský, v2.5, 2020; report 2023, DOI 10.7795/530.20230512; code printed in the report; the PDF for personal use) | An OpenFOAM `codeStream` script inside `blockMeshDict` | T and + junctions with branches along the axes; a T with two diameters by moving the O-grid core; blind tees; Venturi parts | Not mentioned | Planes the user lists; duplicate points removed | `blockMesh` |
+| [SALOME HEXABLOCK](https://docs.salome-platform.org/latest/gui/HEXABLOCK/tui_blocks_for_cyl_pipe.html) (LGPL, in SALOME) | A blocking module, by script or GUI | `makeCylinders`: two solid cylinders in a T, one bigger than the other; `makePipes`: two hollow pipes in a T | `makePipes` meshes the annulus only (no fluid inside) | By hand in SALOME | SALOME's mesher |
+| [SwiftBlock](https://swiftblock.readthedocs.io/en/latest/swift.html) (Blender add-on) | Blocks drawn as a Blender mesh, written as `blockMeshDict` | Whatever the user draws | Whatever the user draws | By hand | `blockMeshDict` |
+| HexBlocker (GPL, alpha in 2013–2014) | A Qt/VTK GUI for `blockMeshDict` | By hand | By hand | By hand | `blockMeshDict` |
+| [HexMeshCylinders](https://github.com/gui-miotto/HexMeshCylinders) | Stacks of cylinders for OpenFOAM | None | — | — | OpenFOAM mesh |
+
+Research codes for vessels (RESEARCH §4: Decroocq, Marcinnó, Bošnjak,
+Livesu, Viville) mesh bifurcations as hexes from centrelines.  Their
+sections are one material, and their junctions use their own templates.
+
+**classy_blocks has a `Hemisphere`** (`construct/shapes/sphere.py`):
+four eighth-spheres, each a core block and three shell blocks; its flat
+face is built like the cylinder's four-core disk, and `Hemisphere.chain`
+puts it on the end of a `Cylinder`, `Elbow` or `Frustum`; the outer
+blocks are projected onto a sphere.  The source marks it "TODO: TEST".
+It is the same layout as task 0270's head (RESEARCH §14).
+
+**What this means for the claims:**
+1. *Parametric hex meshing of pipes* is not new: classy_blocks and PTB's
+   script make blockMesh parametric.  WHY.md's "hours of manual
+   blocking, redone for each variant" is true for blockMesh by hand, not
+   for them.
+2. What none of them does, from what was read:
+   - tees with a branch of another diameter at any angle up to 90°
+     (laterals), wyes at a chosen angle, duct taps, transitions between
+     circle and rectangle;
+   - wall and insulation layers carried conformally through a junction;
+   - a network joined conformally by construction, from code or a
+     plant isometric (PCF), with the cell count before meshing;
+   - output beyond OpenFOAM's blockMesh (hexmesh writes through gmsh to
+     several solvers);
+   - a validation suite against published data.
+3. **Safe lines for the posts:** "conformal all-hex meshes of whole pipe
+   networks, junctions and wall layers included" and "tees, laterals,
+   wyes and taps, parametric".  **Not safe:** "the first parametric hex
+   mesher for pipes", "no other tool meshes junctions as hexes".
+4. Not checked: commercial tools (ICEM CFD, Pointwise, Cubit, HEXPRESS)
+   beyond what WHY.md says; whether classy_blocks' `NJoint` holes can be
+   chained to pipes with some effort.
 
 ## Source availability
 

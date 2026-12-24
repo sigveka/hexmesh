@@ -26,6 +26,11 @@ Pipe and duct networks look simple and mesh badly.
     Pointwise) give good hexes, but every junction is hours of manual
     blocking.  It is redone for each variant, which rules out parameter
     studies.
+  - **Scripted blocking** (classy_blocks, PTB's blockMesh generator)
+    makes such meshes parametric.  Their junctions are fixed shapes:
+    right-angled tees and crosses, or evenly spaced branches.  None
+    carries wall layers through a junction.  None builds a wye at a
+    chosen angle, or a lateral.
 - **Conjugate heat transfer adds layers:** wall and insulation.  These
   must be conformal with the fluid, and stay conformal through every
   junction.  Most routes give up conformality there, or mesh the
