@@ -267,6 +267,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0270](0270-head-prototype.md) | A `Head` prototype (`_head_probe.py`): six blocks per layer on the O-H port, exact walls, hemispherical, 2:1 ellipsoidal and torispherical measured; a closed drum | ready (before 1.0) | 0086 |
 | [0271](0271-junction-corner-optimisation-probe.md) | Probe: optimise the junction templates' free block corners (classy_blocks' idea) and measure the worst cells before and after; templates unchanged | ready (after 0268, 0269) | — |
 | [0272](0272-block-preview.md) | `hexmesh check --blocks out.vtk`: one cell per block, with fitting, material, counts and worst corner, without gmsh | ready (before 1.0) | — |
+| [0273](0273-public-head-and-vessel-examples.md) | A public `Head` (outside the promise) and two insulated storage vessels in the gallery: a sphere and a tank with heads | ready (after 0270; before 1.0) | 0087 |
 
 ### Validation
 

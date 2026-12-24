@@ -101,6 +101,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0084](0084-shape-variants-one-mesh-layout.md) | Shape variants on one mesh layout: a preflight check that a sweep keeps one topology key, a warm start from a neighbouring variant's solution, the docs; outside the 1.0 promise | accepted |
 | [0085](0085-centreline-graph-importer.md) | Networks from a centreline graph: a plain JSON format first (VMTK later), junction rules from the skeleton literature, a writer for round trips; outside the 1.0 promise | accepted |
 | [0086](0086-head-prototype.md) | A `Head` prototype before 1.0: half a cubed sphere on the O-H port, three profiles measured, not exported; settles 0003 case 1 in part | accepted |
+| [0087](0087-public-head-and-vessel-examples.md) | A public `Head` before 1.0, outside the promise (hemispherical, ellipsoidal, torispherical as they pass 0270; closes an outlet or the inlet; closed networks valid; constant-thickness layers), and two insulated vessels: a sphere and a tank | accepted |
 
 ## Future expansions
 

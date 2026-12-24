@@ -32,7 +32,10 @@
   [0085](../decisions/0085-centreline-graph-importer.md): new names outside
   the 1.0 promise, so step 6's "fixes only" holds),
   [0270](0270-head-prototype.md) (decision
-  [0086](../decisions/0086-head-prototype.md): a prototype, not exported); the others decision
+  [0086](../decisions/0086-head-prototype.md): a prototype, not exported),
+  [0273](0273-public-head-and-vessel-examples.md) (decision
+  [0087](../decisions/0087-public-head-and-vessel-examples.md): a public
+  `Head` outside the promise, and two vessel examples); the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.

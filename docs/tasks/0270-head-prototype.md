@@ -3,7 +3,7 @@
 - **Status:** ready (before 1.0)
 - **Decision:** [0086](../decisions/0086-head-prototype.md)
 - **Depends on:** none.
-- **Blocks:** 0236 part B.
+- **Blocks:** 0236 part B, [0273](0273-public-head-and-vessel-examples.md).
 
 Ground rules for all tasks: [README](README.md#ground-rules).
 
@@ -34,7 +34,10 @@ measurement.
    all hex; conformal (`removeDuplicateNodes` removes nothing); the
    head's surface a closed wall group with the straight's.
 3. **Layers:** two and three layers (fluid, wall, insulation), each
-   layer a shell over the side and cap blocks.
+   layer a shell over the side and cap blocks, of constant thickness:
+   its outer surface the offset of the profile by the layer's thickness
+   (decision [0087](../decisions/0087-public-head-and-vessel-examples.md)
+   point 4, added 2026-12-24).
 4. **Exact walls** (decision 0015): wall nodes on the head surface.
    Record the largest distance of a wall node from the exact surface
    before and after, in *Outcome*.
