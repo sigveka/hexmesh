@@ -268,6 +268,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0271](0271-junction-corner-optimisation-probe.md) | Probe: optimise the junction templates' free block corners (classy_blocks' idea) and measure the worst cells before and after; templates unchanged | ready (after 0268, 0269) | — |
 | [0272](0272-block-preview.md) | `hexmesh check --blocks out.vtk`: one cell per block, with fitting, material, counts and worst corner, without gmsh | ready (before 1.0) | — |
 | [0273](0273-public-head-and-vessel-examples.md) | A public `Head` (outside the promise) and two insulated storage vessels in the gallery: a sphere and a tank with heads | ready (after 0270; before 1.0) | 0087 |
+| [0274](0274-traffic-archive.md) | Keep GitHub's traffic numbers: a daily workflow commits views, clones, paths and referrers to a `traffic` branch | ready (before the 1.0 posts) | 0088 |
 
 ### Validation
 

@@ -1,8 +1,9 @@
 # 0088 — Visitor numbers: keep GitHub's traffic, and maybe count the site
 
-- **Status:** proposed
+- **Status:** accepted (2026-12-24, the user: "accept 0088 with B only,
+  traffic branch")
 - **Date:** 2026-12-24
-- **Tasks:** none until accepted
+- **Tasks:** [0274](../tasks/0274-traffic-archive.md)
 - **Relates to:** [0077](0077-reach-at-1-0.md) (reach at 1.0: it quoted
   GitHub's traffic), [0080](0080-user-guide-before-1-0-promise-one-way-in.md)
   (assumed readers follow the guide's path: "no analytics"),
@@ -85,35 +86,44 @@ small project needs.  Not recommended.
 
 ## Decision
 
-**Recommendation: B now, before the 1.0 posts; C only if the user wants
-page numbers for the site.**  B costs one workflow, one secret and a
-data branch, and keeps the numbers the posts will produce.  C answers
-the question decision 0080 left open (whether readers follow the
-guide), at the price of an outside service.
+**Option B, with the data on a `traffic` branch** (the user).  No
+counter on the site (C is not taken; a later decision may revisit it
+from B's numbers).
 
-To settle before acceptance:
-1. B, or B and C?
-2. Where the data lives: a `traffic` branch (readable on GitHub,
-   versioned) or workflow artifacts (90 days unless kept longer:
-   recommend the branch).
-3. The token: a fine-grained token limited to this repository, with
-   read access to the traffic endpoints (which permission that is has
-   to be checked: GitHub's traffic page names none), stored as a
-   secret.  The user creates it; no session sees its value.
-4. For C: which service, and the wording of the "what we count" line.
+1. **The workflow** (`.github/workflows/traffic.yml`): daily on a
+   schedule, plus a manual trigger.  It reads the four traffic
+   endpoints (views and clones per day; the top 10 paths and
+   referrers) and commits them to the `traffic` branch.  Scheduled
+   workflows run from `main`, so the workflow file goes through
+   `next` and promotion like any other; only its data goes to
+   `traffic`.
+2. **The branch:** `traffic` holds only data and a README: one JSON
+   file per day as fetched, plus a merged series (per day: views,
+   unique visitors, clones, unique cloners) that the workflow rewrites.
+   It never merges into `main` or `next`.
+3. **CI stays quiet:** `tests.yml` runs on pushes to `next` and
+   `docs.yml` on `next` and `main` (checked 2026-12-24), so pushes to
+   `traffic` start neither.  A push made with `GITHUB_TOKEN` starts no
+   workflow in any case.
+4. **The token:** the user creates a fine-grained token limited to this
+   repository, with the narrowest permission that reads traffic, and
+   stores it as the secret `TRAFFIC_TOKEN`.  No session sees its value.
+   Without the secret (a fork), the workflow ends with a notice, not a
+   failure, as `site-build.yml` does without `ESSENS_TOKEN`.  Writing
+   to the branch uses `GITHUB_TOKEN` with `contents: write`.
+5. **The push rule:** the workflow's commits to `traffic` are the one
+   exception to "only the maintainer pushes, only to `next`"
+   (decisions 0052, 0066).  They touch no code and no branch that
+   gates.
 
 ## Consequences
 
-- **If B is accepted,** one task:
-  - the workflow (scheduled, plus a manual trigger), the script that
-    merges days, the data branch, and its README;
-  - `tools/ci_changes.py` must treat the data branch as outside CI, and
-    nothing on it may start the test or docs workflows;
-  - a short section in the maintainer notes on reading the series.
-- **If C is accepted,** a second task: the script in the template, the
-  "what we count" line on the site, and a check that the site still
-  builds without network access (the script must not break the
-  build).
+- Task 0274: the workflow, the merge script (in the workflow or under
+  `tools/`), the branch and its README, a section in
+  `docs/RELEASING.md` (the maintainer's notes) on reading the series,
+  and the first run.  The user creates the token and the secret.
+- `tools/ci_changes.py` and `tools/promote.py` need no change.  The
+  task checks that this holds.
 - No DESIGN.md change; nothing in the library or `docs/api-1.0.json`.
 - **Future expansions:** none.  Decisions 0018, 0019, 0021, 0030 and
   0035 concern the mesher, which this doesn't touch.
