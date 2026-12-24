@@ -1,7 +1,6 @@
 # 0252 — Example: an idealised bronchial tree (symmetric Weibel airways)
 
-- **Status:** in progress (code, gallery and records done 2026-12-24;
-  waits on CI on `next`)
+- **Status:** done
 - **Decision:** none new: a showcase within today's fittings, as tasks
   [0140](0140-rocket-injector-manifold.md) and
   [0251](0251-example-race-engine-header-and-plenum.md).  Closest to the
@@ -139,3 +138,6 @@ then build.  Run it in `--only` parts from one commit, with `--jobs 1`
   short for a wye at their diameter (see *Agent notes*).
 - **Not done:** the flow picture (optional).
 - **Follow-up, proposed:** none.
+- **CI:** run 51662956065 on `next` at 45a37ec, every job green, macOS
+  included; the docs run 51662956119 green; `main` promoted to 45a37ec
+  on 2026-12-24.
