@@ -265,6 +265,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0268](0268-junction-benchmark-against-moola.md) | The wye and tee against Moola et al.'s junction table: min, mean and P10 scaled Jacobian at their angles, full section and the outer layer alone | ready (before 1.0) | — |
 | [0269](0269-irregular-edge-report.md) | Where the irregular edges are: lines per fitting, the worst cell next to each, `hexmesh check --irregular`; equal across a topology key | ready (before 1.0) | — |
 | [0270](0270-head-prototype.md) | A `Head` prototype (`_head_probe.py`): six blocks per layer on the O-H port, exact walls, hemispherical, 2:1 ellipsoidal and torispherical measured; a closed drum | ready (before 1.0) | 0086 |
+| [0271](0271-junction-corner-optimisation-probe.md) | Probe: optimise the junction templates' free block corners (classy_blocks' idea) and measure the worst cells before and after; templates unchanged | ready (after 0268, 0269) | — |
+| [0272](0272-block-preview.md) | `hexmesh check --blocks out.vtk`: one cell per block, with fitting, material, counts and worst corner, without gmsh | ready (before 1.0) | — |
 
 ### Validation
 

@@ -543,6 +543,11 @@ Task 0268 compares on the corner measure.
    wye templates it would build on work.  A collector only after it,
    measured against a 4-2-1 with close wyes, which may be good enough.
    Both are after 1.0, and both need a decision.
+4. **Branches of unequal size (PTB, §15).**  PTB's blockMesh generator
+   builds a T of two diameters by moving the junction block's O-grid
+   core, so the smaller pipe's core lands inside the larger one's.  A
+   `Cross` with four sizes meets the same problem; its design should
+   compare this with the tee's own way (§4.4).
 
 ---
 
@@ -3394,6 +3399,10 @@ walls (decision 0015) would place them on it.
    0003, proposed).
 4. **Order:** a new fitting, after 1.0 unless the user wants it sooner.
    A prototype measures the curved version against the table above.
+5. **A blind tee** (PTB builds them, §15) is a tee with a head on one
+   run: a dead leg, and an installation effect upstream of flow meters
+   (§10.4).  Once task 0270's head joins a pipe, it makes an example
+   and a possible validation case; a task after 0270.
 
 ## 15. Open-source tools that mesh pipes with hexes (surveyed 2026-12-24, design session)
 
