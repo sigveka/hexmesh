@@ -1,6 +1,6 @@
 # 0257 — CLAUDE.md for every developer, the machine's rules local, five skills, a read-only allow-list, and how to contribute with an agent
 
-- **Status:** in progress (code and records done 2026-12-23; acceptance waits on CI on `next`)
+- **Status:** done
 - **Decision:** [0081](../decisions/0081-developer-agent-setup.md)
 - **Depends on:** [0256](0256-dev-setup-and-pre-push-check.md) (the
   scripts the skills run)
@@ -179,3 +179,6 @@ point 1).  A permissions file allowing writes or test runs.
 - **Follow-ups:** step 8, the maintainer's memory, is the design
   session's after the push.  The `--output` caveat of step 4 is
   answered: the three git commands left the allow-list.
+- **CI:** run 51499915665 on `next` at f4a6e50 green, every job, macOS
+  on its third rerun (no runner before); the docs run 51499915629
+  green; `main` promoted to f4a6e50 on 2026-12-24.

@@ -1,6 +1,6 @@
 # 0256 — A developer's setup in one command, and the check before a push that fails loudly
 
-- **Status:** in progress (code and records done 2026-12-23; acceptance waits on CI on `next`)
+- **Status:** done
 - **Decision:** [0081](../decisions/0081-developer-agent-setup.md)
   (checks as code first; D, the setup script)
 - **Depends on:** —
@@ -212,3 +212,6 @@ learnt from a failed CI run (decision 0081, *Context*, the table):
 - **Follow-ups:** none.  The tier split is built.  This shared
   checkout keeps no `core.hooksPath` (the user, 2026-12-23: "leave the
   hooks off here").
+- **CI:** run 51499915665 on `next` at f4a6e50 green, every job, macOS
+  on its third rerun (no runner before); the docs run 51499915629
+  green; `main` promoted to f4a6e50 on 2026-12-24.
