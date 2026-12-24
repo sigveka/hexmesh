@@ -957,4 +957,4 @@ Source: [hexmesh/examples/networks/skewed_network.py](https://github.com/sigveka
 
 ---
 
-Generated 2026-12-24 from hexmesh 866bbed, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-24 from hexmesh 75ed33f, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

@@ -7,7 +7,8 @@ equipment nozzles, ventilation ducting, cooling channels, an idealised
 aorta, a rocket engine's oxidiser manifold, a lipid-nanoparticle
 micromixer, a subsea pipeline read from a seabed survey, a buried
 district-heating pipe, a race engine's exhaust header and intake
-plenum, and an idealised bronchial tree.
+plenum, an idealised bronchial tree, and a whisky pot still's neck,
+lyne arm and worm.
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -24,6 +25,7 @@ plenum, and an idealised bronchial tree.
 | [exhaust_header](#exhaust_header) | Exhaust header: a race engine's 4-2-1 header, four equal-length primaries merging in pairs, then into one collector and a megaphone, in fluid, steel and heat-wrap regions. | 130 944 | 0.073 | 0.133 | 34.9 s |
 | [intake_plenum](#intake_plenum) | Intake plenum: a race engine's rectangular plenum, fed by a round throttle body, with four round runners to the cylinder head. | 47 296 | 0.228 | 0.322 | 10.2 s |
 | [bronchial_tree](#bronchial_tree) | Bronchial tree: the idealised symmetric airways of Weibel's model A, from the trachea through five generations of splits to 32 outlets. | 98 928 | 0.183 | 0.165 | 80.9 s |
+| [pot_still](#pot_still) | Pot still: a whisky spirit still's swan neck, lyne arm and copper worm, from the top of the neck to the spirit outlet. | 92 352 | 0.078 | 0.770 | 87.6 s |
 
 ## drum_nozzle
 
@@ -719,6 +721,54 @@ Source: [hexmesh/examples/applications/bronchial_tree.py](https://github.com/sig
 - **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Wye`](../../docs/api/fittings.md#wye), [`Reducer`](../../docs/api/fittings.md#reducer)
 - **Fittings used:** Straight ×35 ([building networks](FEATURES.md#building-networks)), Wye ×31 ([junctions](FEATURES.md#junctions)), Reducer ×62 ([reducers and profiles](FEATURES.md#reducers-and-profiles))
 
+## pot_still
+
+**Pot still: a whisky spirit still's swan neck, lyne arm and copper worm, from the top of the neck to the spirit outlet.**
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/pot_still-dark.png"><img src="img/pot_still.png" width="68%" alt="pot_still"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/pot_still_section-dark.png"><img src="img/pot_still_section.png" width="29%" alt="pot_still, inlet section"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/pot_still_cutaway-dark.png"><img src="img/pot_still_cutaway.png" width="60%" alt="pot_still, cut away"></picture></p>
+
+**Illustrative dimensions**, of a small distillery's spirit still, not
+any distillery's.  The network starts at the top of the swan neck
+(inlet `neck`, 250 mm bore; the pot itself is left out).  A reducer
+narrows the neck to the lyne arm's 150 mm.  A bend turns it over, and
+the lyne arm runs 2.5 m sloping down 5°.  A bend takes it down into the
+worm tub, where a reducer narrows it to the worm's 100 mm.  A bend
+turns it into the worm: a helix of four turns, 1.2 m across with a
+250 mm pitch.  Below the worm, a reducer narrows it to 50 mm, and a
+straight runs out of the tub (outlet `spirit`).
+
+**Two regions:** the vapour (`vapour`) and a 3 mm copper wall
+(`copper`), the same thickness at every bore.  The worm is shown
+**without its tub**: the water around it would be a pipe inside a tank,
+which hexmesh can't mesh yet.
+
+**The worm is a true helix:** a `SplinePipe` through 32 points per
+turn of the exact helix, clamped to the helix's tangent at both ends,
+within 2e-4 bore of it.  The worm's geometry is the one checked in the
+[helical-pipe validation case](../../validation/helical_pipe/README.md),
+which builds its coil this way and checks it for laminar flow.  The worm's helix
+starts where the bend into it ends, with the bend's direction, so the
+helix is placed from the network rather than the network from it.
+
+```bash
+python3 -m hexmesh.examples.applications.pot_still
+```
+
+Source: [hexmesh/examples/applications/pot_still.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/pot_still.py).
+
+| Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
+|---|---|---|---|---|---|---|---|
+| 10: Reducer ×3, Bend ×3, Straight ×3, SplinePipe | 3879 | 92 352 | 0.078 | 0.309 | 0.770 (#6 Bend) | 21.0 | 87.6 s |
+
+- **Open ends:** `copper_neck`, `copper_spirit`, `vapour_neck`, `vapour_spirit`
+- **Walls:** `copper_wall`
+- **Interfaces:** `interface_vapour_copper`
+- **Colours:** vapour blue, copper orange; walls grey.
+- **Parameters:** [`Reducer`](../../docs/api/fittings.md#reducer), [`Bend`](../../docs/api/fittings.md#bend), [`Straight`](../../docs/api/fittings.md#straight), [`SplinePipe`](../../docs/api/fittings.md#splinepipe)
+- **Fittings used:** Reducer ×3 ([reducers and profiles](FEATURES.md#reducers-and-profiles)), Bend ×3 ([bends](FEATURES.md#bends)), Straight ×3 ([building networks](FEATURES.md#building-networks)), SplinePipe ([bends](FEATURES.md#bends))
+
 ---
 
-Generated 2026-12-24 from hexmesh 866bbed, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-24 from hexmesh 75ed33f, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
