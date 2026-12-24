@@ -73,3 +73,26 @@ def test_guide_examples_table_matches_the_families():
         assert all(f"`{q}`" in row for q in f["examples"]), f["title"]
     row = next(line for line in section.splitlines() if line.startswith("| Applications |"))
     assert all(f"`applications.{n}`" in row for n in CATEGORIES["applications"])
+
+
+# --- the race engine (task 0251) ------------------------------------------------
+
+def test_the_exhaust_header_s_primaries_agree_within_one_percent():
+    """Task 0251: a 4-2-1 header's primaries are equal in length; this one's
+    are built to agree exactly, and the test allows the task's 1 %."""
+    from hexmesh.examples.applications import exhaust_header
+    lengths = exhaust_header.primary_lengths()
+    assert sorted(lengths) == ["cyl1", "cyl2", "cyl3", "cyl4"]
+    assert max(lengths.values()) / min(lengths.values()) - 1 < 0.01
+    assert 0.6 < min(lengths.values()) < 1.0               # a race header's, in metres
+
+
+def test_the_race_engine_s_two_ends_share_one_engine():
+    """The header and the plenum read one engine (``_engine.py``): the
+    header's ports and the plenum's runners land on its bore spacing."""
+    import numpy as np
+    from hexmesh.examples.applications import _engine, exhaust_header, intake_plenum
+    for module, prefix in ((exhaust_header, "cyl"), (intake_plenum, "port")):
+        ends = {i.name: i.frame.position for i in module.build().open_interfaces()}
+        ys = [ends[f"{prefix}{k}"][1] for k in range(1, 5)]
+        assert np.allclose(np.diff(ys), _engine.BORE_SPACING), module.__name__

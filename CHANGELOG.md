@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Docs: a race engine's two ends in the gallery** (task 0251).  Two
+applications for an illustrative inline four: `exhaust_header`, a 4-2-1
+header with four equal-length primaries, a megaphone, and fluid, steel
+and heat-wrap regions; `intake_plenum`, a rectangular plenum fed by a
+round throttle body, with four round runners leaving through duct taps.
+
 **Writing into a missing folder is one clear error** (task 0233).
 `write` and `write_openfoam` into a folder that doesn't exist raise an
 `AssemblyError` (code `write_folder_missing`) naming the folder, before

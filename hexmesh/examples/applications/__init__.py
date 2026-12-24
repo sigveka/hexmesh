@@ -4,6 +4,7 @@ Applications: equipment and engineering cases.
 The examples closest to a real model.  They are networks starting at
 equipment nozzles, ventilation ducting, cooling channels, an idealised
 aorta, a rocket engine's oxidiser manifold, a lipid-nanoparticle
-micromixer, a subsea pipeline read from a seabed survey and a buried
-district-heating pipe.
+micromixer, a subsea pipeline read from a seabed survey, a buried
+district-heating pipe, and a race engine's exhaust header and intake
+plenum.
 """
