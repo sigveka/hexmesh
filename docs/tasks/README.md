@@ -262,6 +262,8 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0265](0265-before-push-builds-the-site.md) | The check before a push builds the site when a push touches `site.py`, its setup or adds a Markdown path; passes with a note without Essens | in progress (code done; waits on CI on `next`) | 0081 |
 | [0266](0266-shape-variants-check-and-warm-start.md) | Shape variants on one mesh layout: `"layout": "fixed"` checked in preflight, a warm start between variants with one topology key, *One mesh layout, many shapes* in the studies page | ready (before 1.0) | 0084 |
 | [0267](0267-centreline-graph-importer.md) | Networks from a centreline graph: `read_centrelines` / `write_centrelines`, tee or wye by angle, high-valence nodes split on request | ready (before 1.0; its round-trip test after 0252) | 0085 |
+| [0268](0268-junction-benchmark-against-moola.md) | The wye and tee against Moola et al.'s junction table: min, mean and P10 scaled Jacobian at their angles, full section and the outer layer alone | ready (before 1.0) | — |
+| [0269](0269-irregular-edge-report.md) | Where the irregular edges are: lines per fitting, the worst cell next to each, `hexmesh check --irregular`; equal across a topology key | ready (before 1.0) | — |
 
 ### Validation
 
