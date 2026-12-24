@@ -30,7 +30,8 @@ WYES = {"fittings.wye", "fittings.junction_walls", "sections.insulated_network",
         "networks.bifurcation_tree", "applications.cooling_channels",
         "fittings.equal_tee",   # and the equal tee (task 0122)
         "applications.idealised_aorta",   # its iliac wye (task 0121)
-        "applications.exhaust_header"}    # its three wyes (task 0251)
+        "applications.exhaust_header",    # its three wyes (task 0251)
+        "applications.bronchial_tree"}    # its 31 wyes (task 0252)
 
 
 def _integrate(dim, entities):

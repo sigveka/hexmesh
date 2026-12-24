@@ -96,3 +96,26 @@ def test_the_race_engine_s_two_ends_share_one_engine():
         ends = {i.name: i.frame.position for i in module.build().open_interfaces()}
         ys = [ends[f"{prefix}{k}"][1] for k in range(1, 5)]
         assert np.allclose(np.diff(ys), _engine.BORE_SPACING), module.__name__
+
+
+# --- the bronchial tree (task 0252) ---------------------------------------------
+
+def test_the_bronchial_tree_has_32_outlets_named_by_their_path():
+    """Task 0252: five generations of equal splits from the trachea; each
+    outlet's name spells its path, one L or R per split."""
+    import itertools
+    from hexmesh.examples.applications import bronchial_tree
+    names = {i.name for i in bronchial_tree.build().open_interfaces()}
+    paths = {"g5_" + "".join(p) for p in itertools.product("LR", repeat=5)}
+    assert names == paths | {"trachea"}
+
+
+def test_the_bronchial_tree_keeps_weibel_s_sizes():
+    """Each generation narrows to Weibel's diameter, and is at least as
+    long as his; it is longer only where ``LENGTHENED`` says so."""
+    from hexmesh.examples.applications import bronchial_tree as m
+    for g in range(m.GENERATIONS + 1):
+        assert m.spec(g).core_shape.max_extent == m.DIAMETER[g] / 2
+        built = m.generation_length(g)
+        assert built >= m.LENGTH[g] * 0.9999
+        assert (g in m.LENGTHENED) == (built > m.LENGTH[g] * 1.0001)

@@ -15,7 +15,9 @@ too.  The four outlets come out side by side, named ``a`` to ``d``.
   right ones with ``roll=-90``.
 
 Every junction keeps the inlet's spec, so the whole tree is one
-connectivity type and meshes all-hex.  (Prototype limits of the wye:
+connectivity type and meshes all-hex.  For a tree of five generations
+with a reducer after each wye, sized from Weibel's airway model, see
+``hexmesh.examples.applications.bronchial_tree``.  (Prototype limits of the wye:
 single-layer, equal daughters, 30°–120°.)
 """
 

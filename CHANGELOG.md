@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Docs: an idealised bronchial tree in the gallery** (task 0252).
+`applications.bronchial_tree`: Weibel's symmetric airway model, from
+the trachea through five generations of splits to 32 outlets, each
+split a wye then a reducer, built in one loop over generations.
+
 **Docs: a race engine's two ends in the gallery** (task 0251).  Two
 applications for an illustrative inline four: `exhaust_header`, a 4-2-1
 header with four equal-length primaries, a megaphone, and fluid, steel
