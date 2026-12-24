@@ -32,9 +32,10 @@ straight runs out of the tub (outlet ``spirit``).
 which hexmesh can't mesh yet.
 
 **The worm is a true helix:** a ``SplinePipe`` through 32 points per
-turn of the exact helix, clamped to the helix's tangent at both ends.
-The helical-pipe validation case (``validation/helical_pipe``) builds
-its coil this way and checks it for laminar flow.  The worm's helix
+turn of the exact helix, clamped to the helix's tangent at both ends,
+within 2e-4 bore of it.  The worm's geometry is the one checked in the
+[helical-pipe validation case](../../validation/helical_pipe/README.md),
+which builds its coil this way and checks it for laminar flow.  The worm's helix
 starts where the bend into it ends, with the bend's direction, so the
 helix is placed from the network rather than the network from it.
 """
