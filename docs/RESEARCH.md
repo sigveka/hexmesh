@@ -454,6 +454,94 @@ crease, where faces cut across it:
    consider limits set per fitting, or a warning at junctions.  Metric
    definitions and a flow-validation case are in §7.
 
+### 4.5 Four- and five-port junctions: crosses and 4-into-1 collectors (surveyed 2026-12-24, design session)
+
+The question was whether published work gives a structured hex 4-into-1
+exhaust collector: four primaries that merge, nearly parallel, into one
+pipe.  That is a five-port junction.  None does.  The four-port case, a
+cross or planar trifurcation, is covered better; DESIGN §1 lists crosses
+among the fittings, and there is no `Cross` yet.
+
+**Exhaust collectors.**  Engine work models the collector in one
+dimension: steady-flow loss coefficients for pipe junctions
+[`bassett_and_winterbone_etal_2001`], pulse-converter junctions in
+wave-action codes [`bassett_and_winterbone_etal_2000`], a multi-pipe
+junction model that keeps the angles between pipes
+[`bassett_and_pearson_etal_2003`], and a validated three-pipe
+pressure-loss model [`fleck_and_long_etal_1998`].  These are possible
+validation data for a collector, not meshing methods.  The one 3-D CFD
+comparison of 4-1 and 4-2-1 manifolds found used tetrahedra (UniMAP's
+journal; its site didn't answer, so it isn't in `references.bib`).
+
+**What each junction method does with more ports:**
+
+| Method | Ports | A 4-into-1 collector |
+|---|---|---|
+| Split into bifurcations [`livesu_and_muntoni_etal_2016`] | any (a valence-9 junction shown) | Works: a 4-2-1 with the wyes close together.  This is task 0251. |
+| Separation planes [`decroocq_and_frindel_etal_2023`] §5.1.5 | planar n-furcations, $n+1$ planes | No: §8 says non-planar n-furcations ($n>3$) are not addressed, and a 2×2 bundle is non-planar.  Only a planar trifurcation is shown, without quality numbers. |
+| Butterfly [`marcinno_and_hinz_etal_2025`] | $n_b$ branches, $4n_b$ Hermite curves | $C^1$ at the centre is lost at $n_b = 5$: exactly a 4-into-1. |
+| Structured cube [`bosnjak_and_pepe_etal_2024`] | up to 6 sides | No: nearly parallel branches all enter one face. |
+| Sphere split [`viville_and_kraemer_etal_2021`], [`viville_and_kraemer_etal_2023`] | any: one quad per branch | Named as a limitation (2023, §5, Fig. 24): branches "not sufficiently distributed on the sphere" give "spiky hexahedra with small angles that are hard to improve".  Proposed, not built: virtual branches to spread the directions. |
+| Splitting lines [`moola_and_gupta_etal_2026`] | bifurcations and trifurcations (4 branches) | Not tested; acute angles give its worst cells. |
+
+**The sphere split** [`viville_and_kraemer_etal_2021`] §3.1–3.2: every
+branch is a chain of four-hex chunks.  At a branching point a sphere is
+cut into one quad per branch: intersect the branches with the sphere,
+triangulate the entry points, make every vertex degree 4, take the dual.
+Each branch's four hexes attach to the four edges of its quad.  A
+quad-only split exists for any number of branches (Euler: $e = 2f$,
+$v = f + 2$).  Up to six branches that are nearly aligned or orthogonal
+take an 8-hex chunk with no irregular edge (2023, §4).  The four-hex
+section is not hexmesh's O-H, so a port would need its own design.
+
+**Splitting lines for trifurcations** [`moola_and_gupta_etal_2026`]
+§3.4.3–3.4.4: each branch is a *hollow* B-spline volume (an annulus, no
+core).  At a trifurcation the four end sections are split along the
+diameter closest to the normal of a best-fit plane through the four
+endpoints (by SVD; the endpoints need not be coplanar).  The halves are
+paired in a cycle, δ–γ2, γ2–γ1, γ1–γ3, γ3–δ, and the splitting lines
+meet as one shared interface.  Gaps left after evaluation are closed by
+averaging vertices (§3.4.5).  Table 1, element scaled Jacobian, by the
+angles between neighbouring branches:
+
+| Trifurcation angles | min | mean | P10 |
+|---|---|---|---|
+| 90°, 90°, 90°, 90° | 0.657 | 0.982 | 0.954 |
+| 120°, 60°, 60°, 120° | 0.512 | 0.980 | 0.962 |
+| 135°, 45°, 45°, 135° | 0.460 | 0.979 | 0.963 |
+| 60°, 60°, 60°, 180° | 0.359 | 0.975 | 0.954 |
+| 60°, 210°, 45°, 45° | 0.357 | 0.962 | 0.905 |
+| 150°, 30°, 30°, 150° | 0.165 | 0.974 | 0.962 |
+
+hexmesh's `Tee` scores 0.566 and the equal tee 0.575 on gmsh's minimum
+scaled Jacobian (task 0263): a similar measure, not the same one.
+
+### 4.6 What this means for a `Cross` and a collector
+
+1. **A `Cross` (four ports) has published templates.**  Moola's cyclic
+   pairing of half-sections is Decroocq's planar n-furcation in other
+   words: each pair of neighbouring branches shares a dividing surface,
+   and the surfaces meet in one line.  In hexmesh terms each half-section
+   is half an O-H face, cut along a grid line at 0°/90°/180°/270°
+   (§4.4 point 2), and the dividing surfaces are internal block faces.
+   Moola's best-fit plane gives a frame when the four ends aren't
+   coplanar.  What doesn't transfer: hollow sections (hexmesh's core is
+   the hard part), and closing gaps by moving vertices after
+   evaluation, which DESIGN's conformal-by-construction rule and §4.4
+   point 4 rule out.  Moola's Table 1 is a target: 0.66 at 90°×4.
+2. **A 4-into-1 collector (five ports) is open.**  Every method that
+   allows five ports either drops smoothness at the centre or names
+   bunched branch directions as its failure.  A candidate, not from the
+   literature: cut the outlet's O-H face along its 0°/90°/180°/270°
+   grid lines (the lines the `n_outer = 8` sub-partition cuts, §9.2).
+   Each quadrant takes one primary, and four half-planes meeting on the
+   axis are the dividing surfaces.  Each primary would need to change
+   from a circle to a quarter-disk before the merge.
+3. **Order.**  A `Cross` first: it is in DESIGN's list, and the tee and
+   wye templates it would build on work.  A collector only after it,
+   measured against a 4-2-1 with close wyes, which may be good enough.
+   Both are after 1.0, and both need a decision.
+
 ---
 
 ## 5. Filling blocks between fixed boundaries
