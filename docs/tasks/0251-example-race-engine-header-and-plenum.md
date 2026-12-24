@@ -1,8 +1,6 @@
 # 0251 — Examples: a race engine's 4-2-1 exhaust header and its intake plenum
 
-- **Status:** in progress (code, gallery and records done 2026-12-24;
-  waits on CI on `next`; not blocking 1.0; best before the 1.0 posts,
-  [0241](0241-launch-posts.md))
+- **Status:** done
 - **Decision:** none new: a showcase within today's fittings, as tasks
   [0140](0140-rocket-injector-manifold.md) and
   [0152](0152-example-micromixer.md).  DESIGN §7 (junctions: no
@@ -175,3 +173,6 @@ then build.  Run it in `--only` parts from one commit, with `--jobs 1`
   `checkMesh`'s skewness with a 4 mm shell on a 20 mm pipe.  A
   question for design if 40° should be possible: the rule may want a
   skewness term.
+- **CI:** run 51618712732 on `next` at f21fd97, gate green (both macOS
+  jobs got no runner and weren't counted); the docs run 51618712928
+  green; `main` promoted to f21fd97 on 2026-12-24.
