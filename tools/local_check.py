@@ -21,7 +21,7 @@ repository root::
     python3 tools/local_check.py --require    # no OpenFOAM runner is a failure
     python3 tools/local_check.py --before-push   # the check before a push (task 0256)
 
-``--before-push`` runs steps s, l and t, then k, v and f on the files the
+``--before-push`` runs steps s, l and t, then k, w, v and f on the files the
 push changes, and the OpenFOAM steps only when those touch
 :data:`WATCHED`.  ``tools/hooks/pre-push`` (opt-in; ``python3
 tools/dev_setup.py`` turns the hooks on) runs it with the pushed files.
@@ -53,6 +53,12 @@ With ``--before-push`` only (task 0256):
 k. links: every relative link in the records and user pages the push
    changes resolves, anchors included, and no target is elided
    (``tools/md_links.py``);
+w. the website: ``docs/site.py`` builds the site into the check's
+   temporary folder when the push changes ``docs/site.py``,
+   ``essens.yaml`` or ``docs/site/``, or adds or renames a Markdown path
+   (task 0265): a new path can collide with a page's id, which only a
+   real build sees.  Without Essens, or with one older than the site
+   needs, it passes and says CI builds the site;
 v. derived files: when a ``results.json`` or ``case.json`` changed, each
    changed ``results.json`` is the bytes ``stored.dumps`` writes, and the
    tests that regenerate the graphs, sheets, scorecard and the agent's
@@ -482,6 +488,79 @@ def branch_files(base: str = "origin/next") -> list[str]:
     return pushed(out.splitlines())
 
 
+def new_paths(base: str = "origin/next") -> list[str] | None:
+    """The paths ``HEAD`` adds since its merge base with *base*, a rename's
+    new name included; None when git can't say."""
+    try:
+        mb = subprocess.run(["git", "merge-base", base, "HEAD"], cwd=ROOT, capture_output=True,
+                            text=True, check=True).stdout.strip()
+        out = subprocess.run(["git", "diff", "--name-status", "--no-renames", mb, "HEAD"],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return [line.split("\t")[-1] for line in out.splitlines() if line.startswith("A")]
+
+
+#: what the site's build reads besides the pages (task 0265)
+SITE_INPUTS = ("docs/site.py", "essens.yaml")
+SITE_DIR = "docs/site/"
+
+
+def site_reasons(files, new: list[str] | None) -> list[str]:
+    """The pushed files that can break the site's build: its inputs, and
+    the Markdown paths the push adds (every ``.md`` when *new* is None,
+    as with ``--files-from``, which gives names only)."""
+    return [f for f in files if f in SITE_INPUTS or f.startswith(SITE_DIR)
+            or (f.endswith(".md") and (new is None or f in new))]
+
+
+def essens_says() -> str | None:
+    """What ``essens --version`` prints, or None when it isn't on ``PATH``."""
+    exe = shutil.which("essens")
+    if exe is None:
+        return None
+    r = subprocess.run([exe, "--version"], capture_output=True, text=True)
+    return (r.stdout or r.stderr).strip()
+
+
+def build_error(log: Path) -> str:
+    """The site build's message: its last ``site:`` line, and the line after
+    it when that one ends with a colon (``essens lint failed:``)."""
+    lines = [x for x in log.read_text(encoding="utf-8", errors="replace").splitlines() if x.strip()]
+    at = max((i for i, x in enumerate(lines) if x.startswith("site:")), default=None)
+    if at is None:
+        return lines[-1][:300] if lines else "no output"
+    said = lines[at]
+    if said.endswith(":") and at + 1 < len(lines):
+        said += " " + lines[at + 1].strip()
+    return said[:300]
+
+
+def step_site(runner: str | None, tmp: Path, args) -> tuple[str, str]:
+    why = site_reasons(args.files, args.new)
+    if not why:
+        return PASS, "not needed: the push changes no site input and adds no Markdown path"
+    named = why[0] + (f" and {len(why) - 1} more" if len(why) > 1 else "")
+    if args.new is None and any(f.endswith(".md") for f in why):
+        named += " (--files-from gives names only: every .md counted as new)"
+    reported = essens_says()
+    if reported is None:
+        return PASS, f"not run for {named}: Essens isn't installed (CI builds the site)"
+    site = _load("hexmesh_docs_site", "docs/site.py")
+    if site.need_version(reported):
+        want = ".".join(map(str, site.ESSENS_VERSION))
+        return PASS, (f"not run for {named}: {reported or 'this Essens'} is older than the "
+                      f"{want} the site needs (CI builds the site)")
+    out, log = tmp / "w-site", tmp / "w-site.log"
+    rc = _run([sys.executable, "docs/site.py", "--out", str(out)], log, timeout=1800)
+    shutil.rmtree(out, ignore_errors=True)                # disk is short: the log stays
+    if rc != 0:
+        return FAIL, f"for {named}: {build_error(log)}; log {log}"
+    pages = next((x for x in log.read_text(encoding="utf-8").splitlines()
+                  if x.startswith("site:") and " pages" in x), "built")
+    return PASS, f"for {named}: {pages.removeprefix('site: ')}"
+
+
 def page_files(files, root: Path = ROOT) -> list[Path]:
     """The records and user pages among *files* (``tools/ci_changes.py``'s
     lists) that are Markdown and still exist."""
@@ -614,6 +693,7 @@ STEPS = (("s", "syntax at the Python floor", step_syntax, False),
          ("l", "lint (ruff: pyflakes, bugbear)", step_lint, False),
          ("t", "type check (mypy)", step_types, False),
          ("k", "links in changed records and pages", step_links, False),
+         ("w", "the website, when the push can break it", step_site, False),
          ("v", "derived files of changed results", step_derived, False),
          ("f", "the fast suite", step_suite, False),
          ("a", "OpenFOAM runner and recipe tests", step_tests, True),
@@ -633,7 +713,7 @@ def main(argv=None) -> int:
                     help="fail, rather than skip, when there is no OpenFOAM runner")
     ap.add_argument("--no-exports", action="store_true", help="leave out step e")
     ap.add_argument("--steps", default="sltabcde",
-                    help="the steps to run (default %(default)s; k, v and f need the "
+                    help="the steps to run (default %(default)s; k, w, v and f need the "
                          "pushed files, from --before-push)")
     ap.add_argument("--jobs", type=int, default=physical_cores(),
                     help="levels run at once in step c (default: the physical cores, "
@@ -644,7 +724,7 @@ def main(argv=None) -> int:
                          "hook), and run only if one is under " + ", ".join(WATCHED)
                          + "; steps s, l and t alone if only other Python files are")
     ap.add_argument("--before-push", action="store_true",
-                    help="the check before a push: s, l, t, then k, v and f on the pushed "
+                    help="the check before a push: s, l, t, then k, w, v and f on the pushed "
                          "files, and the OpenFOAM steps if those touch " + ", ".join(WATCHED))
     ap.add_argument("--files-from", metavar="FILE",
                     help="with --before-push: the pushed files, one per line ('-': stdin, "
@@ -654,6 +734,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     args.record = {}
     args.files = []
+    args.new = None
     if args.before_push:
         if args.files_from:
             with (sys.stdin if args.files_from == "-" else
@@ -661,8 +742,9 @@ def main(argv=None) -> int:
                 args.files = pushed(f.read().splitlines())
         else:
             args.files = branch_files()
+            args.new = new_paths()
         hits = touched(args.files)
-        args.steps = "sltkv" + ("" if args.no_suite else "f") + ("abcde" if hits else "")
+        args.steps = "sltkwv" + ("" if args.no_suite else "f") + ("abcde" if hits else "")
         print(f"before push: {len(args.files)} changed files"
               + (f"; OpenFOAM steps for {hits[0]}" if hits else "; no OpenFOAM steps"),
               flush=True)

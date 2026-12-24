@@ -413,9 +413,9 @@ def test_the_tools_tier_covers_every_docs_test():
 
 
 @pytest.mark.parametrize("files, extra, steps", [
-    (["docs/tasks/0256-x.md"], [], "sltkvf"),
-    (["docs/tasks/0256-x.md"], ["--no-suite"], "sltkv"),
-    (["validation/poiseuille/run.py"], [], "sltkvfabcde")])
+    (["docs/tasks/0256-x.md"], [], "sltkwvf"),
+    (["docs/tasks/0256-x.md"], ["--no-suite"], "sltkwv"),
+    (["validation/poiseuille/run.py"], [], "sltkwvfabcde")])
 def test_before_push_runs_its_steps_on_the_pushed_files(monkeypatch, capsys, tmp_path, files,
                                                         extra, steps):
     seen, got = [], []
@@ -432,3 +432,85 @@ def test_before_push_runs_its_steps_on_the_pushed_files(monkeypatch, capsys, tmp
     listed.write_text("\n".join([*files, "", files[0]]) + "\n", encoding="utf-8")
     assert lc.main(["--before-push", "--files-from", str(listed), *extra]) == 0
     assert "".join(seen) == steps and got[0] == files
+
+
+# --- step w: the site, when a push can break it (task 0265) ---------------------
+
+class _Args:
+    def __init__(self, files, new=()):
+        self.files, self.new = files, (None if new is None else list(new))
+
+
+@pytest.mark.parametrize("files, new, hit", [
+    (["docs/site.py"], [], True),
+    (["essens.yaml"], [], True),
+    (["docs/site/page.html.layout"], [], True),
+    (["docs/x/SKILL.md"], ["docs/x/SKILL.md"], True),        # added
+    (["docs/y/NEW.md"], ["docs/y/NEW.md"], True),            # renamed: --no-renames lists it added
+    (["docs/guide/install.md"], [], False),                  # an edit: step k's
+    (["hexmesh/x.py", "CHANGELOG.md"], [], False),
+    (["docs/guide/install.md"], None, True),                 # --files-from: names only
+])
+def test_which_pushes_build_the_site(files, new, hit):
+    assert bool(lc.site_reasons(files, None if new is None else new)) is hit
+
+
+def test_an_edit_only_push_does_not_build(monkeypatch, tmp_path):
+    monkeypatch.setattr(lc, "essens_says", lambda: pytest.fail("Essens asked"))
+    status, detail = lc.step_site(None, tmp_path, _Args(["docs/guide/install.md"]))
+    assert status == lc.PASS and detail.startswith("not needed")
+
+
+def test_without_essens_the_step_passes_and_says_ci_builds(monkeypatch, tmp_path):
+    monkeypatch.setattr(lc, "essens_says", lambda: None)
+    monkeypatch.setattr(lc, "_run", lambda *a, **k: pytest.fail("built"))
+    status, detail = lc.step_site(None, tmp_path, _Args(["docs/site.py"]))
+    assert status == lc.PASS and "Essens isn't installed (CI builds the site)" in detail
+
+
+def test_an_older_essens_passes_naming_both_versions(monkeypatch, tmp_path):
+    monkeypatch.setattr(lc, "essens_says", lambda: "essens 0.1.7+dev.9d29b6a5b88d")
+    monkeypatch.setattr(lc, "_run", lambda *a, **k: pytest.fail("built"))
+    status, detail = lc.step_site(None, tmp_path, _Args(["essens.yaml"]))
+    assert status == lc.PASS and "essens 0.1.7+dev.9d29b6a5b88d is older than the 0.1.9" in detail
+
+
+def _fake_build(rc, text, seen):
+    def run(argv, log, env=None, timeout=3600):
+        seen.append(argv)
+        out = pathlib.Path(argv[argv.index("--out") + 1])
+        out.mkdir(parents=True)
+        (out / "index.html").write_text("x", encoding="utf-8")
+        log.write_text(text, encoding="utf-8")
+        return rc
+    return run
+
+
+def test_a_failed_build_fails_with_essens_s_message_and_leaves_no_output(monkeypatch, tmp_path):
+    seen = []
+    text = ("site: 455 pages, commit abc\nsite: Essens 0.1.9, a release\n"
+            "site: essens lint failed:\n{\"error\":{\"code\":\"AlreadyExists\",\"message\":"
+            "\"duplicate document ids\"}}\n")
+    monkeypatch.setattr(lc, "essens_says", lambda: "essens 0.1.9")
+    monkeypatch.setattr(lc, "_run", _fake_build(1, text, seen))
+    status, detail = lc.step_site(None, tmp_path, _Args(["docs/x/SKILL.md"], ["docs/x/SKILL.md"]))
+    assert status == lc.FAIL and "essens lint failed: " in detail and "duplicate document ids" in detail
+    assert str(tmp_path / "w-site.log") in detail
+    assert seen[0][1:3] == ["docs/site.py", "--out"] and "--require-mmdc" not in seen[0]
+    assert not (tmp_path / "w-site").exists()
+
+
+def test_a_good_build_passes_with_its_page_count(monkeypatch, tmp_path):
+    monkeypatch.setattr(lc, "essens_says", lambda: "essens 0.1.9")
+    monkeypatch.setattr(lc, "_run", _fake_build(0, "site: 452 pages, commit abc\n", []))
+    status, detail = lc.step_site(None, tmp_path, _Args(["docs/guide/a.md"], None))
+    assert status == lc.PASS and detail.endswith("452 pages, commit abc")
+    assert "every .md counted as new" in detail and not (tmp_path / "w-site").exists()
+
+
+def test_new_paths_lists_added_files_only(monkeypatch):
+    def run(argv, **kw):
+        out = "base\n" if argv[1] == "merge-base" else "A\tdocs/new.md\nM\tdocs/old.md\nD\tdocs/gone.md\n"
+        return subprocess.CompletedProcess(argv, 0, out, "")
+    monkeypatch.setattr(lc.subprocess, "run", run)
+    assert lc.new_paths() == ["docs/new.md"]

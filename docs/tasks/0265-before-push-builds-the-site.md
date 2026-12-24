@@ -1,6 +1,6 @@
 # 0265 — The check before a push builds the site when a push can break it
 
-- **Status:** ready
+- **Status:** in progress (code and records done 2026-12-24; acceptance checked locally; waits on CI on `next`)
 - **Decision:** [0081](../decisions/0081-developer-agent-setup.md)
 - **Depends on:** 0257 (on `next` with it), 0264 (both change the push
   steps; do this one after).
@@ -58,6 +58,41 @@ push; diagrams and code colours in the local build (CI keeps those).
 
 ## Agent notes
 
+- **Step letter:** `w` (the website), between `k` and `v`; `--steps`
+  still takes it alone.
+- **Step 1:** `new_paths()` reads `git diff --name-status --no-renames`
+  from the merge base with `origin/next`.  `--no-renames` lists a
+  rename's new name as added, so one rule covers both.  With
+  `--files-from` (the hook) `args.new` is None, and every pushed `.md`
+  counts; the step's line says so.  Edits to existing pages don't
+  trigger it.
+- **Step 2:** `python3 docs/site.py --out <tmp>/w-site`; the output is
+  deleted right after the build, pass or fail, and only the log
+  stays.  `docs/site.py` needed no change: its `need_version` and
+  `ESSENS_VERSION` decide "too old".  It still draws diagrams when
+  `mmdc` is installed; nothing requires it.
+- **Step 4:** `build_error` takes the build's last `site:` line, and
+  the next line when it ends in a colon (`essens lint failed:` then
+  the JSON), cut at 300 characters.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `tools/local_check.py` (`new_paths`, `site_reasons`,
+  `essens_says`, `build_error`, `step_site`; step `w`),
+  `tests/project/test_local_check.py` (15 new tests; the step strings),
+  `tools/hooks/pre-push` (header), `CONTRIBUTING.md` (two places),
+  `CHANGELOG.md`.
+- **Tests:** `test_local_check.py`: 54 passed, 9 skipped.
+- **Accept:**
+  - A scratch worktree adding `docs/a/SKILL.md` and `docs/b/SKILL.md`:
+    `--before-push --no-suite` failed at w with Essens 0.1.9's
+    "duplicate document ids … 'SKILL': 'docs/a/SKILL.md',
+    'docs/b/SKILL.md'" (lint fails at once: 0 s).  After `git mv` of
+    one to `OTHER.md` it passed: 455 pages.
+  - A branch editing only `docs/guide/install.md`: "not needed", 0 s.
+  - **Time of one triggered build here:** 169 s (455 pages, with the
+    diagrams, since `mmdc` is installed); 181 s for the whole check
+    without the suite.  The worktree was removed.
+- **Surprises:** none.

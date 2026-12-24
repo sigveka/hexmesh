@@ -195,7 +195,8 @@ for what is particular to it.
 Before a pull request:
 - **The check before a push passes:** `python3 tools/local_check.py
   --before-push` runs the syntax, lint and type steps, the links in the
-  records and pages you changed, the files derived from a changed
+  records and pages you changed, the site's build when a push can
+  break it, the files derived from a changed
   `results.json` or `case.json`, and the tests for what you changed
   (below).
 - **The suite passes**, including `tests/project/test_architecture.py`, which
@@ -323,6 +324,13 @@ OpenFOAM writer (`hexmesh/assembly/_output.py`) or `validation/`.
 the syntax, lint and type steps; a missing ruff or mypy fails and names
 `python3 tools/dev_setup.py`.  Then it checks every relative link in
 the records and user pages you changed.
+
+If the push changes `docs/site.py`, `essens.yaml` or `docs/site/`, or
+adds or renames a Markdown file, it builds the docs site into a
+temporary folder (task 0265), about 3 minutes here.  A new file can
+take a page's name, and only a real build sees that.  Without Essens,
+or with one older than the site needs, the step passes and says CI
+builds the site.
 
 If a `results.json` or `case.json` changed, it checks that the file is
 as `stored.dumps` writes it.  It also checks that the graphs, sheets

@@ -4,6 +4,8 @@
 # the pushed commits change.  Every push: syntax at the Python floor, the
 # lint and the type check (missing ruff or mypy fails, naming
 # `python3 tools/dev_setup.py`); the links in changed records and pages;
+# the site's build when the push changes its inputs or a .md path (every
+# .md here: the hook gives names only; task 0265; Essens missing: passes);
 # the files derived from a changed results.json or case.json; the tests
 # for the push's tier (the whole fast suite when it changes hexmesh/,
 # validation/ or tests/; fewer for records, pages or tools alone).  A push that

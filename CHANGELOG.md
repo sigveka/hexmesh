@@ -26,6 +26,14 @@ pipes and bends as hexes by itself, layers included.  A tee's junction
 still gets tetrahedra and pyramids.  *Why hexmesh?* now says both, with
 the quality numbers.  The table is in `docs/integrations/gmsh.md`.
 
+**Development: the check before a push builds the site when a push can
+break it** (task 0265).  `local_check.py --before-push` has a new step,
+w.  It builds the docs site into a temporary folder when a push changes
+`docs/site.py`, `essens.yaml` or `docs/site/`, or adds or renames a
+Markdown file.  Two new files with the same name failed the site build
+on `next` while every local check passed.  Without Essens the step
+passes and says CI builds the site.
+
 **Development: macOS no longer holds up `main`** (task 0264, decision
 0083).  macOS still runs on every full push, but in its own job outside
 the `tests passed` gate: GitHub's macOS runners were short for days,
