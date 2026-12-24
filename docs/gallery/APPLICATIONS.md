@@ -6,8 +6,8 @@ The examples closest to a real model.  They are networks starting at
 equipment nozzles, ventilation ducting, cooling channels, an idealised
 aorta, a rocket engine's oxidiser manifold, a lipid-nanoparticle
 micromixer, a subsea pipeline read from a seabed survey, a buried
-district-heating pipe, and a race engine's exhaust header and intake
-plenum.
+district-heating pipe, a race engine's exhaust header and intake
+plenum, and an idealised bronchial tree.
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -23,6 +23,7 @@ plenum.
 | [district_heating](#district_heating) | District heating: a buried pre-insulated pipe, its soil meshed with it, turning a street corner. | 23 040 | 0.023 | 0.599 | 10.1 s |
 | [exhaust_header](#exhaust_header) | Exhaust header: a race engine's 4-2-1 header, four equal-length primaries merging in pairs, then into one collector and a megaphone, in fluid, steel and heat-wrap regions. | 130 944 | 0.073 | 0.133 | 34.9 s |
 | [intake_plenum](#intake_plenum) | Intake plenum: a race engine's rectangular plenum, fed by a round throttle body, with four round runners to the cylinder head. | 47 296 | 0.228 | 0.322 | 10.2 s |
+| [bronchial_tree](#bronchial_tree) | Bronchial tree: the idealised symmetric airways of Weibel's model A, from the trachea through five generations of splits to 32 outlets. | 98 928 | 0.183 | 0.165 | 80.9 s |
 
 ## drum_nozzle
 
@@ -658,6 +659,66 @@ Source: [hexmesh/examples/applications/intake_plenum.py](https://github.com/sigv
 - **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Transition`](../../docs/api/fittings.md#transition), [`Tee`](../../docs/api/fittings.md#tee), [`Bend`](../../docs/api/fittings.md#bend)
 - **Fittings used:** Straight ×10 ([building networks](FEATURES.md#building-networks)), Transition ([sections and transitions](FEATURES.md#sections-and-transitions)), Tee ×4 ([junctions](FEATURES.md#junctions)), Bend ×4 ([bends](FEATURES.md#bends))
 
+## bronchial_tree
+
+**Bronchial tree: the idealised symmetric airways of Weibel's model A, from the trachea through five generations of splits to 32 outlets.**
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/bronchial_tree-dark.png"><img src="img/bronchial_tree.png" width="68%" alt="bronchial_tree"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/bronchial_tree_section-dark.png"><img src="img/bronchial_tree_section.png" width="29%" alt="bronchial_tree, inlet section"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/bronchial_tree_cutaway-dark.png"><img src="img/bronchial_tree_cutaway.png" width="60%" alt="bronchial_tree, cut away"></picture></p>
+
+**Idealised, not a patient's airways.**  Weibel's model A
+(`weibel_1963`) is a regular dichotomy: every airway splits into two
+equal daughters, and each generation has one diameter and one length.
+The sizes here are his, generations 0 (the trachea) to 5, as Makevnina
+(`makevnina_2018`, Table 1) reprints them.  Real airways split
+unequally and their sizes scatter about these means.
+
+**Each split is a wye, then a reducer:** a `Wye`'s daughters keep its
+inlet's section, so a `Reducer` just after each daughter narrows it
+to the next generation's diameter.  The daughters diverge by 70°, and
+each generation splits in a plane turned 90° from its parent's, as real
+airways roughly do.  The whole tree is one loop over generations.
+
+**Lengths:** a generation's length runs from its parent's split to its
+own (the last generation's to its outlet): the wye's daughter, the
+reducer, a straight and the next wye's run.  Weibel's lengths are kept
+where those fit; `LENGTHENED` lists the generations where they don't.
+A wye's daughters must be long enough to clear each other, and
+generations 2 and 3 are short for their diameter.  So generation 2 is
+26.3 mm, not 19.0; generation 3 is 17.8 mm, not 7.6; and generation 4
+is 12.9 mm, not 12.7.  None of the tree's pieces touches another more
+than two joints away.
+
+**Quality:** OpenFOAM's `checkMesh` says "Mesh OK" (98 928 cells; max
+skewness 2.1, non-orthogonality 75.9°).  Every wye warns that the ring
+at its crotch is predicted at 75° non-orthogonality, the wye layout's
+own figure (decision 0043 measures alternatives).
+
+**Names:** the inlet is `trachea`; each outlet is named by its path,
+`g5_` then `L` or `R` for each split from the trachea down, e.g.
+`g5_LRRLR`.  The air is the only region (an airway's wall is not a
+pipe wall).
+
+See `hexmesh.examples.networks.bifurcation_tree` for the two-level,
+one-diameter tree that shows how wyes and bends connect.
+
+```bash
+python3 -m hexmesh.examples.applications.bronchial_tree
+```
+
+Source: [hexmesh/examples/applications/bronchial_tree.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/bronchial_tree.py).
+
+| Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
+|---|---|---|---|---|---|---|---|
+| 128: Straight ×35, Wye ×31, Reducer ×62 | 2004 | 98 928 | 0.183 | 0.639 | 0.165 (#68 Wye) | 8.3 | 80.9 s |
+
+- **Open ends:** `air_g5_LLLLL`, `air_g5_LLLLR`, `air_g5_LLLRL`, `air_g5_LLLRR`, `air_g5_LLRLL`, `air_g5_LLRLR`, `air_g5_LLRRL`, `air_g5_LLRRR`, `air_g5_LRLLL`, `air_g5_LRLLR`, `air_g5_LRLRL`, `air_g5_LRLRR`, `air_g5_LRRLL`, `air_g5_LRRLR`, `air_g5_LRRRL`, `air_g5_LRRRR`, `air_g5_RLLLL`, `air_g5_RLLLR`, `air_g5_RLLRL`, `air_g5_RLLRR`, `air_g5_RLRLL`, `air_g5_RLRLR`, `air_g5_RLRRL`, `air_g5_RLRRR`, `air_g5_RRLLL`, `air_g5_RRLLR`, `air_g5_RRLRL`, `air_g5_RRLRR`, `air_g5_RRRLL`, `air_g5_RRRLR`, `air_g5_RRRRL`, `air_g5_RRRRR`, `air_trachea`
+- **Walls:** `air_wall`
+- **Colours:** air blue; walls grey.
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Wye`](../../docs/api/fittings.md#wye), [`Reducer`](../../docs/api/fittings.md#reducer)
+- **Fittings used:** Straight ×35 ([building networks](FEATURES.md#building-networks)), Wye ×31 ([junctions](FEATURES.md#junctions)), Reducer ×62 ([reducers and profiles](FEATURES.md#reducers-and-profiles))
+
 ---
 
-Generated 2026-12-24 from hexmesh a52c350, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-24 from hexmesh 866bbed, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

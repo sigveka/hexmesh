@@ -1,7 +1,7 @@
 # 0252 — Example: an idealised bronchial tree (symmetric Weibel airways)
 
-- **Status:** ready (not blocking 1.0; best before the 1.0 posts,
-  [0241](0241-launch-posts.md))
+- **Status:** in progress (code, gallery and records done 2026-12-24;
+  waits on CI on `next`)
 - **Decision:** none new: a showcase within today's fittings, as tasks
   [0140](0140-rocket-injector-manifold.md) and
   [0251](0251-example-race-engine-header-and-plenum.md).  Closest to the
@@ -80,6 +80,62 @@ then build.  Run it in `--only` parts from one commit, with `--jobs 1`
 
 ## Agent notes
 
+- **The sizes' source** (step 1): Weibel's book isn't open access, and
+  the repository has no copy.  The sizes come from Makevnina 2018
+  (`makevnina_2018`), open access, Table 1, "Dimensions of human airways
+  with regular dichotomy [2]", where [2] is Weibel 1963.  It counts the
+  trachea as generation 0.  Generations 0 to 5: diameter 1.8, 1.22,
+  0.83, 0.56, 0.45, 0.35 cm; length 12.0, 4.76, 1.90, 0.76, 1.27,
+  1.07 cm.  Both are in `references.bib`; Weibel's entry says it wasn't
+  read.
+- **Five generations, 32 outlets:** 98 928 cells, within the other
+  applications' range (the exhaust header has 130 944).  Each section is
+  `n_arc` 6, `n_radial` 3, at every generation, so a reducer narrows
+  radius only, as `Reducer` requires.
+- **The angle:** 70° between daughters, the task's fallback (the
+  Makevnina paper uses 65° from the parent's axis per daughter, i.e.
+  130°, which is outside the wye's 30°–120°).
+- **Lengths** (step 2): each daughter is the shortest the wye allows,
+  `R·(cot 35° + 1)`, plus 10 %; the reducer is 0.6 of the new diameter;
+  a straight takes what's left of Weibel's length.  Generations 2, 3
+  and 4 have nothing left, so they're longer than his: 26.3 mm, not
+  19.0; 17.8 mm, not 7.6; 12.9 mm, not 12.7.  `LENGTHENED` holds these,
+  and the docstring says them.  Generations 1 and 5 keep Weibel's
+  lengths.
+- **No self-intersection:** a centreline check over every pair of pieces
+  more than two joints apart, each segment's radius allowed for: the
+  smallest gap is 1.1 mm, between a main bronchus and a generation-2
+  daughter.
+- **Names:** the inlet is `trachea`; outlets are `g5_` then L or R for
+  each split from the trachea down (`g5_LRRLR`); a wye's ports are
+  `[left, right]`.
+- **The cut-away** cuts the first split along its plane (y < 0); the
+  second splits, turned 90°, show whole on each side.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `hexmesh/examples/applications/bronchial_tree.py` (new);
+  the applications package's docstring and `CATEGORIES`; the GUIDE's
+  *Examples* row; `bifurcation_tree`'s docstring points to it;
+  `tests/data/examples_built.json` (its entry);
+  `tests/project/test_examples.py` (two tests: the 32 outlets' names,
+  Weibel's sizes and `LENGTHENED`); `tests/assembly/test_second_order.py`
+  (`WYES`: its 31 wyes); `docs/references.bib` (`weibel_1963`,
+  `makevnina_2018`); CHANGELOG; the gallery: APPLICATIONS, GALLERY,
+  FEATURES, `metrics.json`, six PNGs (0.8 MB).
+- **Measurements:** 98 928 cells, predicted = meshed; 128 fittings
+  (31 wyes, 62 reducers, 35 straights); min SICN 0.183, min SJ 0.165
+  (in a wye), max aspect 8.3; built in 81 s.  checkMesh (OpenFOAM 2406,
+  `-keepOrientation` not needed: no cell would invert): Mesh OK,
+  non-orthogonality 75.9°, skewness 2.06, aspect 11.5.  Each of the 31
+  wyes warns of 75° non-orthogonality predicted at its crotch, the wye
+  layout's own figure.
+- **Tests:** the example tests for it pass (75 in `tests/project`, 90 in
+  the second-order, platform and examples tests); the whole suite before
+  the push.
+- **Surprises:** none in hexmesh.  Weibel's generations 2 to 4 are too
+  short for a wye at their diameter (see *Agent notes*).
+- **Not done:** the flow picture (optional).
+- **Follow-up, proposed:** none.

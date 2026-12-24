@@ -1,7 +1,7 @@
 {
  "meta": {
   "date": "2026-12-24",
-  "commit": "a52c350",
+  "commit": "866bbed",
   "gmsh": "4.12.1",
   "python": "3.12.3",
   "cpus": 8,
@@ -1500,6 +1500,71 @@
    "predicted": 47296,
    "meshed": 47296,
    "build_s": 10.22
+  },
+  "applications.bronchial_tree": {
+   "fittings": 128,
+   "fitting_types": {
+    "Straight": 35,
+    "Wye": 31,
+    "Reducer": 62
+   },
+   "volumes": 2004,
+   "materials": [
+    "air"
+   ],
+   "min_sicn": 0.1827223792231006,
+   "mean_sicn": 0.6393775565718222,
+   "min_sj": 0.16523644183519995,
+   "min_sj_fitting": "#68 Wye",
+   "max_aspect": 8.272727272727304,
+   "groups": {
+    "open_end": [
+     "air_g5_LLLLL",
+     "air_g5_LLLLR",
+     "air_g5_LLLRL",
+     "air_g5_LLLRR",
+     "air_g5_LLRLL",
+     "air_g5_LLRLR",
+     "air_g5_LLRRL",
+     "air_g5_LLRRR",
+     "air_g5_LRLLL",
+     "air_g5_LRLLR",
+     "air_g5_LRLRL",
+     "air_g5_LRLRR",
+     "air_g5_LRRLL",
+     "air_g5_LRRLR",
+     "air_g5_LRRRL",
+     "air_g5_LRRRR",
+     "air_g5_RLLLL",
+     "air_g5_RLLLR",
+     "air_g5_RLLRL",
+     "air_g5_RLLRR",
+     "air_g5_RLRLL",
+     "air_g5_RLRLR",
+     "air_g5_RLRRL",
+     "air_g5_RLRRR",
+     "air_g5_RRLLL",
+     "air_g5_RRLLR",
+     "air_g5_RRLRL",
+     "air_g5_RRLRR",
+     "air_g5_RRRLL",
+     "air_g5_RRRLR",
+     "air_g5_RRRRL",
+     "air_g5_RRRRR",
+     "air_trachea"
+    ],
+    "wall": [
+     "air_wall"
+    ],
+    "interface": [],
+    "volume": [
+     "air"
+    ]
+   },
+   "cutaway": true,
+   "predicted": 98928,
+   "meshed": 98928,
+   "build_s": 80.88
   }
  },
  "validation": {
