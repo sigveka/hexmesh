@@ -513,8 +513,10 @@ angles between neighbouring branches:
 | 60°, 210°, 45°, 45° | 0.357 | 0.962 | 0.905 |
 | 150°, 30°, 30°, 150° | 0.165 | 0.974 | 0.962 |
 
-hexmesh's `Tee` scores 0.566 and the equal tee 0.575 on gmsh's minimum
-scaled Jacobian (task 0263): a similar measure, not the same one.
+hexmesh's `Tee` scores 0.566 and the equal tee 0.575 on gmsh's `minSJ`
+(task 0263).  That is not Moola's measure: `minSJ` ignores shear
+(`docs/integrations/gmsh.md`), and Moola's is the corner scaled Jacobian.
+Task 0268 compares on the corner measure.
 
 ### 4.6 What this means for a `Cross` and a collector
 
@@ -3278,6 +3280,118 @@ reopening it.
 
 **Answer:** keep 5 patches (`n_outer = 4`) for a heat shield.  Spend
 the effort on the through-thickness grading and the knuckle.
+
+## 14. Heads and spheres: the cubed-sphere O-grid (surveyed 2026-12-24, design session)
+
+hexmesh meshes no sphere and no vessel head.  `Drum`
+(`hexmesh/assembly/equipment.py`) knows hemispherical, 2:1 ellipsoidal
+and torispherical head profiles, but only to place nozzles: it "builds
+no geometry".  A `Head` fitting, "half a cubed-sphere O-grid", with a
+sphere as two heads, was discussed on 2026-10-26 and put on hold
+without a record (decisions README).  This section is the survey for
+it.
+
+### 14.1 The layout
+
+**The cubed sphere** [`sadourny_1972`, `ronchi_and_iacono_etal_1996`]
+splits a sphere's surface into six patches, the faces of an inscribed
+cube projected outward.  Ronchi et al. add the *equiangular* projection,
+which spaces the grid more evenly than the plain gnomonic one.  The
+volume version is the standard all-hex ball: a centre cube and six
+blocks, each between a cube face and its patch of the sphere.  It is
+the same seven blocks as Bošnjak's junction cube (§4.3).  Practitioners
+use it as the default: gmsh's mailing list (an inner cube "of about 0.5
+radius per side", [2016](http://onelab.info/pipermail/gmsh/2016/010554.html)),
+ANSYS forum advice, and a recent open-source implementation
+([FieldCraft PR 1313](https://github.com/tangency-labs/fieldcraft/pull/1313):
+inner-cube circumradius 0.5 R by default, central projection after
+Ronchi, min scaled Jacobian 0.725 on 3,400 hexes, one ratio only).  No
+source found studies the best inner-cube size, joins a hemisphere to a
+pipe's O-grid, or puts nozzles in a head.
+
+**It fits hexmesh's section.**  Cut the ball through its centre,
+parallel to a cube face: the centre cube leaves a square, and the four
+side blocks around it leave four patches between the square and the
+circle.  That is the five-patch O-H face, corners on the diagonals
+(`n_outer` = 4).  So a head is six blocks: the half cube, the four side
+blocks cut in half, and the cap block.  Its counts match a pipe's: each
+cube edge carries `n_arc` cells, so the equator has 4·`n_arc`, as the
+pipe's circle; the core is `n_arc` × `n_arc`; the side blocks carry
+`n_radial`.
+
+**One mismatch: the core's sides.**  hexmesh's circle core is not a
+straight-sided square: its corners lie at 0.6 R (`OH_RATIO`) and its
+sides are circular arcs (`sections/oh.py`, `inner_arc_centre`).  A
+textbook cube has flat faces.  A head that joins hexmesh's port needs a
+half cube whose side faces contain those arcs (spheres or cylinders
+through them); the port face itself would come from the pipe, as every
+fitting's does.  The user's hand-built dome (below) already curves its
+inner block's bottom face.
+
+### 14.2 Measurements (scratch scripts, gmsh 4.12.1, transfinite, no smoothing)
+
+Two measures, because they disagree (`docs/integrations/gmsh.md`,
+"`minSJ` doesn't see shear"): gmsh's `minSJ`, and the corner scaled
+Jacobian (Knupp; hexmesh's `quality_hex`), which papers report.
+
+**Straight-edged cubed sphere** (flat inner cube, straight radial
+lines, sphere patches by `addSurfaceFilling` on a sphere), `n_arc` 8,
+radial 8; *a* = the inner cube's half side over R:
+
+| *a* | gmsh `minSJ`, ball (3,584 hexes) | gmsh `minSJ`, head (3,072) | corner SJ, head: min / mean / P10 |
+|---|---|---|---|
+| 0.30 | 0.689 | 0.689 | 0.577 / 0.926 / 0.798 |
+| 0.35 | 0.691 | 0.691 | 0.577 / 0.924 / 0.792 |
+| 0.40 | 0.674 | 0.674 | — |
+| 0.424 (corners at 0.6 R, as hexmesh's) | 0.656 | 0.656 | 0.577 / 0.923 / 0.788 |
+| 0.45 | 0.629 | 0.629 | — |
+| 0.50 | 0.532 | 0.532 | 0.577 / 0.924 / 0.785 |
+| 0.55 | 0.302 | 0.302 | — |
+
+- At `n_arc` 16 (*a* 0.424): gmsh `minSJ` 0.795; corner SJ 0.577 / 0.943
+  / 0.834.
+- **The corner floor is geometric.**  The corner measure's minimum is
+  1/√3 = 0.577 at every size and density: at each inner-cube corner,
+  the straight radial line runs along the cube's diagonal, at a fixed
+  angle to the cube's edges.  Refining doesn't move it; curving the
+  radial lines, or the inner faces, does.
+- **The 2:1 ellipsoidal head** (the hemisphere squashed axially by
+  half): corner SJ 0.333 / 0.868 / 0.664 at `n_arc` 8, 0.333 / 0.890 /
+  0.710 at 16.  gmsh's `minSJ` didn't change, which is how its blind
+  spot was found.
+- Torispherical heads: not measured.
+
+**The user's hand-built dome** (`half_dome.geo`, 2024, outside the
+repository): a spherical bowl, radius 6.64, depth 4.4, under a flat
+O-H face of radius 6.25 in its `n_outer` = 8 form.  Sixteen blocks:
+the core column (4), the ring (8) and the cap (4), which is the six-block
+head with each block cut along the grid lines.  The inner block's bottom
+face is curved (z 2.49 at the centre, 2.93 at the sides).  Result: 1,400
+hexes, all hex; gmsh `minSJ` 0.572 (mean 0.795, P10 0.680); corner SJ
+**0.657** (0.912, 0.838), above the straight-edged floor.  The bowl's
+interior nodes lie up to 0.65 % inside the sphere (radius 6.596 to
+6.639): gmsh's fill of four arcs isn't exactly spherical.  DESIGN's exact
+walls (decision 0015) would place them on it.
+
+### 14.3 What this means for a `Head`
+
+1. **The topology is settled:** six blocks, the O-H face as the port, no
+   transition piece.  A sphere is two heads joined on an internal O-H
+   face; a closed drum is head, straight, head.
+2. **Quality is good, and one dial helps.**  The straight-edged layout's
+   worst cell (corner SJ 0.577, gmsh 0.66 to 0.80) is better than
+   hexmesh's junctions; curving the radial lines or the inner block
+   raises it, as the user's dome shows (0.657).  The 2:1 ellipsoid drops
+   to 0.333 with straight lines, so ellipsoidal and torispherical heads
+   need the curved version.
+3. **Open questions** for a decision: the inner block's surfaces so its
+   trace is hexmesh's core arcs; wall nodes on the exact head surface
+   (the profiles exist in `equipment.py`); nozzles: a centred nozzle
+   could replace the cap block's core, but off-centre head nozzles have
+   no published layout; whether `Drum` becomes a meshed body (decision
+   0003, proposed).
+4. **Order:** a new fitting, after 1.0 unless the user wants it sooner.
+   A prototype measures the curved version against the table above.
 
 ## Source availability
 

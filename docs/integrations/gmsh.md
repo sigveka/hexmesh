@@ -994,3 +994,33 @@ so gmsh's writers decide.  Only `.msh` gets the provenance block.
 - **Used by** the try-it notebook's install cell
   (`docs/notebooks/try-hexmesh.ipynb`).  It calls `apt-get` only if
   `import gmsh` fails in a child Python.
+
+### `minSJ` doesn't see shear: an affine-distorted hex scores 1 (gmsh 4.12.1, 2026-12-24, design session) — *verified on 4.12.1; 5.x not checked*
+`getElementQualities(tags, "minSJ")` is unchanged by affine maps of an
+element.  It measures how far a hex is from a parallelepiped, not from
+a cube.  Evidence (scratch script, plain gmsh API, one transfinite hex):
+
+| Element | `minSJ` | `minSICN` | `minSIGE` | corner scaled Jacobian (Knupp) |
+|---|---|---|---|---|
+| unit cube | 1 | 1 | 1 | 1 |
+| box 1 × 1 × 0.3 | 1 | — | — | 1 |
+| unit cube sheared, x += z | **1** | 0.75 | 0.707 | 0.707 |
+| unit cube, one node moved by (0.4, 0.4, 0) | 0.25 | 0.222 | — | — |
+
+The same seen on a six-block hemispherical head (RESEARCH §14): squashing
+it to a 2:1 ellipsoid left every `minSJ` value unchanged, while the
+corner scaled Jacobian's minimum fell from 0.577 to 0.333.
+
+- **What it means:** `minSJ` numbers are comparable with other `minSJ`
+  numbers (task 0263's table, WHY.md's "about 0.2 against 0.8"), but not
+  with the corner scaled Jacobian that papers report (Knupp's
+  definition: Marcinnó, Moola, Viville, FieldCraft).
+- **For hexmesh:** the library doesn't call `minSJ`; it uses its own
+  corner scaled Jacobian (`hexmesh/quality_hex.py`,
+  `corner_scaled_jacobians`) and gmsh's `minSICN`.  Compare against the
+  literature with `quality_hex`, and give `minSJ` only next to other
+  `minSJ` numbers.
+- **gmsh's own words:** the 4.12.1 docstring calls it "the sampled
+  minimal scaled jacobien", with no definition.  The shear case shows
+  it isn't Knupp's corner measure.
+- **Not checked:** gmsh 5.x.

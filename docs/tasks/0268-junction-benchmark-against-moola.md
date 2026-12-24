@@ -37,9 +37,12 @@ reader needs, `CHANGELOG.md`.  Delete the meshes after the run.
    - one layer (the full O-H section);
    - two layers with the interface at 0.5 R, reporting the outer layer
      on its own: the closest match to Moola's annulus.
-   Report the same three numbers: minimum, mean and P10 of gmsh's
-   element scaled Jacobian (minimum over the corners, as Moola's
-   Eq. 24).
+   Report the same three numbers: minimum, mean and P10 of the corner
+   scaled Jacobian, the minimum over each hex's corners as Moola's
+   Eq. 24 (hexmesh's `quality_hex.corner_scaled_jacobians`).  Not gmsh's
+   `minSJ`: it ignores shear and isn't Moola's measure
+   (`docs/integrations/gmsh.md`, 2026-12-24).  Give `minSJ` beside it,
+   so the table links to task 0263's numbers.
 3. **Two densities** (`n_arc` 8 and 16, say): Moola's lattice has 14
    points around; say which of ours is nearer.
 4. **The table** in RESEARCH §4.5: case, Moola's three numbers, ours
