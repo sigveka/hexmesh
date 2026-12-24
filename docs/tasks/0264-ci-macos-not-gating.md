@@ -1,6 +1,6 @@
 # 0264 — macOS out of the gate, still in every run
 
-- **Status:** in progress (code and records done 2026-12-24; acceptance waits on a full run on `next`)
+- **Status:** done
 - **Decision:** [0083](../decisions/0083-ci-macos-not-gating.md)
 - **Depends on:** 0257 (it moves the push rules into a skill).
 
@@ -88,4 +88,8 @@ step 1, CLAUDE.md or the push-and-promote skill (the gate rule),
   step 4, `CONTRIBUTING.md`, `docs/integrations/github.md` (a quirk),
   `CHANGELOG.md`.
 - **Tests:** `test_promote.py` and `test_ci_changes.py`: 113 passed.
-- **Accept:** waits on the first full run on `next` with this commit.
+- **Accept:** run 51589240001 on `next` at 1597ea1, the first with the
+  `macos` job outside the gate: every job green, macOS included, so
+  the macOS-waiting path wasn't needed; `main` promoted to 1597ea1 on
+  2026-12-24.  The unit tests show the macOS-failed, cancelled and
+  still-queued paths, and `--release` refusing a cancelled macOS job.

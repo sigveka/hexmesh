@@ -1,6 +1,7 @@
 # 0251 — Examples: a race engine's 4-2-1 exhaust header and its intake plenum
 
-- **Status:** ready (not blocking 1.0; best before the 1.0 posts,
+- **Status:** in progress (code, gallery and records done 2026-12-24;
+  waits on CI on `next`; not blocking 1.0; best before the 1.0 posts,
   [0241](0241-launch-posts.md))
 - **Decision:** none new: a showcase within today's fittings, as tasks
   [0140](0140-rocket-injector-manifold.md) and
@@ -103,6 +104,74 @@ then build.  Run it in `--only` parts from one commit, with `--jobs 1`
 
 ## Agent notes
 
+- **Where:** two modules, `exhaust_header.py` and `intake_plenum.py`,
+  and the engine's dimensions in `applications/_engine.py`, which
+  both import.  The registry lists modules, and an underscore module
+  isn't an example (`test_every_example_is_listed`), so no registry
+  change was needed for the shared one.
+- **Built from the tail (step 2):** an assembly grows from its first
+  port, so the header starts at the megaphone's open end and splits
+  toward the head.  Each wye is used backwards.
+- **Equal primaries (step 2):** routing four spline primaries to the
+  ports and tuning their lengths gave tight bends or pipes too close
+  together.  So each primary is now its wye's daughter, a bend back to
+  vertical, a vertical, a 90° bend toward the head and a straight in.
+  Each daughter's length puts it on its port's row; the verticals
+  absorb the height.  The 2–3 wye sits nearer the head (84 mm), and
+  raising the 1–4 wye by d shortens its primaries by d.  So
+  `_secondary_14` solves one straight in closed form, and the four
+  agree to rounding (797.465 mm each, wye centre to port).  The rows
+  are 90 mm apart in y and the two wyes' planes 84 mm apart in x, so
+  no two pipes (48 mm across with the wrap) touch.  No `SplinePipe`
+  is left in the header.
+- **The merge angle (step 2):** 1 mm steel and 3 mm wrap pass the shell
+  rule at 40°, the narrowest wye with shells (4 mm against 4.7 mm).
+  At 40° `checkMesh` failed one check: 24 faces in the crotches skewed
+  past 4 (max 4.37).  At 45° it says "Mesh OK" (max skewness 3.65).
+  45° it is, and the docstring says so.  The wrap runs the whole way.
+- **Wall groups (step 2):** the boundary groups are the open ends per
+  region (`gas_cyl1`, `steel_cyl1`, `wrap_cyl1`, …), the
+  interfaces `interface_gas_steel` and `interface_steel_wrap`, and the
+  outer wall `wrap_wall`.  The gas's wall is the gas–steel interface.
+- **The plenum (step 3):** an O-H rectangle, not H.  The H layout puts a
+  20 mm switch leg at each of a duct tap's main ports, and with them
+  each tap took 233 mm of plenum, against the 90 mm bore spacing.  The
+  O-H section takes `run_length = 45 mm`, so four taps sit 90 mm
+  apart.  Duct taps are single-layer, so the plenum is air alone.
+- **`Closure` (step 3)** closes a loop between two existing ports; it
+  doesn't cap a duct.  The plenum's far end is a short straight whose
+  end face is the wall group `air_plenum_end`.
+- **checkMesh (Accept):** `gmshToFoam -keepOrientation` then
+  `checkMesh` in the 2406 image, through `hexmesh.study.openfoam`
+  (`convert`, `check_mesh`).  Header: "Mesh OK", 130 944 cells, max
+  non-orthogonality 79.8°, skewness 3.65, aspect 17.3; gmshToFoam's
+  own orientation test would flip 4 valid hexes, hence
+  `-keepOrientation`.  Plenum: "Mesh OK", 47 296 cells, 68.6°,
+  skewness 1.42, aspect 9.0.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `hexmesh/examples/applications/exhaust_header.py`,
+  `intake_plenum.py` and `_engine.py` (new); the applications
+  package's docstring; `hexmesh/examples/__init__.py` (`CATEGORIES`);
+  `docs/guide/examples.md`; `tests/data/examples_built.json`;
+  `tests/project/test_examples.py` (2 new tests);
+  `tests/assembly/test_second_order.py` (the header in `WYES`); the
+  gallery's generated pages, metrics and 12 pictures; `CHANGELOG.md`.
+- **Gallery numbers:** header 130 944 cells, min SICN 0.073, min SJ
+  0.133 (a wye), max aspect 16.1, built in 34.9 s; plenum 47 296
+  cells, min SICN 0.228, min SJ 0.322 (a tap), aspect 6.9, 10.2 s.
+- **Tests:** the new tests, every test parametrised over the two
+  examples (17), and the docs tests (624) pass.
+- **Accept:** both mesh all-hex and pass `checkMesh` (above); the four
+  primaries agree to rounding, and a test allows 1 %; fluid, steel and
+  wrap regions all the way; the runners leave through round duct taps;
+  the captions say what is illustrative and that the merges are
+  blunter than a real collector's.
+- **Not done:** no flow picture (step 4 made it optional).
+- **Surprises:** the shell rule's narrowest angle (40°) still fails
+  `checkMesh`'s skewness with a 4 mm shell on a 20 mm pipe.  A
+  question for design if 40° should be possible: the rule may want a
+  skewness term.

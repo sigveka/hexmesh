@@ -1,7 +1,7 @@
 {
  "meta": {
-  "date": "2026-12-14",
-  "commit": "3d9e73e",
+  "date": "2026-12-24",
+  "commit": "a52c350",
   "gmsh": "4.12.1",
   "python": "3.12.3",
   "cpus": 8,
@@ -1406,6 +1406,100 @@
    "predicted": 23040,
    "meshed": 23040,
    "build_s": 10.09
+  },
+  "applications.exhaust_header": {
+   "fittings": 29,
+   "fitting_types": {
+    "Straight": 12,
+    "Reducer": 4,
+    "Wye": 3,
+    "Bend": 10
+   },
+   "volumes": 1460,
+   "materials": [
+    "gas",
+    "steel",
+    "wrap"
+   ],
+   "min_sicn": 0.07325170128825,
+   "mean_sicn": 0.5908821549740253,
+   "min_sj": 0.13341313254312476,
+   "min_sj_fitting": "#20 Wye",
+   "max_aspect": 16.070158679989188,
+   "groups": {
+    "open_end": [
+     "gas_cyl1",
+     "gas_cyl2",
+     "gas_cyl3",
+     "gas_cyl4",
+     "gas_tail",
+     "steel_cyl1",
+     "steel_cyl2",
+     "steel_cyl3",
+     "steel_cyl4",
+     "steel_tail",
+     "wrap_cyl1",
+     "wrap_cyl2",
+     "wrap_cyl3",
+     "wrap_cyl4",
+     "wrap_tail"
+    ],
+    "wall": [
+     "wrap_wall"
+    ],
+    "interface": [
+     "interface_gas_steel",
+     "interface_steel_wrap"
+    ],
+    "volume": [
+     "gas",
+     "steel",
+     "wrap"
+    ]
+   },
+   "cutaway": true,
+   "predicted": 130944,
+   "meshed": 130944,
+   "build_s": 34.86
+  },
+  "applications.intake_plenum": {
+   "fittings": 19,
+   "fitting_types": {
+    "Straight": 10,
+    "Transition": 1,
+    "Tee": 4,
+    "Bend": 4
+   },
+   "volumes": 402,
+   "materials": [
+    "air"
+   ],
+   "min_sicn": 0.22835529212248584,
+   "mean_sicn": 0.5856727193130026,
+   "min_sj": 0.32243618771051913,
+   "min_sj_fitting": "#2 Tee",
+   "max_aspect": 6.923076923076995,
+   "groups": {
+    "open_end": [
+     "air_plenum_end",
+     "air_port1",
+     "air_port2",
+     "air_port3",
+     "air_port4",
+     "air_throttle"
+    ],
+    "wall": [
+     "air_wall"
+    ],
+    "interface": [],
+    "volume": [
+     "air"
+    ]
+   },
+   "cutaway": true,
+   "predicted": 47296,
+   "meshed": 47296,
+   "build_s": 10.22
   }
  },
  "validation": {

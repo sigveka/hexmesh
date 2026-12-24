@@ -5,8 +5,9 @@ Networks closer to a real model, built from the [features](FEATURES.md).  Each l
 The examples closest to a real model.  They are networks starting at
 equipment nozzles, ventilation ducting, cooling channels, an idealised
 aorta, a rocket engine's oxidiser manifold, a lipid-nanoparticle
-micromixer, a subsea pipeline read from a seabed survey and a buried
-district-heating pipe.
+micromixer, a subsea pipeline read from a seabed survey, a buried
+district-heating pipe, and a race engine's exhaust header and intake
+plenum.
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -20,6 +21,8 @@ district-heating pipe.
 | [micromixer](#micromixer) | Micromixer: a T-mixer for lipid nanoparticles, with a twisted mixing channel, at its real size in micrometres. | 10 112 | 0.146 | 0.577 | 29.9 s |
 | [subsea_pipeline](#subsea_pipeline) | Subsea pipeline: an insulated flowline laid over a field of sand waves, read from a seabed survey, rising at its end into a riser. | 183 744 | 0.003 | 0.771 | 301.6 s |
 | [district_heating](#district_heating) | District heating: a buried pre-insulated pipe, its soil meshed with it, turning a street corner. | 23 040 | 0.023 | 0.599 | 10.1 s |
+| [exhaust_header](#exhaust_header) | Exhaust header: a race engine's 4-2-1 header, four equal-length primaries merging in pairs, then into one collector and a megaphone, in fluid, steel and heat-wrap regions. | 130 944 | 0.073 | 0.133 | 34.9 s |
+| [intake_plenum](#intake_plenum) | Intake plenum: a race engine's rectangular plenum, fed by a round throttle body, with four round runners to the cylinder head. | 47 296 | 0.228 | 0.322 | 10.2 s |
 
 ## drum_nozzle
 
@@ -545,6 +548,116 @@ Source: [hexmesh/examples/applications/district_heating.py](https://github.com/s
 - **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Bend`](../../docs/api/fittings.md#bend)
 - **Fittings used:** Straight ×2 ([building networks](FEATURES.md#building-networks)), Bend ([bends](FEATURES.md#bends))
 
+## exhaust_header
+
+**Exhaust header: a race engine's 4-2-1 header, four equal-length primaries merging in pairs, then into one collector and a megaphone, in fluid, steel and heat-wrap regions.**
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/exhaust_header-dark.png"><img src="img/exhaust_header.png" width="68%" alt="exhaust_header"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/exhaust_header_section-dark.png"><img src="img/exhaust_header_section.png" width="29%" alt="exhaust_header, inlet section"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/exhaust_header_cutaway-dark.png"><img src="img/exhaust_header_cutaway.png" width="60%" alt="exhaust_header, cut away"></picture></p>
+
+**The engine is illustrative** (`_engine.py`): an inline four with
+90 mm bore spacing and 40 mm primaries, sized as such engines usually
+are, not one engine's drawing.  `intake_plenum` is the same engine's
+intake side.
+
+**4-2-1:** the primaries of cylinders 1 and 4 merge in one wye, those
+of 2 and 3 in another.  Those two cylinders fire 360° apart, so each
+pulse finds the other primary quiet.  Each merged pipe widens to the
+50 mm secondary, the secondaries merge in a third wye, and a 60 mm
+collector leads to a megaphone opening to 90 mm.
+
+**Equal primaries:** each primary is its wye's daughter, a 22.5° bend
+back to vertical, a vertical run, a 90° bend toward the head and a
+straight into the port.  The 2–3 wye sits nearer the head, so its
+daughters are shorter and its verticals longer.  `build` raises the
+1–4 wye until all four primaries agree to the micrometre:
+`primary_lengths` gives them, about 797 mm from the wye's
+bifurcation point to the port.
+
+**Built from the tail:** a network grows from its first port, so the
+assembly starts at the tail and splits toward the head.  The wyes are
+used backwards: each wye's inlet is the merged outlet.  The open ends
+are `tail` and `cyl1`…`cyl4`.
+
+**The merge angle is 45°, blunter than a real collector's** (15–30°).
+A wye's shells are at most 0.65 · R · tan(angle / 2) thick, and 40° is
+the narrowest wye with shells.  1 mm of steel and 3 mm of heat wrap
+(4 mm) pass that rule at 40° on the 20 mm primary (the limit there is
+4.7 mm).  But at 40° OpenFOAM's `checkMesh` finds 24 faces in the
+crotches skewed past its limit of 4 (4.4), and at 45° none (3.7).
+
+**Quality:** `checkMesh` says "Mesh OK" (converted with
+`-keepOrientation`: gmshToFoam's own orientation test would turn 4
+valid hexes inside out).  The worst cells are in the wyes' shells.
+Every wye warns that the ring at its crotch is predicted at about 81°
+non-orthogonality, the wye layout's own figure at any angle (decision
+0043 measures alternatives); `checkMesh` measures 79.8°.
+
+```bash
+python3 -m hexmesh.examples.applications.exhaust_header
+```
+
+Source: [hexmesh/examples/applications/exhaust_header.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/exhaust_header.py).
+
+| Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
+|---|---|---|---|---|---|---|---|
+| 29: Straight ×12, Reducer ×4, Wye ×3, Bend ×10 | 1460 | 130 944 | 0.073 | 0.591 | 0.133 (#20 Wye) | 16.1 | 34.9 s |
+
+- **Open ends:** `gas_cyl1`, `gas_cyl2`, `gas_cyl3`, `gas_cyl4`, `gas_tail`, `steel_cyl1`, `steel_cyl2`, `steel_cyl3`, `steel_cyl4`, `steel_tail`, `wrap_cyl1`, `wrap_cyl2`, `wrap_cyl3`, `wrap_cyl4`, `wrap_tail`
+- **Walls:** `wrap_wall`
+- **Interfaces:** `interface_gas_steel`, `interface_steel_wrap`
+- **Colours:** gas blue, steel orange, wrap green; walls grey.
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Reducer`](../../docs/api/fittings.md#reducer), [`Wye`](../../docs/api/fittings.md#wye), [`Bend`](../../docs/api/fittings.md#bend)
+- **Fittings used:** Straight ×12 ([building networks](FEATURES.md#building-networks)), Reducer ×4 ([reducers and profiles](FEATURES.md#reducers-and-profiles)), Wye ×3 ([junctions](FEATURES.md#junctions)), Bend ×10 ([bends](FEATURES.md#bends))
+
+## intake_plenum
+
+**Intake plenum: a race engine's rectangular plenum, fed by a round throttle body, with four round runners to the cylinder head.**
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/intake_plenum-dark.png"><img src="img/intake_plenum.png" width="68%" alt="intake_plenum"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/intake_plenum_section-dark.png"><img src="img/intake_plenum_section.png" width="29%" alt="intake_plenum, inlet section"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/intake_plenum_cutaway-dark.png"><img src="img/intake_plenum_cutaway.png" width="60%" alt="intake_plenum, cut away"></picture></p>
+
+**The engine is illustrative** (`_engine.py`): the inline four of
+`exhaust_header`, 90 mm bore spacing, 45 mm runners about 250 mm long,
+a 60 mm throttle body.  Sized as such engines usually are, not one
+engine's drawing.
+
+**The plenum** is a rectangular duct, 120 × 80 mm.  The throttle body's
+round section becomes the plenum's rectangle through a `Transition`.
+Four round **duct taps** leave the plenum's top face one after another,
+one bore spacing apart.  Each runner rises from its tap, bends 90°
+toward the head and ends at its port.  The runners are 250 mm from the
+plenum's face to the port.
+
+**Not modelled:** a bellmouth inside the plenum (the tap would have to
+reach into it), and walls: duct taps are single-layer, so this is the
+air alone.  The plenum's far end is a closed wall face, the group
+`air_plenum_end`.
+
+**The plenum's section is O-H, not H:** an H rectangle puts a switch
+leg at each of a tap's main ports, and four taps 90 mm apart don't fit
+with them (each tap then takes 233 mm of the plenum).
+
+Inlet `throttle`; outlets `port1`…`port4`.
+
+```bash
+python3 -m hexmesh.examples.applications.intake_plenum
+```
+
+Source: [hexmesh/examples/applications/intake_plenum.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/intake_plenum.py).
+
+| Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
+|---|---|---|---|---|---|---|---|
+| 19: Straight ×10, Transition, Tee ×4, Bend ×4 | 402 | 47 296 | 0.228 | 0.586 | 0.322 (#2 Tee) | 6.9 | 10.2 s |
+
+- **Open ends:** `air_plenum_end`, `air_port1`, `air_port2`, `air_port3`, `air_port4`, `air_throttle`
+- **Walls:** `air_wall`
+- **Colours:** air blue; walls grey.
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Transition`](../../docs/api/fittings.md#transition), [`Tee`](../../docs/api/fittings.md#tee), [`Bend`](../../docs/api/fittings.md#bend)
+- **Fittings used:** Straight ×10 ([building networks](FEATURES.md#building-networks)), Transition ([sections and transitions](FEATURES.md#sections-and-transitions)), Tee ×4 ([junctions](FEATURES.md#junctions)), Bend ×4 ([bends](FEATURES.md#bends))
+
 ---
 
-Generated 2026-12-14 from hexmesh 3d9e73e, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-24 from hexmesh a52c350, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
