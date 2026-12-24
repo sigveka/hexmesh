@@ -1,6 +1,6 @@
 # 0264 — macOS out of the gate, still in every run
 
-- **Status:** ready
+- **Status:** in progress (code and records done 2026-12-24; acceptance waits on a full run on `next`)
 - **Decision:** [0083](../decisions/0083-ci-macos-not-gating.md)
 - **Depends on:** 0257 (it moves the push rules into a skill).
 
@@ -48,6 +48,44 @@ step 1, CLAUDE.md or the push-and-promote skill (the gate rule),
 
 ## Agent notes
 
+- **Step 1, the workflow:** a separate `macos` job (both Pythons, the
+  suite's install and test steps, no apt and no gmsh pin), on a full
+  push, and not in the gate's `needs`.  The `suite` matrix keeps Ubuntu,
+  Windows and the 4.12.1 job.  Why this way: a job left out of `needs`
+  is not in the needs context, so neither its result nor a missing
+  runner reaches the gate, and the gate doesn't wait for it.
+  `continue-on-error` works on a job that runs; the docs say nothing
+  for one that never got a runner (assumed, not tried;
+  `docs/integrations/github.md`).  The cost: the job's steps repeat the
+  suite's; a test keeps the install and test steps the same.
+  `tools/ci_changes.py` names it in `UNGATED_JOBS`, and the
+  workflow test checks the gate doesn't need it.
+- **Step 2, `promote.py`:** it judges the jobs, not the run: the run's
+  conclusion includes macOS.  Past a green gate, macOS jobs are left
+  out, and each one that didn't succeed gets a line: "failed: open a
+  task", "cancelled: no runner (or stopped by hand)", "timed out", or
+  "still queued" when the run is still waiting for a macOS runner.
+  Such a run is promoted once its gate has passed.  The gate can't
+  pass before every gated job has finished.  A run in progress without
+  a green gate is refused as before.
+- **Step 3, `--release`:** counts macOS as any other job.  The run must
+  be completed, with the run's conclusion `success`.  The refusal says
+  to rerun the macOS jobs.  `docs/RELEASING.md` step 1 uses it.
+- **Step 4:** the rule is in the push-and-promote skill (step 4).
+  CLAUDE.md's *Pushing* names the gate and the skill only, so it is
+  unchanged.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `.github/workflows/tests.yml` (the `macos` job; macOS out
+  of the `suite` matrix), `tools/ci_changes.py` (`UNGATED_JOBS`),
+  `tools/promote.py` (macOS left out and reported; `--release`),
+  `tests/project/test_promote.py` (8 new tests),
+  `tests/project/test_ci_changes.py` (the workflow test; one new test),
+  `docs/RELEASING.md` step 1, `.claude/skills/push-and-promote/SKILL.md`
+  step 4, `CONTRIBUTING.md`, `docs/integrations/github.md` (a quirk),
+  `CHANGELOG.md`.
+- **Tests:** `test_promote.py` and `test_ci_changes.py`: 113 passed.
+- **Accept:** waits on the first full run on `next` with this commit.

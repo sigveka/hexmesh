@@ -85,6 +85,21 @@ so `.github/workflows/release.yml` triggers on `release: published`
 attach files to.  `workflow_dispatch` with a tag attaches the files to
 an existing release.  (Task 0149.)
 
+### A macOS job can wait hours for a runner and then be cancelled — *verified*
+On 2026-12-22 to 24 the `macos-latest` Python 3.11 job got no runner in
+four full runs on `next` in a row, and both macOS jobs in a fifth
+(51411113534).  Each was cancelled with the annotations "not acquired
+by Runner of type hosted even after multiple attempts" and "capacity
+constraints … macOS arm64".  A cancelled matrix leg makes the matrix
+job's `needs.<job>.result` `cancelled`, so a gate that needs the
+matrix fails.  hexmesh moved macOS to its own job outside the gate's
+`needs` (decision 0083; task 0264).  A job left out of `needs` isn't in
+the needs context at all, so its result can't reach the gate.  The
+run's own conclusion still includes it, which is why `promote.py`
+judges the jobs, not the run.  *Assumed* from the docs, not tried
+here: `continue-on-error` applies to a job's steps once it runs, so it
+can't help a job that never got a runner.
+
 ## Open questions
 
 - **Rulesets vs classic protection for `main`:** both refuse an untested

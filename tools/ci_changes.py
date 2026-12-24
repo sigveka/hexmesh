@@ -89,6 +89,9 @@ ALWAYS = ("changes", "lint")
 FULL_JOBS = ("typecheck", "suite")
 FAST_JOBS = ("records",)
 DOCS_JOBS = ("docs-tests", "site")
+#: run on a full push, but not in the gate's needs (decision 0083): the
+#: gate neither waits for them nor reads them; tools/promote.py reports them
+UNGATED_JOBS = ("macos",)
 
 
 def is_record(path: str) -> bool:

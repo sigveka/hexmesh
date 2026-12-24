@@ -18,12 +18,21 @@ Linux, macOS and Windows on the gmsh `pip` installs, and Linux on gmsh
 ```sh
 git push origin HEAD:next                # CI runs on next
 gh run watch                             # pick the run; wait for it
-python3 tools/promote.py <sha>           # main moves to <sha>, if green
+python3 tools/promote.py <sha> --release # main moves to <sha>, if green, macOS included
 ```
 
+**macOS, for a release only** (decision 0083; task 0264).  The macOS
+jobs run on every full push but outside the `tests passed` gate, and a
+plain `promote.py` doesn't count them.  The commit to be tagged needs
+them green: `--release` refuses a run whose macOS job failed, was
+cancelled or hasn't finished.  When GitHub had no macOS runner, rerun
+the macOS jobs (`gh run rerun <id> --failed`) until they get one, then
+`promote.py <sha> --release` again.
+
 `tools/promote.py` refuses, saying why, unless the newest `tests` run on
-the commit is completed with every job green and the commit is a
-fast-forward of `origin/main`; `--dry-run` checks only.  A record-only
+the commit has every job green, macOS aside, and the commit is a
+fast-forward of `origin/main`; `--dry-run` checks only.  It prints each
+macOS job that didn't succeed: a failure gets a task.  A record-only
 push (only decisions, tasks, integration notes, RESEARCH, CHANGELOG;
 decision 0066) runs lint and one Linux job and skips the rest; a docs
 push (records and user pages; decision 0071) runs lint, one Linux job

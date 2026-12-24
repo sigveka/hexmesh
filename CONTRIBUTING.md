@@ -280,7 +280,9 @@ validation READMEs, images under `docs/`) runs lint, one Linux job with
 the tests that read a page, and the docs site's build (decision 0071).
 Anything else, `docs/site/` included, runs everything.  `python3 tools/ci_changes.py --base origin/main` says which
 your branch gets.  One check, `tests passed`, says whether the run is
-good.  CI doesn't run OpenFOAM (decision 0055).  OpenFOAM runs in the
+good.  macOS runs on a full push but outside that check (decision
+0083): GitHub's macOS runners were often short.  A macOS failure gets
+a task, and a release needs macOS green.  CI doesn't run OpenFOAM (decision 0055).  OpenFOAM runs in the
 **local check**, about 5 minutes with Docker (below).
 
 **The weekly newest-gmsh run** (`.github/workflows/gmsh-newest.yml`,

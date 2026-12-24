@@ -199,12 +199,13 @@ def test_the_gate_cli_reads_the_needs_json(monkeypatch, capsys):
 
 def test_the_workflow_wires_the_kinds():
     jobs = workflow_jobs()
-    assert set(jobs) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS, *cc.DOCS_JOBS, "gate"}
+    assert set(jobs) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS, *cc.DOCS_JOBS,
+                         *cc.UNGATED_JOBS, "gate"}
     assert jobs["gate"]["name"] == "tests passed" and jobs["gate"]["if"] == "always()"
     assert set(jobs["gate"]["needs"]) == {*cc.ALWAYS, *cc.FULL_JOBS, *cc.FAST_JOBS, *cc.DOCS_JOBS}
     for job in cc.DOCS_JOBS:
         assert jobs[job]["if"] == "needs.changes.outputs.kind == 'docs'", job
-    for job in cc.FULL_JOBS:
+    for job in (*cc.FULL_JOBS, *cc.UNGATED_JOBS):
         assert jobs[job]["if"].startswith("needs.changes.outputs.kind == 'full'"), job
     for job in cc.FAST_JOBS:
         assert jobs[job]["if"] == "needs.changes.outputs.kind == 'record-only'", job
@@ -213,6 +214,26 @@ def test_the_workflow_wires_the_kinds():
     assert "tools/ci_changes.py --record-tests" in text
     assert "tools/ci_changes.py --docs-tests" in text
     assert text.count("tools/ci_changes.py --base") == 2          # the changes job, the gate
+
+
+def test_macos_runs_on_a_full_push_outside_the_gate():
+    """Decision 0083, task 0264: the gate neither needs macOS nor waits for
+    it, a cancelled job included; the gated matrix has no macOS; the macOS
+    job runs the suite's install and test, on both Pythons, and its name
+    starts as promote.py's MACOS does."""
+    jobs = workflow_jobs()
+    assert "macos" not in jobs["gate"]["needs"]
+    text = WORKFLOW.read_text(encoding="utf-8")
+    body = lambda job: text.split(f"\n  {job}:\n", 1)[1].split("\n\n  ", 1)[0]   # noqa: E731
+    suite, mac = body("suite"), body("macos")
+    assert re.search(r"os: \[ubuntu-latest, windows-latest\]", suite)
+    assert "runs-on: macos-latest" in mac and 'python: ["3.11", "3.x"]' in mac
+    for step in ('run: python -m pip install -e ".[dev,study]"', "run: python -m pytest -q"):
+        assert step in suite and step in mac, step
+    spec = importlib.util.spec_from_file_location("promote", ROOT / "tools" / "promote.py")
+    promote = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(promote)
+    assert jobs["macos"]["name"].startswith(promote.MACOS)
 
 
 def test_the_gate_s_name_is_promote_s():

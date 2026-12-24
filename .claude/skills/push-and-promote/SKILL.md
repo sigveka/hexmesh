@@ -15,7 +15,10 @@ rules are CLAUDE.md's *Pushing*.
    builds on every push to `next`.  Outside a docs push it isn't
    required, but fix a failure before the next promotion.
 4. When the `tests passed` gate is green: `python3 tools/promote.py
-   <sha>`.  The push's OK covers this promotion.
+   <sha>`.  The push's OK covers this promotion.  macOS doesn't gate
+   (decision 0083): don't wait for its runner.  When `promote.py`
+   prints a macOS job as *failed*, open a task for it; *cancelled*
+   (no runner) needs nothing until a release.
 5. A job that failed on a timing limit, a runner's network or no
    runner: rerun that job only (`gh run rerun <id> --failed`), and
    promote only when the gate is green.

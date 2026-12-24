@@ -1,6 +1,8 @@
 # The test suite on Linux, macOS and Windows (decision 0039; task 0092),
 # with the gmsh `pip install` gives, and on Linux with gmsh 4.12.1, the
 # reference the gallery and validation cases were made with (task 0145).
+# macOS runs on every full push too, but outside the gate (decision 0083;
+# task 0264): `tests passed` doesn't wait for it.
 # OpenFOAM tests are excluded (pyproject addopts): CI doesn't depend on
 # OpenFOAM (decision 0055).  They run in the local check,
 # `python3 tools/local_check.py` (task 0178), before a push that touches
@@ -92,7 +94,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]   # macOS: the macos job, outside the gate
         python: ["3.11", "3.x"]           # the oldest supported and the newest (decision 0039)
         include:
           - os: ubuntu-latest             # the reference gmsh (task 0145)
@@ -113,6 +115,35 @@ jobs:
       - name: Pin gmsh
         if: matrix.gmsh
         run: python -m pip install "gmsh==${{ matrix.gmsh }}"
+      - name: Versions
+        run: python -c "import sys, gmsh, hexmesh; print(sys.version, gmsh.__version__, hexmesh.__version__)"
+      - name: Test
+        run: python -m pytest -q
+
+  macos:
+    # the suite on macOS, on a full push as before, but outside the gate's
+    # needs (decision 0083; task 0264): GitHub's macOS runners were short
+    # for days and a job that never got one failed every gate.  The gate
+    # neither waits for it nor reads its result; tools/promote.py reports
+    # it, and a release (promote.py --release) needs it green.  The steps
+    # are the suite's on a runner without apt or a gmsh pin.
+    name: macos-latest, Python ${{ matrix.python }}
+    needs: changes
+    if: needs.changes.outputs.kind == 'full'
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.x"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # the tags: test_changelog_tasks.py (task 0242)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: python -m pip install -e ".[dev,study]"
       - name: Versions
         run: python -c "import sys, gmsh, hexmesh; print(sys.version, gmsh.__version__, hexmesh.__version__)"
       - name: Test

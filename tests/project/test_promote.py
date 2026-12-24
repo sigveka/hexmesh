@@ -171,3 +171,63 @@ def test_skips_count_only_behind_a_green_gate(jobs, says):
     with pytest.raises(promote.Refused, match=says):
         promote.promote("aaaa", run=fake)
     assert not fake.pushed
+
+
+# --- macOS out of the gate (decision 0083; task 0264) ---------------------------
+
+FULL = [_job("changes", "success"), _job("lint (ruff)", "success"),
+        _job("typecheck (mypy)", "success"), *[_job(n, "success") for n in MATRIX],
+        _job("records (Ubuntu, Python 3.x)", "skipped"), _job("tests passed", "success")]
+RUN = {"databaseId": 9, "status": "completed", "conclusion": "failure",
+       "createdAt": "2026-12-24T09:00:00Z", "headBranch": "next", "event": "push"}
+
+
+def _mac(conclusion, status="completed"):
+    return {"name": "macos-latest, Python 3.11", "status": status, "conclusion": conclusion}
+
+
+@pytest.mark.parametrize("mac, says", [
+    (_mac("failure"), "macos-latest, Python 3.11: failed: open a task"),
+    (_mac("cancelled"), "macos-latest, Python 3.11: cancelled: no runner"),
+])
+def test_a_macos_failure_or_cancellation_is_promoted_and_said(mac, says):
+    fake = Fake(runs=[RUN], jobs=[*FULL, mac])
+    lines = promote.promote("aaaa", run=fake)
+    assert fake.pushed and "a full run, 6 jobs, 1 skipped" in lines[0]
+    assert any(line.startswith(says) and line.endswith("not counted for main") for line in lines)
+
+
+def test_a_run_still_waiting_for_a_macos_runner_is_promoted_once_the_gate_passed():
+    fake = Fake(runs=[{**RUN, "status": "in_progress", "conclusion": None}],
+                jobs=[*FULL, _mac(None, status="queued")])
+    lines = promote.promote("aaaa", run=fake)
+    assert fake.pushed and "macos-latest, Python 3.11: still queued, not counted for main" in lines
+
+
+def test_a_non_macos_failure_is_still_refused_whatever_macos_did():
+    jobs = [*FULL[:3], _job(MATRIX[0], "failure"), *FULL[4:5], _job("tests passed", "failure"),
+            _mac("success")]
+    with pytest.raises(promote.Refused, match="ubuntu-latest, Python 3.11: failure"):
+        promote.promote("aaaa", run=Fake(runs=[RUN], jobs=jobs))
+
+
+@pytest.mark.parametrize("mac", [_mac("cancelled"), _mac("failure")])
+def test_a_release_refuses_a_run_without_macos_green(mac):
+    fake = Fake(runs=[RUN], jobs=[*FULL, mac])
+    with pytest.raises(promote.Refused, match="a release needs macOS green too"):
+        promote.promote("aaaa", run=fake, release=True)
+    assert not fake.pushed
+
+
+def test_a_release_waits_for_macos_to_finish():
+    fake = Fake(runs=[{**RUN, "status": "in_progress", "conclusion": None}], jobs=[*FULL, _mac(None, "queued")])
+    with pytest.raises(promote.Refused, match="is in_progress"):
+        promote.promote("aaaa", run=fake, release=True)
+
+
+def test_a_release_with_macos_green_is_promoted_and_says_so():
+    fake = Fake(runs=[{**RUN, "conclusion": "success"}], jobs=[*FULL, _mac("success")])
+    lines = promote.promote("aaaa", run=fake, release=True)
+    assert fake.pushed and "7 jobs, 1 skipped, macOS included (a release)" in lines[0]
+    assert promote.main(["aaaa", "--release", "--dry-run"],
+                        run=Fake(runs=[{**RUN, "conclusion": "success"}], jobs=[*FULL, _mac("success")])) == 0

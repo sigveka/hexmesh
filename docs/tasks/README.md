@@ -258,7 +258,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0261](0261-duct-tap-plates-across-occ.md) | Duct taps that don't move with the OCC version: measure `hvac_branched`'s 7.5 % between gmsh 4.12.1 and 5.0.0, then Stretch fillings for the tap's interior faces as the tee has | ready (after 1.0) | 0082 |
 | [0262](0262-essens-0-1-8.md) | The docs site on Essens 0.1.9: the pin in the workflow, `site.py` and CONTRIBUTING (every anchor already checked equal to the page ids, on 0.1.8 and 0.1.9) | in progress | 0049 |
 | [0263](0263-gmsh-5-automatic-hex-vs-why.md) | What gmsh 5's automatic sweeps mesh as hex (pipes, bends, layers: yes; tee junctions: tets and pyramids), and WHY.md to match | done | 0082 |
-| [0264](0264-ci-macos-not-gating.md) | macOS out of the gate, still in every run: the gate and `promote.py` skip macOS's outcome, report a macOS failure, and a release still needs it green | ready (after 0257) | 0083 |
+| [0264](0264-ci-macos-not-gating.md) | macOS out of the gate, still in every run: the gate and `promote.py` skip macOS's outcome, report a macOS failure, and a release still needs it green | in progress (code done; waits on a full run on `next`) | 0083 |
 | [0265](0265-before-push-builds-the-site.md) | The check before a push builds the site when a push touches `site.py`, its setup or adds a Markdown path; passes with a note without Essens | ready (after 0264) | 0081 |
 
 ### Validation

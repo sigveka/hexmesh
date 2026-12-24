@@ -18,12 +18,19 @@ From the repository root::
     gh run watch                              # wait for it
     python3 tools/promote.py <sha>            # main moves to <sha>
     python3 tools/promote.py <sha> --dry-run  # the checks only
+    python3 tools/promote.py <sha> --release  # a release: macOS green too
 
 It refuses, and says why, unless:
-- the newest ``tests`` run on *sha* is completed, and every one of its
-  jobs succeeded, or was skipped in a run whose ``tests passed`` gate
-  succeeded (a record-only or docs push, decisions 0066, 0071);
+- the newest ``tests`` run on *sha* has every job green: succeeded, or
+  skipped in a run whose ``tests passed`` gate succeeded (a record-only
+  or docs push, decisions 0066, 0071);
 - *sha* is ``origin/main`` or a descendant of it (a fast-forward).
+
+The macOS jobs don't count (decision 0083; task 0264): once the gate
+has succeeded, a run whose macOS jobs failed, were cancelled or are
+still waiting for a runner is promoted, and each such job is printed.
+A failure says to open a task.  ``--release`` counts them as any other
+job: the run must be completed with macOS green (docs/RELEASING.md).
 
 Then it runs ``git push origin <sha>:refs/heads/main``.  It needs ``git``
 and ``gh`` (logged in); it never forces a push.
@@ -42,6 +49,9 @@ GATE = "tests passed"
 #: the job that only one kind of push runs, by the start of its name
 #: (tests.yml; tools/ci_changes.py); a run with neither is full
 KIND_JOBS = {"records (": "record-only", "docs (": "docs"}
+#: the start of the macOS jobs' names (tests.yml's ``macos`` job): outside
+#: the gate, so outside promotion (decision 0083)
+MACOS = "macos-"
 
 
 class Refused(Exception):
@@ -67,8 +77,19 @@ def resolve(sha: str, run=_run) -> str:
     return r.stdout.strip()
 
 
-def newest_run(sha: str, run=_run) -> dict:
-    """The newest ``tests`` run on *sha*, completed, with every job green."""
+def macos_notes(jobs: list[dict]) -> list[str]:
+    """A line for each macOS job that didn't succeed (or wasn't skipped)."""
+    says = {"failure": "failed: open a task (decision 0083)",
+            "cancelled": "cancelled: no runner (or stopped by hand)",
+            "timed_out": "timed out: open a task if it repeats"}
+    return [f"{j['name']}: " + says.get(j["conclusion"], j["conclusion"] or f"still {j['status']}")
+            + ", not counted for main" for j in jobs
+            if j["name"].startswith(MACOS) and j["conclusion"] not in ("success", "skipped")]
+
+
+def newest_run(sha: str, run=_run, release: bool = False) -> dict:
+    """The newest ``tests`` run on *sha*, with every job green; the macOS
+    jobs only for a *release*."""
     runs = json.loads(_out(run, ["gh", "run", "list", "--workflow", WORKFLOW, "--commit", sha,
                                  "--limit", "20", "--json",
                                  "databaseId,status,conclusion,createdAt,headBranch,event"]))
@@ -77,21 +98,30 @@ def newest_run(sha: str, run=_run) -> dict:
                       f"(git push origin {sha[:7]}:next), then gh run watch")
     latest = max(runs, key=lambda r: r["createdAt"])
     rid = latest["databaseId"]
-    if latest["status"] != "completed":
+    completed = latest["status"] == "completed"
+    jobs = (json.loads(_out(run, ["gh", "run", "view", str(rid), "--json", "jobs"]))["jobs"]
+            if completed or not release else [])
+    gated = any(j["name"] == GATE and j["conclusion"] == "success" for j in jobs)
+    # a run still going counts only for its macOS jobs, once the gate has passed
+    if not completed and (release or not gated):
         raise Refused(f"run {rid} on {sha[:7]} is {latest['status']}: gh run watch {rid}, "
                       "then promote again")
-    jobs = json.loads(_out(run, ["gh", "run", "view", str(rid), "--json", "jobs"]))["jobs"]
-    gated = any(j["name"] == GATE and j["conclusion"] == "success" for j in jobs)
+    counted = [j for j in jobs if release or not j["name"].startswith(MACOS)]
     ok = ("success", "skipped") if gated else ("success",)
-    bad = [f"{j['name']}: {j['conclusion'] or j['status']}" for j in jobs
+    bad = [f"{j['name']}: {j['conclusion'] or j['status']}" for j in counted
            if j["conclusion"] not in ok]
-    if not jobs or bad or latest["conclusion"] != "success":
+    # the run's own conclusion includes macOS: past the gate, the jobs judge
+    if not counted or bad or (latest["conclusion"] != "success" and (release or not gated)):
         raise Refused(f"run {rid} on {sha[:7]} isn't green ({latest['conclusion']}): "
-                      + ("; ".join(bad) or "no jobs") + f".  See gh run view {rid}")
+                      + ("; ".join(bad) or "no jobs") + f".  See gh run view {rid}"
+                      + ("; a release needs macOS green too: rerun it (gh run rerun "
+                         f"{rid} --failed)" if release else ""))
+    notes = [] if release else macos_notes(jobs)
+    jobs = counted
     ran = sum(j["conclusion"] == "success" for j in jobs)
     kind = next((k for start, k in KIND_JOBS.items() for j in jobs
                  if j["name"].startswith(start) and j["conclusion"] == "success"), "full")
-    return {**latest, "jobs": ran, "skipped": len(jobs) - ran, "kind": kind}
+    return {**latest, "jobs": ran, "skipped": len(jobs) - ran, "kind": kind, "macos": notes}
 
 
 def fast_forward(sha: str, run=_run) -> str:
@@ -104,15 +134,18 @@ def fast_forward(sha: str, run=_run) -> str:
     return main
 
 
-def promote(sha: str, dry_run: bool = False, run=_run) -> list[str]:
+def promote(sha: str, dry_run: bool = False, run=_run, release: bool = False) -> list[str]:
     """Check *sha* and, unless *dry_run*, push it to ``main``.  Returns
-    what was found and done; raises :class:`Refused`."""
+    what was found and done; raises :class:`Refused`.  A *release* needs
+    the macOS jobs green too."""
     full = resolve(sha, run)
-    green = newest_run(full, run)
+    green = newest_run(full, run, release)
     main = fast_forward(full, run)
     lines = [f"{full[:7]}: run {green['databaseId']} ({green['headBranch']}, "
              f"{green['event']}) green, a {green['kind']} run, {green['jobs']} jobs"
-             + (f", {green['skipped']} skipped" if green["skipped"] else ""),
+             + (f", {green['skipped']} skipped" if green["skipped"] else "")
+             + (", macOS included (a release)" if release else ""),
+             *green["macos"],
              f"origin/main {main[:7]} -> {full[:7]}: "
              + ("already there" if main == full else "a fast-forward")]
     if main == full:
@@ -130,9 +163,11 @@ def main(argv=None, run=_run) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sha", help="the commit, as CI ran it on next")
     ap.add_argument("--dry-run", action="store_true", help="check only; don't push")
+    ap.add_argument("--release", action="store_true",
+                    help="a commit to tag: the macOS jobs must be green too (docs/RELEASING.md)")
     args = ap.parse_args(argv)
     try:
-        print("\n".join(promote(args.sha, args.dry_run, run)))
+        print("\n".join(promote(args.sha, args.dry_run, run, args.release)))
     except Refused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 1

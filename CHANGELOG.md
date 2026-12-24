@@ -26,6 +26,14 @@ pipes and bends as hexes by itself, layers included.  A tee's junction
 still gets tetrahedra and pyramids.  *Why hexmesh?* now says both, with
 the quality numbers.  The table is in `docs/integrations/gmsh.md`.
 
+**Development: macOS no longer holds up `main`** (task 0264, decision
+0083).  macOS still runs on every full push, but in its own job outside
+the `tests passed` gate: GitHub's macOS runners were short for days,
+and a job that never got one failed every gate.  `tools/promote.py`
+leaves macOS out, prints each macOS job that failed or got no runner,
+and says to open a task for a failure.  `promote.py --release` needs
+macOS green, for the commit to be tagged (docs/RELEASING.md).
+
 **Development: working with an agent** (task 0257, decision 0081).
 `CLAUDE.md` now holds only rules for every developer.  A maintainer's
 machine rules go in a git-ignored `CLAUDE.local.md`.  Five Claude Code
