@@ -2164,6 +2164,128 @@ edges and once with them blanked (the Hex8 geometry).
   flow on a curved fitting (no cheap laminar bend reference at Nek's
   cost) and second-order OpenFOAM output.
 
+### 7.21 Cell quality, `checkMesh` and solution error (surveyed and measured 2026-12-25, design session)
+
+**Why.**  hexmesh's limits and predictions use the corner scaled
+Jacobian (Knupp; `quality_hex.corner_scaled_jacobians`) and gmsh's
+`minSICN`.  Users judge a mesh by OpenFOAM's `checkMesh`.  Two of the
+hardest limits came from `checkMesh`'s skewness, not from the corner
+measure:
+- the exhaust header's wyes, 45° instead of 40° (task 0251);
+- equal laterals, 90° only (`limits.EQUAL_LATERAL_ANGLE_MIN`).
+
+So: how do the measures relate, and what does each say about error?
+
+**The literature: shape measures don't predict error.**
+- Diskin and Thomas [`diskin_and_thomas_2012`], on finite-volume
+  schemes over regular, stretched and randomly perturbed grids: "the
+  most widely-used mesh quality metrics are geometric", while CFD
+  practice computes "accurate solutions … on practical meshes that
+  would be characterized as unacceptable by most geometric mesh quality
+  metrics".  Their conclusion: "relations between mesh characteristics
+  and solution accuracy are complicated".  Irregular quadrilateral
+  grids dropped their schemes to first order.
+- Syrakos et al. [`syrakos_and_varchanis_etal_2017`], tested in
+  OpenFOAM and an in-house code: the common Gauss (divergence-theorem)
+  gradient "is zeroth-order accurate on general unstructured meshes",
+  so "the discretisation error does not decrease with grid refinement".
+  The least-squares gradient restores second order.  The scheme sets
+  the error's order on a skewed mesh, not the size of a shape measure.
+  This agrees with §7.14: on the miter, least squares recovered the
+  order the Gauss gradient lost.
+- Cortellessa et al. [`cortellessa_and_giacomini_etal_2025`] list
+  "non-orthogonal, stretched, and skewed meshes" as where cell-centred
+  finite volumes (`simpleFoam`, `pimpleFoam`) "exhibit shortcomings";
+  the abstract gives no magnitudes.
+- Jasak [`jasak_1996`] (OpenFOAM's discretisation) names
+  non-orthogonality and skewness as the mesh-induced errors of the
+  method.
+
+**What `checkMesh` measures** (`docs/integrations/openfoam.md`,
+2026-12-25):
+- **Non-orthogonality:** the angle between a face's normal and the line
+  joining the two cell centres (already reproduced, task 0047).
+- **Skewness:** how far the face centre lies from where that line
+  crosses the face, over the face's size.  It covers **boundary faces
+  too**: there, the distance is that of the cell centre sideways from
+  the face centre, over the larger of 0.4 × its normal distance and
+  the face's size.
+- Above 4, `checkMesh` prints "highly skew faces" and **"Failed 1 mesh
+  checks"**.  A user reads that as a broken mesh.
+
+Both are reproduced in Python to the printed digits: 4.37494 on a wye,
+2.40837 on an equal tee, 80.5545° non-orthogonality.  The definitions
+are the same in v1912 and v2406.
+
+**Measured** (scratch script; gmsh 4.12.1; R 20 mm core, `n_radial`
+4; "sh" = 1 mm steel and 3 mm wrap, the exhaust header's; wyes with
+40 mm run and 110 mm daughters).  Columns: min corner SJ; max
+`checkMesh` skewness on interior faces and on boundary faces, with the
+count past 4; max non-orthogonality.
+
+| case | `n_arc` | cells | min SJ | skew, interior | skew, boundary (> 4) | non-orth. |
+|---|---|---|---|---|---|---|
+| wye 40°, sh | 8 | 12 416 | 0.108 | 1.00 | **4.37 (12)** | 80.6° |
+| wye 45°, sh | 8 | 13 440 | 0.133 | 0.99 | 3.65 | 79.8° |
+| wye 45°, sh | 12 | 30 240 | 0.133 | 1.19 | **5.56 (8)** | 80.8° |
+| wye 45°, sh | 16 | 57 344 | 0.133 | 1.42 | **5.95 (40)** | 81.3° |
+| wye 45°, no shells | 8 | 10 112 | 0.133 | 0.99 | 2.43 | 79.8° |
+| wye 45°, no shells | 16 | 46 080 | 0.133 | 1.36 | **4.55 (16)** | 81.3° |
+| wye 60°, sh | 8 | 15 232 | 0.156 | 0.93 | 2.43 | 78.1° |
+| wye 60°, sh | 16 | 65 024 | 0.156 | 1.31 | **4.35 (32)** | 79.7° |
+| wye 90°, sh | 8 | 16 256 | 0.164 | 0.90 | 1.36 | 76.9° |
+| wye 90°, sh | 16 | 71 424 | 0.164 | 1.25 | 2.41 | 78.2° |
+| tee 90°, r/R 0.5, sh | 8 | 5 504 | 0.258 | 2.15 | 0.70 | 64.6° |
+| tee 90°, r/R 0.8, sh | 8 | 5 504 | 0.441 | 2.39 | 0.55 | 48.4° |
+| equal tee, sh | 8 | 6 528 | 0.511 | 2.41 | 0.59 | 47.6° |
+| bend 90°, sh | 8 | 4 096 | 0.771 | 0.45 | 0.16 | 28.1° |
+
+Per cell, over each case (Spearman rank correlation of low SJ against
+each `checkMesh` measure):
+- **non-orthogonality: 0.76–0.92.**  The corner measure is a fair proxy
+  for it, which is why task 0104's prediction works.
+- **interior skewness: 0.34–0.52.**  The worst interior skewness sits in
+  cells whose SJ is 0.58–0.99.
+- **boundary skewness: −0.22 to 0.15,** no relation.
+
+**What the table shows:**
+1. **The wye's skewness failures are on its wall, in the crotch:** the
+   12 faces at 40° are the insulation's outer surface where the
+   daughters meet, on cells the crotch pinches into wedges (SJ 0.30).
+2. **They grow with refinement:** 45° shelled passes at `n_arc` 8
+   (3.65) and fails at 12 and 16; the bare 45° wye fails at 16; 60°
+   fails at 16.  Only 90° passed at both densities.  So the shell rule
+   (`WYE_SHELL_TAN_FACTOR`) is not the cause: shells make it worse, but
+   the bare crotch fails too.  The exhaust header passes `checkMesh`
+   at its shipped density; `refined(2)` would fail.
+3. **The corner measure can't see it:** the min SJ is the same at every
+   `n_arc` (0.133 at 45°), and it barely changes with angle, while the
+   boundary skewness grows from 1.4 to 4.4 from 90° to 40°.
+4. **Tees and bends are far from the limit** (interior skewness ≤ 2.4,
+   boundary ≤ 0.7).
+
+**What boundary skewness costs** (reasoning, not measured here): at a
+wall, OpenFOAM's face-normal gradient uses only the normal component
+of the centre-to-face vector, so a sideways offset is ignored; the
+error is that offset times the gradient along the wall, on the few
+crotch faces.  For the pipe wall's shear or heat flux this is local.
+The real cost may be that `checkMesh` says "Failed".
+
+**For hexmesh:**
+1. **Report `checkMesh`'s skewness, interior and boundary,** from the
+   meshed cells, beside the corner SJ and non-orthogonality, and warn
+   past 4.  The Python reproduction makes this cheap and exact.
+2. **The wye's crotch wall cells need a look:** a layout change near
+   the crease, or a refinement rule (the crotch's wall cells grow
+   thinner relative to their faces as `n_arc` rises).  Decision 0043
+   measured wye alternatives for non-orthogonality only.
+3. **Say which gradient scheme to use** on junction-heavy meshes: the
+   least-squares gradient keeps second order where the Gauss gradient
+   loses it (Syrakos; §7.14).  The study runner's `fvSchemes` and the
+   guide's *What to watch* are the places.
+4. **Claims:** "`checkMesh` passes" is true at the densities shipped,
+   not at any density, for wyes below 90°.
+
 ## 8. Proposed hexmesh actions
 
 | Area | Action | Source |

@@ -800,6 +800,31 @@ date; a slice it wrote before has no flow in it.  The writer's VTK is
 XML PolyData, inline base64 with UInt64 headers, uncompressed
 (`validation/tools/slices.py` reads it and keeps a zlib copy).
 
+### `checkMesh`'s skewness counts boundary faces, and past 4 the mesh "fails" (v1912 and v2406, 2026-12-25, design session)
+
+- **Interior faces:** with owner and neighbour centres C_o, C_n,
+  d = C_n − C_o, face centre F and area vector S, the skewness vector
+  is sv = (F − C_o) − [S·(F − C_o) / S·d] d: the face centre's distance
+  from where the centre line crosses the face plane.  It is divided by
+  the larger of 0.2 |d| and the largest extent of the face's points
+  from F along sv.
+- **Boundary faces:** with n = S/|S| and Cpf = F − C_o, sv is the part
+  of Cpf along the face (Cpf − n (n·Cpf)), divided by the larger of
+  0.4 |n·Cpf| and the face's extent along sv.  So a cell whose centre
+  sits sideways from its wall face scores high.
+- Face and cell centres as for non-orthogonality (task 0047's
+  `primitiveMesh` construction, below).
+- **Past 4:** "\*\*\*Max skewness = 4.37494, 12 highly skew faces
+  detected which may impair the quality of the results", then "Failed 1
+  mesh checks."  Non-orthogonality up to 90° only warns.
+- *Verified:* a Python reproduction (RESEARCH §7.21) matched `checkMesh`
+  to the printed digits:
+  - 4.37494 on a 40° shelled wye, all 12 faces on the boundary (the
+    crotch's outer wall);
+  - 2.40837 on an equal tee (interior faces).
+  v1912 (Debian) and v2406 (Docker) printed the same numbers for the
+  wye.
+
 ## Gaps in hexmesh's OpenFOAM support
 
 - **`hexmesh/io/writers/openfoam.py` (`write_openfoam_case`)** — noted
