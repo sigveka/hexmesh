@@ -62,7 +62,7 @@ What that gives you:
 |---|---|
 | **Process piping and heat loss** | Insulated lines with fluid, steel and insulation as conformal regions, ready for `chtMultiRegionFoam`; plant data read from PCF isometrics. |
 | **HVAC ducts** | Rectangular ducts, round-to-rectangle transitions, duct taps. |
-| **Biomedical flows** | Stenoses, bifurcation trees, pulsatile inlets; the stenosis is validated against DNS. |
+| **Biomedical flows** | Stenoses, bifurcation trees, pulsatile inlets; the stenosis is validated against DNS.  A vessel's centreline graph reads in, its junctions chosen for you (not promised for 1.0). |
 | **Studies and surrogates** | A sweep keeps the node numbering (above). |
 
 ## The evidence

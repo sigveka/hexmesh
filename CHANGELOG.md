@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**Interchange: networks from a centreline graph** (task 0267, decision
+0085; not promised for 1.0).  `hexmesh.interchange.read_centrelines`
+reads a graph of nodes with radii and edges (JSON, the length unit
+stated) into a network model.  It chooses a `Tee` or a `Wye` at each
+junction by its angles, a `Reducer` where the radius changes, and
+splines where an edge turns.  `split_junctions=True` splits a node of
+four legs or more.  `write_centrelines(asm)` writes an assembly's graph,
+and the round trip is stable.  The guide's *Reading centreline graphs*
+shows a VMTK conversion.
+
 **Studies: one mesh layout, many shapes** (task 0266, decision 0084;
 not promised for 1.0).  `"layout": "fixed"` in a study file makes
 preflight refuse, before meshing, a sweep whose variants don't share one

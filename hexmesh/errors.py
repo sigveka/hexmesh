@@ -460,7 +460,7 @@ CODES: dict[str, str] = {
     "profile_type_invalid": "Reducer(profile=) given something other than a Profile",
     "profile_unknown": "an unknown profile",
     "quality_mode_unknown": "an unknown aggregation mode for a hex quality metric",
-    "reader_format_invalid": "a file whose contents a reader can't use",
+    "reader_format_invalid": "a file whose contents a reader can't use, or an assembly a writer can't express (write_centrelines)",
     "rect_stack_counts_unequal":
         "a rectangle stack whose outline counts differ from the core's, or unequal per side with a circle",
     "rect_stack_needs_n_outer_4": "a stack with a rectangle and n_outer other than 4 or 8",
@@ -477,7 +477,7 @@ CODES: dict[str, str] = {
     "roll_and_toward_conflict": "both roll and toward given",
     "roll_mismatch_ambiguous": "a roll mismatch of half the section's symmetry period",
     "rot_mismatch": "outlet and inlet sections differ in rot",
-    "run_length_too_short": "a junction's run too short for its branch",
+    "run_length_too_short": "a junction's run too short for its branch, or a centreline graph's edge too short for its junctions",
     "sampling_invalid": "a study's sampling block that is not valid",
     "section_nonorth_above_maximum":
         "a section's predicted non-orthogonality above OUTLINE_NONORTH_MAX",

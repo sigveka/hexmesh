@@ -323,7 +323,7 @@ it (rules cite the records that set them):
 | `profile_type_invalid` | Reducer(profile=) given something other than a Profile | `AssemblyTypeError` |
 | `profile_unknown` | an unknown profile | `AssemblyError` |
 | `quality_mode_unknown` | an unknown aggregation mode for a hex quality metric | `HexmeshError` |
-| `reader_format_invalid` | a file whose contents a reader can't use | `ReaderError` |
+| `reader_format_invalid` | a file whose contents a reader can't use, or an assembly a writer can't express (`write_centrelines`) | `ReaderError` |
 | `rect_stack_counts_unequal` | a rectangle stack whose outline counts differ from the core's, or unequal per side with a circle | `SpecError` |
 | `rect_stack_needs_n_outer_4` | a stack with a rectangle and n_outer other than 4 or 8 | `SpecError` |
 | `reducer_axis_not_along_pipe` | a network reducer's axis does not continue the incoming pipe | `AssemblyError` |
@@ -338,7 +338,7 @@ it (rules cite the records that set them):
 | `roll_and_toward_conflict` | both roll and toward given | `AssemblyError` |
 | `roll_mismatch_ambiguous` | a roll mismatch of half the section's symmetry period | `AssemblyError` |
 | `rot_mismatch` | outlet and inlet sections differ in rot | `AssemblyError` |
-| `run_length_too_short` | a junction's run too short for its branch | `AssemblyError` |
+| `run_length_too_short` | a junction's run too short for its branch, or a centreline graph's edge too short for its junctions | `AssemblyError` |
 | `sampling_invalid` | a study's sampling block that is not valid | `StudyError` |
 | `second_order_inverted` | second-order hexes with a Jacobian determinant <= 0 | `AssemblyError` |
 | `second_order_unsupported` | order=2 on a fitting that can't be raised to second order (the wye) | `AssemblyError` |

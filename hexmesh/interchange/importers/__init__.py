@@ -15,7 +15,10 @@ Importers (decision 0032 §8): each reads one source format into a
 ``hexmesh.interchange.NetworkModel``.
 
 - ``pcf``: ``read_pcf``, Alias PCF piping files (isometrics);
-- ``bathymetry``: ``read_bathymetry``, seabed routes.
+- ``bathymetry``: ``read_bathymetry``, seabed routes;
+- ``centrelines``: ``read_centrelines`` and ``write_centrelines``,
+  centreline graphs (task 0267; not promised for 1.0, so not in
+  ``__all__``: import them from ``hexmesh.interchange``).
 
 They moved here from ``hexmesh.io.readers`` (task 0066, decision 0037
 item 4), removed in 0.8.  ``NetworkSpec`` is what ``read_pcf`` returns.

@@ -371,6 +371,83 @@ buried = ix.build(route, PipeSpec(n_arc=8).core("fluid", radius=0.2, n_radial=4)
   where four points are co-circular, the heights there can differ by
   platform.
 
+### centrelines.read_centrelines
+
+**Not promised for 1.0** (decision 0085): importable from
+`hexmesh.interchange`, outside its `__all__` and `docs/api-1.0.json`.
+Reads a centreline graph, nodes with radii joined by edges, and chooses
+a tee or a wye at each junction.  The format and the rules are in
+[Reading centreline graphs](../guide/centrelines.md).
+
+```python
+centrelines.read_centrelines(
+    source: str | Path | JSONObject, *,
+    units: str | None = None,
+    split_junctions: bool = False,
+    radius_tolerance: float = 0.05,
+) -> NetworkModel
+```
+
+A wye's stem and two narrower daughters, in metres:
+
+```python
+graph = {"format": "hexmesh-centrelines", "version": 1, "unit": "m",
+         "nodes": [{"id": "a", "position": [0, 0, 0], "radius": 1.0},
+                   {"id": "w", "position": [0, 0, 6], "radius": 1.0},
+                   {"id": "l", "position": [-4.6, 0, 12.6], "radius": 0.7},
+                   {"id": "r", "position": [4.6, 0, 12.6], "radius": 0.7}],
+         "edges": [{"nodes": ["a", "w"]}, {"nodes": ["w", "l"]}, {"nodes": ["w", "r"]}]}
+model = ix.read_centrelines(graph)
+assert model.report["centrelines"]["junctions"]["w"]["form"] == "wye"
+fork = ix.build(model, lambda section: PipeSpec(n_arc=4).core(
+    "fluid", radius=section.diameter / 2, n_radial=2), axial_cell=0.3, kinks="spline")
+```
+
+**Parameters**
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `source` | `str \| Path \| JSONObject` | required | a file, or the parsed JSON |
+| `units` | `str \| None` | `None` | the length unit when the file has none (`"mm"`, …); a file's own must agree |
+| `split_junctions` | `bool` | `False` | split a node of four or more legs into junctions of three |
+| `radius_tolerance` | `float` | `0.05` | relative: radii closer than this are one size |
+
+**Returns:** a `NetworkModel`; `model.report["centrelines"]` lists the
+inlet, each junction's form and angle, the splits, the reducers and
+the runs built at a mean radius.  `build` replaces the report, so read
+it first.
+
+**Raises:** `ReaderError` (`reader_format_invalid`) for the format;
+`AssemblyError` for the graph, naming its nodes in `where["nodes"]`:
+`network_loop`, `network_disconnected`, `cross_unsupported`,
+`ypiece_asymmetric`, `angle_out_of_range`, `tee_branch_angled`,
+`run_length_too_short` (an edge too short for its junctions).
+
+### centrelines.write_centrelines
+
+**Not promised for 1.0.**  An assembly's centreline graph, in the format
+`read_centrelines` reads; written to *path* as JSON when given.
+
+```python
+centrelines.write_centrelines(
+    asm,
+    path: str | Path | None = None, *,
+    unit: str = "m",
+) -> JSONObject
+```
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `asm` | | required | the assembly |
+| `path` | `str \| Path \| None` | `None` | the file to write |
+| `unit` | `str` | `"m"` | the unit of the file's numbers |
+
+**Returns:** the graph.  Reading it back and building gives an assembly
+whose own graph reads back to the same one: the round trip is stable,
+not exact.  A non-circular section, a `Transition`, `Switch` or
+`Closure`, an offset tee or a profiled reducer can't be written
+(`reader_format_invalid`).
+
 ## Network interchange (`hexmesh.interchange`)
 
 Importers → a format-neutral network model → one builder.  The builder

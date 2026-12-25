@@ -257,4 +257,4 @@ both files together only if their components carry
 
 ---
 
-**Next:** [Running studies](studies.md) · [Back to the guide](../GUIDE.md)
+**Next:** [Reading centreline graphs](centrelines.md) · [Back to the guide](../GUIDE.md)

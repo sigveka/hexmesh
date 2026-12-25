@@ -66,6 +66,7 @@ A word you don't know: the [glossary](guide/glossary.md).
 | use another solver | [Other solvers](guide/solvers.md#other-solvers-experimental) |
 | read a PCF piping file | [Reading plant data](guide/plant-data.md) |
 | mesh a PCF file without writing code | [From an isometric, without code](guide/pcf-without-code.md) |
+| mesh a centreline graph (vessels, scanned pipework) | [Reading centreline graphs](guide/centrelines.md) |
 | understand why two ends did or didn't join | [The snap tolerance](guide/plant-data.md#how-ends-are-connected-the-snap-tolerance) |
 | cut, join or merge networks | [Cutting, joining and merging](guide/plant-data.md#cutting-joining-and-merging-networks) |
 | mesh many variants | [Running studies](guide/studies.md) |
@@ -79,6 +80,7 @@ A word you don't know: the [glossary](guide/glossary.md).
 | [Cross-sections and resolution](guide/sections.md) | walls and insulation, ducts, the cell count (8× per doubling) |
 | [Into a solver](guide/solvers.md) | patch names, OpenFOAM, other solvers |
 | [Reading plant data](guide/plant-data.md) | PCF and bathymetry files, the snap tolerance, cutting and merging |
+| [Reading centreline graphs](guide/centrelines.md) | a network as nodes and edges: tees and wyes chosen for you |
 | [From an isometric, without code](guide/pcf-without-code.md) | a PCF file to a mesh and a case, with commands only |
 | [Parameter studies](guide/studies.md) | many variants: `hexmesh study` |
 | [The `hexmesh` command](guide/cli.md) | every command, Markdown or `--json` |

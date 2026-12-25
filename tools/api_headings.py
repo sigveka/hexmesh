@@ -80,6 +80,7 @@ SEARCH = ("hexmesh", "hexmesh.interchange", "hexmesh.interchange.importers",
 #: a heading prefix that names a module
 MODULES = {"pcf": "hexmesh.interchange.importers.pcf",
            "bathymetry": "hexmesh.interchange.importers.bathymetry",
+           "centrelines": "hexmesh.interchange.importers.centrelines",   # not promised (task 0267)
            "agent": "hexmesh.agent"}
 
 #: the old form: the whole signature as the heading (task 0214)
