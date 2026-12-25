@@ -190,7 +190,7 @@ def test_the_example_files_follow_the_schema(tmp_path):
     for doc in (wye_graph(), CROSS):
         assert list(v.iter_errors(doc)) == []
     p = tmp_path / "g.json"
-    p.write_text(json.dumps(wye_graph()))
+    p.write_text(json.dumps(wye_graph()), encoding="utf-8")
     assert read_centrelines(p).report["centrelines"]["junction_forms"] == {"tee": 0, "wye": 1}
 
 
@@ -256,7 +256,7 @@ def test_the_writer_writes_a_file(tmp_path):
     from hexmesh.examples.applications import pot_still as ex
     p = tmp_path / "still.json"
     doc = write_centrelines(ex.build(), p, unit="mm")
-    assert json.loads(p.read_text()) == doc
+    assert json.loads(p.read_text(encoding="utf-8")) == doc
     assert [n.get("inlet", False) for n in doc["nodes"]].count(True) == 1
 
 

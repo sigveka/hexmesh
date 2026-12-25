@@ -80,6 +80,8 @@ DOCS_TESTS = (*RECORD_TESTS,
               "tests/agent/test_cli.py::test_the_chapter_shows_output_before_the_agents_material",
               "tests/agent/test_cli.py::test_the_chapter_s_inputs_table_is_the_advisor_s",
               "tests/core/test_errors.py::test_api_lists_every_code",
+              "tests/interchange/test_centrelines.py::test_the_guides_example_builds_as_it_says",
+              "tests/interchange/test_centrelines.py::test_the_guides_vmtk_conversion_reads",
               "tests/validation_suite/test_validation_sheet.py",
               "tests/validation_suite/test_volunteer.py::"
               "test_the_page_teaches_only_the_validation_command")

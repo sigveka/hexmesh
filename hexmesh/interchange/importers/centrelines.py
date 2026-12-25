@@ -154,16 +154,22 @@ class _Edge:
     index: int
 
 
-def _fail(msg: str, source: str, field_: str | None = None, value=None, code="reader_format_invalid"):
-    """A format problem: ``ReaderError``; a graph problem (a loop): the
-    builder's class for its code, ``AssemblyError``."""
+# Errors: a format problem is a ``ReaderError`` (``reader_format_invalid``); a
+# graph problem is an ``AssemblyError``, as the builder raises the same codes.
+
+def _said(source: str, msg: str) -> str:
+    return f"{source}: {msg}"
+
+
+def _where(source: str, field_: str | None = None) -> dict[str, Any]:
     where: dict[str, Any] = {"source": {"file": source}}
     if field_ is not None:
         where["field"] = field_
-    if code != "reader_format_invalid":
-        from ...assembly import AssemblyError
-        return AssemblyError(f"{source}: {msg}", code=code, where=where, value=value)
-    return ReaderError(f"{source}: {msg}", code=code, where=where, value=value)
+    return where
+
+
+def _labelled(e) -> dict[str, Any]:
+    return {"label": e.name} if e is not None else {}
 
 
 def _number(x) -> bool:
@@ -172,64 +178,62 @@ def _number(x) -> bool:
 
 def _position(x, scale: float, source: str, what: str) -> np.ndarray:
     if not (isinstance(x, (list, tuple)) and len(x) == 3 and all(_number(v) for v in x)):
-        raise _fail(f"{what}: position must be three numbers, got {x!r}", source, what, x)
+        raise ReaderError(_said(source, f"{what}: position must be three numbers, got {x!r}"), code="reader_format_invalid", where=_where(source, what), value=x)
     return np.asarray(x, dtype=float) * scale
 
 
 def _radius_of(x, scale: float, source: str, what: str) -> float:
     if not (_number(x) and x > 0):
-        raise _fail(f"{what}: radius must be a positive number, got {x!r}", source, what, x)
+        raise ReaderError(_said(source, f"{what}: radius must be a positive number, got {x!r}"), code="reader_format_invalid", where=_where(source, what), value=x)
     return float(x) * scale
 
 
 def _keys(obj, allowed: set[str], source: str, what: str) -> None:
     if not isinstance(obj, dict):
-        raise _fail(f"{what} must be an object, got {type(obj).__name__}", source, what)
+        raise ReaderError(_said(source, f"{what} must be an object, got {type(obj).__name__}"), code="reader_format_invalid", where=_where(source, what), value=None)
     extra = sorted(set(obj) - allowed)
     if extra:
-        raise _fail(f"{what}: unknown key(s) {', '.join(extra)} (allowed: "
-                    f"{', '.join(sorted(allowed))})", source, what, extra)
+        raise ReaderError(_said(source, f"{what}: unknown key(s) {', '.join(extra)} (allowed: "
+                    f"{', '.join(sorted(allowed))})"), code="reader_format_invalid", where=_where(source, what), value=extra)
 
 
 def _parse(doc, source: str, units: str | None):
+    from ...assembly import AssemblyError
     _keys(doc, _TOP_KEYS, source, "the file")
     if doc.get("format") != FORMAT:
-        raise _fail(f"format must be {FORMAT!r}, got {doc.get('format')!r}", source,
-                    "format", doc.get("format"))
+        raise ReaderError(_said(source, f"format must be {FORMAT!r}, got {doc.get('format')!r}"), code="reader_format_invalid", where=_where(source, "format"), value=doc.get("format"))
     if doc.get("version") != VERSION:
-        raise _fail(f"version {doc.get('version')!r} is not supported (this reader reads "
-                    f"version {VERSION})", source, "version", doc.get("version"))
+        raise ReaderError(_said(source, f"version {doc.get('version')!r} is not supported (this reader reads "
+                    f"version {VERSION})"), code="reader_format_invalid", where=_where(source, "version"), value=doc.get("version"))
     unit = doc.get("unit")
     if unit is None and units is None:
-        raise _fail(f"no length unit: give \"unit\" ({', '.join(UNITS)}) in the file, or "
-                    f"read_centrelines(..., units=...)", source, "unit")
+        raise ReaderError(_said(source, f"no length unit: give \"unit\" ({', '.join(UNITS)}) in the file, or "
+                    f"read_centrelines(..., units=...)"), code="reader_format_invalid", where=_where(source, "unit"), value=None)
     if unit is not None and units is not None and unit != units:
-        raise _fail(f"the file's unit is {unit!r} but units={units!r} was given", source,
-                    "unit", [unit, units])
+        raise ReaderError(_said(source, f"the file's unit is {unit!r} but units={units!r} was given"), code="reader_format_invalid", where=_where(source, "unit"), value=[unit, units])
     unit = unit if unit is not None else units
     if unit not in UNITS:
-        raise _fail(f"unit {unit!r} is not one of {', '.join(UNITS)}", source, "unit", unit)
+        raise ReaderError(_said(source, f"unit {unit!r} is not one of {', '.join(UNITS)}"), code="reader_format_invalid", where=_where(source, "unit"), value=unit)
     scale = UNITS[unit]
     raw_nodes, raw_edges = doc.get("nodes"), doc.get("edges")
     if not isinstance(raw_nodes, list) or not isinstance(raw_edges, list):
-        raise _fail("nodes and edges must be lists", source, "nodes")
+        raise ReaderError(_said(source, "nodes and edges must be lists"), code="reader_format_invalid", where=_where(source, "nodes"), value=None)
     nodes: dict[str, _Node] = {}
     for i, n in enumerate(raw_nodes):
         what = f"nodes[{i}]"
         _keys(n, _NODE_KEYS, source, what)
         nid = n.get("id")
         if not isinstance(nid, str) or not nid:
-            raise _fail(f"{what}: id must be a non-empty string, got {nid!r}", source, what, nid)
+            raise ReaderError(_said(source, f"{what}: id must be a non-empty string, got {nid!r}"), code="reader_format_invalid", where=_where(source, what), value=nid)
         what = f"node {nid}"
         if nid in nodes:
-            raise _fail(f"two nodes have the id {nid!r}", source, "id", nid)
+            raise ReaderError(_said(source, f"two nodes have the id {nid!r}"), code="reader_format_invalid", where=_where(source, "id"), value=nid)
         name = n.get("name")
         if name is not None and not (isinstance(name, str) and _NAME.match(name)):
-            raise _fail(f"{what}: name {name!r} must be letters, digits and _", source,
-                        what, name)
+            raise ReaderError(_said(source, f"{what}: name {name!r} must be letters, digits and _"), code="reader_format_invalid", where=_where(source, what), value=name)
         inlet = n.get("inlet", False)
         if not isinstance(inlet, bool):
-            raise _fail(f"{what}: inlet must be true or false", source, what, inlet)
+            raise ReaderError(_said(source, f"{what}: inlet must be true or false"), code="reader_format_invalid", where=_where(source, what), value=inlet)
         nodes[nid] = _Node(nid, _position(n.get("position"), scale, source, what),
                            _radius_of(n.get("radius"), scale, source, what), name, inlet, i)
     edges: list[_Edge] = []
@@ -238,18 +242,18 @@ def _parse(doc, source: str, units: str | None):
         _keys(e, _EDGE_KEYS, source, what)
         ends = e.get("nodes")
         if not (isinstance(ends, list) and len(ends) == 2 and all(isinstance(x, str) for x in ends)):
-            raise _fail(f"{what}: nodes must be two node ids, got {ends!r}", source, what, ends)
+            raise ReaderError(_said(source, f"{what}: nodes must be two node ids, got {ends!r}"), code="reader_format_invalid", where=_where(source, what), value=ends)
         a, b = ends
         for x in (a, b):
             if x not in nodes:
-                raise _fail(f"{what}: no node {x!r}", source, what, x)
+                raise ReaderError(_said(source, f"{what}: no node {x!r}"), code="reader_format_invalid", where=_where(source, what), value=x)
         if a == b:
-            raise _fail(f"{what}: joins node {a} to itself", source, what, a, code="network_loop")
+            raise AssemblyError(_said(source, f"{what}: joins node {a} to itself"), code="network_loop", where=_where(source, what), value=a)
         what = f"edge {a}–{b}"
         points = []
         raw_points = e.get("points", [])
         if not isinstance(raw_points, list):
-            raise _fail(f"{what}: points must be a list", source, what)
+            raise ReaderError(_said(source, f"{what}: points must be a list"), code="reader_format_invalid", where=_where(source, what), value=None)
         for k, p in enumerate(raw_points):
             pw = f"{what}, point {k}"
             _keys(p, _POINT_KEYS, source, pw)
@@ -316,7 +320,7 @@ class _Leg:
     the junction."""
     branch: int
     direction: np.ndarray
-    radius: float
+    size: float            # its radius
     far: str               # the key node at its other end
 
 
@@ -376,9 +380,9 @@ def read_centrelines(source: str | Path | JSONObject, *, units: str | None = Non
             raise ReaderFileNotFound(f"{name}: no such file", code="cli_input_unreadable",
                                      where={"source": {"file": name}})
         try:
-            doc = json.loads(path.read_text())
+            doc = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as e:
-            raise _fail(f"not JSON: {e}", name) from None
+            raise ReaderError(_said(name, f"not JSON: {e}"), code="reader_format_invalid", where=_where(name, None), value=None) from None
     nodes, edges, unit = _parse(doc, name, units)
     reader = _Reader(nodes, edges, name, split_junctions, radius_tolerance)
     model = reader.model()
@@ -397,20 +401,19 @@ class _Reader:
         self.report: dict[str, Any] = {"junctions": {}, "splits": [], "steps": [],
                                        "means": [], "ignored_names": []}
 
-    # -- errors --
-    def fail(self, msg, code, nodes=(), value=None, limit=None, hint=None):
-        """The graph's problems, as the builder raises their codes:
-        ``AssemblyError``, with the nodes in ``where["nodes"]``."""
-        from ...assembly import AssemblyError
-        where = {"source": {"file": self.source}, "nodes": list(nodes)}
-        return AssemblyError(f"{self.source}: {msg}", code=code, where=where, value=value,
-                             limit=limit, hint=hint)
+    # -- errors: the nodes in ``where["nodes"]`` --
+    def said(self, msg: str) -> str:
+        return f"{self.source}: {msg}"
+
+    def where(self, nodes=()) -> dict[str, Any]:
+        return {"source": {"file": self.source}, "nodes": list(nodes)}
 
     # -- the tree --
     def _tree(self) -> str:
+        from ...assembly import AssemblyError
         nodes, edges = self.nodes, self.edges
         if not edges:
-            raise self.fail("the graph has no edges", "network_empty")
+            raise AssemblyError(self.said("the graph has no edges"), code="network_empty", where=self.where(()))
         seen = {e.a for e in edges[:1]}
         queue = deque(seen)
         while queue:
@@ -423,21 +426,20 @@ class _Reader:
                     queue.append(m)
         missing = [n for n in nodes if n not in seen]
         if missing:
-            raise self.fail(f"the graph is not one piece: node {missing[0]} is not connected "
-                            f"to node {edges[0].a}", "network_disconnected", missing[:1])
+            raise AssemblyError(self.said(f"the graph is not one piece: node {missing[0]} is not connected "
+                            f"to node {edges[0].a}"), code="network_disconnected", where=self.where(missing[:1]))
         if len(edges) != len(nodes) - 1:
-            raise self.fail(f"the graph has a loop ({len(edges)} edges for {len(nodes)} "
-                            f"nodes); a network must be a tree", "network_loop")
+            raise AssemblyError(self.said(f"the graph has a loop ({len(edges)} edges for {len(nodes)} "
+                            f"nodes); a network must be a tree"), code="network_loop", where=self.where(()))
         marked = [n for n in nodes.values() if n.inlet]
         if len(marked) > 1:
-            raise self.fail(f"{len(marked)} nodes are marked inlet ({', '.join(n.id for n in marked)}); "
-                            f"mark one", "inlet_not_open_end", [n.id for n in marked])
+            raise AssemblyError(self.said(f"{len(marked)} nodes are marked inlet ({', '.join(n.id for n in marked)}); "
+                            f"mark one"), code="inlet_not_open_end", where=self.where([n.id for n in marked]))
         ends = [n for n in nodes.values() if len(n.edges) == 1]
         if marked:
             if len(marked[0].edges) != 1:
-                raise self.fail(f"node {marked[0].id} is marked inlet but has "
-                                f"{len(marked[0].edges)} edges; the inlet is an end",
-                                "inlet_not_open_end", [marked[0].id])
+                raise AssemblyError(self.said(f"node {marked[0].id} is marked inlet but has "
+                                f"{len(marked[0].edges)} edges; the inlet is an end"), code="inlet_not_open_end", where=self.where([marked[0].id]))
             self.report["inlet"], self.report["inlet_chosen"] = marked[0].id, "marked"
             return marked[0].id
         best = max(ends, key=lambda n: (n.radius, -n.index))
@@ -507,8 +509,7 @@ class _Reader:
         c = pts[0]
         k = next((k for k in range(1, len(pts)) if np.linalg.norm(pts[k] - c) > 1e-12), None)
         if k is None:
-            raise self.fail(f"edge {b.parent}–{b.child} has no length", "reader_format_invalid",
-                            [b.parent, b.child])
+            raise ReaderError(self.said(f"edge {b.parent}–{b.child} has no length"), code="reader_format_invalid", where=self.where([b.parent, b.child]))
         return _Leg(i, _unit(pts[k] - c), radii[0], b.child if at_parent else b.parent)
 
     # -- splitting (Livesu et al.) --
@@ -535,7 +536,7 @@ class _Reader:
             if towards is None:
                 towards = _unit(np.sum([g.direction for g in remaining], axis=0))
             new = f"{n}_split{k}"
-            R = stem.radius
+            R = stem.size
             length = 4.0 * R
             for _ in range(4):        # the segment: the two junctions' balls
                 pos = self.nodes[n].pos + length * towards
@@ -563,7 +564,7 @@ class _Reader:
 
     def _split_need(self, n, stem, peel, towards, R, pos, remaining) -> float:
         a = self._classify_legs(n, stem, [peel, _Leg(-1, towards, R, "")])
-        b_legs = [_Leg(g.branch, g.direction, g.radius, g.far) for g in remaining]
+        b_legs = [_Leg(g.branch, g.direction, g.size, g.far) for g in remaining]
         b = self._classify_legs(n, _Leg(-1, -towards, R, n), b_legs)
         ball_a = a.starts[-1][2] if -1 in a.starts else 0.0
         return ball_a + b.stem_ball
@@ -575,10 +576,11 @@ class _Reader:
         return self._classify_legs(n, stem, kids)
 
     def _classify_legs(self, n: str, stem: _Leg, kids: list[_Leg]) -> _Junction:
+        from ...assembly import AssemblyError
         c = self.nodes[n].pos
         ahead = -stem.direction
-        R = stem.radius
-        rmax = max([stem.radius] + [g.radius for g in kids])
+        R = stem.size
+        rmax = max([stem.size] + [g.size for g in kids])
         far = {g.branch: g.far for g in kids}
         by_angle = sorted(kids, key=lambda g: _angle(ahead, g.direction))
         if _angle(ahead, by_angle[0].direction) <= COLLINEAR_TOL:
@@ -588,19 +590,13 @@ class _Reader:
             if abs(theta - 90.0) <= 1.0:
                 theta = 90.0
             if theta > 90.0:
-                raise self.fail(
-                    f"node {n}: the branch to {far[branch.branch]} leans {theta - 90:.3g}° "
-                    f"upstream of the run; a tee's branch leans downstream",
-                    "tee_branch_angled", [n, far[branch.branch]], value=theta, limit={"max": 90},
-                    hint="mark the inlet at the network's other end, so the run flows the "
+                raise AssemblyError(self.said(f"node {n}: the branch to {far[branch.branch]} leans {theta - 90:.3g}° "
+                    f"upstream of the run; a tee's branch leans downstream"), code="tee_branch_angled", where=self.where([n, far[branch.branch]]), value=theta, limit={"max": 90}, hint="mark the inlet at the network's other end, so the run flows the "
                          "way the branch leans")
-            r = branch.radius
+            r = branch.size
             if r > R * (1 + self.rtol):
-                raise self.fail(
-                    f"node {n}: the branch to {far[branch.branch]} (radius {r:.4g} m) is wider "
-                    f"than the run ({R:.4g} m); a tee's branch is at most the run's size",
-                    "branch_radius_out_of_range", [n, far[branch.branch]], value=r,
-                    limit={"max": R})
+                raise AssemblyError(self.said(f"node {n}: the branch to {far[branch.branch]} (radius {r:.4g} m) is wider "
+                    f"than the run ({R:.4g} m); a tee's branch is at most the run's size"), code="branch_radius_out_of_range", where=self.where([n, far[branch.branch]]), value=r, limit={"max": R})
             from ...assembly.limits import TEE_MAX_RATIO
             port_r = R if r >= R * (1 - self.rtol) or r > float(TEE_MAX_RATIO) * R else r
             run_ball = max(BALL_MARGIN * _tee_run(R, port_r, theta), rmax)
@@ -619,32 +615,26 @@ class _Reader:
             off = math.degrees(math.asin(min(1.0, abs(float(np.dot(g.direction, normal))))))
             worst = max(worst, off)
             if off > PLANE_TOL:
-                raise self.fail(
-                    f"node {n}: the leg to {name} is {off:.3g}° out of the junction's plane "
-                    f"(at most {PLANE_TOL:g}° for a wye)", "ypiece_asymmetric", [n, name],
-                    value=off, limit={"max": PLANE_TOL})
+                raise AssemblyError(self.said(f"node {n}: the leg to {name} is {off:.3g}° out of the junction's plane "
+                    f"(at most {PLANE_TOL:g}° for a wye)"), code="ypiece_asymmetric", where=self.where([n, name]), value=off, limit={"max": PLANE_TOL})
         proj = [_unit(g.direction - np.dot(g.direction, normal) * normal) for g in (stem, a, b)]
         axis = -proj[0]
         ha, hb = _angle(axis, proj[1]), _angle(axis, proj[2])
         sa = _unit(proj[1] - np.dot(proj[1], axis) * axis)
         sb = _unit(proj[2] - np.dot(proj[2], axis) * axis)
         if float(np.dot(sa, sb)) > 0:
-            raise self.fail(f"node {n}: both legs, to {far[a.branch]} and {far[b.branch]}, "
+            raise AssemblyError(self.said(f"node {n}: both legs, to {far[a.branch]} and {far[b.branch]}, "
                             f"leave on one side of the stem; a wye's daughters leave on "
-                            f"either side", "ypiece_asymmetric", [n], value=[ha, hb])
+                            f"either side"), code="ypiece_asymmetric", where=self.where([n]), value=[ha, hb])
         total = ha + hb
         asym = abs(ha - hb) / 2
         if asym > SYMMETRY_TOL:
-            raise self.fail(
-                f"node {n}: daughters at {ha:.3g}° and {hb:.3g}° from the stem; a wye is "
-                f"symmetric, and each may turn at most {SYMMETRY_TOL:g}° ({asym:.3g}° here)",
-                "ypiece_asymmetric", [n], value=asym, limit={"max": SYMMETRY_TOL})
+            raise AssemblyError(self.said(f"node {n}: daughters at {ha:.3g}° and {hb:.3g}° from the stem; a wye is "
+                f"symmetric, and each may turn at most {SYMMETRY_TOL:g}° ({asym:.3g}° here)"), code="ypiece_asymmetric", where=self.where([n]), value=asym, limit={"max": SYMMETRY_TOL})
         from ...assembly.limits import WYE_ANGLE_MAX, WYE_ANGLE_MIN
         if not float(WYE_ANGLE_MIN) <= total <= float(WYE_ANGLE_MAX):
-            raise self.fail(f"node {n}: a wye of {total:.4g}° between its daughters; a Wye is "
-                            f"{float(WYE_ANGLE_MIN):g}° to {float(WYE_ANGLE_MAX):g}°",
-                            "angle_out_of_range", [n], value=total,
-                            limit={"min": float(WYE_ANGLE_MIN), "max": float(WYE_ANGLE_MAX)})
+            raise AssemblyError(self.said(f"node {n}: a wye of {total:.4g}° between its daughters; a Wye is "
+                            f"{float(WYE_ANGLE_MIN):g}° to {float(WYE_ANGLE_MAX):g}°"), code="angle_out_of_range", where=self.where([n]), value=total, limit={"min": float(WYE_ANGLE_MIN), "max": float(WYE_ANGLE_MAX)})
         half = total / 2
         stem_len, daughter = _wye_lengths(R, half)
         ball = max(BALL_MARGIN * daughter, rmax)
@@ -660,17 +650,15 @@ class _Reader:
 
     # -- the model --
     def model(self) -> NetworkModel:
+        from ...assembly import AssemblyError
         inlet = self._tree()
         self._branches(inlet)
         for n in list(self.key):
             deg = len(self.nodes[n].edges)
             if deg > 3:
                 if not self.split:
-                    raise self.fail(
-                        f"node {n} joins {deg} edges; hexmesh has no cross (a junction of "
-                        f"three legs at most)", "cross_unsupported", [n], value=deg,
-                        limit={"max": 3},
-                        hint="read_centrelines(..., split_junctions=True) splits it into "
+                    raise AssemblyError(self.said(f"node {n} joins {deg} edges; hexmesh has no cross (a junction of "
+                        f"three legs at most)"), code="cross_unsupported", where=self.where([n]), value=deg, limit={"max": 3}, hint="read_centrelines(..., split_junctions=True) splits it into "
                              "junctions of three legs joined by short segments")
                 self._split(n)
         juncs: dict[str, _Junction] = {}
@@ -698,6 +686,7 @@ class _Reader:
         return model
 
     def _end_names(self, inlet: str) -> dict[str, str]:
+        from ...assembly import AssemblyError
         ends = sorted((v for v in self.nodes.values() if len(v.edges) == 1), key=lambda v: v.index)
         names, k = {}, 0
         for v in ends:
@@ -708,8 +697,7 @@ class _Reader:
                 names[v.id] = f"end{k}"
         dup = [x for x in names.values() if list(names.values()).count(x) > 1]
         if dup:
-            raise self.fail(f"two ends would be named {dup[0]!r}", "terminal_name_duplicate",
-                            [n for n, x in names.items() if x == dup[0]])
+            raise AssemblyError(self.said(f"two ends would be named {dup[0]!r}"), code="terminal_name_duplicate", where=self.where([n for n, x in names.items() if x == dup[0]]))
         return names
 
     def _prov(self, record: str, rid: str) -> Provenance:
@@ -723,6 +711,7 @@ class _Reader:
         """The parts of branch *i*: a reducer where its leg is narrower than
         the junction's port, runs and steps along it, and the junction or
         end at its child."""
+        from ...assembly import AssemblyError
         b = self.branches[i]
         u, v = b.parent, b.child
         label = _label(f"{u}_{v}")
@@ -753,7 +742,7 @@ class _Reader:
             jv = self.juncs[v]
             cut_v = jv.stem_ball
             need += cut_v
-            R = jv.stem.radius
+            R = jv.stem.size
             end_pts.append((jv.centre - cut_v * jv.axis, R))
             if jv.form == "wye":
                 end_pts.append((jv.centre, R))
@@ -761,11 +750,8 @@ class _Reader:
             end_pts.append((pts[-1], radii[-1]))
         length = _length(pts)
         if length < need - self.m.snap_tolerance:
-            raise self.fail(
-                f"edge {u}–{v} is {length:.4g} m long; its junctions need {need:.4g} m "
-                f"({need - length:.4g} m more)", "run_length_too_short", [u, v],
-                value=length, limit={"min": need},
-                hint=f"lengthen the edge between {u} and {v} by {need - length:.4g} m")
+            raise AssemblyError(self.said(f"edge {u}–{v} is {length:.4g} m long; its junctions need {need:.4g} m "
+                f"({need - length:.4g} m more)"), code="run_length_too_short", where=self.where([u, v]), value=length, limit={"min": need}, hint=f"lengthen the edge between {u} and {v} by {need - length:.4g} m")
         cu, cv = self.nodes[u].pos, self.nodes[v].pos
         middle = [(p, r) for p, r in zip(pts[1:-1], radii[1:-1])
                   if (u not in self.juncs or np.linalg.norm(p - cu) > cut_u + self.m.snap_tolerance)
@@ -821,7 +807,7 @@ class _Reader:
     def _junction(self, j: _Junction) -> None:
         prov = self._prov("node", j.node)
         name = _label(f"node_{j.node}")
-        R = j.stem.radius
+        R = j.stem.size
         if j.form == "tee":
             run, branch = j.legs
             a = j.centre - j.stem_ball * j.axis
@@ -878,19 +864,14 @@ def write_centrelines(asm, path: str | Path | None = None, *, unit: str = "m") -
     """
     from ...assembly import Reducer as AReducer, SplinePipe, Straight as AStraight
     if unit not in UNITS:
-        raise _fail(f"unit {unit!r} is not one of {', '.join(UNITS)}", "write_centrelines",
-                    "unit", unit)
+        raise ReaderError(_said("write_centrelines", f"unit {unit!r} is not one of {', '.join(UNITS)}"), code="reader_format_invalid", where=_where("write_centrelines", "unit"), value=unit)
     scale = UNITS[unit]
-
-    def fail(msg, e=None):
-        return ReaderError(f"write_centrelines: {msg}", code="reader_format_invalid",
-                           where={"label": e.name} if e is not None else {})
 
     def radius(spec, e=None) -> float:
         shape = spec.core_shape
         if not shape.is_round:
-            raise fail(f"{e.name if e is not None else 'a section'}: its section isn't a "
-                       f"circle; the format's sections are circles", e)
+            raise ReaderError(_said("write_centrelines", f"{e.name if e is not None else 'a section'}: its section isn't a "
+                       f"circle; the format's sections are circles"), code="reader_format_invalid", where=_labelled(e))
         from ...sections import circle_radius
         return float(circle_radius(shape))
 
@@ -901,15 +882,15 @@ def write_centrelines(asm, path: str | Path | None = None, *, unit: str = "m") -
     for e in asm.edges:
         name = type(e.fitting).__name__
         if e.kind == "close":
-            raise fail(f"{e.name}: a closure makes a loop; a graph here is a tree", e)
+            raise ReaderError(_said("write_centrelines", f"{e.name}: a closure makes a loop; a graph here is a tree"), code="reader_format_invalid", where=_labelled(e))
         if name in ("Transition", "Switch", "Closure"):
-            raise fail(f"{e.name}: a {name} can't be written (the format has circles only)", e)
+            raise ReaderError(_said("write_centrelines", f"{e.name}: a {name} can't be written (the format has circles only)"), code="reader_format_invalid", where=_labelled(e))
         if name == "Tee" and abs(getattr(e.fitting, "offset", 0.0) or 0.0) > 0:
-            raise fail(f"{e.name}: an offset tee can't be written (a branch leaves its "
-                       f"junction node)", e)
+            raise ReaderError(_said("write_centrelines", f"{e.name}: an offset tee can't be written (a branch leaves its "
+                       f"junction node)"), code="reader_format_invalid", where=_labelled(e))
         if isinstance(e.fitting, AReducer) and getattr(e.fitting, "profile", None) is not None:
-            raise fail(f"{e.name}: a profiled reducer can't be written (radii step, "
-                       f"or vary linearly, between points)", e)
+            raise ReaderError(_said("write_centrelines", f"{e.name}: a profiled reducer can't be written (radii step, "
+                       f"or vary linearly, between points)"), code="reader_format_invalid", where=_labelled(e))
     node_of: dict[int, str] = {}           # interface index → node id (open ends)
     nodes: list[JSONObject] = []
     used: set[str] = set()
@@ -933,10 +914,10 @@ def write_centrelines(asm, path: str | Path | None = None, *, unit: str = "m") -
         nodes.append(node)
     junction_of: dict[int, str] = {}       # junction edge index → node id
     for e in junctions:
-        from ...agent._describe import junction_centre
         nid = fresh(e.name)
         junction_of[e.index] = nid
-        nodes.append({"id": nid, "position": xyz(junction_centre(e)),
+        inlet = e.ports[0].frame                 # the centre: run_length along the inlet
+        nodes.append({"id": nid, "position": xyz(inlet.position + e.fitting.run_length * inlet.normal),
                       "radius": radius(e.ports[0].spec, e) / scale})
 
     def inner(e) -> list[np.ndarray]:
@@ -993,5 +974,5 @@ def write_centrelines(asm, path: str | Path | None = None, *, unit: str = "m") -
     doc: JSONObject = {"format": FORMAT, "version": VERSION, "unit": unit,
                        "nodes": nodes, "edges": edges}
     if path is not None:
-        Path(path).write_text(json.dumps(doc, indent=1) + "\n")
+        Path(path).write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
     return doc
