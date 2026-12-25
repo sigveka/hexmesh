@@ -1,6 +1,7 @@
 # 0267 — Networks from a centreline graph: `read_centrelines` and `write_centrelines`
 
-- **Status:** ready (2026-12-25: Q1 answered, option B)
+- **Status:** in progress (code and records done 2026-12-25; waits on
+  CI on `next`)
 - **Decision:** [0085](../decisions/0085-centreline-graph-importer.md)
 - **Depends on:** [0252](0252-example-bronchial-tree.md) for its test
   (the bronchial tree as a graph); the reader itself doesn't need it.
@@ -85,6 +86,72 @@ radius estimation from point clouds; a `Cross` fitting.
 - Read before building (2026-12-25): the model's parts, `build`'s
   mapping (`_tee_from_file`, `_wye_from_file`), the bathymetry and PCF
   importers, `topology_key`.  No code written yet.
+- **Built on the builder, not beside it.**  The reader makes the model
+  parts the PCF reader makes, and `build` places them:
+  - a tee is a *tap* (`Junction(form="tap")`) on a host `Straight`
+    across its centre.  The builder then applies the `Tee`'s own run,
+    which needs the spec (shells);
+  - a wye is `Junction(form="wye")` at the end of its stem, which the
+    builder trims, as for a PCF Y piece;
+  - an edge is `Polyline`s and `Reducer`s; an end is a `Terminal`.
+- **The `Tee`'s own run depends only on the radii and the angle**, not
+  on the counts (measured: `n_arc` 4 and 8 give the same run for branch
+  ratios 0.3 to 1.0, at 90° and 60°).  So the reader computes it, from
+  a bare spec, for its ball and its edge-length check.
+- **Step 3, refinements:**
+  - *Balls per leg.*  Decision 0085 point 3 reads as one ball per
+    junction.  One ball, the largest leg's, would fail the bronchial
+    tree's generation 3: 18.6 mm needed of 17.8.  So each leg's ball is
+    `BALL_MARGIN` (1.1) × the fitting's own length for that leg, at
+    least the largest leg radius: the wye's stem trim
+    `R·(tan h + 0.6)`, its daughter minimum `R·(cot h + 1)`, the tee's
+    run and its turning station's height.
+  - *"Near perpendicular, within the Tee's limits"* is read as the
+    `Tee`'s range: a tee when a leg continues the stem within 10°
+    (`COLLINEAR_TOL`), its branch at any angle in (0, 90].  A branch
+    leaning upstream is `tee_branch_angled`.
+  - *The wye's limits.*  A leg at most 10° out of the fitted plane
+    (`PLANE_TOL`).  Each daughter turned at most 10° to make the wye
+    symmetric (`SYMMETRY_TOL`), since a `Wye` is symmetric and the
+    builder checks that to 0.1°.  The turn goes into the daughter's
+    spline.  Both 10°: a judgment, measured below.
+  - *The stem* is the leg toward the inlet.  The inlet is the marked
+    end, else the end of largest radius: one rule for the whole tree,
+    so every junction is entered by its stem.
+- **Step 2, radii:**
+  - consecutive radii within `RADIUS_TOLERANCE` (5 %) are one size, at
+    their mean.  Why 5 %: nominal sizes differ by at least 6.7 % (NPS 30
+    to 32);
+  - between two sizes, the segment joining their points is a cone, the
+    literal reading of a radius at each point;
+  - a junction node's radius isn't its legs': each leg takes its own
+    edge's;
+  - a narrower wye daughter (a `Wye`'s keep its inlet's section) gets a
+    reducer at the wye's outlet, a 30° half-angle cone
+    (`REDUCER_HALF_ANGLE`).  15°, an ASME B16.9 reducer's, doesn't fit
+    the bronchial tree's generations 2 and 3.
+- **Splitting (step 3, point 5):** a leg that continues the stem stays
+  the run (a cross becomes two tees).  Otherwise the leg farthest from
+  the legs' mean peels off first.  The moved legs keep their direction
+  at the original node.  Without that, a cross's second tee leaned
+  27° upstream.  The segment is the two junctions' balls, found by
+  fixed-point iteration.
+- **Codes, none new** (`api-1.0.json` lists code names):
+  - `reader_format_invalid` (`ReaderError`) for the format;
+  - for the graph, `AssemblyError`, as the builder raises the same
+    codes: `network_loop`, `network_disconnected`, `cross_unsupported`,
+    `ypiece_asymmetric`, `angle_out_of_range`, `tee_branch_angled`,
+    `branch_radius_out_of_range`, `inlet_not_open_end`,
+    `terminal_name_duplicate`;
+  - `run_length_too_short` for an edge too short for its junctions.
+  Its description and `reader_format_invalid`'s (now covering the
+  writer) are broadened in `hexmesh/errors.py` and `docs/api/errors.md`.
+- **The schema** is `SCHEMA` in the reader's module.  The network JSON's
+  is built in code too (`hexmesh/agent/_schema.py`), not kept as a
+  file.  A test validates the examples against it with `jsonschema`.
+- **`build` replaces `model.report`**, so the reader's report
+  (`model.report["centrelines"]`) is read before building; the guide
+  says so.
 
 ## Questions for design
 
@@ -144,3 +211,64 @@ wye), that is a finding for *Outcome*, not a failure to hide: report the
 node and its angle.  No mesh hints (A) and no graph-native example (C).
 
 ## Outcome
+
+- **Files:** `hexmesh/interchange/importers/centrelines.py` (new: the
+  format, `SCHEMA`, `read_centrelines`, `write_centrelines`);
+  `hexmesh/interchange/__init__.py` and `importers/__init__.py` (lazy
+  export, outside `__all__`); `hexmesh/errors.py` (two descriptions);
+  `tools/api_headings.py` (the `centrelines.` heading prefix);
+  `docs/guide/centrelines.md` (new), `docs/GUIDE.md`,
+  `docs/guide/plant-data.md` (its *Next*), `docs/api/interchange.md`,
+  `docs/api/errors.md`, `docs/WHY.md`, CHANGELOG;
+  `tests/interchange/test_centrelines.py` (24 tests),
+  `tests/project/test_docs_form.py` (the page's ceiling, 13.4).
+- **Step 5:** a bend, a tee and a wye build.  A wye with a leg tilted 40°
+  builds (the fitted plane spreads the tilt: 9.2° worst, 4.9° turn);
+  tilted 60° it fails, naming node w and 11.3°.  A degree-4 node fails
+  (`cross_unsupported`); with `split_junctions=True` it builds as two
+  tees.  An edge 1 m long between two wyes needing 4.1 m fails, naming
+  w1 and w2 and the 3.1 m missing.  A missing unit fails.
+- **The bronchial tree round trip** (Q1, option B):
+  - the same graph back: 64 nodes with the same positions, radii,
+    degrees, names and inlet;
+  - the same junction fittings, 31 `Wye`s, and the 32 named outlets;
+  - an equal topology key from the second build on.  It was equal
+    from the first rebuild too, but the test asks only for the second.
+  Built from its graph: 101 844 cells (the example: 98 928).  The
+  reader's stem trim, 1.43 R, is longer than the example's 1.2 R, so
+  there are 66 straights against 35.  `checkMesh`: Mesh OK, max
+  non-orthogonality 75.9° (the example's 75.9°), skewness 2.06.
+- **Step 6, the measurement:**
+
+  | graph | nodes | tees | wyes | splits | over a limit |
+  |---|---|---|---|---|---|
+  | bronchial tree (0252) | 64 | 0 | 31 (70°) | 0 | none: every wye in its plane, symmetric |
+  | idealised aorta (0121) | 10 | 3 (90°) | 1 (45°) | 0 | none of the reader's |
+
+  No junction is classed differently from the example.  **But the aorta
+  doesn't mesh from its graph.**  `validate` refuses the spline before
+  the brachiocephalic tee: it bends at radius 1.7 mm on a 13.25 mm pipe.
+  - The reader's tee run (1.1 × the `Tee`'s own, about 15 mm) is longer
+    than the example's hand-shortened 11 mm.
+  - So the reader cuts the arch's spline short of the tee, and the
+    spline points it keeps then hook into the run.
+  - The example's prose says the same arch at its cited size can't
+    carry three tees either.
+  The guide's example meshes: 33 088 cells, Mesh OK, max
+  non-orthogonality 78.1°.
+- **Acceptance:** the tests of step 5 pass; the bronchial round trip's
+  three checks pass; the measurement is above;
+  `python3 tools/api_inventory.py --check` passes (`docs/api-1.0.json`
+  unchanged).
+- **Surprises:** the balls had to be per leg (*Agent notes*).  Ends
+  become `Terminal`s, which mark them as equipment, so
+  `extend_open_ends` won't extend a graph's outlets.
+- **Follow-ups, proposed:**
+  - points next to a junction's ball, for a curved edge.  Drop or
+    re-fit the points that would make the spline hook, so graphs like
+    the aorta's mesh;
+  - a way to name an end without marking it as equipment: a model
+    `Terminal` flag, or a port tag.  For CFD outlets, which
+    `extend_open_ends` should extend;
+  - a `.vtp` reader (decision 0085, option C), now that the guide's
+    VMTK conversion runs in a test with VTK 9.2.
