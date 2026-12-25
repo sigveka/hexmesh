@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Measured: the wye and tee against a published table** (task 0268).
+`benchmarks/junction_moola.py` scores hexmesh's wyes and equal tee on
+the corner scaled Jacobian at Moola et al.'s (2026) bifurcation angles.
+The tee matches theirs (0.58 against 0.60); the wyes' worst cells are
+four to five times lower (0.16 against 0.63–0.74), at the hub's
+irregular edges.  The table is in RESEARCH §4.5.
+
 **Interchange: networks from a centreline graph** (task 0267, decision
 0085; not promised for 1.0).  `hexmesh.interchange.read_centrelines`
 reads a graph of nodes with radii and edges (JSON, the length unit

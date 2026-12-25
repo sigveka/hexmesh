@@ -516,7 +516,59 @@ angles between neighbouring branches:
 hexmesh's `Tee` scores 0.566 and the equal tee 0.575 on gmsh's `minSJ`
 (task 0263).  That is not Moola's measure: `minSJ` ignores shear
 (`docs/integrations/gmsh.md`), and Moola's is the corner scaled Jacobian.
-Task 0268 compares on the corner measure.
+
+**hexmesh's wye and tee on Moola's measure** (task 0268, measured
+2026-12-25; `benchmarks/junction_moola.py`, results in
+`benchmarks/junction_moola.json`).  Each case is one fitting after a
+short straight, outer radius 1.  The numbers are over the junction
+fitting's own cells.  Moola's mean and P10 also count their branches'
+cells, which are near 1, so ours are the stricter.  The density is
+`n_arc` 4: 16 cells round, nearest Moola's lattice of 14.  The outer
+layer is the shell of a two-layer section, the closest match to Moola's
+hollow branches:
+
+| Angles | Fitting | Moola min / mean / P10 | One layer | Outer layer (core radius) | gmsh `minSJ`, one layer | min at `n_arc` 8, 16 |
+|---|---|---|---|---|---|---|
+| 165°, 30°, 165° | `Wye(angle=30)` | 0.305 / 0.971 / 0.937 | 0.065 / 0.698 / 0.209 | not built: `WYE_SHELL_MIN_ANGLE` 40° | 0.324 | 0.065, 0.064 |
+| 150°, 60°, 150° | `Wye(angle=60)` | 0.634 / 0.985 / 0.979 | 0.156 / 0.757 / 0.395 | 0.235 / 0.852 / 0.486 (0.73) | 0.317 | 0.156, 0.156 |
+| 135°, 90°, 135° | `Wye(angle=90)` | 0.740 / 0.988 / 0.979 | 0.164 / 0.766 / 0.455 | 0.217 / 0.879 / 0.651 (0.65) | 0.340 | 0.164, 0.164 |
+| 120°, 120°, 120° | `Wye(angle=120)` | not in Table 1 | 0.117 / 0.756 / 0.429 | 0.159 / 0.880 / 0.613 (0.65) | 0.325 | 0.117, 0.060 |
+| 90°, 90°, 180° | equal `Tee` | 0.598 / 0.985 / 0.974 | 0.577 / 0.870 / 0.667 | 0.597 / 0.865 / 0.631 (0.5) | 0.405 | 0.511, 0.399 |
+| 60°, 240°, 60° | none | 0.328 / 0.969 / 0.948 | not buildable: both daughters fold back 150° from the flow, past `WYE_ANGLE_MAX` 120°, and a `Tee` branch can't lean upstream | | | |
+| 45°, 45°, 270° | none | 0.238 / 0.964 / 0.925 | not buildable: an asymmetric wye (daughters 45° and 90° off the stem's line); a `Wye` is symmetric and a `Tee`'s run is straight | | | |
+
+The inlet straight's cells, the section's own baseline at `n_arc` 4:
+0.831 / 0.945 / 0.882 in one layer, 0.981 throughout the outer layer.
+
+**What it shows.**  The equal tee matches Moola: 0.58 to 0.60 against
+their 0.60.  The wyes are four to five times worse at the minimum: 0.16
+against 0.63 and 0.74, and 0.065 against 0.31 at 30°.  The minimum
+doesn't change with density, so it comes from the topology, not
+resolution.
+
+At 60° to 120° the worst cell is in the hub: the blocks between station
+`Sa` and the hub's front face `F`, 0.6 to 1.0 R from the centre.  It
+touches two irregular edges, where the hub's five blocks meet.  In the
+outer layer it sits in the ring block over the same corner.  At 30°
+(`n_arc` 4 and 8) it lies in a daughter's turn (`Sa` to `SR`), 2.7 R downstream, on one
+irregular edge.
+
+The equal tee's worst cell is in a wall-side block of the cube (centre
+hex face `F` to cube corner `C`), about 1 R from the T-point.  Its
+minimum falls with `n_arc` (0.58, 0.51, 0.40), the projection effect
+`cube.py` records (task 0122).
+
+The means and P10 are lower everywhere, for three reasons:
+- an O-H section's corner cells score about 0.7 even in a straight;
+- the numbers leave the branches out;
+- the outer layer is thinner than Moola's annulus, because a `Wye`'s
+  shells total at most R · min(0.65 tan(angle/2), 0.55).
+
+A wye with Moola's half-thickness hollow branches isn't buildable.
+
+One outlier: `Wye(angle=120)` at `n_arc` 16 drops to 0.060 (gmsh
+`minSJ` 0.094), against 0.117 at 4 and 8.  The cell is near the left
+daughter's station `SL`.
 
 ### 4.6 What this means for a `Cross` and a collector
 

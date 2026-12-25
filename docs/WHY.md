@@ -91,7 +91,9 @@ hexmesh is for **networks of pipes and ducts**.  Use another tool for:
   gives 8× the cells;
 - **very poor junction quality budgets**: the worst cells of a wye or a
   narrow duct tap have scaled Jacobians around 0.1–0.2.  That's fine for
-  OpenFOAM (`checkMesh` passes), but check it against your solver.
+  OpenFOAM (`checkMesh` passes), but check it against your solver.  A
+  published structured method reaches 0.6–0.7 at the same wye angles;
+  hexmesh's equal tee matches it ([the comparison](RESEARCH.md#45-four--and-five-port-junctions-crosses-and-4-into-1-collectors-surveyed-2026-12-24-design-session)).
 
 ## Coming
 
