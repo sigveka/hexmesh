@@ -132,8 +132,11 @@ def centreline(edge) -> list[np.ndarray]:
     """The fitting's centreline as polylines: a sweep's station positions;
     a junction's runs from its centre to each port.  A sweep whose path
     stops short of a port (a transition's built-in switch to an H face)
-    is joined to it by a straight run, which the switch is."""
+    is joined to it by a straight run, which the switch is.  A
+    ``Switch`` alone is that straight run (task 0254)."""
     f, ports = edge.fitting, edge.ports
+    if not hasattr(f, "path") and not hasattr(f, "run_length") and len(ports) == 2:
+        return [np.array([ports[0].frame.position, ports[1].frame.position])]
     if hasattr(f, "path"):
         p = f.path(ports[0].frame, ports[1].frame, ports[0].spec)
         pts = [fr.position for fr in p.frames]

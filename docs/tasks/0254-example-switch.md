@@ -104,7 +104,8 @@ then build.  Run it in `--only` parts, with `--jobs 1`.
 
 ## Outcome
 
-- **Files:** `hexmesh/examples/sections/duct_switch.py` (new); the
+- **Files:** `hexmesh/examples/sections/duct_switch.py` (new);
+  `hexmesh/agent/_describe.py` (the fix in *Surprises*); the
   sections package's docstring, `CATEGORIES` and the *Sections and
   transitions* family; the GUIDE's *Examples* row;
   `docs/gallery/build.py` (the `gallery_sections` hook);
@@ -119,5 +120,10 @@ then build.  Run it in `--only` parts, with `--jobs 1`.
   of), skewness 1.51, aspect 23.1.
 - **Tests:** the example tests and the docs tests pass; the whole suite
   before the push.
-- **Surprises:** none.
+- **Surprises:** a bug no example had reached: `hexmesh.agent`'s
+  `describe` and `preview` took any fitting without a sweep path for a
+  junction and read its `run_length`, so a standalone `Switch` raised
+  `AttributeError`.  The suite's every-example tests caught it.  Fixed in
+  `_describe.centreline`: a two-port fitting with neither is the
+  straight run a switch is.
 - **Follow-up, proposed:** none.

@@ -6,6 +6,9 @@
 `sections.duct_switch`: an H duct switches to O-H for a row of close
 duct taps, then back to a graded H duct, so every fitting on the
 Fittings page has a picture; the `Switch` entry says when to add one.
+Fixed on the way: `hexmesh.agent`'s `describe` and `preview` failed on
+a network with a standalone `Switch` (`AttributeError: run_length`); a
+switch is now drawn as the straight run it is.
 
 **Docs: a whisky pot still in the gallery** (task 0253).
 `applications.pot_still`: a spirit still's swan neck, lyne arm and a
