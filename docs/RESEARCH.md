@@ -549,6 +549,75 @@ Task 0268 compares on the corner measure.
    `Cross` with four sizes meets the same problem; its design should
    compare this with the tee's own way (§4.4).
 
+### 4.7 Short branches between junctions (surveyed and measured 2026-12-25, design session)
+
+**Why.**  Task 0252's bronchial tree had to lengthen Weibel's
+generations 2 to 4 (19.0 → 26.3 mm, 7.6 → 17.8 mm, 12.7 → 12.9 mm):
+a wye's daughters need room to clear each other.  Real airways and
+vessels branch sooner, and decision 0018 (vascular networks) will meet
+the same limit.
+
+**What sets the length** (`wye.py`, `Skeleton.placement`), for a wye of
+inlet radius R and half-angle h:
+- the daughter port sits at s_out = R (cot h + 1) from the split point:
+  the crotch apex (R cot h, where the daughter tubes meet) plus one
+  radius (`_OUT_MARGIN`);
+- the inlet port sits at s_in = R (tan h + 0.1) before it (`_IN_MARGIN`);
+- the daughters have the inlet's spec, so a tree whose daughters narrow
+  needs a `Reducer` after each one (the tree used 0.6 D).
+
+So the shortest generation is the parent's daughter, plus a reducer,
+plus the next wye's inlet run.  The floor, with no margins and no
+reducer, is r (cot h + tan h) = D / sin(angle).
+
+**Measured on the tree** (70°, Weibel's diameters; mm; straight-edge
+geometry from the formulas above, not meshed):
+
+| gen. | Weibel L | L/D | as built (task 0252) | today's shortest | wye with smaller daughters | and margins halved | floor D/sin 70° |
+|---|---|---|---|---|---|---|---|
+| 1 | 47.6 | 3.90 | 38.7 | 30.4 | 19.7 | 16.3 | 13.0 |
+| 2 | 19.0 | 2.29 | 26.3 | 20.6 | 13.4 | 11.1 | 8.8 |
+| 3 | 7.6 | 1.36 | 17.8 | 14.0 | 9.0 | 7.5 | 6.0 |
+| 4 | 12.7 | 2.82 | 12.9 | 9.9 | 7.3 | 6.0 | 4.8 |
+| 5 | 10.7 | 3.06 | 8.1 | 6.5 | 4.2 | 3.4 | 2.5 |
+
+("Today's shortest": no 1.1 safety factor, a reducer of 0.3 D, the
+inlet run at its minimum.  "Smaller daughters": the daughter at the
+child's radius, so no reducer and a shorter apex.)
+
+**What the literature does:**
+- Decroocq et al. [`decroocq_and_frindel_etal_2023`] cut a
+  bifurcation's outlet sections "one diameter from the apex" (two
+  apical radii): longer than hexmesh's one radius.  Their branch
+  decomposition "enables us to handle large radius differences between
+  the daughter vessels".  On the BraVa brain database, "challenging
+  topologies with short connecting segments between bifurcations were
+  successfully meshed"; their failures were small branching angles and
+  misplaced centreline points.
+- Bošnjak et al. [`bosnjak_and_pepe_etal_2024`]: "In case of two
+  junction cubes which are too close to each other or overlap, we merge
+  them together and perform corrections to their inside schemes."  A
+  merged junction is a trifurcation-like block (§4.5–4.6).
+- Today's wye layout, the hub (task 0116), has already been built with
+  unequal daughters (±30°, r = R/√2) in task 0118 (§4.3's table): min
+  SJ 0.133, about the symmetric wyes' (0.13–0.16, §7.21).
+
+**What this means for hexmesh:**
+1. **Smaller daughters in the wye are the main lever.**  They remove the
+   reducer and shorten the apex: generations 2 and 4 fit Weibel's
+   lengths, generation 3 comes to 9.0 against 7.6 mm.  The user put
+   unequal daughter radii in the wye's scope on 2026-10-30 (decision
+   0029, "Scope grown again"); no task builds them yet.  The Zhao and
+   Lieber benchmark (§7.9) needs them too.
+2. **The margins are the second lever.**  Halving both brings
+   generation 3 to 7.5 mm.  Their effect on quality hasn't been
+   measured; a sweep of `_OUT_MARGIN` and `_IN_MARGIN` against the
+   crotch's cells (and its `checkMesh` skewness, §7.21) would say how
+   far they can go.
+3. **Below the floor** (D / sin(angle)), two bifurcations can't be two
+   wyes; they would be one merged junction (Bošnjak), which belongs
+   with the `Cross` work after 1.0.
+
 ---
 
 ## 5. Filling blocks between fixed boundaries
@@ -2710,6 +2779,63 @@ proposal and are untested.  The cited results come from abstracts and
 the downloaded papers.  The Staten papers were read only through their
 abstracts and patent text: no open copy was found (OSTI refused the
 connection).
+
+### 9.7 A shorter switch between the O-H and H layouts (surveyed and measured 2026-12-25, design session)
+
+**Why.**  Task 0251's intake plenum stayed O-H: on an H plenum, the
+switch legs a duct tap embeds at its main ports made each tap take
+233 mm, against a 90 mm bore spacing.
+
+**What sets the length** (`switch.py`, `limits.py`): L ≥ max(1.25 t,
+Δ / 0.4, t + Δ / 1.0), t the O-H ring's thickness, Δ the largest shift
+of a wall node between the O-H face and a graded H face.
+- **1.25 t:** the cap block is one t deep, so that the three slants
+  meet at C's corners at 45°, a cube O-grid's corner, min corner SJ
+  1/√3; the core block needs some length (task 0085).
+- **Δ / 0.4:** on a graded H face the wall nodes cluster at the corners,
+  and the side blocks shear by Δ / L (task 0086).
+
+**Measured** on the plenum (120 × 80 mm, `n_width` = `n_height` = 8, a
+round 45 mm tap on the wide face; `validate()`, run length per side):
+
+| plenum | switch leg | shortest run per side that validates |
+|---|---|---|
+| O-H | none | 45 mm |
+| H, uniform | 20 mm (1.25 t, t = 16 mm) | 60 mm |
+| H, graded (first cell 2 mm) | 54 mm (shear: Δ = 21.5 mm) | 100 mm |
+
+So the graded wall's shear term, not the topology, costs most.
+
+**What the literature offers.**  Pillowing (§9.6;
+[`mitchell_and_tautges_1995`]) inserts a sheet of cells inside existing cells, with no length of
+its own; the quality of the new layer depends on how far the old cells
+are shrunk to make room.  hexmesh's switch is such a pillow, given an
+axial length so that its corner cells keep 1/√3.  Nothing in the
+literature read gives a better corner than the cube's.
+
+**The trade, estimated** (straight edges, not meshed): a cap of depth
+d < t makes the slant at C's corner (t, t, d), and that corner's scaled
+Jacobian d / √(2t² + d²):
+
+| d / t | 1 (today) | 0.75 | 0.5 | 0.25 |
+|---|---|---|---|---|
+| corner SJ | 0.577 | 0.469 | 0.333 | 0.174 |
+
+A tee's junction cells are 0.26–0.51 (§7.21's table), so a cap of
+0.5 t would cost no more than the junction next to it.
+
+**What this means for hexmesh:**
+1. **A cap depth below t** is the lever for uniform H walls: at 0.5 t
+   the plenum's leg falls from 20 to about 12 mm.  It needs a probe:
+   the estimate ignores the core block and the mesh.
+2. **For graded H walls, the grading change is the cost.**  Two ideas
+   to measure: carry the H face's wall grading on the O-H face's outer
+   ring inside the junction, so that no wall node shifts (the shear
+   moves into the ring, in the face); or let the shear limit follow
+   the measured SJ table (`SWITCH_SHEAR_SJ` drops to 0.501 at 0.4, so a
+   higher limit means a lower floor).
+3. **Order:** after 1.0.  O-H plenums work today; the gain is for H
+   ducts with many taps.
 
 ---
 
