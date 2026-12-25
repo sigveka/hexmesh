@@ -1,4 +1,6 @@
-"""The study command: ``hexmesh study run|status|export study.json``, or
+"""The study command: ``hexmesh study run|status|export study.json``,
+``hexmesh study warm-start study.json SOURCE TARGET`` (task 0266; not
+promised for 1.0), or
 ``python3 -m hexmesh.study …`` from a checkout.  ``hexmesh-study`` is its
 old name, kept through 1.x with a notice (decision 0061)."""
 
@@ -8,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import STAGES, PreflightFailed, StudyError, export, load_study, run, status
+from . import STAGES, PreflightFailed, StudyError, export, load_study, run, status, warm_start
 
 
 def main(argv=None, prog=None) -> int:
@@ -28,7 +30,8 @@ def main(argv=None, prog=None) -> int:
                                              "study file, see how far it got, export arrays.",
                                  epilog="examples:\n  hexmesh study run study.json --jobs 4\n"
                                         "  hexmesh study status study.json\n"
-                                        "  hexmesh study export study.json",
+                                        "  hexmesh study export study.json\n"
+                                        "  hexmesh study warm-start study.json 3f2a 9c1e",
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
     r = sub.add_parser("run", help="preflight, then mesh, every variant")
@@ -44,6 +47,15 @@ def main(argv=None, prog=None) -> int:
     s.add_argument("study", type=Path)
     e = sub.add_parser("export", help="write aligned arrays per topology key")
     e.add_argument("study", type=Path)
+    w = sub.add_parser("warm-start",
+                       help="start one variant's case from another's solution (same topology key)",
+                       description="Copy SOURCE's latest fields (internalField only) into "
+                                   "TARGET's initial time, when the two variants have one "
+                                   "topology key and their OpenFOAM meshes number cells and "
+                                   "faces alike.  Not promised for 1.0.")
+    w.add_argument("study", type=Path)
+    w.add_argument("source", help="the finished variant: its hash, or a unique prefix")
+    w.add_argument("target", help="the variant to start: its hash, or a unique prefix")
     args = ap.parse_args(argv)
     try:
         study = load_study(args.study)
@@ -53,6 +65,9 @@ def main(argv=None, prog=None) -> int:
             rows = run(study, args.stage, jobs=args.jobs, keep_going=args.keep_going, log=print,
                        force=args.force)
             print(f"manifest: {study.output / 'study.csv'} ({len(rows)} variants)")
+        elif args.command == "warm-start":
+            fields = warm_start(study, args.source, args.target)
+            print(f"copied {len(fields)} field(s): {', '.join(fields) or '-'}")
         elif args.command == "status":
             for k, n in sorted(status(study).items()):
                 print(f"{k}: {n}")

@@ -42,14 +42,17 @@ from .manifest import export, read_manifest, write_manifest
 from .sampling import variants
 from .stages import (
     case_stage, failure_table, load_case_run, load_results, mesh, other_runs,
-    preflight, run_stage, topology_key,
+    preflight, run_stage, topology_groups, topology_key,
 )
+from .stages import warm_start as warm_start      # importable, not in __all__ (task 0266)
 
 STAGES = ("preflight", "mesh", "case", "run")
 
 __all__ = ["Study", "StudyError", "PreflightFailed", "case_stage", "run_stage", "other_runs",
            "load_study", "variants", "variant_hash", "preflight",
            "mesh", "run", "status", "export", "topology_key", "canonical", "STAGES"]
+# warm_start and topology_groups (task 0266) are importable, not promised
+# for 1.0 (decision 0084 point 4): outside __all__ and docs/api-1.0.json.
 
 
 class PreflightFailed(StudyError):
@@ -90,8 +93,10 @@ def run(study: Study, stage: str | None = None, *, jobs: int | None = None,
     started = manifest.versions()        # the code that runs, before HEAD can move (task 0184)
     rows = preflight(study)
     cells = sum(r["cells"] or 0 for r in rows)
+    groups = topology_groups(rows)
     say(f"preflight: {len(rows)} variant(s), {cells} cells, "
-        f"{sum(r['status'] == 'preflight_failed' for r in rows)} failed")
+        f"{sum(r['status'] == 'preflight_failed' for r in rows)} failed, "
+        f"{groups} topology group{'' if groups == 1 else 's'}")
     failed = any(r["status"] == "preflight_failed" for r in rows)
     later = STAGES.index(stage)
     if later >= 1 and (keep_going or not failed):

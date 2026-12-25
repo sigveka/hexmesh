@@ -224,7 +224,7 @@ CEILING = {
     "docs/guide/plant-data.md": 15.0,
     "docs/guide/sections.md": 16.4,
     "docs/guide/solvers.md": 14.0,
-    "docs/guide/studies.md": 13.7,
+    "docs/guide/studies.md": 12.9,
     "docs/guide/what-to-watch.md": 15.9,
 }
 

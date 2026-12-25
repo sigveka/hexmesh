@@ -825,6 +825,29 @@ XML PolyData, inline base64 with UInt64 headers, uncompressed
   v1912 (Debian) and v2406 (Docker) printed the same numbers for the
   wye.
 
+### `gmshToFoam` numbers two same-layout meshes alike (v2406, 2026-12-25, task 0266)
+
+Two hexmesh variants with one topology key (decision 0025) convert to
+the same cell and face order.  Each pair was converted as the study's
+case stage converts them (`-keepOrientation`, the worst scaled Jacobian
+being positive):
+
+- a straight, a bend and a straight, with an insulating shell, the bend
+  at 60° and at 90°;
+- the same at 90°, the bend radius 0.30 m and 0.45 m;
+- a tee with straights on its three ports, the branch length 0.15 m
+  and 0.20 m, the run length 0.10 m and 0.12 m.
+
+In every pair `constant/polyMesh/owner`, `neighbour`, `faces` and
+`boundary` were identical after the header, and `points` differed.  So
+one variant's fields can start another's case cell for cell
+(`hexmesh.study.openfoam.warm_start`).  The warm start still checks
+the four files each time, because the conversion flag must match too:
+a variant converted without `-keepOrientation` may have flipped cells.
+
+The warm-start run (simpleFoam, laminar 90° bend, 14 208 cells) was on
+v1912 native, and its meshes compared alike there too.
+
 ## Gaps in hexmesh's OpenFOAM support
 
 - **`hexmesh/io/writers/openfoam.py` (`write_openfoam_case`)** — noted

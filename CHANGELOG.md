@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Studies: one mesh layout, many shapes** (task 0266, decision 0084;
+not promised for 1.0).  `"layout": "fixed"` in a study file makes
+preflight refuse, before meshing, a sweep whose variants don't share one
+topology key, naming the parameters that differ.  `hexmesh study
+warm-start` starts one variant's OpenFOAM case from another's solution,
+cell for cell, and `"warm_start": true` in the `run` block chains it
+through each key's variants.  Preflight reports the number of topology
+groups.
+
 **Docs: a `Switch` in the gallery** (task 0254).
 `sections.duct_switch`: an H duct switches to O-H for a row of close
 duct taps, then back to a graded H duct, so every fitting on the

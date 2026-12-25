@@ -59,6 +59,47 @@ Schema and options: [the API reference](../api/study-runner.md#study-runner-hexm
 convergence study with wall functions, read [From our
 validation](what-to-watch.md#from-our-validation-what-to-watch) first.
 
+## One mesh layout, many shapes
+
+hexmesh keeps a network's **topology** apart from its **geometry**.
+Variants that differ only in geometry share a topology key.  They have
+the same cells in the same order.  Shape optimisation needs that.  So
+do sweeps whose results line up cell for cell, and surrogate training
+data.
+
+| Keeps the layout | Changes it |
+|---|---|
+| lengths, radii, bend angles, positions | counts: `n_arc`, `n_radial`, `n_layers`, a tee's `n_run` … |
+| a duct's width and height | `n_outer`, `rot`, a section's layout (`oh` or `h`) |
+| layer thicknesses | the layer stack: which materials, in what order |
+
+A length can still change the layout: `n_layers=None` resolves a count
+from it.  Give counts explicitly in a shape study.
+
+The rest of this section is **not promised for 1.0** (decision
+[0084](../decisions/0084-shape-variants-one-mesh-layout.md)).  It may
+change in a 1.x release.
+
+- **The check.**  Put `"layout": "fixed"` in the study file.  Preflight
+  then refuses a sweep that leaves the first variant's key, before any
+  meshing.  The message names the parameters that differ.  Without it,
+  `run` reports the number of topology groups.
+- **The warm start.**  With one key, a finished variant's solution can
+  start the next, cell for cell.  Nothing is interpolated.  OpenFOAM
+  numbers the cells and faces of such variants alike (task 0266 checked
+  a bend and a tee).
+  - `hexmesh study warm-start study.json SOURCE TARGET` copies
+    SOURCE's latest fields into TARGET's initial time.  Only the
+    `internalField` is copied: TARGET keeps its boundary conditions.
+  - `"warm_start": true` in the `run` block chains it: each key's
+    variants run in the study's order, each from the last one done.
+  - It saves iterations, not orders of magnitude.  The test was a
+    laminar 90° bend, 14 208 cells, bend radius 0.040 → 0.044 m.
+    simpleFoam took 143 iterations instead of 198 at Re 200.  At Re
+    1000 it took 327 instead of 399.
+- **The aligned export.**  `export` writes each key's variants as one
+  array, node for node (above).
+
 ## Many assemblies at once, by hand
 
 gmsh isn't thread-safe, so neither is `to_mesh`.  To mesh many

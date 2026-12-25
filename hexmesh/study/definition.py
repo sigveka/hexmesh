@@ -27,9 +27,10 @@ A study file is JSON::
       "jobs":       1,                                 # mesh processes at once
       "format":     "msh" | "openfoam",                # default "msh"
       "walls_by_fitting": false,
+      "layout":     "fixed",                           # every variant on one mesh layout
       "case": {"template": "case", "split_regions": false},
       "run":  {"command": "./Allrun", "cores_per_job": 1,
-               "post": "module:function", "timeout": 3600}
+               "post": "module:function", "timeout": 3600, "warm_start": false}
     }
 
 Every key but ``template`` is optional; paths are relative to the study
@@ -54,11 +55,20 @@ retyped from the role manifest, and ``$name`` tokens in its dictionaries
 replaced by the variant's parameters
 (``hexmesh.study.openfoam.substitute_case``).
 
+**layout** (task 0266, decision 0084): ``"fixed"`` requires every
+variant to have the first variant's topology key, so their meshes share
+one layout, cell for cell.  Preflight checks it before meshing and names
+the parameters that differ.  Not promised for 1.0.
+
 **run**: ``command`` runs in each case directory (with the OpenFOAM
 environment), at most ``jobs`` at once, and ``jobs × cores_per_job``
 must not exceed the machine's cores.  Then ``post`` (``module:function``,
 imported like a Python template) is called as ``post(case_path,
-params)`` and returns a dict: the variant's result.
+params)`` and returns a dict: the variant's result.  With
+``warm_start`` (task 0266), the variants of each topology key run one
+after another in the study's order, and each starts from the last
+finished one's latest fields (``hexmesh.study.openfoam.warm_start``).
+Not promised for 1.0.
 """
 
 from __future__ import annotations
@@ -82,9 +92,10 @@ if TYPE_CHECKING:
     from ..assembly import Assembly
 
 KEYS = {"template", "parameters", "sampling", "budget", "output", "jobs", "format",
-        "walls_by_fitting", "case", "run"}
+        "walls_by_fitting", "layout", "case", "run"}
 CASE_KEYS = {"template", "split_regions"}
-RUN_KEYS = {"command", "cores_per_job", "post", "timeout"}
+RUN_KEYS = {"command", "cores_per_job", "post", "timeout", "warm_start"}
+LAYOUTS = ("fixed",)
 BUDGET_KEYS = {"max_cells_variant", "max_cells_total"}
 FORMATS = ("msh", "openfoam")
 _PLACEHOLDER = re.compile(r"^\$([A-Za-z_]\w*)$")
@@ -235,6 +246,11 @@ def load_study(path: str | os.PathLike[str]) -> Study:
         raise StudyError(f"jobs must be a positive integer, got {jobs!r}",
                          code="count_below_minimum", where={"field": "jobs"}, value=jobs,
                          limit={"min": 1, "integer": True})
+    layout = raw.get("layout")
+    if layout is not None and layout not in LAYOUTS:
+        raise StudyError(f"layout must be one of {LAYOUTS}, got {layout!r}",
+                         code="option_invalid", where={"field": "layout"}, value=layout,
+                         limit=list(LAYOUTS))
     case, run = raw.get("case"), raw.get("run")
     for name, block, keys, required in (("case", case, CASE_KEYS, "template"),
                                         ("run", run, RUN_KEYS, "command")):
@@ -260,6 +276,10 @@ def load_study(path: str | os.PathLike[str]) -> Study:
             raise StudyError(f"run.cores_per_job must be a positive integer, got {cores!r}",
                              code="count_below_minimum", where={"field": "run.cores_per_job"},
                              value=cores, limit={"min": 1, "integer": True})
+        if not isinstance(run.get("warm_start", False), bool):
+            raise StudyError(f"run.warm_start must be true or false, got {run['warm_start']!r}",
+                             code="option_invalid", where={"field": "run.warm_start"},
+                             value=run["warm_start"], limit=[True, False])
     study = Study(path=path, template=tpl, parameters=dict(raw.get("parameters", {})),
                   sampling=raw.get("sampling"), budget=budget, jobs=jobs, format=fmt,
                   walls_by_fitting=bool(raw.get("walls_by_fitting", False)),

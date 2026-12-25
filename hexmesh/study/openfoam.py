@@ -670,6 +670,143 @@ def latest_time(case: Path) -> Path:
     return max(times, key=lambda d: float(d.name))
 
 
+# --- warm start: one variant's solution as another's start (task 0266) --------
+#
+# Not promised for 1.0 (decision 0084 point 4): outside __all__.
+
+_TIME = re.compile(r"[\d.e+-]+")
+
+
+def initial_time(case: str | Path) -> Path:
+    """The time directory *case*'s solver starts from (``controlDict``'s
+    ``startFrom``, as :func:`start_time_option` reads it)."""
+    case = Path(case)
+    option = start_time_option(case)
+    if option == "-latestTime":
+        return latest_time(case)
+    t = float(option.split()[1])
+    for d in case.iterdir():
+        if d.is_dir() and _TIME.fullmatch(d.name) and float(d.name) == t:
+            return d
+    raise StudyError(f"{case}: no initial time directory {option.split()[1]}",
+                     code="study_not_run", where={"source": {"file": str(case)}})
+
+
+def _mesh_dirs_of(case: Path) -> dict[str, Path]:
+    """Each region's polyMesh, keyed by its path under ``constant``."""
+    return {str(p.parent.relative_to(case / "constant")): p
+            for p in sorted((case / "constant").glob("**/polyMesh")) if p.is_dir()}
+
+
+def _patches(path: Path) -> list[tuple[str, int, int]]:
+    """``boundary``'s patches: (name, nFaces, startFace), in order."""
+    text = _strip_header(path.read_text(encoding="utf-8"))
+    return [(m.group(1), int(m.group(2)), int(m.group(3))) for m in re.finditer(
+        r"(\w+)\s*\{[^}]*?nFaces\s+(\d+)\s*;[^}]*?startFace\s+(\d+)\s*;[^}]*\}", text)]
+
+
+def mesh_order_differs(a: str | Path, b: str | Path) -> str | None:
+    """Why cases *a* and *b* don't number cells and faces alike, or None:
+    each region's ``owner``, ``neighbour`` and ``faces`` must be equal and
+    its ``boundary`` must list the same patches with the same faces.  The
+    points may differ: that is the shape."""
+    a, b = Path(a), Path(b)
+    ma, mb = _mesh_dirs_of(a), _mesh_dirs_of(b)
+    if not ma:
+        return f"{a}: no constant/polyMesh"
+    if set(ma) != set(mb):
+        return f"the regions differ: {sorted(ma)} and {sorted(mb)}"
+    for region, pa in ma.items():
+        pb = mb[region]
+        for name in ("owner", "neighbour", "faces"):
+            fa, fb = pa / name, pb / name
+            if not fa.exists() or not fb.exists():
+                return f"{region}: polyMesh/{name} is missing"
+            if _strip_header(fa.read_text(encoding="utf-8")).split() != \
+                    _strip_header(fb.read_text(encoding="utf-8")).split():
+                return f"{region}: polyMesh/{name} differs"
+        if _patches(pa / "boundary") != _patches(pb / "boundary"):
+            return f"{region}: the patches in polyMesh/boundary differ"
+    return None
+
+
+def _field_format(text: str, path: Path) -> None:
+    head = re.search(r"FoamFile\s*\{[^}]*\}", text)
+    if head and re.search(r"\bformat\s+binary\s*;", head.group(0)):
+        raise StudyError(f"{path}: a binary field; the warm start reads ASCII "
+                         f"(writeFormat ascii)",
+                         code="openfoam_output_unparsable", where={"source": {"file": str(path)}},
+                         hint="writeFormat ascii; writeCompression off; in controlDict")
+
+
+def _internal_span(text: str, path: Path) -> tuple[int, int]:
+    """Where ``internalField … ;`` is in *text*: from the keyword to the
+    semicolon that ends it, outside any parentheses."""
+    m = re.search(r"^[ \t]*internalField\b", text, re.M)
+    if m is None:
+        raise StudyError(f"{path}: no internalField", code="openfoam_output_unparsable",
+                         where={"source": {"file": str(path)}})
+    depth, i = 0, m.end()
+    while i < len(text):
+        c = text[i]
+        depth += {"(": 1, ")": -1}.get(c, 0)
+        if c == ";" and depth == 0:
+            return m.start(), i + 1
+        i += 1
+    raise StudyError(f"{path}: internalField has no end", code="openfoam_output_unparsable",
+                     where={"source": {"file": str(path)}})
+
+
+def warm_start(source: str | Path, target: str | Path) -> list[str]:
+    """Start case *target* from case *source*'s solution: each field file
+    in *target*'s initial time (:func:`initial_time`) that *source*'s
+    latest time also has gets *source*'s ``internalField``.  Its boundary
+    conditions stay *target*'s own, so a parameter in them (an inlet
+    velocity) keeps its value.  Returns the fields copied, as paths under
+    the time directory.
+
+    Refuses, with a ``StudyError``, when the two cases don't number cells
+    and faces alike (:func:`mesh_order_differs`; ``topology_key_mismatch``),
+    when *source* has no time after its initial one (``study_not_run``),
+    or for a binary field (``openfoam_output_unparsable``).  Cases are
+    ASCII, as everywhere in this module.  A run command that restores
+    the initial time (``cp -r 0.orig 0``) undoes the warm start."""
+    source, target = Path(source), Path(target)
+    why = mesh_order_differs(source, target)
+    if why:
+        raise StudyError(f"warm start {source} → {target}: the meshes don't number cells and "
+                         f"faces alike ({why})",
+                         code="topology_key_mismatch", where={"source": {"file": str(target)}},
+                         hint="both variants need one topology key and the same conversion "
+                              "(-keepOrientation, split_regions)")
+    src, dst = latest_time(source), initial_time(target)
+    if float(src.name) <= float(initial_time(source).name):
+        raise StudyError(f"warm start: {source} has no solution after its initial time "
+                         f"{src.name}", code="study_not_run",
+                         where={"source": {"file": str(source)}})
+    copied = []
+    for f in sorted(p for p in dst.rglob("*") if p.is_file()):
+        rel = f.relative_to(dst)
+        if "uniform" in rel.parts or "polyMesh" in rel.parts:
+            continue
+        g = src / rel
+        if not g.is_file():
+            continue
+        to, fro = f.read_text(encoding="utf-8"), g.read_text(encoding="utf-8")
+        if "FoamFile" not in to or "FoamFile" not in fro:
+            continue
+        _field_format(fro, g)
+        _field_format(to, f)
+        cls = re.compile(r"^\s*class\s+(\w+)\s*;", re.M)
+        if (cls.search(to) or [None, None])[1] != (cls.search(fro) or [None, None])[1]:
+            continue
+        i, j = _internal_span(to, f)
+        k, m = _internal_span(fro, g)
+        f.write_text(to[:i] + fro[k:m] + to[j:], encoding="utf-8", newline="\n")
+        copied.append(rel.as_posix())
+    return copied
+
+
 # --- geometry of the polyMesh, as OpenFOAM computes it -------------------------
 
 def face_geometry(pts: np.ndarray, faces: list[list[int]]):

@@ -135,7 +135,40 @@ def preflight(study: Study) -> list[JSONObject]:
         raise StudyError(f"the study has {cells} cells, over max_cells_total {total}",
                          code="cell_budget_exceeded", where={"field": "budget.max_cells_total"},
                          value=cells, limit=total)
+    # from raw: Study's fields and members are promised for 1.0, layout isn't
+    if study.raw.get("layout") == "fixed":
+        check_layout(rows)
     return rows
+
+
+def topology_groups(rows: list[JSONObject]) -> int:
+    """How many topology keys the checked variants have."""
+    return len({r["topology"] for r in rows if r["topology"] is not None})
+
+
+def check_layout(rows: list[JSONObject]) -> None:
+    """``"layout": "fixed"`` (task 0266): every checked variant has the
+    first one's topology key, or a :class:`StudyError` names the first
+    that doesn't and the parameters whose values differ between them."""
+    checked = [r for r in rows if r["topology"] is not None]
+    if not checked:
+        return
+    first = checked[0]
+    other = next((r for r in checked if r["topology"] != first["topology"]), None)
+    if other is None:
+        return
+    a, b = first["params"], other["params"]
+    names = sorted(k for k in set(a) | set(b) if canonical(a.get(k)) != canonical(b.get(k)))
+    diff = ", ".join(f"{k} {json.dumps(canonical(a.get(k)))} → {json.dumps(canonical(b.get(k)))}"
+                     for k in names)
+    raise StudyError(
+        f'"layout": "fixed", but variant {other["hash"]} has topology key {other["topology"]}, '
+        f'not the first variant\'s ({first["hash"]}, {first["topology"]}); nothing meshed.  '
+        f"Their parameters differ in: {diff}",
+        code="topology_key_mismatch", where={"field": "layout"}, value=names,
+        limit=first["topology"],
+        hint="a count, n_outer, layout or layer stack changes the mesh layout; geometry "
+             "(lengths, radii, angles) doesn't, unless n_layers=None resolves it from a length")
 
 
 def failure_table(rows: list[JSONObject]) -> str:
@@ -475,11 +508,13 @@ def run_stage(study: Study, rows: list[JSONObject], *, jobs: int | None = None,
     post = study.function(_run(study)["post"], "run.post") if _run(study).get("post") else None
     timeout = _run(study).get("timeout")
 
-    def execute(row):
+    def execute(row, start_from=None):
         d = variant_dir(study, row["hash"])
         case = d / "case"
         log = case / "log.run"
         out: dict[str, Any] = {"fingerprint": run_fingerprint(study, row), "run_log": str(log)}
+        if start_from is not None:
+            out.update(_warm(study, start_from, row))
         t0 = time.perf_counter()
         try:
             with open(log, "w", encoding="utf-8", newline="\n") as f:
@@ -507,6 +542,67 @@ def run_stage(study: Study, rows: list[JSONObject], *, jobs: int | None = None,
         (d / "run.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
         row.update({k: v for k, v in out.items() if k != "fingerprint"})
 
+    if not _run(study).get("warm_start"):
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            list(pool.map(execute, todo))
+        return [r["hash"] for r in todo]
+
+    def chain(group):
+        """One topology key's variants in the study's order, each from the
+        last one done before it (task 0266)."""
+        last = None
+        for row in group:
+            if row in todo:
+                execute(row, last)
+            if row.get("status") == "done":
+                last = row
+
+    groups: dict[str, list] = {}
+    for r in rows:
+        if r.get("topology") is not None:
+            groups.setdefault(r["topology"], []).append(r)
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        list(pool.map(execute, todo))
+        list(pool.map(chain, [g for g in groups.values() if any(r in todo for r in g)]))
     return [r["hash"] for r in todo]
+
+
+def _warm(study: Study, source: JSONObject, target: JSONObject) -> JSONObject:
+    """Warm-start *target*'s case from *source*'s, for ``run.json``: the
+    source's hash and the fields copied, or the reason it wasn't done (the
+    run then starts from the case's own initial fields)."""
+    from .openfoam import warm_start as copy_fields
+    try:
+        fields = copy_fields(variant_dir(study, source["hash"]) / "case",
+                             variant_dir(study, target["hash"]) / "case")
+        return {"warm_start_from": source["hash"], "warm_start_fields": fields}
+    except StudyError as e:                                  # recorded, not raised
+        return {"warm_start_from": None, "warm_start_error": str(e)}
+
+
+def warm_start(study: Study, source: str, target: str) -> list[str]:
+    """``hexmesh study warm-start`` (task 0266): copy variant *source*'s
+    latest fields into variant *target*'s initial time.  Each is a hash
+    from the manifest, or a unique prefix of one.  Refuses when their
+    topology keys differ, before reading either case, then as
+    ``hexmesh.study.openfoam.warm_start`` refuses.  Returns the fields
+    copied.  Not promised for 1.0 (decision 0084)."""
+    from .manifest import read_manifest
+    from .openfoam import warm_start as copy_fields
+    rows = read_manifest(study)["variants"]
+
+    def find(prefix: str, what: str) -> JSONObject:
+        hits = [r for r in rows if r["hash"].startswith(prefix)]
+        if len(hits) != 1:
+            raise StudyError(f"{what} {prefix!r} matches {len(hits)} variants of the manifest",
+                             code="option_invalid", where={"field": what}, value=prefix,
+                             limit=[r["hash"] for r in rows][:20])
+        return hits[0]
+
+    a, b = find(source, "source"), find(target, "target")
+    if a["topology"] is None or a["topology"] != b["topology"]:
+        raise StudyError(f"warm start: variants {a['hash']} and {b['hash']} have topology keys "
+                         f"{a['topology']} and {b['topology']}; their cells don't line up",
+                         code="topology_key_mismatch", where={"field": "target"},
+                         value=b["topology"], limit=a["topology"])
+    return copy_fields(variant_dir(study, a["hash"]) / "case",
+                       variant_dir(study, b["hash"]) / "case")

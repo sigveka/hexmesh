@@ -53,7 +53,7 @@ What that gives you:
 | **Exact walls** | Every wall node lies on the true surface: a torus for bends, the intersection ellipse at miters, an analytic projection at junctions.  Poiseuille Δp is within 0.03 % after extrapolation. |
 | **Regions for CHT** | Fluid, steel and insulation are separate regions with conformal interfaces.  The OpenFOAM writer sets up patches, regions and `regionProperties`. |
 | **A known cell count** | `Assembly.cell_count()` is exact before any geometry is built.  `validate(max_cells=…)` enforces a budget. |
-| **Studies and surrogates** | Change a dimension and the node numbering stays: node *i* is the same point in every variant.  Fields map one-to-one, which reduced-order models and surrogates need.  `hexmesh.study` runs the sweep. |
+| **Studies and surrogates** | Change a dimension and the node numbering stays: node *i* is the same point in every variant.  Fields map one-to-one, which reduced-order models and surrogates need.  `hexmesh.study` runs the sweep, checks it stays on one mesh layout, and can start each shape from the last one's solution. |
 | **Quality you can check** | Corner scaled Jacobian per fitting, a check before meshing (limits in `API.md`), and `checkMesh` in every validation case. |
 
 ## Where it fits

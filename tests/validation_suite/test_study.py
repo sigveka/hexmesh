@@ -38,7 +38,7 @@ TEMPLATE = '''
 from hexmesh import Assembly, Bend, PipeSpec, Straight
 
 def build(p):
-    spec = PipeSpec(n_arc=4).core("fluid", radius=0.05, n_radial=2)
+    spec = PipeSpec(n_arc=p.get("n_arc", 4)).core("fluid", radius=0.05, n_radial=2)
     asm = Assembly(spec, direction=[1, 0, 0], up=[0, 0, 1])
     asm.add(Straight(p.get("length", 0.2), n_layers=p.get("n", 3)))
     asm.add(Bend(radius=p["radius"], angle=p["angle"], n_layers=p.get("n_bend", 6)))
@@ -594,3 +594,157 @@ def test_pipe_study_case_and_run(tmp_path):
     assert [r["status"] for r in again] == ["done", "done", "run_failed"]
     assert [(variant_dir(study, r["hash"]) / "run.json").stat().st_mtime_ns
             for r in again] == logs
+
+
+# ---------------------------------------------------------------------------
+# One mesh layout, many shapes (task 0266, decision 0084)
+# ---------------------------------------------------------------------------
+
+class TestFixedLayout:
+    def test_a_sweep_of_geometry_passes(self, tmp_path):
+        study = _study(tmp_path, sampling=GRID, layout="fixed")
+        rows = preflight(study)
+        assert len({r["topology"] for r in rows}) == 1 and len(rows) == 9
+
+    def test_a_sweep_that_changes_n_arc_fails_before_meshing_naming_it(self, tmp_path):
+        rows = [{"radius": 0.2, "angle": 90, "n_arc": 4}, {"radius": 0.3, "angle": 90, "n_arc": 4},
+                {"radius": 0.3, "angle": 60, "n_arc": 8}]
+        study = _study(tmp_path, sampling={"table": {"rows": rows}}, layout="fixed")
+        with pytest.raises(StudyError, match=r"n_arc 4 → 8") as e:
+            run(study, "mesh")
+        assert e.value.code == "topology_key_mismatch" and e.value.value == ["angle", "n_arc", "radius"]
+        assert variant_hash(rows[2]) in str(e.value)
+        assert not (study.output / "variants").exists()           # nothing meshed
+
+    def test_without_it_preflight_counts_the_groups(self, tmp_path):
+        rows = [{"radius": 0.2, "angle": 90}, {"radius": 0.2, "angle": 90, "n_arc": 8}]
+        study = _study(tmp_path, sampling={"table": {"rows": rows}})
+        said = []
+        run(study, "preflight", log=said.append)
+        assert said[0].endswith("0 failed, 2 topology groups")
+
+    def test_only_fixed_is_a_layout(self, tmp_path):
+        with pytest.raises(StudyError, match="layout must be one of") as e:
+            _study(tmp_path, layout="free")
+        assert e.value.code == "option_invalid"
+
+
+_MESH = {"owner": "4(0 1 2 3)", "neighbour": "3(1 2 3)", "faces": "1(4(0 1 2 3))",
+         "points": "1((0 0 0))",
+         "boundary": "2\n(\nfluid_inlet { type patch; nFaces 1; startFace 3; }\n"
+                     "fluid_wall { type wall; nFaces 0; startFace 4; }\n)"}
+
+
+def _foam(cls, obj, body):
+    return (f"FoamFile {{ version 2.0; format ascii; class {cls}; object {obj}; }}\n" + body)
+
+
+def _case(root, p_internal="uniform 0", times=(), owner=None):
+    """A tiny ASCII case: a fake polyMesh (4 cells), 0/p, and later times
+    whose p is nonuniform."""
+    mesh = root / "constant/polyMesh"
+    mesh.mkdir(parents=True)
+    for name, body in {**_MESH, **({"owner": owner} if owner else {})}.items():
+        (mesh / name).write_text(_foam("faceList" if name == "faces" else "labelList",
+                                       name, body + "\n"), encoding="utf-8")
+    (root / "system").mkdir()
+    (root / "system/controlDict").write_text(
+        _foam("dictionary", "controlDict", "startFrom startTime; startTime 0;\n"),
+        encoding="utf-8")
+    bc = "boundaryField\n{\n fluid_inlet { type fixedValue; value uniform 7; }\n}\n"
+    for t, internal in (("0", p_internal), *times):
+        (root / t).mkdir()
+        (root / t / "p").write_text(_foam("volScalarField", "p",
+                                          f"dimensions [0 2 -2 0 0 0 0];\ninternalField {internal};\n{bc}"),
+                                    encoding="utf-8")
+    return root
+
+
+class TestWarmStart:
+    def test_copies_the_latest_internal_field_and_keeps_the_boundary(self, tmp_path):
+        from hexmesh.study import openfoam as of
+        a = _case(tmp_path / "a", times=[("50", "nonuniform List<scalar> 4(1 2 3 4)"),
+                                         ("100", "nonuniform List<scalar> 4(5 6 7 8)")])
+        b = _case(tmp_path / "b")
+        (b / "0/p").write_text((b / "0/p").read_text(encoding="utf-8").replace(
+            "uniform 7", "uniform 9"), encoding="utf-8")       # b's own inlet value
+        assert of.warm_start(a, b) == ["p"]
+        text = (b / "0/p").read_text(encoding="utf-8")
+        assert "internalField nonuniform List<scalar> 4(5 6 7 8);" in text
+        assert "value uniform 9;" in text                        # not a's
+        assert list(of.read_internal(b / "0/p", 1)) == [5, 6, 7, 8]
+
+    def test_refused_when_the_cells_are_numbered_otherwise(self, tmp_path):
+        from hexmesh.study import openfoam as of
+        a = _case(tmp_path / "a", times=[("100", "nonuniform List<scalar> 4(5 6 7 8)")])
+        b = _case(tmp_path / "b", owner="4(0 2 1 3)")
+        with pytest.raises(StudyError, match="polyMesh/owner differs") as e:
+            of.warm_start(a, b)
+        assert e.value.code == "topology_key_mismatch"
+        assert "uniform 0" in (b / "0/p").read_text(encoding="utf-8")
+
+    def test_refused_without_a_solution_or_for_binary(self, tmp_path):
+        from hexmesh.study import openfoam as of
+        a, b = _case(tmp_path / "a"), _case(tmp_path / "b")
+        with pytest.raises(StudyError, match="no solution after") as e:
+            of.warm_start(a, b)
+        assert e.value.code == "study_not_run"
+        c = _case(tmp_path / "c", times=[("100", "nonuniform List<scalar> 4(5 6 7 8)")])
+        (c / "100/p").write_text((c / "100/p").read_text(encoding="utf-8").replace(
+            "format ascii", "format binary"), encoding="utf-8")
+        with pytest.raises(StudyError, match="binary") as e:
+            of.warm_start(c, b)
+        assert e.value.code == "openfoam_output_unparsable"
+
+    def _manifest(self, study, keys):
+        rows = [{"hash": h, "topology": k} for h, k in keys.items()]
+        study.output.mkdir(parents=True, exist_ok=True)
+        (study.output / "study.json").write_text(json.dumps({"variants": rows}), encoding="utf-8")
+
+    def test_the_command_refuses_different_keys_and_copies_equal_ones(self, tmp_path, capsys):
+        study = _study(tmp_path, sampling=GRID)
+        self._manifest(study, {"aaaa1111": "k1", "bbbb2222": "k1", "cccc3333": "k2"})
+        _case(variant_dir(study, "aaaa1111") / "case",
+              times=[("100", "nonuniform List<scalar> 4(5 6 7 8)")])
+        _case(variant_dir(study, "bbbb2222") / "case")
+        path = str(study.path)
+        assert main(["warm-start", path, "aaaa", "cccc"]) == 1
+        assert "topology keys k1 and k2" in capsys.readouterr().err
+        assert main(["warm-start", path, "aaaa", "bbbb"]) == 0
+        assert "copied 1 field(s): p" in capsys.readouterr().out
+        assert main(["warm-start", path, "zz", "bbbb"]) == 1          # no such variant
+
+
+BUMP = """
+import re, sys
+from pathlib import Path
+text = Path("0/p").read_text()
+m = re.search(r"internalField\\s+(uniform\\s+(\\S+)|nonuniform List<scalar> 4\\(([^)]*)\\));", text)
+vals = [float(m.group(2))] * 4 if m.group(2) else [float(v) for v in m.group(3).split()]
+Path("1").mkdir(exist_ok=True)
+new = "nonuniform List<scalar> 4(" + " ".join(f"{v + 1:g}" for v in vals) + ")"
+Path("1/p").write_text(text[:m.start()] + "internalField " + new + ";" + text[m.end():])
+"""
+
+
+def test_a_warm_start_chain_runs_each_variant_from_the_last(tmp_path):
+    """``run.warm_start``: the variants of one key run in the study's
+    order, each from the previous one's fields; another key starts cold.
+    The "solver" adds 1 to p, so a chain counts up."""
+    import sys
+    from hexmesh.study.stages import run_stage
+    (tmp_path / "bump.py").write_text(BUMP, encoding="utf-8")
+    (tmp_path / "case").mkdir()
+    study = _study(tmp_path, sampling=GRID, format="openfoam", case={"template": "case"},
+                   run={"command": f"{sys.executable} {tmp_path / 'bump.py'}",
+                        "warm_start": True})
+    rows = [{"hash": f"v{i}", "status": "case_ready", "topology": k, "params": {"i": i},
+             "network": {}} for i, k in enumerate(["k1", "k1", "k2", "k1"])]
+    for r in rows:
+        _case(variant_dir(study, r["hash"]) / "case")
+    run_stage(study, rows, jobs=2, force=True)
+    assert [r["status"] for r in rows] == ["done"] * 4
+    from hexmesh.study import openfoam as of
+    p = [list(of.read_internal(variant_dir(study, r["hash"]) / "case/1/p", 1)) for r in rows]
+    assert p == [[1] * 4, [2] * 4, [1] * 4, [3] * 4]
+    assert [r.get("warm_start_from") for r in rows] == [None, "v0", None, "v1"]

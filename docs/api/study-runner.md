@@ -39,8 +39,9 @@ JSON; paths relative to it; every key but `template` is optional.
 | `jobs` | mesh processes at once (default 1; `--jobs` overrides) |
 | `format` | `"msh"` (`Assembly.write`) or `"openfoam"` (`write_openfoam`, with its `.roles.json`) |
 | `walls_by_fitting` | passed to the mesh writer |
+| `layout` | `"fixed"`: every variant must keep the first one's topology key; preflight checks it before meshing.  **Not promised for 1.0** |
 | `case` | `{"template": "dir", "split_regions": false}`: an OpenFOAM case without a mesh, copied per variant (needs `"format": "openfoam"`) |
-| `run` | `{"command": "./Allrun", "cores_per_job": 1, "post": "module:function", "timeout": 3600}` (needs `case`) |
+| `run` | `{"command": "./Allrun", "cores_per_job": 1, "post": "module:function", "timeout": 3600}` (needs `case`); `"warm_start": true` chains the warm start (not promised for 1.0) |
 
 - A variant's parameters are `parameters` updated by one sample.  Its
   directory is `output/variants/<hash>/`, where the hash is taken over
@@ -223,6 +224,48 @@ holds:
 Equal keys mean node-aligned meshes: the same node tags and hex
 connectivity.  `export` checks this when it reads the meshes back.
 
+### One mesh layout: the check and the warm start
+
+**Not promised for 1.0** (decision
+[0084](../decisions/0084-shape-variants-one-mesh-layout.md)): importable
+and documented, outside `__all__` and `docs/api-1.0.json`.  They may
+change in a 1.x release.
+
+- **`"layout": "fixed"`** in the study file.  Preflight then compares
+  every checked variant's topology key with the first one's.  On a
+  difference it raises a `StudyError` (`topology_key_mismatch`) before
+  any meshing: the message names the first variant that differs and
+  each parameter whose value differs, and `value` lists those
+  parameters.  Without the setting, `run` reports how many topology
+  groups the study has.
+- **`warm_start(study, source, target)`** (in `hexmesh.study`), and
+  `hexmesh study warm-start study.json SOURCE TARGET`: copy the
+  finished variant *source*'s latest fields into *target*'s initial
+  time.  Each is a hash from the manifest, or a unique prefix.  Returns
+  the fields copied.  It refuses (`topology_key_mismatch`) when the two
+  keys differ, before reading either case.
+- **`"warm_start": true`** in the `run` block: the variants of each
+  topology key run one after another, in the study's order, each warm
+  started from the last one done before it.  Different keys run in
+  parallel, up to `jobs`.  `run.json` records `warm_start_from` and the
+  fields copied, or `warm_start_error` (the run then starts cold).
+
+**`hexmesh.study.openfoam.warm_start(source, target)`** does the copy:
+
+- only `internalField`: the target keeps its own boundary conditions,
+  so a parameter in them (an inlet velocity) keeps its value;
+- every field file in the target's initial time (`controlDict`'s
+  `startFrom`) that the source's latest time also has, with the same
+  `class`;
+- it refuses when the two cases' `owner`, `neighbour`, `faces` or
+  `boundary` patches differ (`topology_key_mismatch`), when the source
+  has no time after its initial one (`study_not_run`), and for a binary
+  field (`openfoam_output_unparsable`).
+
+A run command that restores the initial time (`cp -r 0.orig 0`) undoes
+the warm start.  `mesh_order_differs(a, b)` and `initial_time(case)` are
+its helpers.
+
 ### Other names
 
 | Name | Is |
@@ -261,7 +304,8 @@ case files.  Function objects abort on v1912 here
 the readers `read_points`, `read_faces`, `read_labels`, `read_zone`,
 `read_internal`, `read_patch_faces`, `read_patch_values`;
 `latest_time`, `face_geometry` / `cell_geometry` (OpenFOAM's own
-constructions) and `substitute_case`.
+constructions) and `substitute_case`; `warm_start`, `mesh_order_differs`
+and `initial_time` ([the warm start](#one-mesh-layout-the-check-and-the-warm-start)).
 
 **Runners** (`set_runner`, or `HEXMESH_OPENFOAM`):
 

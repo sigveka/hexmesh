@@ -560,7 +560,9 @@ CODES: dict[str, str] = {
     "terminal_no_open_end": "a terminal with no open pipe end at its position",
     "terminal_points_disagree": "a terminal's two positions disagree",
     "terminal_position_missing": "a terminal without a position",
-    "topology_key_mismatch": "variants with one topology key but different connectivity",
+    "topology_key_mismatch": "variants whose topology keys or connectivity differ where they "
+                             "must match (one key, different connectivity; a fixed layout; "
+                             "a warm start)",
     "toward_along_axis": "toward too close to the inlet axis",
     "toward_invalid": "toward that is not a nonzero 3-vector",
     "toward_needs_positive_angle": "toward with a negative angle",
