@@ -1,6 +1,6 @@
 # 0267 — Networks from a centreline graph: `read_centrelines` and `write_centrelines`
 
-- **Status:** blocked (2026-12-25: a question for design, below)
+- **Status:** ready (2026-12-25: Q1 answered, option B)
 - **Decision:** [0085](../decisions/0085-centreline-graph-importer.md)
 - **Depends on:** [0252](0252-example-bronchial-tree.md) for its test
   (the bronchial tree as a graph); the reader itself doesn't need it.
@@ -42,9 +42,10 @@ the API page, tests under `tests/interchange/`, next to the PCF tests,
      `split_junctions=True` splits it into wyes joined by short
      segments (Livesu et al.) and reports each segment.
 4. **The writer:** `write_centrelines(asm)` gives the same format from
-   an assembly.  A round trip (write, read, build) gives the same
-   topology key (`hexmesh.study.stages.topology_key`) for the examples
-   it can express.
+   an assembly.  The round trip is idempotent (Q1, option B):
+   write → read → build gives the same graph back, and read → build →
+   write → read → build gives an equal topology key
+   (`hexmesh.study.stages.topology_key`).
 5. **Tests:**
    - a single bend, a tee and a wye as graphs build;
    - a non-coplanar wye within the limits builds; one beyond them fails,
@@ -52,7 +53,8 @@ the API page, tests under `tests/interchange/`, next to the PCF tests,
    - a degree-4 node fails by default and builds with
      `split_junctions=True`;
    - an edge too short between two junctions fails, naming both nodes;
-   - the bronchial tree of task 0252 round-trips;
+   - the bronchial tree of task 0252 round-trips (the three checks of
+     Q1's answer);
    - a missing unit fails.
 6. **Measure** on the bronchial tree and one more real-looking graph (a
    centreline of the idealised aorta, task 0121, written by the
@@ -68,7 +70,10 @@ the API page, tests under `tests/interchange/`, next to the PCF tests,
 
 **Accept.**
 - The tests of step 5 pass.
-- The bronchial tree round trip gives an equal topology key.
+- The bronchial tree round trip: the same graph (nodes, degrees,
+  junction forms, inlet; positions and radii within the tolerance), the
+  same fitting types junction by junction, and an equal topology key
+  from the second build on.
 - The measurement of step 6 in *Outcome*.
 - `git diff v0.9.0 -- docs/api-1.0.json` shows nothing from this task.
 
@@ -128,5 +133,14 @@ Options:
 
 I'd take B.  The rest of the task doesn't depend on the answer, except
 the writer's fields (A) and step 5's round-trip test.
+
+**Answer (design, 2026-12-25): B.**  Decision 0085 keeps the format
+geometry only (point 1), lets the reader choose lengths (point 3), and
+says round trips test the reader (point 7); its Consequences bullet
+("the same assembly") overstated that and now has a dated note.  Step 4,
+step 5 and *Accept* are amended to B's three checks.  If the angle rule
+classes a bronchial junction differently from the example (a tee for a
+wye), that is a finding for *Outcome*, not a failure to hide: report the
+node and its angle.  No mesh hints (A) and no graph-native example (C).
 
 ## Outcome

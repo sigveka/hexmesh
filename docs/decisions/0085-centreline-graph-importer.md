@@ -101,6 +101,14 @@ only, or as a converter to B, decided when someone asks for it.
   (decision 0030, constraint 3).
 - The bronchial tree example (task 0252) can serve as a test: written as
   a graph and read back, it must give the same assembly.
+  - **Note (2026-12-25, task 0267 Q1):** "the same assembly" overstated
+    point 7.  The format is geometry only (point 1) and the reader
+    chooses its own lengths (point 3), so a hand-built assembly's counts
+    don't survive a round trip, and its topology key, which hashes
+    them, can't be equal.  The round trip is idempotent instead: the
+    same graph comes back, the reader is stable on its own output, and
+    the bronchial tree keeps its fitting types junction by junction.
+    No mesh hints enter the format.
 - **Future expansions:**
   - Decision 0018 (vascular): this is its prerequisite 6 in part, the
     plain format; the `.vtp` reader stays open.  Constraint 4 holds (no
