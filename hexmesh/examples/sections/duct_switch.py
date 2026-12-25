@@ -42,10 +42,12 @@ from hexmesh import Assembly, CircleShape, PipeSpec, Straight, Switch, Tee
 from hexmesh.units import mm
 
 N = 8                                         # cells along each side
-DUCT = dict(half_w=100 * mm, half_h=50 * mm)
-H = PipeSpec(n_width=N, n_height=N).core("air", **DUCT)
-OH = PipeSpec(n_width=N, n_height=N).core("air", layout="oh", n_radial=3, **DUCT)
-GRADED_H = PipeSpec(n_width=N, n_height=N).core("air", first_cell=4 * mm, **DUCT)
+HALF_W, HALF_H = 100 * mm, 50 * mm
+H = PipeSpec(n_width=N, n_height=N).core("air", half_w=HALF_W, half_h=HALF_H)
+OH = PipeSpec(n_width=N, n_height=N).core("air", half_w=HALF_W, half_h=HALF_H,
+                                          layout="oh", n_radial=3)
+GRADED_H = PipeSpec(n_width=N, n_height=N).core("air", half_w=HALF_W, half_h=HALF_H,
+                                                first_cell=4 * mm)
 TAP = CircleShape(25 * mm, n_arc=N)
 TAPS, TAP_SPACING = 3, 90 * mm
 
