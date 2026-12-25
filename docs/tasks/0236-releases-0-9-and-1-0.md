@@ -40,7 +40,8 @@
   [0276](0276-wye-crotch-wall-probe.md),
   [0277](0277-least-squares-gradient-advice.md) (decision
   [0089](../decisions/0089-checkmesh-skewness-and-gradients.md):
-  `checkMesh`'s skewness); the others decision
+  `checkMesh`'s skewness), [0278](0278-pot-still-pot.md) (the pot
+  still's pot, after 0273); the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.

@@ -272,6 +272,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0275](0275-checkmesh-skewness-report.md) | Report `checkMesh`'s skewness from the meshed cells (interior and boundary) and warn past 4, under an existing code | ready (before 1.0) | 0089 |
 | [0276](0276-wye-crotch-wall-probe.md) | Probe: why the wye's crotch wall cells fail `checkMesh` as `n_arc` rises, and which fix works | ready (before 1.0; after 0275) | 0089 |
 | [0277](0277-least-squares-gradient-advice.md) | *What to watch*: the least-squares gradient on junction-heavy meshes, with hexmesh's MMS numbers | ready (before 1.0) | 0089 |
+| [0278](0278-pot-still-pot.md) | The pot still gains its pot: a dished bottom `Head`, a body and a domed shoulder of cone reducers below the swan neck | ready (after 0273; before 1.0) | none (0087's `Head`) |
 
 ### Validation
 
