@@ -75,15 +75,15 @@ def gallery_sections(asm: Assembly) -> dict:
 
 
 def gallery_cutaway() -> dict:
-    """The gallery's cut-away: the first switch, its near half removed
-    (y < 0) so its cap block shows, with a little of the duct on each
-    side."""
+    """The gallery's cut-away: the first switch and a little of the H duct
+    before it, its near half removed (y < 0), so the cap block shows
+    where the O-H ring sheets end."""
     x0 = RUN
 
     def keep(c):
-        return (c[:, 1] > 0) & (c[:, 0] > x0 - 40 * mm) & (c[:, 0] < x0 + SWITCH_IN + 30 * mm)
+        return (c[:, 1] > 0) & (c[:, 0] > x0 - 25 * mm) & (c[:, 0] < x0 + SWITCH_IN)
 
-    return {"keep": keep, "direction": (0.6, -1.0, 0.45), "up": (0, 0, 1)}
+    return {"keep": keep, "direction": (0.35, -1.0, 0.3), "up": (0, 0, 1)}
 
 
 def main(output: str = "duct_switch.msh", **options):
