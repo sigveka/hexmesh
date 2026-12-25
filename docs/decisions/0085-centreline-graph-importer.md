@@ -109,6 +109,27 @@ only, or as a converter to B, decided when someone asks for it.
     same graph comes back, the reader is stable on its own output, and
     the bronchial tree keeps its fitting types junction by junction.
     No mesh hints enter the format.
+- **Note (2026-12-25, design review of task 0267):** the reader's four
+  readings of points 3 to 5 are accepted as built:
+  - **a ball per leg** (point 3): each leg claims 1.1 × the junction
+    fitting's own length for that leg, at least the largest leg radius.
+    One ball per junction, the largest leg's, would have failed the
+    bronchial tree's generation 3 (18.6 mm needed of 17.8);
+  - **a tee** (point 4) when a leg continues the stem within 10° and the
+    branch is anywhere in the `Tee`'s (0°, 90°]; the stem is the leg
+    toward the inlet (the marked end, else the widest), one rule for the
+    whole graph;
+  - **10° out of plane and 10° of symmetry turn** for a wye, a judgment
+    the measurement supports (a leg tilted 40° builds with 9.2° worst;
+    60° fails);
+  - **a 30° half-angle reducer** at a narrower wye daughter, since the
+    `Wye`'s daughters keep its inlet's section and 15° doesn't fit
+    generations 2 and 3;
+  - **splitting** (point 5) gives tees where a leg continues the stem,
+    wyes otherwise.
+  Ends are `Terminal`s, so `extend_open_ends` skips a graph's outlets.
+  Naming an open end without marking it as equipment would change the
+  promised `NetworkModel` (`docs/api-1.0.json`), so it waits for 1.x.
 - **Future expansions:**
   - Decision 0018 (vascular): this is its prerequisite 6 in part, the
     plain format; the `.vtp` reader stays open.  Constraint 4 holds (no

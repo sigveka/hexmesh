@@ -38,6 +38,15 @@ results, RESEARCH §4.4 or §15 (the result), `CHANGELOG.md`.  No change to
    Jacobian (`corner_jacobians`), with a tie-break on the mean.  A
    deterministic start (today's positions) and method (as `cube.orient`:
    a fixed grid, then Nelder–Mead), so one input gives one output.
+   **Start with the wye's hub** (design review of task 0268,
+   2026-12-25): every wye's worst cell, at 60° to 120°, is in the hub
+   between station `Sa` and the front face `F`, 0.6–1.0 R from the
+   centre, on the two irregular edges where the hub's five blocks meet;
+   its minimum (0.16 at 60° and 90°, 0.117 at 120°, against Moola's
+   0.63–0.74) is the same at `n_arc` 4, 8 and 16.  So the hub corners
+   at those two edges are the first to free, and the wye is where a
+   gain matters most; the equal tee already matches Moola (0.58 against
+   0.60).
 3. **Measure** on task 0268's cases and on two more (a reducing tee at
    r/R 0.5 and 0.8; a wye at 45°): the mesh's corner scaled Jacobian
    (minimum, mean, P10, by `quality_hex`) before and after, the time the

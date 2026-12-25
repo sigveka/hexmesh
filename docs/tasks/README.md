@@ -273,6 +273,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0276](0276-wye-crotch-wall-probe.md) | Probe: why the wye's crotch wall cells fail `checkMesh` as `n_arc` rises, and which fix works | ready (before 1.0; after 0275) | 0089 |
 | [0277](0277-least-squares-gradient-advice.md) | *What to watch*: the least-squares gradient on junction-heavy meshes, with hexmesh's MMS numbers | ready (before 1.0) | 0089 |
 | [0278](0278-pot-still-pot.md) | The pot still gains its pot: a dished bottom `Head`, a body and a domed shoulder of cone reducers below the swan neck | ready (after 0273; before 1.0) | none (0087's `Head`) |
+| [0279](0279-centreline-curved-edges-at-junctions.md) | Centreline graphs: re-fit a curved edge next to a junction's ball, so the aorta meshes from its graph | ready (after 1.0) | 0085 |
 
 ### Validation
 

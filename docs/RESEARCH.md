@@ -670,6 +670,31 @@ child's radius, so no reducer and a shorter apex.)
    wyes; they would be one merged junction (Bošnjak), which belongs
    with the `Cross` work after 1.0.
 
+### 4.8 Centreline graphs read back (task 0267, measured 2026-12-25)
+
+`read_centrelines` (decision 0085) chooses each junction's fitting and
+lengths itself.  On two graphs written by `write_centrelines`:
+
+| graph | nodes | tees | wyes | splits | meshes from its graph |
+|---|---|---|---|---|---|
+| bronchial tree (task 0252) | 64 | 0 | 31 (70°) | 0 | yes: 101 844 cells (the example 98 928), `checkMesh` OK, max non-orthogonality 75.9°, skewness 2.06 |
+| idealised aorta (task 0121) | 10 | 3 (90°) | 1 (45°) | 0 | no: the spline before the brachiocephalic tee bends at 1.7 mm on a 13.25 mm pipe |
+
+1. **The tree round-trips** (decision 0085's dated note): the same graph,
+   the same 31 wyes and 32 outlets, an equal topology key from the
+   second build on.  The reader's wye stem trim, 1.43 R, is longer than
+   the example's hand-chosen 1.2 R, so it has 66 straights against 35.
+2. **A curved edge next to a junction can hook.**  The reader's tee run,
+   1.1 × the `Tee`'s own (about 15 mm), is longer than the aorta
+   example's hand-shortened 11 mm.  The arch's spline is cut short of
+   the ball, and the points it keeps turn sharply into the run.  Re-fitting
+   the points next to a ball (task 0279, after 1.0) is the fix; the
+   example's prose already says its arch at the cited size can't carry
+   three tees.
+3. **A leg out of plane:** the fitted plane (Moola, Eq. 13 and 18)
+   spreads a tilt over the three legs: one leg tilted 40° leaves 9.2° at
+   worst, inside the 10° tolerance.
+
 ---
 
 ## 5. Filling blocks between fixed boundaries

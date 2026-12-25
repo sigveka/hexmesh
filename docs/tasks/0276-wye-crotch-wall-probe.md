@@ -41,7 +41,20 @@ change to `wye.py`'s behaviour.
    For each: boundary and interior skewness, min corner SJ, max
    non-orthogonality, and whether the wall stays exact (the projector,
    decision 0029).
-4. **Recommend** in *Outcome*: the fix (or none), its cost, and the
+4. **The widest wye at higher density** (design review of task 0268,
+   2026-12-25): `Wye(angle=120)`'s minimum corner scaled Jacobian is
+   0.117 at `n_arc` 4 and 8 but 0.060 at 16, near station `SL`.  Measure
+   it, one layer and shelled, at `n_arc` 16, 24 and 32: the minimum,
+   where it sits, and whether it heads for zero.  If it does (a fold
+   starting), that is a bug in a promised fitting: say so in *Outcome*,
+   and give the largest `n_arc` that stays above `PREDICTED_SJ_MIN`
+   (0.1), so a fix or a limit goes in before 1.0.  Also say whether a
+   user is warned: the wye's SJ tiers score only its predicted block
+   corners, and only warn (`Wye.validate`: the reject tier is off until
+   the layout redesign), while task 0268 meshed cells of 0.06–0.16.
+   Give the predicted value beside the meshed one for task 0268's four
+   wye cases.
+5. **Recommend** in *Outcome*: the fix (or none), its cost, and the
    densities and angles it makes pass.  If nothing fixes it, the
    largest `n_arc` per angle that passes, as a table a warning hint
    could quote.
@@ -50,6 +63,7 @@ change to `wye.py`'s behaviour.
 - The location and the explanation, with numbers.
 - Every fix of step 3 measured at three densities, or a reason it
   couldn't be.
+- The 120° wye's minimum at `n_arc` 16, 24 and 32, and its trend.
 - `wye.py` unchanged; the shipped meshes unchanged (the gallery
   fingerprints still match).
 

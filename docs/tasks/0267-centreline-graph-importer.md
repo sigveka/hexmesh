@@ -210,6 +210,15 @@ classes a bronchial junction differently from the example (a tee for a
 wye), that is a finding for *Outcome*, not a failure to hide: report the
 node and its angle.  No mesh hints (A) and no graph-native example (C).
 
+**Design review (2026-12-25), after the Outcome:** the readings in
+*Agent notes* (a ball per leg, the tee's range and stem rule, the two
+10° tolerances, the 30° reducer, splitting into tees or wyes) are
+accepted as built and recorded in a dated note in decision 0085.  The
+measurements are in RESEARCH §4.8.  Follow-ups: the curved edge at a
+ball is task 0279 (after 1.0); naming an end without marking it as
+equipment changes the promised `NetworkModel`, so it waits for a 1.x
+decision; the `.vtp` reader stays decision 0085's option C, later.
+
 ## Outcome
 
 - **Files:** `hexmesh/interchange/importers/centrelines.py` (new: the
