@@ -7,7 +7,7 @@ The building blocks of a hexmesh network, by family: what each looks like, how g
 | [Bends](#bends) | [smooth_bend](#smooth_bend), [miter_bend](#miter_bend), [spline_pipe](#spline_pipe) |
 | [Reducers and profiles](#reducers-and-profiles) | [reducer_network](#reducer_network), [stenosis](#stenosis) |
 | [Junctions](#junctions) | [tee](#tee), [equal_tee](#equal_tee), [wye](#wye), [junction_walls](#junction_walls) |
-| [Sections and transitions](#sections-and-transitions) | [rect_duct](#rect_duct), [duct_transition](#duct_transition) |
+| [Sections and transitions](#sections-and-transitions) | [rect_duct](#rect_duct), [duct_transition](#duct_transition), [duct_switch](#duct_switch) |
 | [Layers](#layers) | [insulated_pipe](#insulated_pipe), [insulated_route](#insulated_route), [layer_outlines](#layer_outlines), [lagged_duct](#lagged_duct), [insulated_transition](#insulated_transition), [insulated_tee](#insulated_tee), [insulated_network](#insulated_network) |
 | [Grading and resolution](#grading-and-resolution) | [graded_bend](#graded_bend) |
 | [Building networks](#building-networks) | [loop](#loop), [pipe_network](#pipe_network), [pipe_rack](#pipe_rack), [distribution_tree](#distribution_tree), [bifurcation_tree](#bifurcation_tree), [skewed_network](#skewed_network) |
@@ -383,6 +383,7 @@ The shape of the pipe: round, or a rectangular duct, and the fittings that chang
 |---|---|---|---|---|---|
 | [rect_duct](#rect_duct) | Rectangular duct: a 2:1 duct with an easy-way and a hard-way bend. | 5 632 | 0.168 | 0.997 | 1.8 s |
 | [duct_transition](#duct_transition) | Duct transition: a circular pipe into a 2:1 duct, a duct bend, and back. | 4 392 | 0.356 | 0.546 | 5.3 s |
+| [duct_switch](#duct_switch) | Duct switch: an H duct switches to O-H for a row of close duct taps, then back to a graded H duct. | 21 184 | 0.096 | 0.146 | 4.5 s |
 
 ### rect_duct
 
@@ -447,6 +448,52 @@ Source: [hexmesh/examples/sections/duct_transition.py](https://github.com/sigvek
 - **Walls:** `air_wall`
 - **Colours:** air blue; walls grey.
 - **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Transition`](../../docs/api/fittings.md#transition), [`Bend`](../../docs/api/fittings.md#bend)
+
+### duct_switch
+
+**Duct switch: an H duct switches to O-H for a row of close duct taps, then back to a graded H duct.**
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/duct_switch-dark.png"><img src="img/duct_switch.png" width="68%" alt="duct_switch"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/duct_switch_section-dark.png"><img src="img/duct_switch_section.png" width="29%" alt="duct_switch, inlet section"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/duct_switch_section_oh-dark.png"><img src="img/duct_switch_section_oh.png" width="29%" alt="duct_switch, section oh"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/duct_switch_section_graded_h-dark.png"><img src="img/duct_switch_section_graded_h.png" width="29%" alt="duct_switch, section graded_h"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/duct_switch_cutaway-dark.png"><img src="img/duct_switch_cutaway.png" width="60%" alt="duct_switch, cut away"></picture></p>
+
+**When to add a `Switch` by hand:** when a stretch of duct needs the O-H
+face throughout, such as several duct taps close together.  A tap on an
+H duct embeds a switch leg at each of its main ports, so taps sit at
+least 130 mm apart on this 200 × 100 mm duct.  On an O-H stretch they
+can sit 80 mm apart, so switch once before the row and once after it.
+Elsewhere `Transition` and the duct taps embed the switches they need.
+
+The duct is 200 × 100 mm, 8 cells along each side.  An H run comes
+first, then a `Switch` to the O-H face (`outlet=` the O-H spec, with
+its `n_radial`; a switch from H needs it).  Three round taps follow,
+90 mm apart, then a `Switch` back to the H face.  That switch's
+`outlet=` grades the H walls to a 4 mm first cell, so it is longer:
+on a graded face the side nodes shift between the two faces, and the
+length rule (`switch.min_length`) keeps that shear small.  The
+outlet is `outlet`, and the taps' ends are `tap1` to `tap3`.
+
+The pictures show the inlet's H face, the O-H face after the first
+switch, and the graded H face after the second.  The cut-away opens the
+first switch along its plane of symmetry, so the cap block (the pillow
+that ends the O-H ring sheets) shows.
+
+```bash
+python3 -m hexmesh.examples.sections.duct_switch
+```
+
+Source: [hexmesh/examples/sections/duct_switch.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/sections/duct_switch.py).
+
+| Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
+|---|---|---|---|---|---|---|---|
+| 10: Straight ×5, Switch ×2, Tee ×3 | 143 | 21 184 | 0.096 | 0.566 | 0.146 (#2 Tee) | 17.9 | 4.5 s |
+
+- **Open ends:** `air_inlet`, `air_outlet`, `air_tap1`, `air_tap2`, `air_tap3`
+- **Walls:** `air_wall`
+- **Colours:** air blue; walls grey.
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Switch`](../../docs/api/fittings.md#switch), [`Tee`](../../docs/api/fittings.md#tee)
 
 ## Layers
 
@@ -957,4 +1004,4 @@ Source: [hexmesh/examples/networks/skewed_network.py](https://github.com/sigveka
 
 ---
 
-Generated 2026-12-24 from hexmesh 75ed33f, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-25 from hexmesh 3ed3b9d, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

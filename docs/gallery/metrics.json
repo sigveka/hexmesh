@@ -1,7 +1,7 @@
 {
  "meta": {
-  "date": "2026-12-24",
-  "commit": "75ed33f",
+  "date": "2026-12-25",
+  "commit": "3ed3b9d",
   "gmsh": "4.12.1",
   "python": "3.12.3",
   "cpus": 8,
@@ -1606,6 +1606,47 @@
    "predicted": 92352,
    "meshed": 92352,
    "build_s": 87.57
+  },
+  "sections.duct_switch": {
+   "fittings": 10,
+   "fitting_types": {
+    "Straight": 5,
+    "Switch": 2,
+    "Tee": 3
+   },
+   "volumes": 143,
+   "materials": [
+    "air"
+   ],
+   "min_sicn": 0.09568383505797748,
+   "mean_sicn": 0.5655472810077613,
+   "min_sj": 0.14560149266613082,
+   "min_sj_fitting": "#2 Tee",
+   "max_aspect": 17.91662460160781,
+   "groups": {
+    "open_end": [
+     "air_inlet",
+     "air_outlet",
+     "air_tap1",
+     "air_tap2",
+     "air_tap3"
+    ],
+    "wall": [
+     "air_wall"
+    ],
+    "interface": [],
+    "volume": [
+     "air"
+    ]
+   },
+   "sections": [
+    "oh",
+    "graded_h"
+   ],
+   "cutaway": true,
+   "predicted": 21184,
+   "meshed": 21184,
+   "build_s": 4.5
   }
  },
  "validation": {

@@ -10,7 +10,7 @@
 | [`MiterBend`](#miterbend) | a turn in straight pieces, cut at planar joints | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/miter_bend-dark.png"><img src="../gallery/img/miter_bend.png" width="160" alt="miter_bend"></picture> |
 | [`Reducer`](#reducer) | a change of radius: a cone or a profile | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/reducer_network-dark.png"><img src="../gallery/img/reducer_network.png" width="160" alt="reducer_network"></picture> |
 | [`Transition`](#transition) | a change of section shape: a circle to a rectangle, or a rectangle to another | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/duct_transition-dark.png"><img src="../gallery/img/duct_transition.png" width="160" alt="duct_transition"></picture> |
-| [`Switch`](#switch) | a change of a rectangular duct's section between the O-H and H layouts | — |
+| [`Switch`](#switch) | a change of a rectangular duct's section between the O-H and H layouts | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/duct_switch-dark.png"><img src="../gallery/img/duct_switch.png" width="160" alt="duct_switch"></picture> |
 | [`SplinePipe`](#splinepipe) | a pipe along a smooth curve through points | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/spline_pipe-dark.png"><img src="../gallery/img/spline_pipe.png" width="160" alt="spline_pipe"></picture> |
 | [`Tee`](#tee) | a branch off a main: a run and a branch outlet | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/tee-dark.png"><img src="../gallery/img/tee.png" width="160" alt="tee"></picture> |
 | [`Wye`](#wye) | a split into two equal daughters, left and right | <picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/wye-dark.png"><img src="../gallery/img/wye.png" width="160" alt="wye"></picture> |
@@ -517,6 +517,15 @@ Circles at both ends in every layer is a `Reducer`.
 
 Changes a rectangular duct between the O-H and H sections, in either
 direction: switch class 1, a pillow.
+
+**When to use it.**  When a stretch of duct needs the O-H face
+throughout, such as several duct taps close together.  A tap on an H
+duct embeds a switch leg at each of its main ports, which spaces the
+taps further apart, so switch once before the row and once after it.
+
+Elsewhere `Transition` and the duct taps embed the switches they need.
+The gallery's [`duct_switch`](../gallery/FEATURES.md#duct_switch) does
+this, with a graded H outlet.
 
 ```python
 Switch(*,

@@ -1,6 +1,7 @@
 # 0254 — Example: a `Switch`, so every fitting has a picture
 
-- **Status:** ready (not blocking 1.0)
+- **Status:** in progress (code, gallery and records done 2026-12-25;
+  waits on CI on `next`)
 - **Decision:** none new: an example within today's fittings, proposed
   by task [0233](0233-api-reference-review-fixes.md) (its *Outcome*:
   the Fittings page's table has a thumbnail for every fitting but
@@ -67,6 +68,56 @@ then build.  Run it in `--only` parts, with `--jobs 1`.
 
 ## Agent notes
 
+- **The case** (step 1).  A user adds a `Switch` by hand when a stretch
+  of duct needs the O-H face throughout, such as several duct taps close
+  together.  A tap on an H duct embeds a switch leg at each of its main
+  ports, so on this 200 × 100 mm duct taps sit at least about 130 mm
+  apart (`run_length` > 0.06), against 80 mm (> 0.035) on an O-H duct.
+  Task 0251's intake plenum hit exactly this (233 mm per tap on H).
+  `Transition` and the taps embed the switches they need everywhere
+  else.  The example's docstring and the `Switch` entry say this, and a
+  test checks it: the example's spacing passes on O-H and raises, naming
+  the switch leg, on H.
+- **The example** (`sections.duct_switch`): an H run, a `Switch` to O-H
+  (`outlet=` the O-H spec, required from H), three round taps 90 mm
+  apart, and a `Switch` back.  That switch's `outlet=` grades the H face
+  to a 4 mm first cell, which makes its shortest length 85 mm
+  (`switch.min_length`), against 25 mm for the ungraded one, so it is
+  90 mm long.  Counts: 8 along each side, because a round tap needs equal
+  counts per side.
+- **Pictures, beyond the usual** (step 3): the gallery rendered only the
+  inlet's section, and the O-H face here is in the middle of the
+  network.  So `docs/gallery/build.py` gains a hook:
+  `gallery_sections(asm)` returns `{label: interface}`, and each gets
+  `img/<name>_section_<label>.png`, shown in a row under the pictures
+  (`section_scene`, factored out of `faces`).  The example gives the O-H
+  face after the first switch and the graded H face after the second.
+  The cut-away cuts the first switch along y = 0, so the cap's 45°
+  slants show where the ring sheets end.
+- **My slip, as documented:** `add(interface, fitting)` branches and
+  leaves the tail where it was.  In a first draft the tail was still the
+  first switch's outlet after the taps, so an `add(Straight(...))` at the
+  end failed (`interface … is already the inlet`).  The example keeps
+  each result and passes it on.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `hexmesh/examples/sections/duct_switch.py` (new); the
+  sections package's docstring, `CATEGORIES` and the *Sections and
+  transitions* family; the GUIDE's *Examples* row;
+  `docs/gallery/build.py` (the `gallery_sections` hook);
+  `docs/api/fittings.md` (the table's `Switch` thumbnail; the entry's
+  *When to use it*, linking the example); `tests/data/examples_built.json`;
+  `tests/project/test_examples.py` (two tests); CHANGELOG; the gallery:
+  FEATURES, GALLERY, `metrics.json`, ten PNGs (0.9 MB).
+- **Measurements:** 21 184 cells, predicted = meshed; 10 fittings
+  (2 switches, 3 tees, 5 straights); min SICN 0.096, min SJ 0.146 (in a
+  tap), max aspect 17.9; 4.5 s.  checkMesh (OpenFOAM 2406): Mesh OK,
+  non-orthogonality 75.1° (the taps' predicted 75°, which they warn
+  of), skewness 1.51, aspect 23.1.
+- **Tests:** the example tests and the docs tests pass; the whole suite
+  before the push.
+- **Surprises:** none.
+- **Follow-up, proposed:** none.
