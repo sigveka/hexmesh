@@ -1,7 +1,6 @@
 # 0254 — Example: a `Switch`, so every fitting has a picture
 
-- **Status:** in progress (code, gallery and records done 2026-12-25;
-  waits on CI on `next`)
+- **Status:** done
 - **Decision:** none new: an example within today's fittings, proposed
   by task [0233](0233-api-reference-review-fixes.md) (its *Outcome*:
   the Fittings page's table has a thumbnail for every fitting but
@@ -127,3 +126,6 @@ then build.  Run it in `--only` parts, with `--jobs 1`.
   `_describe.centreline`: a two-port fitting with neither is the
   straight run a switch is.
 - **Follow-up, proposed:** none.
+- **CI:** run 51774945576 on `next` at 5acb023, gate green (macOS 3.11
+  got no runner and wasn't counted); the docs run 51774945583 green;
+  `main` promoted to 5acb023 on 2026-12-25.
