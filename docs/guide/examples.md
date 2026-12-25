@@ -25,7 +25,7 @@ Regenerate it with `python3 docs/gallery/build.py` (needs `vtk`).
 | Bends | `fittings.smooth_bend`, `fittings.miter_bend`, `fittings.spline_pipe` |
 | Reducers and profiles | `fittings.reducer_network`, `fittings.stenosis` |
 | Junctions | `fittings.tee`, `fittings.equal_tee`, `fittings.wye`, `fittings.junction_walls` |
-| Sections and transitions | `sections.rect_duct`, `sections.duct_transition` |
+| Sections and transitions | `sections.rect_duct`, `sections.duct_transition`, `sections.duct_switch` |
 | Layers | `sections.insulated_pipe`, `sections.insulated_route`, `sections.layer_outlines`, `sections.lagged_duct`, `sections.insulated_transition`, `sections.insulated_tee`, `sections.insulated_network` |
 | Grading and resolution | `sections.graded_bend` |
 | Building networks | `fittings.loop`, `networks.pipe_network`, `networks.pipe_rack`, `networks.distribution_tree`, `networks.bifurcation_tree`, `networks.skewed_network` |

@@ -21,7 +21,7 @@ CATEGORIES: dict[str, list[str]] = {
     "fittings": ["smooth_bend", "miter_bend", "spline_pipe",
                  "reducer_network", "stenosis", "tee", "equal_tee", "wye", "junction_walls", "loop"],
     "sections": ["insulated_pipe", "insulated_route", "graded_bend",
-                 "rect_duct", "duct_transition", "layer_outlines", "lagged_duct",
+                 "rect_duct", "duct_transition", "duct_switch", "layer_outlines", "lagged_duct",
                  "insulated_transition", "insulated_tee", "insulated_network"],
     "networks": ["pipe_network", "pipe_rack", "distribution_tree",
                  "bifurcation_tree", "skewed_network"],
@@ -77,7 +77,8 @@ FAMILIES: dict[str, dict] = {
                  "the fittings that change one into the other.",
         "fittings": ["PipeSpec", "Transition", "Switch"],
         "tags": ["section:circle", "section:rect", "transition", "switch"],
-        "examples": ["sections.rect_duct", "sections.duct_transition"],
+        "examples": ["sections.rect_duct", "sections.duct_transition",
+                     "sections.duct_switch"],
     },
     "layers": {
         "title": "Layers",

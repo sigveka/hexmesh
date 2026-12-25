@@ -68,6 +68,11 @@ the focus towards the camera), ``up``, and optionally ``focus`` and
 strings; :data:`CUTAWAY` otherwise).  Faces are drawn by what they are:
 the wall, the open ends, and every other exposed face as cut.
 
+**More sections.**  An example that defines ``gallery_sections(asm)``,
+returning ``{label: interface}``, also gets
+``img/<name>_section_<label>.png`` for each, shown in a row under its
+pictures (task 0254: the faces either side of a ``Switch``).
+
 **README.md** (task 0078): every run, ``--markdown-only`` included,
 rewrites two marked blocks, ``readme:metrics`` (``insulated_tee``'s
 numbers from ``metrics.json``) and ``readme:validation`` (one row per
@@ -299,12 +304,35 @@ def faces(asm) -> tuple[dict, dict]:
         key = "wall" if role == "wall" else material_of(name, materials)
         overview.setdefault(key, []).extend(
             polys(gmsh.model.getEntitiesForPhysicalGroup(dim, tag)))
-    section = {name: polys(cs.surfaces) for name, cs in asm.inlet.face.layers}
-    frame = asm.inlet.frame
     return ({"xyz": xyz, "polys": overview, "materials": materials},
-            {"xyz": xyz, "polys": section, "materials": materials,
-             "normal": np.asarray(frame.normal), "up": np.asarray(frame.up),
-             "position": np.asarray(frame.position)})
+            section_scene(asm, asm.inlet, xyz, polys))
+
+
+def section_scene(asm, interface, xyz=None, polys=None) -> dict:
+    """The section scene of *interface* (meshed): its layers' polygons,
+    seen along its normal."""
+    import numpy as np
+    if xyz is None or polys is None:
+        import gmsh
+        tags, nodes_xyz, _ = gmsh.model.mesh.getNodes()
+        xyz = nodes_xyz.reshape(-1, 3)
+        index = {int(t): i for i, t in enumerate(tags)}
+
+        def surface_polys(surfaces):
+            out = []
+            for s in surfaces:
+                types, _, nodes = gmsh.model.mesh.getElements(2, s)
+                for t, conn in zip(types, nodes):
+                    k = gmsh.model.mesh.getElementProperties(t)[3]
+                    for e in np.asarray(conn).reshape(-1, k):
+                        out.append([index[int(v)] for v in e])
+            return out
+        polys = surface_polys
+    frame = interface.frame
+    return {"xyz": xyz, "polys": {name: polys(cs.surfaces) for name, cs in interface.face.layers},
+            "materials": list(asm.volumes),
+            "normal": np.asarray(frame.normal), "up": np.asarray(frame.up),
+            "position": np.asarray(frame.position)}
 
 
 def render(scene: dict, path: Path, size, view: str, fit: bool = False) -> None:
@@ -463,6 +491,11 @@ def worker(qualname: str, out: Path) -> None:
         if qualname == section_figure.EXAMPLE:       # the guide's annotated section
             captured["annotated"] = dict(captured["section"],
                                          square=section_figure.square_cells(asm, captured["section"]))
+        if hasattr(module, "gallery_sections"):
+            captured["sections"] = {label: section_scene(asm, iface)
+                                    for label, iface in module.gallery_sections(asm).items()}
+            for scene in captured["sections"].values():
+                scene["colours"] = getattr(module, "GALLERY_COLOURS", None)
         if hasattr(module, "gallery_cutaway"):
             captured["cutaway"] = cutaway_scene(asm, module.gallery_cutaway(),
                                                 getattr(module, "GALLERY_COLOURS", None))
@@ -480,6 +513,10 @@ def worker(qualname: str, out: Path) -> None:
         section_figure.draw(captured["annotated"])
         section_figure.draw_densities()          # Concepts' two densities (task 0225)
     m = captured["metrics"]
+    for label, scene in captured.get("sections", {}).items():
+        render(scene, IMG / f"{name}_section_{label}.png", (420, 420), "section")
+    if "sections" in captured:
+        m["sections"] = list(captured["sections"])
     if "cutaway" in captured:
         render_cutaway(captured["cutaway"], IMG / f"{name}_cutaway.png")
         m["cutaway"] = True
@@ -1174,6 +1211,10 @@ def example_md(qualname: str, m: dict | None, img: str = "img/",
         out += [f'<p><img src="{img}{name}.png" width="68%" alt="{name}"> '
                 f'<img src="{img}{name}_section.png" width="29%" '
                 f'alt="{name}, inlet section"></p>', ""]
+        if m.get("sections"):
+            out += ["<p>" + " ".join(f'<img src="{img}{name}_section_{s}.png" width="29%" '
+                                     f'alt="{name}, section {s}">' for s in m["sections"])
+                    + "</p>", ""]
         if m.get("cutaway"):
             out += [f'<p><img src="{img}{name}_cutaway.png" width="60%" '
                     f'alt="{name}, cut away"></p>', ""]

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Docs: a `Switch` in the gallery** (task 0254).
+`sections.duct_switch`: an H duct switches to O-H for a row of close
+duct taps, then back to a graded H duct, so every fitting on the
+Fittings page has a picture; the `Switch` entry says when to add one.
+
 **Docs: a whisky pot still in the gallery** (task 0253).
 `applications.pot_still`: a spirit still's swan neck, lyne arm and a
 four-turn helical copper worm, with vapour and copper regions, at

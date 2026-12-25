@@ -149,3 +149,34 @@ def test_the_pot_still_has_vapour_and_copper_from_neck_to_spirit():
     asm = m.build()
     assert {i.name for i in asm.open_interfaces()} == {"neck", "spirit"}
     assert list(m.spec(m.WORM).layer_names) == ["vapour", "copper"]
+
+
+# --- the duct switch (task 0254) -------------------------------------------------
+
+def test_the_duct_switch_s_taps_need_the_o_h_stretch():
+    """Task 0254's case for a hand-placed ``Switch``: the example's tap
+    spacing fits an O-H duct, and is too close for taps on the H duct
+    (each embeds a switch leg at its main ports)."""
+    import pytest
+    from hexmesh import Assembly, AssemblyError, Tee
+    from hexmesh.examples.sections import duct_switch as m
+
+    def tap(spec):
+        asm = Assembly(spec, direction=[1, 0, 0], up=[0, 0, 1])
+        asm.add(Tee(branch=m.TAP, branch_length=80e-3, face="wide",
+                    run_length=m.TAP_SPACING / 2))
+        asm.validate()
+
+    tap(m.OH)
+    with pytest.raises(AssemblyError, match="switch leg"):
+        tap(m.H)
+
+
+def test_the_duct_switch_changes_layout_and_back_to_a_graded_face():
+    from hexmesh.examples.sections import duct_switch as m
+    asm = m.build()
+    faces = m.gallery_sections(asm)
+    assert faces["oh"].spec.layout == "oh"
+    assert faces["graded_h"].spec.layout == "h"
+    assert faces["graded_h"].spec == m.GRADED_H != m.H
+    assert {i.name for i in asm.open_interfaces()} == {"inlet", "outlet", "tap1", "tap2", "tap3"}
