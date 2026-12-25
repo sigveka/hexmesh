@@ -269,6 +269,9 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0272](0272-block-preview.md) | `hexmesh check --blocks out.vtk`: one cell per block, with fitting, material, counts and worst corner, without gmsh | ready (before 1.0) | — |
 | [0273](0273-public-head-and-vessel-examples.md) | A public `Head` (outside the promise) and two insulated storage vessels in the gallery: a sphere and a tank with heads | ready (after 0270; before 1.0) | 0087 |
 | [0274](0274-traffic-archive.md) | Keep GitHub's traffic numbers: a daily workflow commits views, clones, paths and referrers to a `traffic` branch | ready (before the 1.0 posts) | 0088 |
+| [0275](0275-checkmesh-skewness-report.md) | Report `checkMesh`'s skewness from the meshed cells (interior and boundary) and warn past 4, under an existing code | ready (before 1.0) | 0089 |
+| [0276](0276-wye-crotch-wall-probe.md) | Probe: why the wye's crotch wall cells fail `checkMesh` as `n_arc` rises, and which fix works | ready (before 1.0; after 0275) | 0089 |
+| [0277](0277-least-squares-gradient-advice.md) | *What to watch*: the least-squares gradient on junction-heavy meshes, with hexmesh's MMS numbers | ready (before 1.0) | 0089 |
 
 ### Validation
 

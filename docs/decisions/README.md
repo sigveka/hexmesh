@@ -103,6 +103,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0086](0086-head-prototype.md) | A `Head` prototype before 1.0: half a cubed sphere on the O-H port, three profiles measured, not exported; settles 0003 case 1 in part | accepted |
 | [0087](0087-public-head-and-vessel-examples.md) | A public `Head` before 1.0, outside the promise (hemispherical, ellipsoidal, torispherical as they pass 0270; closes an outlet or the inlet; closed networks valid; constant-thickness layers), and two insulated vessels: a sphere and a tank | accepted |
 | [0088](0088-visitor-numbers.md) | Visitor numbers: archive GitHub's 14-day repository traffic daily on a `traffic` branch before the 1.0 posts (option B); no counter on the site | accepted |
+| [0089](0089-checkmesh-skewness-and-gradients.md) | Before 1.0: report `checkMesh`'s skewness (interior and boundary) and warn past 4; probe the wye's crotch wall, which fails it as `n_arc` rises; advise the least-squares gradient | accepted |
 
 ## Future expansions
 

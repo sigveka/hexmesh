@@ -35,7 +35,12 @@
   [0086](../decisions/0086-head-prototype.md): a prototype, not exported),
   [0273](0273-public-head-and-vessel-examples.md) (decision
   [0087](../decisions/0087-public-head-and-vessel-examples.md): a public
-  `Head` outside the promise, and two vessel examples); the others decision
+  `Head` outside the promise, and two vessel examples),
+  [0275](0275-checkmesh-skewness-report.md),
+  [0276](0276-wye-crotch-wall-probe.md),
+  [0277](0277-least-squares-gradient-advice.md) (decision
+  [0089](../decisions/0089-checkmesh-skewness-and-gradients.md):
+  `checkMesh`'s skewness); the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.
