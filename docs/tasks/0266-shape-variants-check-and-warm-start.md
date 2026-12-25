@@ -1,7 +1,7 @@
 # 0266 — Shape variants on one mesh layout: the check before meshing, the warm start, the docs
 
-- **Status:** in progress (code and records done 2026-12-25; waits on
-  CI on `next`)
+- **Status:** done (2026-12-25; CI run 51817533329 green at 3a827d6,
+  promoted)
 - **Decision:** [0084](../decisions/0084-shape-variants-one-mesh-layout.md)
 - **Depends on:** none.  Not alongside another task that changes
   `hexmesh/study/`.

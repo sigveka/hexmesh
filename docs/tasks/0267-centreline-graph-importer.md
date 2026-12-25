@@ -1,7 +1,7 @@
 # 0267 — Networks from a centreline graph: `read_centrelines` and `write_centrelines`
 
-- **Status:** in progress (code and records done 2026-12-25; waits on
-  CI on `next`)
+- **Status:** done (2026-12-25; CI run 51817533329 green at 3a827d6,
+  promoted)
 - **Decision:** [0085](../decisions/0085-centreline-graph-importer.md)
 - **Depends on:** [0252](0252-example-bronchial-tree.md) for its test
   (the bronchial tree as a graph); the reader itself doesn't need it.
