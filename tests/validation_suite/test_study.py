@@ -727,6 +727,8 @@ Path("1/p").write_text(text[:m.start()] + "internalField " + new + ";" + text[m.
 """
 
 
+@pytest.mark.posix_only     # run_stage starts the run command through bash (WSL's on Windows)
+@pytest.mark.skipif(shutil.which("bash") is None, reason="no bash")
 def test_a_warm_start_chain_runs_each_variant_from_the_last(tmp_path):
     """``run.warm_start``: the variants of one key run in the study's
     order, each from the previous one's fields; another key starts cold.

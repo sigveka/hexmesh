@@ -154,6 +154,13 @@ solvers other than OpenFOAM.
 - **Tests:** the study tests (51, and the OpenFOAM one) and the docs
   tests pass; the whole suite before the push.
 - **Surprises:** the inventory's reach (*Agent notes*).
+- **CI, first push** (run 51791011708 at c9f7bc3): both Windows jobs
+  failed `test_a_warm_start_chain_runs_each_variant_from_the_last`, all
+  four variants `run_failed`.  The run stage starts every command through
+  `bash`, WSL's on Windows, so the test is now `posix_only`, as the other
+  run-stage tests are.  The 3.11 job's `UnicodeDecodeError` warning came
+  from another, older test (`test_pcf_without_code.py`) and failed
+  nothing.
 - **Follow-up, proposed:** when this is promised in a 1.x release, a
   code of its own for the fixed-layout refusal (`layout_not_fixed`),
   which `topology_key_mismatch` stands in for now.
