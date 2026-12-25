@@ -1,6 +1,6 @@
 # 0267 — Networks from a centreline graph: `read_centrelines` and `write_centrelines`
 
-- **Status:** ready (before 1.0)
+- **Status:** blocked (2026-12-25: a question for design, below)
 - **Decision:** [0085](../decisions/0085-centreline-graph-importer.md)
 - **Depends on:** [0252](0252-example-bronchial-tree.md) for its test
   (the bronchial tree as a graph); the reader itself doesn't need it.
@@ -77,6 +77,56 @@ radius estimation from point clouds; a `Cross` fitting.
 
 ## Agent notes
 
+- Read before building (2026-12-25): the model's parts, `build`'s
+  mapping (`_tee_from_file`, `_wye_from_file`), the bathymetry and PCF
+  importers, `topology_key`.  No code written yet.
+
 ## Questions for design
+
+**Q1. What must the bronchial tree's round trip preserve?**  Step 4 and
+*Accept* ask that write → read → build gives the bronchial tree's
+topology key, and decision 0085's *Consequences* says "the same
+assembly".  As specified, that can't hold:
+
+- `topology_key` hashes every fitting's type, ports and **integer
+  counts** (`n_layers`, a wye's counts, …), in creation order.
+- The format (decision 0085, point 1) carries positions, radii, names
+  and the inlet: no counts and no fitting lengths.
+- The reader chooses its own lengths: each junction's ball from the
+  fitting's length rule (point 3), and its reducers' lengths.  The
+  example chose others (`bronchial_tree._parts`: daughters at 1.1 × the
+  shortest, reducers 0.6 D, no straight where the length runs out).
+  So its counts, whether given or resolved from `axial_cell`, come out
+  different.  Even the sequence can differ: the reader puts a straight
+  where the example has none.
+
+Options:
+
+- **A. The format carries optional mesh hints**, which the writer fills
+  and other producers leave out.  Per edge: each piece's type, length
+  and count; per junction: its run and branch lengths and counts.  The
+  round trip is then exact, the key equal.  But the format grows a
+  hexmesh-specific layer, and a hand- or VMTK-written graph never has
+  it.
+- **B. The round trip is idempotent, not exact** (recommended).  The
+  tests check:
+  - write(asm) → read → build gives the same graph again: nodes,
+    degrees, junction forms and inlet, positions and radii within the
+    tolerance;
+  - read → build → write → read → build gives an equal topology key,
+    i.e. the reader is stable on its own output;
+  - for the bronchial tree, the same fitting **types** junction by
+    junction: 31 wyes, the reducers, 32 named outlets.
+  The format stays pure geometry, as decision 0085 wants it for VMTK
+  and agents.
+- **C. The bronchial example becomes graph-native:** it builds its
+  graph in the loop and calls `read_centrelines`, so its assembly *is*
+  the reader's and the key is equal by construction.  This changes task
+  0252's showcase ("how few lines build 31 wyes" with `Wye` and
+  `Reducer` by hand), and the example would no longer test the reader
+  against an independent build.
+
+I'd take B.  The rest of the task doesn't depend on the answer, except
+the writer's fields (A) and step 5's round-trip test.
 
 ## Outcome
