@@ -44,7 +44,7 @@ from .stages import (
     case_stage, failure_table, load_case_run, load_results, mesh, other_runs,
     preflight, run_stage, topology_groups, topology_key,
 )
-from .stages import warm_start as warm_start      # importable, not in __all__ (task 0266)
+from .stages import variant_dir
 
 STAGES = ("preflight", "mesh", "case", "run")
 
@@ -124,3 +124,32 @@ def run(study: Study, stage: str | None = None, *, jobs: int | None = None,
 def status(study: Study) -> Counter:
     """Count the study's variants by their status in its manifest."""
     return Counter(r["status"] for r in read_manifest(study)["variants"])
+
+
+# importable, not in __all__ (task 0266, decision 0084: not promised for 1.0)
+def warm_start(study: Study, source: str, target: str) -> list[str]:
+    """``hexmesh study warm-start`` (task 0266): copy variant *source*'s
+    latest fields into variant *target*'s initial time.  Each is a hash
+    from the manifest, or a unique prefix of one.  Refuses when their
+    topology keys differ, before reading either case, then as
+    ``hexmesh.study.openfoam.warm_start`` refuses.  Returns the fields
+    copied.  Not promised for 1.0 (decision 0084)."""
+    from .openfoam import warm_start as copy_fields
+    rows = read_manifest(study)["variants"]
+
+    def find(prefix: str, what: str) -> JSONObject:
+        hits = [r for r in rows if r["hash"].startswith(prefix)]
+        if len(hits) != 1:
+            raise StudyError(f"{what} {prefix!r} matches {len(hits)} variants of the manifest",
+                             code="option_invalid", where={"field": what}, value=prefix,
+                             limit=[r["hash"] for r in rows][:20])
+        return hits[0]
+
+    a, b = find(source, "source"), find(target, "target")
+    if a["topology"] is None or a["topology"] != b["topology"]:
+        raise StudyError(f"warm start: variants {a['hash']} and {b['hash']} have topology keys "
+                         f"{a['topology']} and {b['topology']}; their cells don't line up",
+                         code="topology_key_mismatch", where={"field": "target"},
+                         value=b["topology"], limit=a["topology"])
+    return copy_fields(variant_dir(study, a["hash"]) / "case",
+                       variant_dir(study, b["hash"]) / "case")

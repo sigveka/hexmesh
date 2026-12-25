@@ -121,10 +121,12 @@ solvers other than OpenFOAM.
 
 - **Files:** `hexmesh/study/definition.py` (`layout`, `run.warm_start`
   in the study file), `hexmesh/study/stages.py` (`check_layout`,
-  `topology_groups`, the chain in `run_stage`, `warm_start`),
+  `topology_groups`, the chain in `run_stage`),
   `hexmesh/study/openfoam.py` (`warm_start`, `mesh_order_differs`,
   `initial_time`), `hexmesh/study/cli.py` (`warm-start`),
-  `hexmesh/study/__init__.py` (the group count; the re-export),
+  `hexmesh/study/__init__.py` (the group count; the study-level
+  `warm_start`, there because `stages` can't import `manifest`: that
+  would be a module cycle, DESIGN §3.1),
   `hexmesh/errors.py` (the code's description);
   `docs/guide/studies.md` (*One mesh layout, many shapes*),
   `docs/api/study-runner.md`, `docs/WHY.md`,

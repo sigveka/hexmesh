@@ -577,32 +577,3 @@ def _warm(study: Study, source: JSONObject, target: JSONObject) -> JSONObject:
         return {"warm_start_from": source["hash"], "warm_start_fields": fields}
     except StudyError as e:                                  # recorded, not raised
         return {"warm_start_from": None, "warm_start_error": str(e)}
-
-
-def warm_start(study: Study, source: str, target: str) -> list[str]:
-    """``hexmesh study warm-start`` (task 0266): copy variant *source*'s
-    latest fields into variant *target*'s initial time.  Each is a hash
-    from the manifest, or a unique prefix of one.  Refuses when their
-    topology keys differ, before reading either case, then as
-    ``hexmesh.study.openfoam.warm_start`` refuses.  Returns the fields
-    copied.  Not promised for 1.0 (decision 0084)."""
-    from .manifest import read_manifest
-    from .openfoam import warm_start as copy_fields
-    rows = read_manifest(study)["variants"]
-
-    def find(prefix: str, what: str) -> JSONObject:
-        hits = [r for r in rows if r["hash"].startswith(prefix)]
-        if len(hits) != 1:
-            raise StudyError(f"{what} {prefix!r} matches {len(hits)} variants of the manifest",
-                             code="option_invalid", where={"field": what}, value=prefix,
-                             limit=[r["hash"] for r in rows][:20])
-        return hits[0]
-
-    a, b = find(source, "source"), find(target, "target")
-    if a["topology"] is None or a["topology"] != b["topology"]:
-        raise StudyError(f"warm start: variants {a['hash']} and {b['hash']} have topology keys "
-                         f"{a['topology']} and {b['topology']}; their cells don't line up",
-                         code="topology_key_mismatch", where={"field": "target"},
-                         value=b["topology"], limit=a["topology"])
-    return copy_fields(variant_dir(study, a["hash"]) / "case",
-                       variant_dir(study, b["hash"]) / "case")
