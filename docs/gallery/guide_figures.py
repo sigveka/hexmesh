@@ -4,8 +4,8 @@ Each is drawn from a run, not by hand, so it changes with the code::
 
     python3 docs/gallery/guide_figures.py [NAME ...]
 
-with NAME among ``result``, ``patches``, ``sweep``, ``pcf`` (default:
-all).  They go to ``docs/gallery/img/``.  Each is one PNG on a white
+with NAME among ``result``, ``patches``, ``sweep``, ``pcf``,
+``irregular`` (default: all).  They go to ``docs/gallery/img/``.  Each is one PNG on a white
 card, so it reads on a light page and a dark one (as the gallery's
 images do).
 
@@ -15,6 +15,8 @@ images do).
 - ``patches``: the README's insulated tee with its patch names.
 - ``sweep``: *Running studies*' bend grid, each variant rendered.
 - ``pcf``: the sample PCF line as an isometric, beside its mesh.
+- ``irregular``: the shipped example's tee cut away, its irregular lines
+  drawn (task 0269).
 """
 
 from __future__ import annotations
@@ -128,15 +130,16 @@ def result(path: Path = IMG / "first_simulation_result.png") -> None:
 # patches: the insulated tee with its patch names
 # --------------------------------------------------------------------------
 
-def _render_labelled(scene: dict, labels: list[tuple], path: Path, size=(1400, 820),
-                     title: str = "") -> None:
-    """The gallery's overview render of *scene*, with (point, text, (dx, dy))
-    labels on leader lines: dx, dy in pixels from the point."""
+def _render_labelled(scene: dict | None, labels: list[tuple], path: Path, size=(1400, 820),
+                     title: str = "", ren=None) -> None:
+    """The gallery's overview render of *scene* (or the renderer *ren*),
+    with (point, text, (dx, dy)) labels on leader lines: dx, dy in pixels
+    from the point."""
     import numpy as np
     import vtk
     from vtk.util.numpy_support import vtk_to_numpy
-    build = _gallery()
-    ren = build.scene_renderer(scene, "overview")
+    if ren is None:
+        ren = _gallery().scene_renderer(scene, "overview")
     win = vtk.vtkRenderWindow()
     win.SetOffScreenRendering(1)
     win.SetMultiSamples(8)
@@ -212,6 +215,91 @@ def patches(path: Path = IMG / "insulated_tee_patches.png") -> None:
     labels.append((ends["@wall"][0], "insulation_wall", (-60, -110)))
     _render_labelled(scene, labels, path,
                      title="The insulated tee's patches: each open end per layer, and the outer wall")
+
+
+# --------------------------------------------------------------------------
+# irregular: the example tee's irregular lines (task 0269)
+# --------------------------------------------------------------------------
+
+#: a line's colour by the cells round it
+LINE_COLOURS = {3: "#2F6FDF", 5: "#E0542E"}
+
+
+def irregular(path: Path = IMG / "irregular_lines_tee.png") -> None:
+    """The shipped example's equal tee, the cells in front of the main's
+    mid-plane cut away, with its irregular lines drawn as tubes coloured
+    by the cells round them, and its worst cell marked."""
+    import warnings
+
+    import numpy as np
+    import vtk
+    build = _gallery()
+    from hexmesh import Assembly, Session
+    from hexmesh.agent.cli import example_path
+    from hexmesh.assembly.irregular import irregular_lines
+    asm = Assembly.load(str(example_path()))
+    with Session("irregular-figure"), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        asm.mesh()
+        report = irregular_lines(asm, points=True)
+        tee = next(f for f in report["fittings"] if f["type"] == "Tee")
+        lo, hi = 0.30, 0.62                              # along the main: the tee and a little
+        scene = build.cutaway_scene(asm, {
+            "keep": lambda c: (c[:, 1] < 0) & (c[:, 0] > lo) & (c[:, 0] < hi) & (c[:, 2] < 0.2),
+            "direction": [0.55, 1.0, 0.45], "up": [0, 0, 1]})
+        found = [(d["cells_around"], d["points"]) for d in tee["lines"]]
+    points = build.vtk_points(scene["xyz"])
+    ren = vtk.vtkRenderer()
+    ren.SetBackground(1, 1, 1)
+    for key, polys in scene["polys"].items():
+        if polys:
+            ren.AddActor(build.poly_actor(points, polys, *scene["colours"][key], 0.6))
+    for count, pts in found:
+        line = vtk.vtkPolyLine()
+        vp = vtk.vtkPoints()
+        for p in pts:
+            vp.InsertNextPoint(*p)
+        line.GetPointIds().SetNumberOfIds(len(pts))
+        for i in range(len(pts)):
+            line.GetPointIds().SetId(i, i)
+        cells = vtk.vtkCellArray()
+        cells.InsertNextCell(line)
+        data = vtk.vtkPolyData()
+        data.SetPoints(vp)
+        data.SetLines(cells)
+        tube = vtk.vtkTubeFilter()
+        tube.SetInputData(data)
+        tube.SetRadius(0.0018)
+        tube.SetNumberOfSides(12)
+        mapper = vtk.vtkPolyDataMapper()
+        mapper.SetInputConnection(tube.GetOutputPort())
+        actor = vtk.vtkActor()
+        actor.SetMapper(mapper)
+        actor.GetProperty().SetColor(*build.rgb(LINE_COLOURS.get(count, "#7A3FB8")))
+        ren.AddActor(actor)
+    cam = ren.GetActiveCamera()
+    focus = np.array([(lo + hi) / 2, 0.0, 0.03])
+    d = np.array([0.55, 1.0, 0.45])
+    cam.SetPosition(*(focus + d / np.linalg.norm(d)))
+    cam.SetFocalPoint(*focus)
+    cam.SetViewUp(0, 0, 1)
+    ren.ResetCamera()
+    cam.Zoom(1.25)
+    # each count's label on its longest line in front of the cut (y > 0), else any
+    front = lambda pts: np.mean(pts, axis=0)[1] > 0
+    by = {c: max((pts for k, pts in found if k == c),
+                 key=lambda pts: (front(pts), len(pts))) for c in sorted({k for k, _ in found})}
+    mid = lambda pts: pts[len(pts) // 2]
+    labels = [(mid(by[3]), "3 cells round an edge:\nthe O-H core's corners",
+               (-120, 110))]
+    if 5 in by:
+        labels.append((mid(by[5]), "5 cells round an edge:\nthe junction cube's edges",
+                       (150, -120)))
+    w = tee["worst"]
+    labels.append((w["centre"], f"worst cell, scaled Jacobian {w['sj']:.2f},\n"
+                                f"touching lines {', '.join(w['touches'])}", (170, 90)))
+    _render_labelled(None, labels, path, ren=ren,
+                     title="The example tee's irregular lines (hexmesh irregular example)")
 
 
 # --------------------------------------------------------------------------
@@ -403,7 +491,8 @@ def _gallery():
 
 
 def main(argv: list[str] | None = None) -> int:
-    figures = {"result": result, "patches": patches, "pcf": pcf, "sweep": sweep}
+    figures = {"result": result, "patches": patches, "pcf": pcf, "sweep": sweep,
+               "irregular": irregular}
     names = argv or list(figures)
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from validation.tools import themes              # the dark twins (task 0240)

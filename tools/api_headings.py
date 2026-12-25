@@ -81,6 +81,7 @@ SEARCH = ("hexmesh", "hexmesh.interchange", "hexmesh.interchange.importers",
 MODULES = {"pcf": "hexmesh.interchange.importers.pcf",
            "bathymetry": "hexmesh.interchange.importers.bathymetry",
            "centrelines": "hexmesh.interchange.importers.centrelines",   # not promised (task 0267)
+           "irregular": "hexmesh.assembly.irregular",                    # not promised (task 0269)
            "agent": "hexmesh.agent"}
 
 #: the old form: the whole signature as the heading (task 0214)

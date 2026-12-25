@@ -22,6 +22,7 @@
     hexmesh apply     NETWORK --table table.json [--out net.json]
     hexmesh doctor                     # is this installation ready?
     hexmesh study     run|status|export study.json
+    hexmesh irregular NETWORK          # where the irregular edges are (not promised)
     hexmesh schema | manifest          # for agents: JSON
 
 ``hexmesh`` is the console script a ``pip install`` creates;
@@ -376,7 +377,8 @@ def _start_screen() -> out.Doc:
     doc.h("Commands", 2)
     doc.table(["command", "does"],
               [[out.code(c), HELP[c][0]] for c in PEOPLE_ORDER]
-              + [[out.code("study"), "Run a parameter study: run, status, export."]]
+              + [[out.code("study"), "Run a parameter study: run, status, export."],
+                 [out.code("irregular"), "Mesh it and say where its irregular edges are."]]
               + [[out.code(c), HELP[c][0]] for c in JSON_ONLY])
     doc.p(f"Help on one: `hexmesh <command> --help`.  Agents: `hexmesh manifest`, and pass "
           f"`--json` to any command.  Docs: {DOCS}")
@@ -603,9 +605,9 @@ def _unknown_command(argv: list[str]) -> HexmeshError | None:
     listed one, ``difflib`` on every Python (task 0248)."""
     import difflib
     words = [a for a in argv if not a.startswith("-")]
-    if not words or words[0] in COMMANDS or words[0] == "study":
+    if not words or words[0] in COMMANDS or words[0] in EXTRA:
         return None
-    listed = [c for c in COMMANDS if c not in ALIASES] + ["study"]
+    listed = [c for c in COMMANDS if c not in ALIASES] + list(EXTRA)
     near = difflib.get_close_matches(words[0], listed, n=1, cutoff=0.6)
     rest = argv[argv.index(words[0]) + 1:]
     return HexmeshError(f"unknown command '{words[0]}'"
@@ -615,11 +617,65 @@ def _unknown_command(argv: list[str]) -> HexmeshError | None:
                         else "hexmesh --help")
 
 
+#: commands with their own parser, outside the manifest (not promised for 1.0)
+EXTRA = ("study", "irregular")
+
+
+def _irregular(argv: list[str]) -> int:
+    """``hexmesh irregular NETWORK [--json]`` (task 0269; not promised for
+    1.0): mesh the network in memory and report, per fitting, its
+    irregular lines and the worst cell next to each
+    (``hexmesh.assembly.irregular``)."""
+    ap = argparse.ArgumentParser(
+        prog="hexmesh irregular",
+        description="Mesh a network in memory and say, per fitting, where its irregular "
+                    "edges are (inside not 4 cells round, on the boundary not 2) and the "
+                    "worst cell next to each line.  Not promised for 1.0.",
+        epilog="example:\n  hexmesh irregular example",
+        formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("network", help="a network description (.json), a PCF file (.pcf, with "
+                                    "--spec), or 'example'")
+    ap.add_argument("--spec", help="for a .pcf network: a JSON file holding a PipeSpec "
+                                   "description")
+    ap.add_argument("--insulation", action="store_true",
+                    help="for a .pcf network: add the file's insulation")
+    ap.add_argument("--json", action="store_true", help="print the JSON envelope")
+    args = ap.parse_args(argv)
+    args.command = "irregular"
+    head = {"version": __version__, "command": "irregular"}
+    as_json = out.json_mode(args.json)
+    try:
+        from hexmesh import Session
+        from hexmesh.assembly.irregular import format_markdown, irregular_lines
+        with warnings.catch_warnings(), Session("hexmesh-irregular"):
+            warnings.simplefilter("ignore")
+            asm = _network(args)
+            if not as_json:
+                out.progress(f"meshing {asm.cell_count():,} cells …".replace(",", " "))
+            asm.mesh()
+            report = irregular_lines(asm)
+    except HexmeshError as e:
+        if as_json:
+            _emit({**head, "ok": False, "error": e.to_dict()})
+        else:
+            out.write(_error_doc(head, e.to_dict(), None).render(
+                color=out.use_color(sys.stderr)), sys.stderr)
+        return EXIT_INVALID
+    if as_json:
+        _emit({**head, "ok": True, "result": report})
+    else:
+        net = "example" if args.network == EXAMPLE else args.network
+        out.write(f"## Irregular edges: {net}\n\n{format_markdown(report)}")
+    return EXIT_OK
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["study"]:
         from hexmesh.study.cli import main as study_main
         return study_main(argv[1:], prog="hexmesh study")
+    if argv[:1] == ["irregular"]:
+        return _irregular(argv[1:])
     unknown = _unknown_command(argv)
     if unknown is not None:
         head = {"version": __version__, "command": None}

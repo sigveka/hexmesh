@@ -387,8 +387,9 @@ and examples.
 | `hexmesh preview NET --out P.png` | `{path}` |
 | `hexmesh advise NET --inputs I.json [--out T.json]` | the report; `--out` also writes its resolution table, for `apply --table` |
 | `hexmesh apply NET --table T.json [--out N.json]` | the description with the table applied; `--out` also writes it |
-| `hexmesh build NET --out M.msh [--order 2] [--openfoam]` | `{path, cells, order, corrections, roles}`; the only command that needs GMSH; the `.msh` carries its recipe block.  `--openfoam` writes as `Assembly.write_openfoam`: MSH 2.2 and `M.roles.json` (`roles`; null without it) |
+| `hexmesh build NET --out M.msh [--order 2] [--openfoam]` | `{path, cells, order, corrections, roles}`; with `irregular`, the only commands that need GMSH; the `.msh` carries its recipe block.  `--openfoam` writes as `Assembly.write_openfoam`: MSH 2.2 and `M.roles.json` (`roles`; null without it) |
 | `hexmesh doctor` | `{ok, checks}`, each check `{name, ok, required, detail, fix}`: Python, gmsh (imported in a child process), the optional extras, `gmshToFoam`, temp space |
+| `hexmesh irregular NET [--json]` | not promised for 1.0, and not in the manifest: meshes in memory and reports each fitting's irregular lines, `irregular_lines()` (the guide's [*What to watch*](../guide/what-to-watch.md#the-worst-cells-sit-on-irregular-edges)) |
 | `hexmesh study run\|status\|export S.json` | the study runner (the guide's [*Running studies*](../guide/studies.md)); prints text, not the envelope. `hexmesh-study`, its old name, keeps working and says so |
 
 - *NET* is an `Assembly` description (`Assembly.save`), `example` for

@@ -88,7 +88,8 @@ AGENT_IMPORTS = {"hexmesh", "hexmesh.assembly", "hexmesh.interchange", "hexmesh.
                  "hexmesh.assembly.intent", "hexmesh.assembly.limits",   # FITTING_TYPES, LIMITS
                  "hexmesh.core.params", "hexmesh.core.shape",            # UNITS, SHAPES
                  "hexmesh.core.grading",          # advise: the first-cell solvers
-                 "hexmesh.study.cli"}             # task 0204: `hexmesh study` runs it
+                 "hexmesh.study.cli",             # task 0204: `hexmesh study` runs it
+                 "hexmesh.assembly.irregular"}    # task 0269: `hexmesh irregular` runs it
 #: which capabilities may import ``io.writers``
 WRITERS_USERS = {"assembly", "study"}
 #: may import anything

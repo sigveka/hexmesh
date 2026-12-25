@@ -226,7 +226,7 @@ CEILING = {
     "docs/guide/sections.md": 16.4,
     "docs/guide/solvers.md": 14.0,
     "docs/guide/studies.md": 12.9,
-    "docs/guide/what-to-watch.md": 15.9,
+    "docs/guide/what-to-watch.md": 14.4,
 }
 
 _ITEM = re.compile(r"^(\s*)([-*+] |\d+\. )(.*)$")

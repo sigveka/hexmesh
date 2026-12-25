@@ -181,6 +181,56 @@ print(hex_all_metrics(cube)["skewness"])          # 0.0
 
 **Returns:** metric name → value.
 
+### irregular.irregular_lines
+
+**Not promised for 1.0** (task 0269): import it from
+`hexmesh.assembly.irregular`; it is in no `__all__` and not in
+`docs/api-1.0.json`.  Where each fitting's irregular edges are, joined
+into lines, with the worst cell next to each.  Inside the mesh an edge
+is regular with 4 cells round it, on the boundary with 2.  The CLI's
+`hexmesh irregular NET` prints it.
+
+```python
+irregular.irregular_lines(
+    asm, *,
+    points: bool = False,
+) -> JSONObject
+```
+
+```python
+from hexmesh.assembly.irregular import format_markdown, irregular_lines
+
+fresh = Assembly.from_dict(asm.to_dict())      # the tee, unmeshed
+with Session("irregular"):
+    fresh.mesh()
+    report = irregular_lines(fresh)
+tee = report["fittings"][0]
+print(tee["worst"]["touches"])            # the lines its worst cell touches
+print(format_markdown(report)[:60])
+```
+
+**Parameters**
+
+| Name | Type | Default | Meaning |
+|---|---|---|---|
+| `asm` |  | required | meshed (`mesh()` or `write()`), in its `Session`; else `no_mesh_yet` |
+| `points` | `bool` | `False` | also give each line's points, in order |
+
+**Returns:** a dict: `fittings`, one entry per fitting (`index`, `name`,
+`type`, `cells`, `lines`, `worst`); `edges` and `irregular_edges`,
+counts over the mesh; `seconds`.  A line has:
+- `id` (`"<fitting>.<k>"`), `cells_around` and `regular`;
+- `where` (`"inside"` or `"boundary"`);
+- `edges`, `length`, `ends` and `closed`;
+- `worst`: the lowest corner scaled Jacobian of a cell sharing a vertex
+  with the line, and its centre.
+
+A fitting's `worst` also has `touches`, the ids of the lines its worst
+cell shares a vertex with.  A boundary edge of one cell, where a wall
+meets an open end, is a corner and is left out.
+
+**Background:** task [0269](../tasks/0269-irregular-edge-report.md).
+
 ## The `.msh` recipe block
 
 Every `.msh` that `write` or `write_openfoam` produces carries a

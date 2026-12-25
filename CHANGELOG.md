@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**Quality: where the irregular edges are** (task 0269; not promised for
+1.0).  `hexmesh irregular NETWORK` meshes a network in memory and lists,
+per fitting, the lines where more or fewer cells meet round an edge than
+a grid's 4 (2 on the boundary).  It gives the worst cell next to each
+line, and the lines the fitting's worst cell touches; `--json` for
+agents.  In Python: `hexmesh.assembly.irregular.irregular_lines(asm)`.
+*What to watch* shows the example tee's lines.
+
 **Measured: the wye and tee against a published table** (task 0268).
 `benchmarks/junction_moola.py` scores hexmesh's wyes and equal tee on
 the corner scaled Jacobian at Moola et al.'s (2026) bifurcation angles.

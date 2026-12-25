@@ -1,6 +1,6 @@
 # 0269 — Where the irregular edges are: a report per fitting, and the worst cell next to each
 
-- **Status:** ready (before 1.0)
+- **Status:** in progress (code done; waits on CI on `next`) (before 1.0)
 - **Decision:** none new: a report.  The idea is Viville et al.'s
   [`viville_and_kraemer_etal_2023`] (RESEARCH §4.5): a skeleton's
   junctions fix where a mesh's irregular edges are.
@@ -58,6 +58,75 @@ Viville's virtual branches (RESEARCH §4.6).
 
 ## Agent notes
 
+- **The rule, refined (step 1).**  Boundary edges of one cell are left
+  out: they are the domain's rims, where a wall meets an open end, one
+  cell in every structured mesh.  The plain "not 2" rule would list
+  every open end's rim as an irregular line.  I first tried judging a
+  boundary edge by the angle its cells fill (round(Σ dihedral / 90°)).
+  That isn't a topology fact: the tee's crease fills about 270° at its
+  front and back but nearer 180° on its flanks, as r/R sets, and the
+  tee's two variants disagreed.  So the rule is counts only: inside not
+  4, on the boundary not 2, one-cell boundary edges excepted.
+- **Lines** join irregular edges with the same count and place (inside
+  or boundary) through vertices where exactly two of them meet.  A
+  change of count breaks a line, so each line has one count.  Per
+  fitting, the edges of its own hexes; the counts are over the whole
+  mesh, so an edge on an interface counts the cells on both sides.
+- **"Touches"** is sharing a vertex: a cell at a line's end, or beside
+  it, is next to the singularity even without one of its edges on it.
+- **The API (step 3):** a module, `hexmesh.assembly.irregular`, with no
+  `__all__` (the inventory lists only modules with one), not exported
+  from `hexmesh.assembly`.  `irregular_lines(asm, *, points=False)`,
+  plus `irregular_edges(conn)` (NumPy), `chain`, `signature` and
+  `format_markdown`.
+- **The CLI (step 3):** `hexmesh irregular NETWORK [--json]`, not
+  `hexmesh check --irregular`.  The inventory records every argument of
+  the manifest's commands, so a flag on `check` would change
+  `docs/api-1.0.json`, which the Accept rules out.  It's routed before
+  the main parser, as `hexmesh study` is, so it's in neither the
+  manifest nor the inventory.  `check` doesn't mesh; this does.
+- **Architecture:** `hexmesh.agent` may import only the public API
+  (`AGENT_IMPORTS` in `tests/project/test_architecture.py`).  I added
+  `hexmesh.assembly.irregular` there with its reason, as task 0204 did
+  for `hexmesh.study.cli`.
+- **The picture (step 5):** `docs/gallery/guide_figures.py irregular`:
+  the shipped example's equal tee, the front half cut away, the lines
+  as tubes (blue 3 cells, orange 5), the worst cell labelled; its dark
+  twin from `themes.pair_folder`, as task 0240's are.
+
 ## Questions for design
 
 ## Outcome
+
+- **Files:** `hexmesh/assembly/irregular.py` (new);
+  `hexmesh/agent/cli.py` (`hexmesh irregular`, its start-screen row);
+  `tests/assembly/test_irregular.py` (new, 12 tests);
+  `tests/project/test_architecture.py` (`AGENT_IMPORTS`);
+  `tests/project/test_docs_form.py` (*What to watch*'s ceiling 15.9 →
+  14.4); `docs/guide/what-to-watch.md` (the section and its table row);
+  `docs/guide/cli.md`, `docs/api/agent.md` (the command);
+  `docs/api/meshing.md` (`irregular.irregular_lines`);
+  `tools/api_headings.py` (its module); `docs/gallery/guide_figures.py`
+  and `docs/gallery/img/irregular_lines_tee{,-dark}.png`;
+  `CHANGELOG.md`.
+- **Tests (step 4):** for the straight, the bend, the tee, the wye and
+  the transition, two geometries with one topology key give the same
+  lines per fitting (where, cells round, edges along).  The O-H
+  straight by hand: four inside lines of 3 cells, each the straight's
+  length.  A Cartesian block has none; a notch gives two boundary edges
+  of 3; the chain closes loops and breaks at a change of count; a model
+  with no mesh is `no_mesh_yet`; the CLI's JSON names the tee's lines,
+  and `irregular` isn't in the manifest.
+- **The tee (Accept):** the example's equal tee has 8 lines: six of 3
+  cells (the O-H core's corners along the main and up the branch) and
+  two of 5, along the junction cube's edges.  Its worst cell (0.577)
+  touches lines 1.5 (3 cells) and 1.7 (5 cells).
+- **Time, largest example** (`subsea_pipeline`, 183 744 cells,
+  569 178 edges): 2088 irregular edges in 20 lines, reported in 6.3 s,
+  against 216 s to mesh it.  Most of the 6.3 s is Python, not NumPy:
+  the per-fitting vertex-to-cell map and the walk.
+- **`api-1.0.json`:** `tools/api_inventory.py --check` passes, unchanged.
+- **Follow-ups, proposed:**
+  - the report's 6.3 s could fall below 1 s with a NumPy vertex-to-cell
+    map (CSR), if it moves into `check_quality`;
+  - task 0271 can use it to show the wye hub's corners before and after.

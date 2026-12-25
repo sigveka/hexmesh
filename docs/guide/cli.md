@@ -105,11 +105,15 @@ hexmesh check net.json                   # errors and warnings, each with its fi
 hexmesh describe net.json                # fittings, open ends, junctions, size
 hexmesh advise net.json --inputs inputs.json --out table.json
 hexmesh apply net.json --table table.json --out net-resolved.json
-hexmesh build net.json --out mesh.msh    # the only command that runs gmsh
+hexmesh build net.json --out mesh.msh    # writes the mesh: gmsh runs here
 hexmesh build net.json --out mesh.msh --openfoam   # MSH 2.2 and mesh.roles.json, for gmshToFoam
 hexmesh doctor                           # Python, gmsh, the extras, temp space
 hexmesh study run study.json             # a parameter study (studies.md)
+hexmesh irregular net.json               # meshes in memory: where the irregular edges are
 ```
+
+`hexmesh irregular` isn't promised for 1.0; [*What to watch*](what-to-watch.md#the-worst-cells-sit-on-irregular-edges)
+shows how to read it.
 
 | You want | Do or look for |
 |---|---|

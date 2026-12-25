@@ -15,6 +15,7 @@ traps.  Each one is something a user would meet too.
 | [Wyes don't fully refine](#wyes-dont-fully-refine) | low order at a wye's split |
 | [potentialFoam in thin wall cells](#potentialfoam-in-thin-wall-cells) | `simpleFoam` blows up in its first steps |
 | [A decomposed periodic precursor that never stops](#a-decomposed-periodic-precursor-that-never-stops) | a precursor on several processes runs to its last iteration |
+| [The worst cells sit on irregular edges](#the-worst-cells-sit-on-irregular-edges) | a fitting's worst cell in the quality report, and no idea why it is there |
 
 ## Wall functions and refined(k)
 
@@ -130,6 +131,41 @@ fully developed pipe on several processes runs to its last iteration.
 their residuals at 2–5 × 10⁻⁷ on 4 processes, above a `residualControl`
 of 10⁻⁷.  *What to do:* run the small precursor on one process (it
 converged in 3245 steps), or leave Uy and Uz out of `residualControl`.
+
+## The worst cells sit on irregular edges
+
+- **You see:** a fitting's worst cell in the quality report, and
+  refining doesn't lift it.
+- **Why:** it sits on an irregular edge.  Inside a mesh, four cells
+  meet round a regular edge, and two on the boundary.  Where a
+  fitting's block template puts three or five, the cells must bend to
+  fit.  The template fixes those edges, not the geometry, so refining
+  keeps them.
+- **What to do:** see where they are, with `hexmesh irregular`, and
+  judge the worst cell beside them.  To move them, use another fitting
+  or other counts.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/irregular_lines_tee-dark.png"><img src="../gallery/img/irregular_lines_tee.png" alt="The example network's equal tee with the cells in front of the main's mid-plane cut away.  Blue tubes mark the lines where 3 cells meet round an edge: the O-H core's four corners, along the main and up the branch.  Two short orange tubes mark lines where 5 cells meet: edges of the junction cube.  A label marks the worst cell, scaled Jacobian 0.58, touching lines 1.5 and 1.7."></picture>
+
+```console
+$ hexmesh irregular example
+```
+
+The report lists each fitting's lines.  For each line it gives:
+- its id;
+- the cells round it, with the regular count in brackets;
+- whether it lies inside or on the boundary;
+- its edges, length and two ends;
+- the worst cell next to it.
+
+The first line under each fitting names its worst cell and the lines it
+touches.  In the example's tee that is lines 1.5 and 1.7, one of the
+two 5-cell lines.  Add `--json` for agents.
+
+Edges of one cell on the
+boundary, where a wall meets an open end, are corners, not irregular.
+In Python, `irregular_lines(asm)` from `hexmesh.assembly.irregular`
+gives the same report after `asm.mesh()`.  Neither is promised for 1.0.
 
 ---
 
