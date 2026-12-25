@@ -1,7 +1,6 @@
 # 0253 — Example: a whisky pot still's neck, lyne arm and worm
 
-- **Status:** in progress (code, gallery and records done 2026-12-24;
-  waits on CI on `next`)
+- **Status:** done
 - **Decision:** none new: a showcase within today's fittings, as tasks
   [0140](0140-rocket-injector-manifold.md) and
   [0251](0251-example-race-engine-header-and-plenum.md).
@@ -121,3 +120,6 @@ then build.  Run it in `--only` parts from one commit, with `--jobs 1`
 - **Surprises:** none.
 - **Not done:** the flow picture (optional).
 - **Follow-up, proposed:** none.
+- **CI:** run 51708602314 on `next` at 7397335, gate green (both macOS
+  jobs got no runner and weren't counted); the docs run 51708602232
+  green; `main` promoted to 7397335 on 2026-12-25.
