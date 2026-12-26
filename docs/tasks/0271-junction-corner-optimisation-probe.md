@@ -47,6 +47,11 @@ results, RESEARCH §4.4 or §15 (the result), `CHANGELOG.md`.  No change to
    at those two edges are the first to free, and the wye is where a
    gain matters most; the equal tee already matches Moola (0.58 against
    0.60).
+   Moving only `_F_FRACTION` and `_IN_MARGIN` (design, 2026-12-26;
+   [RESEARCH §4.9](../RESEARCH.md#49-can-todays-wye-be-improved-design-session-measured-2026-12-26))
+   gains at most a quarter (0.156 → 0.185 at 60°, 0.117 → 0.147 at
+   120°): the worst cell moves between the hub's blocks.  Report whether
+   freeing every corner does better than that.
 3. **Measure** on task 0268's cases and on two more (a reducing tee at
    r/R 0.5 and 0.8; a wye at 45°): the mesh's corner scaled Jacobian
    (minimum, mean, P10, by `quality_hex`) before and after, the time the

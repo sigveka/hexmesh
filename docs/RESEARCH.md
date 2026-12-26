@@ -695,6 +695,59 @@ lengths itself.  On two graphs written by `write_centrelines`:
    spreads a tilt over the three legs: one leg tilted 40° leaves 9.2° at
    worst, inside the 10° tolerance.
 
+### 4.9 Can today's wye be improved? (design session, measured 2026-12-26)
+
+**The hub's corners, moved** (one layer, `n_arc` 8, `n_radial` 4, task
+0268's case; `_F_FRACTION` and `_IN_MARGIN` set through task 0276's
+`knobs`; 45 cases, meshed corner SJ minimum over the wye's cells):
+
+| angle | today (`_F_FRACTION` 0.65, `_IN_MARGIN` 0.1) | best found | at |
+|---|---|---|---|
+| 60° | 0.156 | 0.185 | `_F_FRACTION` 0.55 |
+| 90° | 0.164 | 0.174 | 0.55 |
+| 120° | 0.117 | 0.147 | 0.45 |
+
+- Moving `Sa` further back (`_IN_MARGIN` 0.3, 0.5) lowers every case.
+- Below `_F_FRACTION` 0.45 the layout is invalid (block 15, at `Sa`);
+  at 0.85 the 60° wye's projection folds.
+- The worst cell moves between the hub's blocks (`Sa`–`F`, `A`) as the
+  corners move, every time on one or two irregular edges.  The minimum
+  is a balance between them, and its ceiling is about 0.15–0.19.
+
+So placement gains at most a quarter, against the 4–5× gap to Moola's
+0.63–0.74 (§4.5).  The gap is the hub's topology (five blocks round
+`H`'s back edges, the bifurcation plane through two arc midpoints), as
+task 0268 found.  Task 0271's free-corner optimisation moves more
+corners than these two, but this sets its expectation.
+
+**The published topology on `n_outer = 8` ports** (not measured).
+Decroocq's separation half-planes (§4.1) all contain the wye's `up`
+direction: the inlet's and each daughter's section is halved along its
+90°/270° line.  That is the midline split decision 0043 option B needs,
+and the reason B was closed: with `n_outer = 4` the port's core is one
+patch, and a block that follows a split has 7 faces (B1, B2).  An
+`n_outer = 8` port is already cut along its 0°/90°/180°/270° grid lines
+(decision 0005; DESIGN §7: "a template that needs corners at
+0°/90°/180°/270° asks for `n_outer = 8` at no mesh cost").  On such
+ports every half-section patch sweeps to its half-plane as a 6-face
+block, gmsh meshes it, and P2 holds, because every neighbour already
+has the cut.  Decision 0043 closed B1 for networks of `n_outer = 4`
+only.
+
+- **Gains, if it measures as published:** creases on block edges, so
+  exact at every layer; cells no longer straddle the crease's shift
+  between layers, the crotch skewness's cause (§7.21b); Marcinnó's
+  0.49 and Moola's 0.63–0.74 are this family's numbers; unequal
+  daughters are native (Decroocq's X).
+- **Costs and unknowns:** a second wye template; the network must be
+  `n_outer = 8`, and `Tee` takes only `n_outer = 4` ports today, so a
+  network with both needs a tee on cut ports too; `n_outer = 8` sets
+  its partition's nodes after `generate(2)` (`sub_partition`
+  corrections), which the junction's internal faces would have to
+  follow; shells through the half-planes are unmeasured.
+- **The other routes stay as recorded:** written nodes (B3, task 0124,
+  opt-in, held) and a rounded crotch (decision 0045, proposed).
+
 ---
 
 ## 5. Filling blocks between fixed boundaries
