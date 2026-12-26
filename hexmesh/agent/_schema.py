@@ -113,7 +113,9 @@ def _plain(v):
 
 
 def _value(name: str, annotation: str | None, nullable: bool) -> dict:
-    if name in _VALUES:
+    # a plain string keeps its type: Head.profile names a head, not
+    # Reducer.profile's object (task 0273)
+    if name in _VALUES and (annotation or "").strip() != "str":
         s = dict(_VALUES[name])
     else:
         words = [w.strip() for w in (annotation or "").split("|") if w.strip() != "None"]
