@@ -111,7 +111,9 @@ Option A, the user's choice.
 - **Note (2026-12-26, design answer to task 0270's question 2):** the
   inner block's height count follows its height: `Head` takes
   `ceil(n_arc / 2)` cells at the hemisphere's 0.424 R and scales that
-  by the block's height, at least 1 (`n_height` still overrides).  The
+  by the block's height, at least 2 (`n_height` still overrides; the
+  floor was 1 until task 0270's sweep: one cell drops the torispherical
+  fit's two-layer `minSICN` to 0.164, two give 0.339).  The
   count stays inside the head and touches no interface.  Decision 0017's
   tiers stay on the corner scaled Jacobian; `minSICN` is reported
   beside it.

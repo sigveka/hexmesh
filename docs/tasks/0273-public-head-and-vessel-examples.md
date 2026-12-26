@@ -36,7 +36,7 @@ under `tests/fittings/`, `CHANGELOG.md`.
    `cell_count()`, `to_dict`/`from_dict`, and the conformance kit's
    exact-wall checks.
    The inner block's height count is `ceil(n_arc / 2)` scaled by the
-   block's height over the hemisphere's 0.424 R, at least 1, as
+   block's height over the hemisphere's 0.424 R, at least 2, as
    decision 0087's second note says (`n_height` overrides).  Report
    `minSICN` beside the corner scaled Jacobian for each profile.
 2. **Ends** (point 3): `asm.add(outlet, Head(…))` and
