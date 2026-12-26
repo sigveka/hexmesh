@@ -6,9 +6,11 @@
 prototype; not public).  Six blocks per layer close a pipe on its O-H
 face: all hex, conformal with the pipe, the walls on the exact
 hemispherical, 2:1 ellipsoidal or torispherical surface.  With the inner
-block fitted to the profile, the worst cell is 0.577 (0.557 for the
-torispherical head).  `benchmarks/head_probe.py` measures them, and
-RESEARCH §14.4 has the table.
+block fitted to the profile, the worst cell is 0.577 (0.554 for the
+torispherical head).  `Assembly.prepend` now also takes a fitting with
+no outlet, which closes the start: a drum is head, straight, head, and
+two heads on the start interface make a sphere.
+`benchmarks/head_probe.py` measures them; RESEARCH §14.4 has the table.
 
 **Quality: where the irregular edges are** (task 0269; not promised for
 1.0).  `hexmesh irregular NETWORK` meshes a network in memory and lists,

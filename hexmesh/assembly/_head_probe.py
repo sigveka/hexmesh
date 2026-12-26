@@ -282,8 +282,14 @@ class HeadProbe:
         self.check(spec)
         return []
 
-    def heights(self, spec: PipeSpec) -> int:
-        return self.n_height or max(1, math.ceil(int(spec.n_arc or 0) / 2))
+    def heights(self, spec: PipeSpec, height: float | None = None) -> int:
+        """Cells up the inner block: ``ceil(n_arc / 2)`` at a cube's
+        half-height (0.424 R), in proportion to *height* (× R) otherwise,
+        at least 1 (decision 0087's note of 2026-12-26); *n_height*
+        overrides."""
+        h = CUBE_HEIGHT if height is None else height
+        return self.n_height or max(1, math.ceil(int(spec.n_arc or 0) / 2 * h / CUBE_HEIGHT
+                                                 - 1e-9))
 
     def walls(self, frame: Frame, spec: PipeSpec) -> dict[int, ProfileWall]:
         """Level → its wall's projector (level 1 the core's wall)."""
@@ -294,7 +300,14 @@ class HeadProbe:
 
     # -- the layout --------------------------------------------------------
 
-    def layout(self, frames: list[Frame], spec: PipeSpec) -> BlockLayout:
+    def layout(self, frames: list[Frame], spec: PipeSpec,
+               port_frame: Frame | None = None) -> BlockLayout:
+        """The blocks, growing along ``frames[0].normal``.  *port_frame*: the
+        frame the port face was built in, when it faces the other way (a
+        head closing the start, ``Edge.closes_start``): seen from the head,
+        the face's corners run the other way round, so the port is
+        declared in the face's own frame and the blocks mirror it
+        (``BlockLayout.block`` fixes left-handed orders)."""
         self.check(spec)
         f = frames[0]
         c, n = np.asarray(f.position, float), np.asarray(f.normal, float)
@@ -321,7 +334,7 @@ class HeadProbe:
             return c + m[:, :1] * d + m[:, 1:] * n
 
         lay = BlockLayout()
-        face_vertices(lay, "A", f, spec)
+        face_vertices(lay, "A", port_frame or f, spec)
         core = [lay.coords[("A", 0, k)] for k in range(4)]
 
         def arc_points(k: int, lift: float, m: int) -> np.ndarray:
@@ -379,7 +392,7 @@ class HeadProbe:
             return Spline(tuple(map(tuple, mapped(np.atleast_2d(points)[1:-1]))))
 
         straight = self.profile == "hemispherical" or self.inner == "fit"
-        nh = self.heights(spec)
+        nh = self.heights(spec, float((T[0] - core[0]) @ n) / R)
         for k in range(4):
             j = (k + 1) % 4
             lay.edge(("A", 0, k), ("T", 0, k), Line() if straight else curve(up[k], interior),
@@ -418,7 +431,12 @@ class HeadProbe:
         return self.layout(frames, spec).cell_count()
 
     def fill(self, faces, frames: list[Frame], spec: PipeSpec) -> FillResult:
-        lay = self.layout(frames, spec)
+        cs = faces[0].innermost
+        # h_axis × v_axis is -normal for a face built in this frame
+        facing = float(np.cross(cs.h_axis, cs.v_axis) @ np.asarray(frames[0].normal, float))
+        f = frames[0]
+        port = Frame(f.position, -np.asarray(f.normal), f.up) if facing > 0 else None
+        lay = self.layout(frames, spec, port)
         bind_face(lay, "A", faces[0])
         return lay.realise(spec.layer_names)
 
@@ -449,33 +467,34 @@ def _hexes(pos, vols):
 
 
 def measure(asm) -> dict:
-    """The task's checks and measures of a meshed head (``asm``'s last
-    fitting), in the current ``Session`` (``benchmarks/head_probe.py``
-    lists them).  Meshes *asm*."""
+    """The task's checks and measures over every ``HeadProbe`` of *asm*
+    (``benchmarks/head_probe.py`` lists them), in the current ``Session``.
+    Meshes *asm*."""
     from .._gmsh import gmsh
     from ..quality_hex import min_scaled_jacobians
     asm.validate()
     predicted = asm.cell_count()
-    head = asm._edges[-1]
+    heads = [e for e in asm._edges if isinstance(e.fitting, HeadProbe)]
     asm.mesh()
     pos, nx = _nodes()
     every = _hexes(pos, [v for _, v in gmsh.model.getEntities(3)])
-    conn = _hexes(pos, asm._fitting_volumes[head.index])
+    vols = [v for e in heads for v in asm._fitting_volumes[e.index]]
+    conn = _hexes(pos, vols)
     sj = min_scaled_jacobians(nx[conn])
-    tags = [int(t) for v in asm._fitting_volumes[head.index]
+    tags = [int(t) for v in vols
             for t in gmsh.model.mesh.getElements(3, v)[1][0]]
     sicn = np.asarray(gmsh.model.mesh.getElementQualities(tags, "minSICN"))
     # the exact walls: each projected surface's nodes against an independent
     # reference, the layer's meridian sampled 50 times finer than the projector's
     after = 0.0
-    for project, surfs in asm._fitting_projections[head.index]:
+    for project, surfs in (ps for e in heads for ps in asm._fitting_projections[e.index]):
         exact = ProfileWall(project.profile, project.c, project.n, project.offset)
         exact.curve = project.profile.meridian(project.offset, n=REFERENCE_SAMPLES)
         for s in surfs:
             _, x, _ = gmsh.model.mesh.getNodes(2, s, includeBoundary=True)
             if len(x):
                 after = max(after, float(exact.distance(x.reshape(-1, 3)).max()))
-    before = asm.projection_report.get(head.name, {}).get("move", 0.0)
+    before = max(asm.projection_report.get(e.name, {}).get("move", 0.0) for e in heads)
     # closed: the hexes' boundary faces are all in wall or open-end groups
     quads = np.sort(every[:, _FACES].reshape(-1, 4), axis=1)
     keys, counts = np.unique(quads, axis=0, return_counts=True)

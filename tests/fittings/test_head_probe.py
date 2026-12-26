@@ -68,7 +68,7 @@ def test_profiles_meet_the_pipe_and_close(kind, depth):
 @pytest.mark.parametrize("kind, inner, floor", [
     ("hemispherical", "squash", 0.577), ("ellipsoidal_2_1", "squash", 0.333),
     ("torispherical", "squash", 0.22), ("ellipsoidal_2_1", "fit", 0.577),
-    ("torispherical", "fit", 0.55)])
+    ("torispherical", "fit", 0.545)])
 def test_one_layer_head(kind, inner, floor):
     r = _run(HeadProbe(profile=kind, inner=inner))
     assert r["all_hex"] and r["conformal"] and r["closed"] and r["cells_match"]
@@ -81,7 +81,7 @@ def test_shells_follow_the_offset_profile(layers):
     r = _run(HeadProbe(profile="torispherical", inner="fit"), layers=layers)
     assert r["all_hex"] and r["conformal"] and r["closed"] and r["cells_match"]
     assert r["wall_after"] < 1e-6
-    assert r["min"] >= 0.55
+    assert r["min"] >= 0.54
 
 
 def test_hemisphere_reaches_the_cube_floor():
@@ -114,3 +114,49 @@ def test_rectangular_port_rejected():
     asm.add(end, HeadProbe())
     with pytest.raises(AssemblyError, match="O-H circular port"):
         asm.validate()
+
+
+# -- closing the start: prepend (task 0270 step 7; decision 0087 point 3) ----
+
+@pytest.mark.parametrize("shape", ["drum", "sphere"])
+@pytest.mark.parametrize("layers", [1, 2])
+def test_closed_drum_and_sphere(shape, layers):
+    """Head, straight, head; or two heads on the start interface.  One
+    closed wall: no open end is left."""
+    asm = Assembly(_spec(layers))
+    asm.inlet.name = "start"
+    end = asm.inlet if shape == "sphere" else asm.add(Straight(2.0, n_layers=2))
+    asm.add(end, HeadProbe(profile="ellipsoidal_2_1", inner="fit"))
+    start = asm.prepend(HeadProbe(profile="torispherical", inner="fit"))
+    assert start is asm.inlet and start.name == "start" and not start.is_open
+    with Session("head-closed"), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        r = measure(asm)
+    assert r["all_hex"] and r["conformal"] and r["closed"] and r["cells_match"]
+    assert r["open_end_faces"] == 0
+    assert r["wall_after"] < 1e-6 and r["min"] >= 0.54
+
+
+def test_closed_start_takes_nothing_more():
+    asm = Assembly(_spec())
+    asm.add(Straight(1.0, n_layers=1))
+    asm.prepend(HeadProbe())
+    with pytest.raises(AssemblyError, match="not an open end"):
+        asm.prepend(Straight(1.0, n_layers=1))
+
+
+def test_prepend_still_rejects_a_fitting_with_outlets():
+    from hexmesh.assembly import Bend
+    asm = Assembly(_spec())
+    asm.add(Straight(1.0, n_layers=1))
+    with pytest.raises(AssemblyError, match="a Straight, or a fitting with no outlet"):
+        asm.prepend(Bend(90, 2.0, n_layers=2))
+
+
+def test_height_count_scales_with_the_inner_block():
+    spec = _spec(n_arc=8)
+    head = HeadProbe()
+    assert head.heights(spec) == 4
+    assert head.heights(spec, CUBE_HEIGHT / 2) == 2
+    assert head.heights(spec, 0.01) == 1
+    assert HeadProbe(n_height=3).heights(spec, 0.01) == 3

@@ -207,7 +207,7 @@ def fill(asm, order: Iterable[int] | None = None) -> None:
             with _occ.building(), _located(edge):
                 part = edge.fitting.fill(
                     [p.face for p in edge.ports],
-                    [p.frame for p in edge.ports],
+                    edge.frames,
                     edge.ports[0].spec,
                 )
         except AssemblyError:

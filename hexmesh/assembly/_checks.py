@@ -195,7 +195,7 @@ def _check_meshed_nonorth(asm, e, angle: float) -> None:
     # a junction whose prediction already warned on this tier says it once
     if hasattr(f, "predicted_nonorth"):
         tier = lambda a: (a > limits.OUTLINE_NONORTH_WARN) + (a > limits.OUTLINE_NONORTH_MAX)
-        if tier(f.predicted_nonorth([p.frame for p in e.ports], spec)) >= tier(angle):
+        if tier(f.predicted_nonorth(e.frames, spec)) >= tier(angle):
             return
     if angle > limits.OUTLINE_NONORTH_WARN:
         limit = ("OUTLINE_NONORTH_MAX" if angle > limits.OUTLINE_NONORTH_MAX

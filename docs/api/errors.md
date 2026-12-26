@@ -312,7 +312,7 @@ it (rules cite the records that set them):
 | `predicted_sj_below_minimum` | a fitting's predicted scaled Jacobian below PREDICTED_SJ_MIN | `AssemblyError` |
 | `preflight_failed` | study preflight found failing variants | `PreflightFailed` |
 | `prepend_at_equipment_end` | prepend at an equipment end | `AssemblyError` |
-| `prepend_needs_straight` | prepend of a fitting other than a Straight | `AssemblyTypeError` |
+| `prepend_needs_straight` | prepend of a fitting other than a Straight or one with no outlet | `AssemblyTypeError` |
 | `profile_chords_too_coarse` | a profiled reducer's wall chords too far from its profile | `AssemblyError` |
 | `profile_fields_invalid` | a profile kind given fields it doesn't take | `AssemblyError` |
 | `profile_parameter_out_of_range` | a profile parameter outside its range | `AssemblyError` |

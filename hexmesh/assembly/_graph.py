@@ -56,6 +56,23 @@ class Edge:
     origin:  dict | None = None
 
     @property
+    def closes_start(self) -> bool:
+        """A fitting with no outlet prepended at the start (task 0270): its
+        one port is the start, which is its *outlet* in the graph."""
+        return self.kind == "prepend" and len(self.ports) == 1
+
+    @property
+    def frames(self) -> list[Frame]:
+        """The port frames the fitting is placed in: its ports' frames,
+        except a fitting that closes the start (``closes_start``), which
+        sees the inlet turned round to face upstream."""
+        frames = [p.frame for p in self.ports]
+        if self.closes_start:
+            f = frames[0]
+            frames[0] = Frame(f.position, -f.normal, f.up)
+        return frames
+
+    @property
     def name(self) -> str:
         """``label``, or ``<Type><index>`` (``Bend3``): used in wall patch names."""
         return self.label or f"{type(self.fitting).__name__}{self.index}"
@@ -159,15 +176,16 @@ def close(asm, source: Interface, target: Interface, fitting,
         asm._tail = None
 
 
-def prepend(asm, fitting: Straight, label: str | None = None,
+def prepend(asm, fitting, label: str | None = None,
             origin: Mapping[str, object] | None = None) -> Interface:
     if asm._faces_built:
         raise AssemblyError("cannot add fittings after the assembly is built",
                             code="assembly_already_built")
-    if type(fitting) is not Straight:
+    closes = type(fitting) is not Straight and getattr(fitting, "port_names", None) == ()
+    if type(fitting) is not Straight and not closes:
         raise AssemblyTypeError(
-            f"prepend places a Straight only, got {type(fitting).__name__}",
-            code="prepend_needs_straight")
+            f"prepend places a Straight, or a fitting with no outlet, got "
+            f"{type(fitting).__name__}", code="prepend_needs_straight")
     old = asm.inlet
     if not old.is_open:
         raise AssemblyError(f"the inlet {old} is not an open end",
@@ -179,6 +197,18 @@ def prepend(asm, fitting: Straight, label: str | None = None,
                             code="prepend_at_equipment_end", where={"interface": old.index})
     _check_degree(asm, old, "outlet", fitting)
     origin = None if origin is None else dict(origin)
+    if closes:
+        # a fitting with no outlet closes the start, facing upstream (task
+        # 0270): the inlet stays the inlet, now closed, and keeps its name
+        f = old.frame
+        fitting = _resolved(asm, fitting, replace(old, frame=Frame(f.position, -f.normal, f.up),
+                                                   edges=[]), origin=origin)
+        _check_label(asm, label)
+        edge = Edge(len(asm._edges), fitting, [old], kind="prepend", label=label,
+                    origin=origin)
+        asm._edges.append(edge)
+        old.edges.append(edge)
+        return old
     fitting = _resolved(asm, fitting, old, origin=origin)   # the length: not the frame
     f = old.frame
     frame = Frame(f.position - fitting.length * f.normal, f.normal, f.up)
@@ -327,8 +357,9 @@ def _port_names(fitting, names, n: int) -> list:
 def _attached(iface: Interface, role: str) -> list[Edge]:
     """Fittings having *iface* as their inlet, or as one of their outlets."""
     if role == "inlet":
-        return [e for e in iface.edges if e.ports[0] is iface]
-    return [e for e in iface.edges if any(p is iface for p in e.ports[1:])]
+        return [e for e in iface.edges if e.ports[0] is iface and not e.closes_start]
+    return [e for e in iface.edges
+            if any(p is iface for p in e.ports[1:]) or e.closes_start]
 
 
 def _check_degree(asm, iface: Interface, role: str, fitting) -> None:

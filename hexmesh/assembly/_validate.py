@@ -72,7 +72,7 @@ def validate(asm, max_cells: int | None = None) -> None:
         try:
             check_arcs(edge.fitting, edge.ports[0].spec)
             found = edge.fitting.validate(
-                [p.frame for p in edge.ports], edge.ports[0].spec
+                edge.frames, edge.ports[0].spec
             )
         except ValueError as e:
             raise AssemblyError.wrap(e, f"{edge}: {e}",

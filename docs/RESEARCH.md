@@ -3735,7 +3735,7 @@ walls (decision 0015) would place them on it.
 port, from `BlockLayout`, and closes a `Straight` with it.  Numbers from
 `benchmarks/head_probe.py` (JSON beside it): a pipe of radius 1,
 torispherical crown 2 R and knuckle 0.12 R (ASME flanged and dished:
-crown D, knuckle 6 % of D).  Corner scaled Jacobian over the head's cells.
+crown D, knuckle 6 % of D).  Corner scaled Jacobian over the heads' cells.
 
 - **The inner block:** its bottom is the port's core patch, its sides
   the core's arcs swept straight up, its top flat, a cube's half-height
@@ -3746,32 +3746,40 @@ crown D, knuckle 6 % of D).  Corner scaled Jacobian over the head's cells.
   and lowers the inner block until each straight radial line leaves its
   top corner at a cube's angle, atan(1/√2): 0.424 R for the hemisphere,
   0.136 R for the 2:1 ellipsoid, 0.064 R for the torispherical head.
+- **Cells up the inner block:** `ceil(n_arc / 2)` at 0.424 R, in
+  proportion to the block's height, at least 1 (decision 0087's note).
 
 | Profile | Version | `n_arc` 8: min / mean / P10, `minSICN` | `n_arc` 16: min / mean / P10, `minSICN` |
 |---|---|---|---|
 | hemispherical | either | 0.577 / 0.925 / 0.795, 0.568 | 0.577 / 0.953 / 0.869, 0.568 |
-| 2:1 ellipsoidal | squash | 0.333 / 0.848 / 0.629, 0.310 | 0.333 / 0.879 / 0.708, 0.310 |
-| 2:1 ellipsoidal | fit | 0.577 / 0.867 / 0.760, 0.454 | 0.577 / 0.897 / 0.807, 0.454 |
-| torispherical | squash | 0.227 / 0.703 / 0.480, 0.210 | 0.226 / 0.738 / 0.553, 0.209 |
-| torispherical | fit | 0.557 / 0.724 / 0.612, 0.264 | 0.557 / 0.761 / 0.646, 0.264 |
+| 2:1 ellipsoidal | squash | 0.333 / 0.805 / 0.565, 0.310 | 0.333 / 0.848 / 0.643, 0.310 |
+| 2:1 ellipsoidal | fit | 0.577 / 0.839 / 0.699, 0.568 | 0.577 / 0.871 / 0.750, 0.568 |
+| torispherical | squash | 0.227 / 0.666 / 0.408, 0.210 | 0.226 / 0.699 / 0.460, 0.209 |
+| torispherical | fit | 0.554 / 0.693 / 0.564, 0.399 | 0.557 / 0.757 / 0.633, 0.359 |
 
 - **The hemisphere meets §14.2's floor**, 1/√3, at both densities; the
   squashed ellipsoid repeats §14.2's 0.333.  The fit lifts both other
   profiles above decision 0017's warning tier (0.3); the squashed
   torispherical head is below it.
 - **Shells** (wall 0.1 R, insulation 0.2 R) keep each minimum; the mean
-  rises (0.924 to 0.944 for the hemisphere at 8).  A two-layer
-  hemisphere's `minSICN` is 0.457 at `n_arc` 8.
-- **Every case**, 36 of them: all hex, conformal with the straight
+  rises.  `minSICN` drops in some: 0.457 for a two-layer hemisphere at
+  `n_arc` 8, and 0.164 for the torispherical fit.
+- **The torispherical fit's height count:** at `n_arc` 8 the rule gives
+  1 cell.  Swept by hand, `n_height` 1, 2, 3, 4 give `minSICN` 0.399,
+  0.431, 0.332, 0.264 at one layer and 0.164, 0.339, 0.332, 0.264 at
+  two; the corner minimum stays 0.554–0.557.  One cell is too few for
+  the shells' side blocks, which climb the knuckle; 2 is best in both.
+- **Closed shapes** (`Assembly.prepend` of a head, decision 0087 point
+  3): a drum (head, straight, head) and a sphere (two heads on the start
+  interface), each profile fitted, one and two layers at `n_arc` 8.
+  Each head's numbers are its pipe's; no open end is left.
+- **Every case**, 48 of them: all hex, conformal with the straight
   (`removeDuplicateNodes` removes nothing), the boundary closed by wall
   and open-end groups, `cell_count()` equal to the mesh.
-- **Exact walls:** gmsh places wall nodes up to 1.3e-4 R off the
-  hemisphere, 0.013 R off the ellipsoid and 0.091 R off the
+- **Exact walls:** gmsh places wall nodes up to 3.2e-4 R off the
+  hemisphere, 0.013 R off the ellipsoid and 0.088 R off the squashed
   torispherical head (its knuckle).  After the projection the farthest
-  is 1.6e-7 R, against a meridian sampled 200,001 times.
-- **The torispherical fit's inner block is thin**, 0.064 R under
-  `ceil(n_arc / 2)` cells, so its cells are flat.  The scaled Jacobian
-  doesn't see it; `minSICN` (0.264) partly does.
+  is 2.8e-7 R, against a meridian sampled 200,001 times.
 
 ## 15. Open-source tools that mesh pipes with hexes (surveyed 2026-12-24, design session)
 

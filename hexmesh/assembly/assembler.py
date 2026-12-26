@@ -249,6 +249,11 @@ class Assembly:
         other.  Only a ``Straight`` can be placed backwards.  The inlet's
         name moves to the new inlet, so the inlet patch keeps its name.
         *origin*: as for :meth:`add`.
+
+        A fitting with no outlet (a head, task 0270) closes the inlet
+        instead, facing upstream: there is no new inlet, so this returns
+        the inlet itself, which is closed now and keeps its name (no patch
+        carries it).
         """
         return _graph.prepend(self, fitting, label, origin)
 
@@ -375,7 +380,7 @@ class Assembly:
 
     def cell_counts(self) -> dict[int, int]:
         """Exact hex count per fitting (edge index), without GMSH (DESIGN P4)."""
-        return {e.index: e.fitting.cell_count([p.frame for p in e.ports], e.ports[0].spec)
+        return {e.index: e.fitting.cell_count(e.frames, e.ports[0].spec)
                 for e in self._edges}
 
     def cell_count(self) -> int:

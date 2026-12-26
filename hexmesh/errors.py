@@ -449,7 +449,7 @@ CODES: dict[str, str] = {
     "predicted_sj_below_minimum": "a fitting's predicted scaled Jacobian below PREDICTED_SJ_MIN",
     "preflight_failed": "study preflight found failing variants",
     "prepend_at_equipment_end": "prepend at an equipment end",
-    "prepend_needs_straight": "prepend of a fitting other than a Straight",
+    "prepend_needs_straight": "prepend of a fitting other than a Straight or one with no outlet",
     "profile_chords_too_coarse": "a profiled reducer's wall chords too far from its profile",
     "profile_fields_invalid": "a profile kind given fields it doesn't take",
     "profile_parameter_out_of_range": "a profile parameter outside its range",

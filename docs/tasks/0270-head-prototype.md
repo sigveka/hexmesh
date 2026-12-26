@@ -1,6 +1,6 @@
 # 0270 — A `Head` prototype: half a cubed sphere on the O-H port
 
-- **Status:** ready (step 7 left: the drum, by option A; steps 1–6 and 8 done)
+- **Status:** done
 - **Decision:** [0086](../decisions/0086-head-prototype.md)
 - **Depends on:** none.
 - **Blocks:** 0236 part B, [0273](0273-public-head-and-vessel-examples.md).
@@ -79,9 +79,12 @@ build for it).
   gives 0.446 (0.547 at 0.6 R).  A taller flat top gets worse again (0.500
   at 0.6 R).  So the default is the flat top (`top="flat"`; `"arcs"` stays,
   to measure).
-- **The inner block's height count** is `ceil(n_arc / 2)`: the block is
-  half as high as it is wide (0.424 R against 0.849 R), so half the
-  cells keep them near cubes.  `n_height` overrides it.
+- **The inner block's height count** is `ceil(n_arc / 2)` at a cube's
+  half-height: the block is half as high as it is wide (0.424 R against
+  0.849 R), so half the cells keep them near cubes.  After the design
+  answer it scales with the block's height, at least 1, and `n_height`
+  overrides it.  For the torispherical fit at `n_arc` 8 that is 1 cell,
+  too few for the shells' side blocks (Outcome).
 - **The dial** (step 6) is `inner="fit"`.  It keeps the wall corners,
   the reference top corners projected from the centre and mapped onto
   the profile.  The inner block is lowered until the straight radial
@@ -97,6 +100,31 @@ build for it).
 - **No assembly change for one head:** `asm.add(end, HeadProbe())`
   works and returns `()` (no outlets).  Only the tail form
   `asm.add(HeadProbe())` fails, on `outlets[0]`.
+- **Closing the start (step 7, option A).**  `prepend` takes a fitting
+  whose `port_names` is `()` and adds an edge with the start as its one
+  port, `kind="prepend"`.  The edge's new `closes_start` property makes
+  the degree rule count that port as an *outlet*.  `Edge.frames`, which
+  the assembly now uses wherever it handed a fitting its ports' frames,
+  turns the start's frame round (`-normal`, same `up`).
+  - **What it returns:** the start interface itself, closed now (no new
+    inlet exists).  `asm.inlet` stays that interface, so a second
+    `prepend` fails with `interface_not_open`.
+  - **The inlet's name** stays on the interface.  It's no longer an open
+    end, so no patch carries it.  Moving it anywhere would be a guess.
+  - **Turning the frame round reverses the face's corner order** as seen
+    from the head (no rotation keeps it).  The probe's `fill` sees it from
+    the face's axes (`h_axis × v_axis` is `-normal` for a face built in
+    the frame).  It then declares the port in the face's own frame and
+    grows along the turned-round normal; `BlockLayout.block` mirrors the
+    left-handed blocks.  A public `Head` needs the same few lines.
+  - `prepend`'s public annotation stays `Straight`, and the API page is
+    unchanged; its docstring and the error code's text name the head.
+    0273's public `Head` widens the annotation.  `to_dict` already writes
+    `prepend: true`, and `from_dict` replays it.  The probe isn't
+    serialisable, so the round trip waits for a public `Head`.
+- **The sphere:** `asm.add(asm.inlet, head)` then `asm.prepend(head)`.
+  The start interface is the equator, the inlet of one head and the
+  outlet of the other.  It meshes with no further change.
 - **classy_blocks' `Hemisphere`** (read 2026-12-25) has the same six-block
   topology, but its core is flat-sided at 0.8 R and isn't projected;
   only its shell is.  Here the core's arcs are the port's own, so the
@@ -153,38 +181,56 @@ if it's small and rerun the torispherical row, or leave it to 0273.
 
 ## Outcome
 
-Steps 1–6 and 8 done; step 7 waits for question 1.
+All eight steps done (step 7 after the design answer: option A).
 
 - **Files:** `hexmesh/assembly/_head_probe.py` (new, not exported):
-  `Profile`, `ProfileWall`, `HeadProbe` and `measure`.  Also
-  `tests/fittings/test_head_probe.py` (15 tests),
-  `benchmarks/head_probe.py` with `head_probe.json` (36 cases), RESEARCH
-  §14.4 (and a pointer in §14.2) and `CHANGELOG.md`.
-  `docs/api-1.0.json` is unchanged.
-- **Every case passes steps 2–4:** 3 profiles × 2 versions × `n_arc` 8
-  and 16 × 1, 2 and 3 layers.  All hex, conformal (`removeDuplicateNodes`
-  removes nothing), the boundary closed by the wall and open-end groups,
+  `Profile`, `ProfileWall`, `HeadProbe` and `measure`.
+  - `hexmesh/assembly/_graph.py`: `prepend` closes the start with a
+    no-outlet fitting; `Edge.closes_start` and `Edge.frames`; the degree
+    rule.  `_checks.py`, `_realise.py`, `_validate.py` and
+    `assembler.py` use `Edge.frames`.
+  - The docstring of `Assembly.prepend`; the text of
+    `prepend_needs_straight` in `hexmesh/errors.py` and
+    `docs/api/errors.md`.
+  - `tests/fittings/test_head_probe.py` (22 tests);
+    `benchmarks/head_probe.py` with `head_probe.json` (48 cases); RESEARCH
+    §14.4 (and a pointer in §14.2); `CHANGELOG.md`.
+  - `docs/api-1.0.json` is unchanged.
+- **Every case passes steps 2, 4 and 7:** pipes of 3 profiles × 2
+  versions × `n_arc` 8 and 16 × 1–3 layers, plus a drum and a sphere for
+  each profile at 1 and 2 layers.  All hex, conformal
+  (`removeDuplicateNodes` removes nothing), the boundary closed by the
+  wall and open-end groups (none left on the drums and spheres), and
   `cell_count()` equal to the mesh.
-- **Walls:** the largest wall-node distance before projection is
-  1.3e-4 R (hemisphere), 0.013 R (2:1 ellipsoid) and 0.091 R
-  (torispherical, at the knuckle).  After projection it is at most
-  1.6e-7 R.
-- **Quality** (corner SJ min, at both densities and every layer count):
+- **Walls:** the largest wall-node distance before projection is 3.2e-4
+  R (hemisphere), 0.013 R (2:1 ellipsoid) and 0.088 R (squashed
+  torispherical, at the knuckle).  After projection it is at most
+  2.8e-7 R.
+- **Quality** (corner SJ min over every layer count; `n_arc` 8 / 16):
 
   | Profile | squash | fit |
   |---|---|---|
-  | hemispherical | 0.577 | 0.577 |
-  | 2:1 ellipsoidal | 0.333 | 0.577 |
-  | torispherical (crown 2 R, knuckle 0.12 R) | 0.227 | 0.557 |
+  | hemispherical | 0.577 / 0.577 | 0.577 / 0.577 |
+  | 2:1 ellipsoidal | 0.333 / 0.333 | 0.577 / 0.577 |
+  | torispherical (crown 2 R, knuckle 0.12 R) | 0.227 / 0.226 | 0.554 / 0.557 |
 
   The hemisphere matches RESEARCH §14.2 (0.577), and the squashed
-  ellipsoid repeats its 0.333.  All three profiles pass decision 0017's
-  tiers with the fit; the squashed torispherical head is below the
+  ellipsoid repeats its 0.333.  With the fit, all three profiles pass
+  decision 0017's tiers.  The squashed torispherical head is below the
   warning tier (0.3).  Mean, P10 and `minSICN` are in §14.4.
-- **Assembly changes:** none so far; the drum needs one (question 1).
-- **Surprises:** gmsh's fill puts the torispherical head's wall nodes
-  0.09 R off before projection, because the knuckle's curvature isn't
-  in the face fill.  Edge sampling isn't the cause: 9, 17 or 33 points
-  give the same.  A top with the core's arcs is worse than a flat one.
-- **Follow-ups:** the drum (question 1); a public `Head` takes `fit` as
-  its only version (0273).
+- **Assembly change:** `prepend` closes the start (above); no new
+  method, and no change to `docs/api-1.0.json`.
+- **Surprises:**
+  - The scaled height count gives the torispherical fit 1 cell at
+    `n_arc` 8, and its two-layer `minSICN` falls to 0.164 (0.264 with 4
+    cells).  In a sweep, 2 cells is best at one and two layers (0.431,
+    0.339); RESEARCH §14.4 has it.
+  - With fewer height cells, gmsh's fill puts the fitted torispherical
+    walls within 4e-6 R before projection (0.09 R before).
+  - A top with the core's arcs is worse than a flat one.
+  - Edge sampling (9, 17 or 33 points) doesn't change the
+    before-projection distance.
+- **Follow-ups for 0273:** take `fit` as the only version.  Set the
+  height count's floor at 2, or count it from the side blocks' wall edge
+  over the knuckle; that one is design's call.  Widen `prepend`'s
+  annotation, and give the public `Head` the facing test in its fill.

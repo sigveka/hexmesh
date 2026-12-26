@@ -19,7 +19,10 @@ the test suite.
     python3 benchmarks/head_probe.py --json out.json
 
 Each case is a pipe of radius 1 closed by ``HeadProbe`` (a straight of
-length 2, then the head), meshed in memory.  Over the head's own cells:
+length 2, then the head), meshed in memory; with ``--shapes``, also a
+closed drum (a head prepended at the start too) and a sphere (two heads
+on the start interface), fitted, at the first density and one and two
+layers.  Over the heads' own cells:
 the corner scaled Jacobian (``quality_hex``) minimum, mean and P10, and
 gmsh's ``minSICN`` minimum.  Over the mesh:
 
@@ -72,10 +75,16 @@ def spec(n_arc: int, layers: int) -> PipeSpec:
     return s
 
 
-def build(profile: str, n_arc: int, layers: int, inner: str) -> Assembly:
+def build(profile: str, n_arc: int, layers: int, inner: str, shape: str = "pipe") -> Assembly:
+    """*shape*: ``pipe`` (a straight closed by a head), ``drum`` (head,
+    straight, head: the second head prepended) or ``sphere`` (two heads on
+    the start interface, one added, one prepended)."""
     asm = Assembly(spec(n_arc, layers))
-    end = asm.add(Straight(2.0, n_layers=n_arc))
-    asm.add(end, HeadProbe(profile=profile, inner=inner))
+    head = HeadProbe(profile=profile, inner=inner)
+    end = asm.inlet if shape == "sphere" else asm.add(Straight(2.0, n_layers=n_arc))
+    asm.add(end, head)
+    if shape != "pipe":
+        asm.prepend(head)
     return asm
 
 
@@ -83,22 +92,24 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--n_arc", type=int, nargs="+", default=[8, 16])
     ap.add_argument("--layers", type=int, nargs="+", default=[1, 2, 3])
+    ap.add_argument("--shapes", nargs="+", default=["pipe", "drum", "sphere"])
     ap.add_argument("--json", type=Path, default=OUT)
     args = ap.parse_args(argv)
     warnings.simplefilter("ignore")
     rows = {}
-    for profile in PROFILES:
-        for inner in ("squash", "fit"):
-            for n_arc in args.n_arc:
-                for layers in args.layers:
-                    key = f"{profile} {inner} n_arc{n_arc} {layers}layer"
-                    t0 = time.perf_counter()
-                    with Session("head-probe"):
-                        row = measure(build(profile, n_arc, layers, inner))
-                    rows[key] = {"profile": profile, "inner": inner, "n_arc": n_arc,
-                                 "layers": layers,
-                                 "seconds": round(time.perf_counter() - t0, 1), **row}
-                    print(key, json.dumps(row), flush=True)
+    cases = [(shape, p, inner, n, lay) for shape in args.shapes for p in PROFILES
+             for inner in (("squash", "fit") if shape == "pipe" else ("fit",))
+             for n in (args.n_arc if shape == "pipe" else args.n_arc[:1])
+             for lay in (args.layers if shape == "pipe" else [x for x in args.layers if x <= 2])]
+    for shape, profile, inner, n_arc, layers in cases:
+        key = f"{profile} {inner} n_arc{n_arc} {layers}layer"
+        key = key if shape == "pipe" else f"{shape} {key}"
+        t0 = time.perf_counter()
+        with Session("head-probe"):
+            row = measure(build(profile, n_arc, layers, inner, shape))
+        rows[key] = {"shape": shape, "profile": profile, "inner": inner, "n_arc": n_arc,
+                     "layers": layers, "seconds": round(time.perf_counter() - t0, 1), **row}
+        print(key, json.dumps(row), flush=True)
     old = (json.loads(args.json.read_text(encoding="utf-8"))["cases"]
            if args.json.exists() else {})
     doc = {"task": "0270", "radius": 1.0,
