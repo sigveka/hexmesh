@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+**Docs: a least-squares gradient on junction cells** (task 0277,
+decision 0089).  *What to watch* gains "Junction cells want a
+least-squares gradient": OpenFOAM's `Gauss linear` gradient loses order
+on a fitting's skewed cells, and hexmesh's manufactured solutions
+measured `pointCellsLeastSquares` recovering it (the miter from 1.14 to
+1.67, the tee with shells from 1.07 to 1.51), but not the sloped wall's
+error.  *Your first simulation* points to it.  The validation cases keep
+`Gauss linear`.
+
 **Measured: why the wye's crotch fails `checkMesh`, and the widest wye
 at density** (task 0276; nothing changes).  At the crease, each layer's
 crease lies further downstream than the one inside it, so the wall cells

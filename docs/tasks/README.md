@@ -271,7 +271,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0274](0274-traffic-archive.md) | Keep GitHub's traffic numbers: a daily workflow commits views, clones, paths and referrers to a `traffic` branch | ready (before the 1.0 posts) | 0088 |
 | [0275](0275-checkmesh-skewness-report.md) | Report `checkMesh`'s skewness from the meshed cells (interior and boundary) and warn past 4, under an existing code | done | 0089 |
 | [0276](0276-wye-crotch-wall-probe.md) | Probe: why the wye's crotch wall cells fail `checkMesh` as `n_arc` rises, and which fix works | done | 0089 |
-| [0277](0277-least-squares-gradient-advice.md) | *What to watch*: the least-squares gradient on junction-heavy meshes, with hexmesh's MMS numbers | ready (before 1.0) | 0089 |
+| [0277](0277-least-squares-gradient-advice.md) | *What to watch*: the least-squares gradient on junction-heavy meshes, with hexmesh's MMS numbers | done | 0089 |
 | [0278](0278-pot-still-pot.md) | The pot still gains its pot: a dished bottom `Head`, a body and a domed shoulder of cone reducers below the swan neck | ready (after 0273; before 1.0) | none (0087's `Head`) |
 | [0279](0279-centreline-curved-edges-at-junctions.md) | Centreline graphs: re-fit a curved edge next to a junction's ball, so the aorta meshes from its graph | ready (after 1.0) | 0085 |
 | [0280](0280-junction-walls-example-wider-wye.md) | The `junction_walls` example's wye at 45°, so it passes `checkMesh` (its 30° wye fails skewness, task 0275) | ready (after 0276; before 1.0) | — |

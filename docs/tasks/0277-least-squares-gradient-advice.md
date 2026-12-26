@@ -1,6 +1,6 @@
 # 0277 — Advise the least-squares gradient on junction-heavy meshes
 
-- **Status:** ready (before 1.0)
+- **Status:** done
 - **Decision:** [0089](../decisions/0089-checkmesh-skewness-and-gradients.md)
   (point 4)
 - **Depends on:** none.
@@ -53,6 +53,38 @@ schemes (decision 0089 point 4).
 
 ## Agent notes
 
+- **The scheme (step 1):** the least-squares runs used
+  `pointCellsLeastSquares` (`validation/mms/RESULTS.md`, *The design
+  answers' checks*, the `<case>_lsq` series).  The entry recommends that
+  scheme, and says `leastSquares` wasn't measured.
+- **The numbers (step 1):** the file swaps the task's tee lines.  With
+  shells, 1.07 → 1.51; without, 1.06 → 1.30.  The entry quotes the file.
+  Also from it: straight 1.60 → 1.83, transition 0.97 → 1.24, reducer
+  0.95 → 0.97.
+- **When not to:** no case got worse with it.  The reducer gains nothing
+  (its error is the wall gradient's, by the file's own boundary
+  non-orthogonality table), so the entry says what least squares won't
+  fix, beside the sloped-wall entry.  The wyes weren't run with it: their
+  split region doesn't refine (`WYE_N_SPLIT_MAX`), so the entry points
+  to that entry instead.
+- **The first simulation page** writes `gradSchemes { default Gauss
+  linear; }` in its elbow case.  One sentence after its `fvSchemes`
+  heading points to the entry; the case is unchanged.
+- **Measured with `laplacianFoam`**, a diffusion problem: the entry says
+  so.
+
 ## Questions for design
 
+None.
+
 ## Outcome
+
+- **Files:** `docs/guide/what-to-watch.md` (the entry *Junction cells
+  want a least-squares gradient*, beside the sloped-wall entry, and a
+  row in the page's table), `docs/guide/first-simulation.md` (one
+  sentence), `CHANGELOG.md`.  No code; the validation cases keep their
+  schemes.
+- **The numbers** match `validation/mms/RESULTS.md`'s *Check 3* table.
+- **Tests:** docs form 97 passed; the before-push link check passes.
+- **Surprise:** the task had the tee's two lines swapped.
+

@@ -88,7 +88,9 @@ writeInterval   2000;
 ```
 
 **`elbow/system/fvSchemes`**: steady, second order; `linearUpwind` for
-the convection of U.
+the convection of U.  `Gauss linear` gradients suit the elbow; for a
+mesh with tees, miters or wyes, see
+[Junction cells want a least-squares gradient](what-to-watch.md#junction-cells-want-a-least-squares-gradient).
 
 ```cpp
 FoamFile { version 2.0; format ascii; class dictionary; object fvSchemes; }

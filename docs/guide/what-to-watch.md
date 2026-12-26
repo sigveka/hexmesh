@@ -12,6 +12,7 @@ traps.  Each one is something a user would meet too.
 | [A steady solver that stalls isn't proof of unsteady flow](#a-steady-solver-that-stalls-isnt-proof-of-unsteady-flow) | `simpleFoam`'s residuals sit on a plateau |
 | [Different steady algorithms, different answers on a coarse mesh](#different-steady-algorithms-different-answers-on-a-coarse-mesh) | a 3 % spread in a loss coefficient between algorithms |
 | [About order 1 next to sloped walls, in OpenFOAM](#about-order-1-next-to-sloped-walls-in-openfoam) | order about 1, not 2, at a tee, reducer, transition or miter |
+| [Junction cells want a least-squares gradient](#junction-cells-want-a-least-squares-gradient) | lower order, or noisier fields, at tees, miters and wyes than in the straights |
 | [Wyes don't fully refine](#wyes-dont-fully-refine) | low order at a wye's split |
 | [potentialFoam in thin wall cells](#potentialfoam-in-thin-wall-cells) | `simpleFoam` blows up in its first steps |
 | [A decomposed periodic precursor that never stops](#a-decomposed-periodic-precursor-that-never-stops) | a precursor on several processes runs to its last iteration |
@@ -109,6 +110,40 @@ spread in K, with `ddtCorr` on (the default):
   OpenFOAM 1.03, code_saturne 1.97).
 - **What to do:** expect it; it isn't the mesh
   ([code_saturne's MMS](../../validation/exports/code_saturne/RESULTS.md)).
+
+## Junction cells want a least-squares gradient
+
+- **You see:** lower order, or noisier fields, at tees, miters and wyes
+  than in the straights.
+- **Why:** OpenFOAM's `Gauss linear` gradient isn't consistent on
+  skewed cells.  Syrakos et al. found it "zeroth-order accurate on
+  general unstructured meshes", and least squares second order
+  (*Physics of Fluids* 29, 127103, 2017).  A fitting's cells are skewed
+  where its grid lines kink or bend into a branch.
+- **hexmesh's manufactured solutions** (`laplacianFoam`, order of the
+  fitting's L2 error from k = 2 to 4,
+  [the MMS results](../../validation/mms/RESULTS.md#the-design-answers-checks-2026-11-07)):
+
+  | fitting | `Gauss linear` | `pointCellsLeastSquares` |
+  |---|---|---|
+  | straight | 1.60 | 1.83 |
+  | miter | 1.14 | 1.67 |
+  | tee with shells | 1.07 | 1.51 |
+  | tee | 1.06 | 1.30 |
+  | transition | 0.97 | 1.24 |
+  | reducer | 0.95 | 0.97 |
+
+- **What to do:** on junction-heavy meshes, set
+  `gradSchemes { default pointCellsLeastSquares; }`, the scheme
+  measured.  `leastSquares`, the cheaper variant over face neighbours,
+  wasn't measured.
+- **What it won't fix:** the reducer gains nothing, and the tee and
+  transition stay below the straight.  Their remaining error is the
+  wall gradient's next to a sloped wall
+  ([About order 1 next to sloped walls](#about-order-1-next-to-sloped-walls-in-openfoam)),
+  which no gradient scheme removes.  The wyes weren't measured with it:
+  their split region doesn't refine
+  ([Wyes don't fully refine](#wyes-dont-fully-refine)).
 
 ## Wyes don't fully refine
 
