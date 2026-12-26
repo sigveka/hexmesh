@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**Measured: a vessel head on the pipe's own face** (task 0270, a
+prototype; not public).  Six blocks per layer close a pipe on its O-H
+face: all hex, conformal with the pipe, the walls on the exact
+hemispherical, 2:1 ellipsoidal or torispherical surface.  With the inner
+block fitted to the profile, the worst cell is 0.577 (0.557 for the
+torispherical head).  `benchmarks/head_probe.py` measures them, and
+RESEARCH §14.4 has the table.
+
 **Quality: where the irregular edges are** (task 0269; not promised for
 1.0).  `hexmesh irregular NETWORK` meshes a network in memory and lists,
 per fitting, the lines where more or fewer cells meet round an edge than

@@ -3691,7 +3691,7 @@ radial 8; *a* = the inner cube's half side over R:
   half): corner SJ 0.333 / 0.868 / 0.664 at `n_arc` 8, 0.333 / 0.890 /
   0.710 at 16.  gmsh's `minSJ` didn't change, which is how its blind
   spot was found.
-- Torispherical heads: not measured.
+- Torispherical heads: not measured here; §14.4 has them (task 0270).
 
 **The user's hand-built dome** (`half_dome.geo`, 2024, outside the
 repository): a spherical bowl, radius 6.64, depth 4.4, under a flat
@@ -3728,6 +3728,50 @@ walls (decision 0015) would place them on it.
    run: a dead leg, and an installation effect upstream of flow meters
    (§10.4).  Once task 0270's head joins a pipe, it makes an example
    and a possible validation case; a task after 0270.
+
+### 14.4 The prototype measured (task 0270, gmsh 4.12.1)
+
+`hexmesh/assembly/_head_probe.py` builds the six blocks on hexmesh's O-H
+port, from `BlockLayout`, and closes a `Straight` with it.  Numbers from
+`benchmarks/head_probe.py` (JSON beside it): a pipe of radius 1,
+torispherical crown 2 R and knuckle 0.12 R (ASME flanged and dished:
+crown D, knuckle 6 % of D).  Corner scaled Jacobian over the head's cells.
+
+- **The inner block:** its bottom is the port's core patch, its sides
+  the core's arcs swept straight up, its top flat, a cube's half-height
+  high (0.424 R).  With the core's arcs on the top as well, the worst
+  cell drops to 0.446 (0.547 at a top 0.6 R high).
+- **Two versions.**  *Squash* maps the whole hemisphere's layout onto
+  the profile, as §14.2 did.  *Fit* (the dial) keeps the wall corners
+  and lowers the inner block until each straight radial line leaves its
+  top corner at a cube's angle, atan(1/√2): 0.424 R for the hemisphere,
+  0.136 R for the 2:1 ellipsoid, 0.064 R for the torispherical head.
+
+| Profile | Version | `n_arc` 8: min / mean / P10, `minSICN` | `n_arc` 16: min / mean / P10, `minSICN` |
+|---|---|---|---|
+| hemispherical | either | 0.577 / 0.925 / 0.795, 0.568 | 0.577 / 0.953 / 0.869, 0.568 |
+| 2:1 ellipsoidal | squash | 0.333 / 0.848 / 0.629, 0.310 | 0.333 / 0.879 / 0.708, 0.310 |
+| 2:1 ellipsoidal | fit | 0.577 / 0.867 / 0.760, 0.454 | 0.577 / 0.897 / 0.807, 0.454 |
+| torispherical | squash | 0.227 / 0.703 / 0.480, 0.210 | 0.226 / 0.738 / 0.553, 0.209 |
+| torispherical | fit | 0.557 / 0.724 / 0.612, 0.264 | 0.557 / 0.761 / 0.646, 0.264 |
+
+- **The hemisphere meets §14.2's floor**, 1/√3, at both densities; the
+  squashed ellipsoid repeats §14.2's 0.333.  The fit lifts both other
+  profiles above decision 0017's warning tier (0.3); the squashed
+  torispherical head is below it.
+- **Shells** (wall 0.1 R, insulation 0.2 R) keep each minimum; the mean
+  rises (0.924 to 0.944 for the hemisphere at 8).  A two-layer
+  hemisphere's `minSICN` is 0.457 at `n_arc` 8.
+- **Every case**, 36 of them: all hex, conformal with the straight
+  (`removeDuplicateNodes` removes nothing), the boundary closed by wall
+  and open-end groups, `cell_count()` equal to the mesh.
+- **Exact walls:** gmsh places wall nodes up to 1.3e-4 R off the
+  hemisphere, 0.013 R off the ellipsoid and 0.091 R off the
+  torispherical head (its knuckle).  After the projection the farthest
+  is 1.6e-7 R, against a meridian sampled 200,001 times.
+- **The torispherical fit's inner block is thin**, 0.064 R under
+  `ceil(n_arc / 2)` cells, so its cells are flat.  The scaled Jacobian
+  doesn't see it; `minSICN` (0.264) partly does.
 
 ## 15. Open-source tools that mesh pipes with hexes (surveyed 2026-12-24, design session)
 
