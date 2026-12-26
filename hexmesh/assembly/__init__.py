@@ -32,6 +32,9 @@ from .switch    import Switch
 from .wye       import Wye, WyeOutlets
 from .equipment import Drum, Nozzle, OnHead, OnShell, EquipmentError
 from .sweep     import Sweep as _Sweep
+# importable, not promised for 1.0 (decision 0087): outside __all__ and
+# Fitting, so docs/api-1.0.json doesn't list it
+from .head      import Head as Head
 
 #: Any fitting ``Assembly.add`` and ``Assembly.close`` take: a sweep
 #: (``Straight``, ``Bend`` … ``Closure``), a ``Switch``, a ``Tee`` or a

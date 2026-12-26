@@ -237,12 +237,12 @@ Attaches a fitting, to the tail or to a given interface.
 
 ```python
 Assembly.add(
-    source: Interface | Fitting,
-    fitting: Fitting | None = None, *,
+    source: Interface | Fitting | Head,
+    fitting: Fitting | Head | None = None, *,
     names: Iterable[str] | Mapping[str, str] | None = None,
     label: str | None = None,
     origin: Mapping[str, object] | None = None,
-) -> Interface | TeeOutlets | WyeOutlets
+) -> Interface | TeeOutlets | WyeOutlets | tuple[()]
 ```
 
 ```python
@@ -255,8 +255,8 @@ asm.add(branch, Bend(0.2, 90))
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `source` | `Interface \| Fitting` | required | a fitting, attached to the tail; or an interface, with the fitting next |
-| `fitting` | `Fitting \| None` | `None` | the fitting, when `source` is an interface |
+| `source` | `Interface \| Fitting \| Head` | required | a fitting, attached to the tail; or an interface, with the fitting next |
+| `fitting` | `Fitting \| Head \| None` | `None` | the fitting, when `source` is an interface |
 | `names` | `Iterable[str] \| Mapping[str, str] \| None` | `None` | names for the outlet interfaces: a list in port order, or a dict keyed by port name, which may name only some |
 | `label` | `str \| None` | `None` | the fitting's name: letters, digits, `_`; unique |
 | `origin` | `Mapping[str, object] \| None` | `None` | where an importer read the fitting from (Details) |
@@ -338,11 +338,12 @@ inlet of a fitting.
 
 ### Assembly.prepend
 
-Places a `Straight` upstream of the inlet.
+Places a `Straight` upstream of the inlet.  A `Head` (not promised for
+1.0) closes the inlet instead: it returns the inlet, now closed.
 
 ```python
 Assembly.prepend(
-    fitting: Straight, *,
+    fitting: Straight | Head, *,
     label: str | None = None,
     origin: Mapping[str, object] | None = None,
 ) -> Interface
@@ -356,7 +357,7 @@ new_inlet = asm.prepend(Straight(0.2, n_layers=4))
 
 | Name | Type | Default | Meaning |
 |---|---|---|---|
-| `fitting` | `Straight` | required | the `Straight` |
+| `fitting` | `Straight \| Head` | required | the `Straight`; or a `Head`, which closes the inlet |
 | `label` | `str \| None` | `None` | as for `add` |
 | `origin` | `Mapping[str, object] \| None` | `None` | as for `add` |
 

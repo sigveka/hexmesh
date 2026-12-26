@@ -22,7 +22,8 @@ What it lists:
   ``_``-prefixed part; per exported name its kind, and for a function or
   class its signature (each argument's kind and default).  A class also
   lists its public methods and properties.
-- **schema:** the saved description's JSON Schema (``agent.schema()``).
+- **schema:** the saved description's JSON Schema (``agent.schema()``),
+  without the definitions it marks ``"x-promised": false``.
 - **cli:** the commands, the envelope and the exit codes, from the
   manifest.
 - **manifest:** its format, version and top-level keys.
@@ -206,6 +207,25 @@ def python() -> dict:
     return out
 
 
+def promised_schema(s: dict) -> dict:
+    """*s* without the definitions marked ``"x-promised": false`` (a
+    registered fitting outside the 1.0 promise, decision 0087) and the
+    references to them."""
+    defs = s.get("$defs", {})
+    gone = {f"#/$defs/{n}" for n, d in defs.items() if d.get("x-promised") is False}
+
+    def keep(v):
+        if isinstance(v, dict):
+            return {k: keep(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [keep(x) for x in v if not (isinstance(x, dict) and x.get("$ref") in gone)]
+        return v
+    out = keep(s)
+    out["$defs"] = {n: d for n, d in out.get("$defs", {}).items()
+                    if f"#/$defs/{n}" not in gone}
+    return out
+
+
 def inventory() -> dict:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)   # a deprecated module's import
@@ -216,7 +236,7 @@ def inventory() -> dict:
         return {
             "format": FORMAT,
             "python": python(),
-            "schema": schema(),
+            "schema": promised_schema(schema()),
             "cli": {"commands": man["commands"], "envelope": man["envelope"],
                     "invocation": man["invocation"]},
             "manifest": {"format": man["format"], "manifest_version": man["manifest_version"],

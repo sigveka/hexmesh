@@ -44,8 +44,8 @@ import pytest
 
 from hexmesh import _gmsh
 from hexmesh.assembly import (
-    Assembly, Bend, Closure, Elbow, MiterBend, Profile, Reducer, SplinePipe, Straight, Switch,
-    Tee, Transition, Wye,
+    Assembly, Bend, Closure, Elbow, Head, MiterBend, Profile, Reducer, SplinePipe, Straight,
+    Switch, Tee, Transition, Wye,
 )
 from hexmesh.assembly.duct_tap import TapTemplate
 from hexmesh.core.shape import CircleShape, RectShape
@@ -569,6 +569,28 @@ CASES.update({
 })
 
 
+def _head(profile, spec, shape="pipe"):
+    """A pipe closed by a head; a drum (a head prepended too); or a sphere
+    (two heads on the start interface; task 0273)."""
+    R = spec.core_shape.max_extent
+    kw = dict(crown_radius=2 * R, knuckle_radius=0.12 * R) if profile == "torispherical" else {}
+    asm = Assembly(spec, direction=[0, 1, 0], up=[0, 0, 1])
+    end = asm.inlet if shape == "sphere" else asm.add(Straight(0.2, n_layers=2))
+    asm.add(end, Head(profile, **kw))
+    if shape != "pipe":
+        asm.prepend(Head(profile, **kw))
+    return asm
+
+
+CASES.update({
+    "head-hemispherical":          lambda: _head("hemispherical", _one()),
+    "head-ellipsoidal-3layer":     lambda: _head("ellipsoidal_2_1", _three()),
+    "head-torispherical-2layer":   lambda: _head("torispherical", _two()),
+    "head-drum-ellipsoidal-2layer": lambda: _head("ellipsoidal_2_1", _two(), "drum"),
+    "head-sphere-3layer":          lambda: _head("hemispherical", _three(), "sphere"),
+})
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -710,6 +732,9 @@ def wall_deviations(asm) -> dict[str, float]:
       have one axial layer per slab, so no surface carries interior nodes
       (asserted), and they are not measured;
     * ``Switch``: the duct's four planes (one rectangle, end to end);
+    * ``Head``: each layer's offset of the profile (``Head.walls``, in
+      closed form: arcs, and the ellipse by Newton's method), seen in the
+      frame the head faces (``Edge.frames``);
     * ``Tee``: the union of the main and branch cylinders, per layer;
       ``Wye``: the level sets ``Skeleton.distance = R + T_l`` (tasks 0051,
       0052, 0053; their nodes are projected, decision 0029).
@@ -728,6 +753,11 @@ def wall_deviations(asm) -> dict[str, float]:
         surfs = sorted(bnd & sides)
         x = np.vstack([gmsh.model.mesh.getNodes(2, t, includeBoundary=True)[1].reshape(-1, 3)
                        for t in surfs])
+        if isinstance(e.fitting, Head):
+            walls = list(e.fitting.walls(e.frames[0], spec).values())
+            dev = np.min([w.distance(x) for w in walls], axis=0)
+            out[e.name] = float(dev.max() / walls[-1].radius)
+            continue
         if isinstance(e.fitting, Tee) and isinstance(spec.core_shape, RectShape):
             out[e.name] = _duct_tap_deviation(e.fitting, frames[0], spec, x)
             continue

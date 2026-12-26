@@ -180,3 +180,21 @@ def test_the_duct_switch_changes_layout_and_back_to_a_graded_face():
     assert faces["graded_h"].spec.layout == "h"
     assert faces["graded_h"].spec == m.GRADED_H != m.H
     assert {i.name for i in asm.open_interfaces()} == {"inlet", "outlet", "tap1", "tap2", "tap3"}
+
+
+# --- the storage vessels (task 0273) --------------------------------------------
+
+@pytest.mark.parametrize("name, heads", [("storage_sphere", ["Head", "Head"]),
+                                         ("storage_tank", ["Straight", "Head", "Head"])])
+def test_the_storage_vessels_are_closed_with_three_layers(name, heads):
+    """Decision 0087 point 6: closed (no open interface), fluid, steel and
+    insulation, and a head prepended at the start."""
+    import importlib
+    m = importlib.import_module(f"hexmesh.examples.applications.{name}")
+    asm = m.build()
+    assert asm.open_interfaces() == []
+    assert list(m.SPEC.layer_names)[1:] == ["steel", "insulation"]
+    assert [type(e.fitting).__name__ for e in asm.edges] == heads
+    assert asm.edges[-1].kind == "prepend" and not asm.inlet.is_open
+    asm.validate()
+    assert asm.cell_count() < 150_000

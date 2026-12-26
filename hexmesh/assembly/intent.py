@@ -68,6 +68,7 @@ from .profile import Profile
 from .switch import Switch
 from .tee import Tee
 from .wye import Wye
+from .head import Head
 
 if TYPE_CHECKING:
     from .assembler import Assembly
@@ -84,8 +85,12 @@ _RENAMED = {"nang_w": "n_width", "nang_h": "n_height", "nang": "n_arc", "nrad": 
 # Explicit registry: no plugins or entry points (DESIGN §6.1).
 FITTING_TYPES = {cls.__name__: cls for cls in (
     Straight, Bend, MiterBend, Elbow, Reducer, Transition, SplinePipe, Closure, Tee, Wye,
-    Switch,
+    Switch, Head,
 )}
+#: registered fittings that aren't promised for 1.0 (decision 0087): the
+#: schema marks them ``"x-promised": false`` and docs/api-1.0.json leaves
+#: them out (tools/api_inventory.py)
+NOT_PROMISED_FITTINGS = frozenset({"Head"})
 
 
 def _plain(v):
@@ -364,6 +369,8 @@ def _refine_fitting_dict(d: dict, k: int) -> dict:
         d["radial_grading"] = d.get("radial_grading", 1.0) ** (1.0 / k)
     if d.get("type") == "Tee" and d.get("branch_radial_grading") is not None:   # task 0131
         d["branch_radial_grading"] **= 1.0 / k
+    if d.get("type") == "Head" and d.get("n_height") is not None:   # task 0273
+        d["n_height"] *= k
     if "stack_changes" in d:          # (axial cell index, spec): cell i → cell k·i
         d["stack_changes"] = [[i * k, refine_spec_dict(spec, k)]
                               for i, spec in d["stack_changes"]]

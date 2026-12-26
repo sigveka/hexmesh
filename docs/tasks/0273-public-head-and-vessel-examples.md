@@ -1,6 +1,6 @@
 # 0273 — A public `Head`, and two insulated storage vessels in the gallery
 
-- **Status:** ready (after 0270; before 1.0)
+- **Status:** in progress (before 1.0)
 - **Decision:** [0087](../decisions/0087-public-head-and-vessel-examples.md)
 - **Depends on:** [0270](0270-head-prototype.md) (the template and its
   numbers).  Not alongside another task that regenerates the gallery:

@@ -452,9 +452,12 @@ def _render(args, result, color) -> out.Doc:
                   [[f["index"], f["label"] or f["name"], f["type"], f["centreline_length"],
                     f["cells"]] for f in result["fittings"]], align="rllrr")
         doc.h("Open ends", 3)
-        doc.table(["name", "position (m)", "facing"],
-                  [[e["name"], _vec(e["position"]), _vec(e["outward"])]
-                   for e in result["open_ends"]])
+        if result["open_ends"]:
+            doc.table(["name", "position (m)", "facing"],
+                      [[e["name"], _vec(e["position"]), _vec(e["outward"])]
+                       for e in result["open_ends"]])
+        else:                           # a closed vessel (decision 0087)
+            doc.p("None: the network is closed.")
         if result["junctions"]:
             doc.h("Junctions", 3)
             doc.table(["#", "type", "centre (m)", "angles"],

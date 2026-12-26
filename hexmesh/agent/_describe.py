@@ -133,8 +133,13 @@ def centreline(edge) -> list[np.ndarray]:
     a junction's runs from its centre to each port.  A sweep whose path
     stops short of a port (a transition's built-in switch to an H face)
     is joined to it by a straight run, which the switch is.  A
-    ``Switch`` alone is that straight run (task 0254)."""
+    ``Switch`` alone is that straight run (task 0254).  A fitting with no
+    outlet (a ``Head``, task 0273) runs from its port to its depth along
+    the axis it faces."""
     f, ports = edge.fitting, edge.ports
+    if len(ports) == 1:
+        a = edge.frames[0]
+        return [np.array([a.position, a.position + f.depth(ports[0].spec) * a.normal])]
     if not hasattr(f, "path") and not hasattr(f, "run_length") and len(ports) == 2:
         return [np.array([ports[0].frame.position, ports[1].frame.position])]
     if hasattr(f, "path"):

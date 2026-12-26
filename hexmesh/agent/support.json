@@ -68,6 +68,48 @@
     }
    }
   },
+  "Head": {
+   "probed": true,
+   "promised": false,
+   "specs": {
+    "circle": {
+     "supported": true
+    },
+    "circle_in_rect": {
+     "code": "section_not_supported",
+     "error": "AssemblyError",
+     "message": "Head(profile='hemispherical', crown_radius=None, knuckle_radius=None, n_height=None) at Interface(#1, pos=[0.1 0.  0. ]): Head: the port must be round and O-H with n_outer 4, every layer round (got n_outer 4, layout 'oh')",
+     "supported": false
+    },
+    "circle_n_outer_8": {
+     "code": "section_not_supported",
+     "error": "AssemblyError",
+     "message": "Head(profile='hemispherical', crown_radius=None, knuckle_radius=None, n_height=None) at Interface(#1, pos=[0.1 0.  0. ]): Head: the port must be round and O-H with n_outer 4, every layer round (got n_outer 8, layout 'oh')",
+     "supported": false
+    },
+    "circle_shells": {
+     "supported": true
+    },
+    "rect_h": {
+     "code": "section_not_supported",
+     "error": "AssemblyError",
+     "message": "Head(profile='hemispherical', crown_radius=None, knuckle_radius=None, n_height=None) at Interface(#1, pos=[0.1 0.  0. ]): Head: the port must be round and O-H with n_outer 4, every layer round (got n_outer 4, layout 'h')",
+     "supported": false
+    },
+    "rect_oh": {
+     "code": "section_not_supported",
+     "error": "AssemblyError",
+     "message": "Head(profile='hemispherical', crown_radius=None, knuckle_radius=None, n_height=None) at Interface(#1, pos=[0.1 0.  0. ]): Head: the port must be round and O-H with n_outer 4, every layer round (got n_outer 4, layout 'oh')",
+     "supported": false
+    },
+    "rect_shells": {
+     "code": "section_not_supported",
+     "error": "AssemblyError",
+     "message": "Head(profile='hemispherical', crown_radius=None, knuckle_radius=None, n_height=None) at Interface(#1, pos=[0.1 0.  0. ]): Head: the port must be round and O-H with n_outer 4, every layer round (got n_outer 4, layout 'h')",
+     "supported": false
+    }
+   }
+  },
   "MiterBend": {
    "probed": true,
    "specs": {

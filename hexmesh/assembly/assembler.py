@@ -63,6 +63,7 @@ if TYPE_CHECKING:
     from .switch import Switch
     from .tee import Tee, TeeOutlets
     from .wye import Wye, WyeOutlets
+    from .head import Head
     from . import Fitting
 
 #: a fitting with one outlet (``add``'s overloads)
@@ -196,11 +197,23 @@ class Assembly:
             label: str | None = None,
             origin: Mapping[str, object] | None = None) -> Interface: ...
 
-    def add(self, source: Interface | Fitting, fitting: Fitting | None = None, *,
+    @overload
+    def add(self, source: Head, fitting: None = None, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None) -> tuple[()]: ...
+
+    @overload
+    def add(self, source: Interface, fitting: Head, *,
+            names: Iterable[str] | Mapping[str, str] | None = None,
+            label: str | None = None,
+            origin: Mapping[str, object] | None = None) -> tuple[()]: ...
+
+    def add(self, source: Interface | Fitting | Head, fitting: Fitting | Head | None = None, *,
             names: Iterable[str] | Mapping[str, str] | None = None,
             label: str | None = None,
             origin: Mapping[str, object] | None = None,
-            ) -> Interface | TeeOutlets | WyeOutlets:
+            ) -> Interface | TeeOutlets | WyeOutlets | tuple[()]:
         """Append a fitting.
 
         ``add(fitting)`` continues from the tail; ``add(interface, fitting)``
@@ -208,7 +221,9 @@ class Assembly:
         for a multi-outlet fitting a named tuple in ``fitting.port_names``
         order (``TeeOutlets(run, branch)``, ``WyeOutlets(left, right)``;
         decision 0053).  After a multi-outlet fitting the tail continues on
-        its first port (a tee's ``run``, a wye's ``left``).
+        its first port (a tee's ``run``, a wye's ``left``).  A fitting with no
+        outlet (a ``Head``, not promised for 1.0) returns ``()`` and closes
+        the tail.
 
         *names* names the outlet interfaces: a list in port order, or a dict
         keyed by port name (``{"branch": "tap1"}``; ``Tee``: ``run``,
@@ -240,7 +255,7 @@ class Assembly:
         """
         return _graph.close(self, source, target, fitting, label, origin)
 
-    def prepend(self, fitting: Straight, *, label: str | None = None,
+    def prepend(self, fitting: Straight | Head, *, label: str | None = None,
                 origin: Mapping[str, object] | None = None) -> Interface:
         """Place *fitting* upstream of the inlet; return the new inlet.
 

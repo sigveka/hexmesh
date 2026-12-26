@@ -131,8 +131,8 @@ def add(asm, source, fitting=None, names: Iterable[str] | dict | None = None,
     for iface in edge.ports:
         iface.edges.append(edge)
 
-    if update_tail:
-        asm._tail = outlets[0]
+    if update_tail:                 # a fitting with no outlet closes the tail (a Head)
+        asm._tail = outlets[0] if outlets else None
     if len(outlets) == 1:
         return outlets[0]
     kind = getattr(fitting, "Outlets", None)        # a named tuple (decision 0053)

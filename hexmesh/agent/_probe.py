@@ -35,8 +35,9 @@ from pathlib import Path
 
 from hexmesh import (Assembly, Bend, Elbow, HexmeshError, MiterBend, PipeSpec, Reducer,
                      SplinePipe, Straight, Switch, Tee, Transition, Wye)
+from hexmesh import Head                         # not promised (decision 0087)
 from hexmesh.assembly import Fitting
-from hexmesh.assembly.intent import FITTING_TYPES
+from hexmesh.assembly.intent import FITTING_TYPES, NOT_PROMISED_FITTINGS
 from hexmesh.core.shape import RectShape
 
 SUPPORT = Path(__file__).with_name("support.json")
@@ -94,7 +95,7 @@ def _switched(key: str) -> PipeSpec | None:
 
 # Each fitting, as built for a probe: f(spec key, spec builder) -> fitting.
 #: fitting type -> (spec key, spec maker) -> a small fitting of that type
-PROBES: dict[str, Callable[[str, Callable[[float], PipeSpec]], Fitting]] = {
+PROBES: dict[str, Callable[[str, Callable[[float], PipeSpec]], Fitting | Head]] = {
     "Straight": lambda k, mk: Straight(0.2, n_layers=2),
     "Bend": lambda k, mk: Bend(0.3, 90.0, n_layers=4),
     "MiterBend": lambda k, mk: MiterBend(0.3, 90.0),
@@ -108,6 +109,7 @@ PROBES: dict[str, Callable[[str, Callable[[float], PipeSpec]], Fitting]] = {
                           Tee(branch_length=0.15, branch=RectShape(0.02, 0.02, n_width=4, n_height=4))),
     "Wye": lambda k, mk: Wye(angle=60.0, run_length=0.3, branch_length=0.3),
     "Switch": lambda k, mk: Switch(length=0.2, n_layers=2, outlet=_switched(k)),
+    "Head": lambda k, mk: Head("hemispherical"),
 }
 # Fittings a lone probe can't build, and why.
 UNPROBED = {"Closure": "joins two existing interfaces of a loop (Assembly.close); "
@@ -146,6 +148,8 @@ def probe() -> dict:
         else:
             fittings[name] = {"probed": True,
                               "specs": {k: _probe(name, k) for k in PROBE_SPECS}}
+        if name in NOT_PROMISED_FITTINGS:                 # decision 0087
+            fittings[name]["promised"] = False
     return {"method": "each fitting after a short Straight on each spec, through "
                       "Assembly.validate() (no GMSH session); 'supported' or what it raised",
             "specs": specs, "fittings": fittings}

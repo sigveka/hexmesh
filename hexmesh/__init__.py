@@ -45,6 +45,7 @@ from .assembly import (
     WyeOutlets,
     Drum, Nozzle, OnShell, OnHead, EquipmentError, Fitting,
 )
+from .assembly import Head as Head          # not promised for 1.0 (decision 0087)
 from .assembly.quality import QualityReport, RegionQuality
 from .core.shape import CircleShape
 from .core.spec import PipeSpec

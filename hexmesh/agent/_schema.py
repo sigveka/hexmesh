@@ -249,6 +249,8 @@ def _profile_def() -> dict:
 
 def _fitting_defs() -> dict:
     defs = {n: _dataclass(c, tag=("type", n)) for n, c in intent.FITTING_TYPES.items()}
+    for n in intent.NOT_PROMISED_FITTINGS:          # decision 0087: listed, not promised
+        defs[n]["x-promised"] = False
     defs["Profile"] = _profile_def()
     defs["Fitting"] = {"oneOf": [{"$ref": f"#/$defs/{n}"} for n in sorted(intent.FITTING_TYPES)]}
     return defs
