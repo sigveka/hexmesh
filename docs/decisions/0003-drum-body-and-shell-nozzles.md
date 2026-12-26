@@ -175,3 +175,19 @@ research it and keep it for after 1.0.  RESEARCH §13 has the survey.
 - **Not affected:** this record's density question (cases 3–4) and
   1.0.  A `Head` is a new fitting, additive after the freeze (decision
   0042).  No task until the design session takes 0003 up after 1.0.
+
+## Note (2026-12-26): case 3 joins the probe; case 1 shipped
+
+- **The user: "add the nozzle case to 0133".**  Task 0133 (after 1.0)
+  now measures a small shell nozzle (case 3, r/R 0.1 on the storage
+  tank's section) three ways: today's `Tee`, a `Tee` behind a density
+  change, and a declared non-conformal joint.  Cases 3 and 4 are one
+  question, a size jump at one joint, so the probe's numbers settle
+  them together.  Still proposed: no option is chosen before them.
+- **Measured (design session, 2026-12-26):** on the tank's section
+  (1.5 m bore, 10 mm steel, 100 mm insulation, `n_arc` 24) today's
+  `Tee` refuses r/R up to 0.21 (the predicted SJ, then the junction
+  core's non-orthogonality), warns from 0.3 to 0.55, and passes from
+  0.6.
+- **Case 1** shipped as `Head` (decisions 0086, 0087; tasks 0270,
+  0273).  Case 2 (a nozzle on a head's axis) has no task.
