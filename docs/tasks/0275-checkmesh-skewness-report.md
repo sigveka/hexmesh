@@ -1,6 +1,6 @@
 # 0275 — Report `checkMesh`'s skewness from the meshed cells, and warn past 4
 
-- **Status:** done
+- **Status:** done (2026-12-26; CI run 51991955828 green at 4c29bfa, promoted)
 - **Decision:** [0089](../decisions/0089-checkmesh-skewness-and-gradients.md)
   (points 1–2)
 - **Depends on:** none.

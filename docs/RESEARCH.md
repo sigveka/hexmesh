@@ -2432,6 +2432,121 @@ The real cost may be that `checkMesh` says "Failed".
 4. **Claims:** "`checkMesh` passes" is true at the densities shipped,
    not at any density, for wyes below 90°.
 
+### 7.21b Why the wye's crotch fails `checkMesh`, and the widest wye at density (task 0276, gmsh 4.12.1)
+
+`benchmarks/wye_crotch.py` (JSON beside it; 233 cases): the wye alone,
+in §7.21's stack (R 20 mm, `n_radial` 4; "shelled" with 1 mm steel and
+3 mm wrap, one cell each), `checkMesh`'s skewness from
+`quality_hex.checkmesh_skewness` (task 0275).  It sets `wye.py`'s
+constants for one case and puts them back; the library is unchanged.
+
+**Where.**  Every face past 4 is on the outer wall, in a narrow strip
+along the crease at the crotch apex, next to the daughters' plane (about
+3.4 R downstream of the bifurcation point at 45°, 2.4 R at 60°).  The
+cells are the outer layer (the wrap, or the core's outer ring when
+bare) of the crotch patch's blocks: the `crotch` ring, and at lower
+density the daughters' `crotch` rings beside it.
+
+**Why.**  A boundary face's skewness is the cell centre's sideways
+offset over the larger of the face's extent and 0.4 × the centre's
+normal distance.  At the crease, each layer boundary is an offset of
+the wall, and the offset surface's crease lies further downstream: its
+apex is at ρ cot(h) along a daughter, h half the wye's angle.  So a
+cell of thickness T on the crease has its outer face T cot(h) further
+along than its inner face.  Its centre is about dn · cot(h) sideways of
+its wall face, dn being half the thickness.  The worst face's offset
+over its normal distance tends to cot(h): 2.48 at 45° (cot 2.41), 1.74
+at 60° (1.73), 1.60 at 64° (1.60), 0.98 at 90° (1.00), shelled.
+
+As `n_arc` rises, the thickness and the offset stay (45° shelled: dn
+1.45–1.61 mm, offset 3.42–3.64 mm from `n_arc` 8 to 24).  Only the
+face shrinks (0.94 to 0.37 mm).  Once it is smaller than 0.4 dn, the
+skewness stops at **2.5 cot(h)**, whatever the density or thickness:
+
+| angle | shelled, `n_arc` 8 / 12 / 16 / 20 / 24 | bare, the same | 2.5 cot(h) |
+|---|---|---|---|
+| 40° | **4.37** / **6.41** / **6.41** / **7.14** / **7.12** | 2.66 / 3.25 / **4.66** / **5.89** / **6.30** | 6.87 |
+| 45° | 3.65 / **5.56** / **5.95** / **6.20** / **6.20** | 2.43 / 3.19 / **4.55** / **5.46** / **5.82** | 6.04 |
+| 50° | 3.17 / **4.66** / **5.45** / **5.47** / **5.47** | 2.25 / 3.09 / **4.39** / **5.04** / **5.29** | 5.36 |
+| 60° | 2.43 / 3.38 / **4.35** / **4.34** / **4.35** | 2.00 / 2.84 / **4.01** / **4.34** / **4.34** | 4.33 |
+| 64° | 2.11 / 3.10 / 4.00 / 4.00 / 4.00 | 1.92 / 2.74 / 3.86 / **4.15** / **4.15** | 4.00 |
+| 70° | 1.69 / 2.90 / 3.54 / 3.55 / 3.55 | 1.82 / 2.59 / 3.63 / 3.91 / 3.92 | 3.57 |
+| 90° | 1.36 / 2.32 / 2.41 / 2.43 / 2.44 | 1.61 / 2.13 / 2.98 / 3.35 / 3.36 | 2.50 |
+
+- **Shelled, a wye of 64° or wider passes at any density;** narrower,
+  it fails once refined.  The bare core's outer ring tilts a little
+  more than the crease alone gives (1.34 against cot 1.00 at 90°): 64°
+  bare fails at `n_arc` 20, and 70° stops at 3.92.
+- **Before the ceiling,** the skewness is about cot(h) · dn / extent:
+  thicker outer cells, or a coarser `n_radial`, fail at a lower
+  `n_arc`.  The densities in the table hold for this stack only; the
+  ceiling holds for any.
+- §7.21's guess, "the wall cells thin relative to their faces", is half
+  right: the cells keep their thickness, and the faces shrink below it.
+  The offset is the crease's shift between layers.
+
+**Fixes tried** (45°, each at `n_arc` 8 / 12 / 16, shelled | bare;
+min corner SJ over the six; the wall nodes stay on the wall, within
+3e-17 R, in every case that meshed):
+
+| change | shelled | bare | min SJ |
+|---|---|---|---|
+| none (`n_split` 6, `_W_OFFSET` 0.3, `_BULGE` 0.3, `_KINK` 45) | 3.65 / **5.56** / **5.95** | 2.43 / 3.19 / **4.55** | 0.133 |
+| `n_split` 2 / 4 | 2.19 / 4.00 / **5.95**; 2.91 / **4.25** / **5.95** | 1.84 / 3.19 / **4.55** | 0.133 |
+| `n_split` 8 / 12 | **4.15** / **5.67** / **5.95**; **4.79** / **5.79** / **5.95** | 3.11 / 3.72 / **4.55**; **4.21** / **5.06** / **5.05** | 0.099 |
+| `_W_OFFSET` 0.15 | 2.10 / 3.79 / **5.66** | 1.77 / 3.18 / **4.73** | 0.070 |
+| `_W_OFFSET` 0.4 | 2.16 / 3.11 / **4.82** | **4.59** / **5.69** / **5.85** | 0.100 |
+| `_W_OFFSET` 0.5 | 1.35 / 2.54 / 3.96 | **7.07** / **6.97** / **6.97** | 0.058 |
+| `_BULGE` 0.1 / 0.2 | **6.57** at 16; **6.27** at 16 | **5.38**; **5.06** at 16 | 0.081 |
+| `_BULGE` 0.45 | **4.77** / **5.80** / **5.76** | 2.86 / 3.69 / **4.14** | 0.133 |
+| `_BULGE` 0.6 | the wall projection folds | 3.24 / **4.74** / **5.78** | 0.133 |
+| `_KINK` 40 / 50 | **6.12**; **5.58** at 16 | **4.83**; **4.22** at 16 | 0.108 |
+| `_KINK` 25 / 65 | the wall projection folds | the wall projection folds | — |
+| crotch edges graded across the crease, Bump 2 | 3.65 / **5.56** / **5.79** | 2.43 / 2.82 / 3.82 | 0.133 |
+| the same, Bump 0.5; along it, Bump 0.5 or 2 | **6.13**; **5.66**; **6.20** at 16 | **5.57**; **4.25**; **4.83** at 16 | 0.133 |
+
+- **`n_split` doesn't touch the ceiling:** 5.9533 at `n_arc` 16
+  shelled for every count.  Fewer layers help at 8 and 12 and cut
+  the non-orthogonality (74° at 2); more make it worse.
+- **No change passes both stacks at all three densities.**  `_W_OFFSET`
+  0.5 passes shelled to 16 but fails bare at every density, at a
+  corner SJ of 0.058.  Grading across the crease passes bare to 16,
+  and leaves shelled where it was.  The extremes of `_BULGE` and
+  `_KINK` fold the wall projection.
+- They move where the skewness meets 4, not the ceiling.  The ceiling
+  is the crease's geometry.  Below it, a fix must keep the cells on the
+  crease from straddling the shift between layers.  That is a template
+  change (the crotch's shell nodes off their own creases, against
+  decision 0029's exact walls, or a block boundary along the crease).
+- Task 0271's corner optimisation isn't done yet, so it isn't measured.
+
+**The 120° wye at density.**  In task 0268's specs (radius 1; one
+layer with `n_radial` = `n_arc` / 2, two with the thickest shell and
+`n_arc` / 4 cells each), the min corner SJ:
+
+| `n_arc` | 4, 8 | 10 | 12 | 14 | 16 | 20 | 24 | 28 | 32 |
+|---|---|---|---|---|---|---|---|---|---|
+| one layer | 0.117 | 0.117 | 0.061 | 0.039 | 0.060 | folds | folds | folds | folds |
+| two layers | 0.117 | 0.117 | 0.117 | 0.117 | 0.103 | 0.052 | 0.034 | 0.058 | 0.004 |
+
+- **It heads for zero, then folds:** `mesh()` raises
+  ("wall projection folded").  The worst cell is at the wall, in a
+  daughter's top or bottom ring block (`Sa` to `SL` or `SR`), about
+  0.6 R upstream of the bifurcation point.
+- **The driver is the wall cells' size, not `n_arc` alone.**  The
+  projection moves that region's wall nodes 0.15 R at every density.
+  With `n_radial` 4, the wye keeps 0.093–0.117 to `n_arc` 32.  At
+  `n_arc` 8 it holds to `n_radial` 10 (wall cells 0.04 R thick), at 16
+  to 6 (0.067 R), at 32 to 4 (0.1 R); past that it drops below 0.1, and
+  `n_radial` 16 folds at `n_arc` 8.
+- **Nobody is warned.**  `Wye.validate` scores the layout's block
+  corners: 0.401 for the 120° wye, against 0.06–0.117 meshed.  The
+  wye has no meshed SJ check, and `check_quality()` says OK (minSICN
+  0.016 at `n_arc` 12).  The only warning is the predicted
+  non-orthogonality one every wye gets.  Task 0268's wyes, predicted
+  against meshed: 30° 0.065 / 0.064–0.065; 60° 0.211 / 0.156; 90° 0.361
+  / 0.159–0.164; 120° 0.401 / 0.060–0.117.
+
 ## 8. Proposed hexmesh actions
 
 | Area | Action | Source |

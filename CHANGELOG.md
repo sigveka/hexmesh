@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Measured: why the wye's crotch fails `checkMesh`, and the widest wye
+at density** (task 0276; nothing changes).  At the crease, each layer's
+crease lies further downstream than the one inside it, so the wall cells
+there shear by cot(angle/2).  As `n_arc` rises, `checkMesh`'s skewness
+climbs to 2.5 cot(angle/2) and stops there.  So a shelled wye of 64° or
+wider passes at any density; a narrower one fails once refined (70°
+bare).  None of `n_split`, the crotch's corner placement or its edge
+grading passes 45° at `n_arc` 8, 12 and 16, shelled and bare.  And
+`Wye(angle=120)` loses quality as its wall cells shrink: below 0.1 past
+`n_arc` 10 in one layer at `n_radial` = `n_arc` / 2, then the wall
+projection folds and `mesh()` raises.  Nothing warns before that.
+`benchmarks/wye_crotch.py`; RESEARCH §7.21b.
+
 **Quality: checkMesh's skewness** (task 0275, decision 0089).
 `mesh()` measures OpenFOAM `checkMesh`'s face skewness on every face,
 interior and boundary.  Past 4, where `checkMesh` fails a mesh, it warns
