@@ -105,6 +105,7 @@ rejected.  Records are written in design sessions, and they are the only way
 | [0088](0088-visitor-numbers.md) | Visitor numbers: archive GitHub's 14-day repository traffic daily on a `traffic` branch before the 1.0 posts (option B); no counter on the site | accepted |
 | [0089](0089-checkmesh-skewness-and-gradients.md) | Before 1.0: report `checkMesh`'s skewness (interior and boundary) and warn past 4; probe the wye's crotch wall, which fails it as `n_arc` rises; advise the least-squares gradient | accepted |
 | [0090](0090-wye-meshed-sj-reject.md) | Before 1.0: `mesh()` refuses a wye whose meshed corner SJ is below `PREDICTED_SJ_MIN` (reject tier only, option A); task 0276 found the 120° wye falling to 0.004 unwarned | accepted |
+| [0091](0091-separation-plane-wye-probe.md) | After 1.0: probe the separation-plane wye (Decroocq's topology, Marcinnó's geometry) on `n_outer = 8` ports, which already carry the midline split; gates fixed now (worst SJ ≥ 0.3, `checkMesh` skewness < 4 at `n_arc` 16, exact crease) | accepted |
 
 ## Future expansions
 
