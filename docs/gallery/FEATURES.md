@@ -220,7 +220,7 @@ Where a network branches: a tee puts a side branch on a pipe, a wye splits one p
 | [tee](#tee) | Side-branch tee: straight run, tee, then a bend on the main line. | 7 464 | 0.189 | 0.316 | 4.5 s |
 | [equal_tee](#equal_tee) | Equal tee: a branch as wide as the main. | 8 000 | 0.167 | 0.511 | 3.8 s |
 | [wye](#wye) | Symmetric wye: straight inlet, a 60° Y-junction, a straight on each daughter. | 5 724 | 0.170 | 0.156 | 2.1 s |
-| [junction_walls](#junction_walls) | Exact junction walls: a tee and a narrow 30° wye, their wall nodes moved onto the analytic walls after surface meshing. | 16 576 | 0.041 | 0.065 | 6.2 s |
+| [junction_walls](#junction_walls) | Exact junction walls: a tee and a 45° wye, their wall nodes moved onto the analytic walls after surface meshing. | 18 656 | 0.121 | 0.133 | 9.6 s |
 
 ### tee
 
@@ -311,7 +311,7 @@ Source: [hexmesh/examples/fittings/wye.py](https://github.com/sigveka/hexmesh/bl
 
 ### junction_walls
 
-**Exact junction walls: a tee and a narrow 30° wye, their wall nodes moved onto the analytic walls after surface meshing.**
+**Exact junction walls: a tee and a 45° wye, their wall nodes moved onto the analytic walls after surface meshing.**
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="img/junction_walls-dark.png"><img src="img/junction_walls.png" width="68%" alt="junction_walls"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/junction_walls_section-dark.png"><img src="img/junction_walls_section.png" width="29%" alt="junction_walls, inlet section"></picture></p>
 
@@ -319,8 +319,8 @@ A junction's wall is not one smooth surface: the tee's is the union of two
 cylinders, the wye's the union of three tubes with a sharp crease at the
 crotch.  The OCC surfaces between the layout's exact wall curves are
 fillings.  They are within 0.03 % of the radius for the tee (plates
-through wall points), but 16 % off for a 60° wye and 77 % for this 30°
-one.  So
+through wall points), but 16 % off for a 60° wye, 38 % for this 45° one
+and 77 % for a 30° one.  So
 `Assembly.mesh()` meshes the surfaces, moves every junction wall node
 onto the analytic wall (`hexmesh.assembly.projection.TubeUnion`), then
 meshes the volumes from the moved nodes (decision 0029, task 0051).
@@ -331,6 +331,12 @@ down to 30°.  `Assembly.projection_report` gives each fitting's largest
 move.  The OCC geometry itself stays approximate: export the mesh, not
 the CAD.
 
+The wye was 30° until task 0280.  A 30° wye builds and projects
+without folding, but its crotch's wall cells fail OpenFOAM
+`checkMesh`'s skewness (4.53, past its limit of 4), so `mesh()`
+warns (task 0275).  At 45° the largest is 3.27.  Why narrow wyes fail as
+they are refined: `docs/RESEARCH.md` §7.21b.
+
 ```bash
 python3 -m hexmesh.examples.fittings.junction_walls
 ```
@@ -339,7 +345,7 @@ Source: [hexmesh/examples/fittings/junction_walls.py](https://github.com/sigveka
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 7: Straight ×5, Tee, Wye | 78 | 16 576 | 0.041 | 0.634 | 0.065 (#4 Wye) | 12.8 | 6.2 s |
+| 7: Straight ×5, Tee, Wye | 78 | 18 656 | 0.121 | 0.679 | 0.133 (#4 Wye) | 9.8 | 9.6 s |
 
 - **Open ends:** `fluid_branch_end`, `fluid_inlet`, `fluid_left_end`, `fluid_right_end`
 - **Walls:** `fluid_wall`
@@ -1004,4 +1010,4 @@ Source: [hexmesh/examples/networks/skewed_network.py](https://github.com/sigveka
 
 ---
 
-Generated 2026-12-26 from hexmesh 851e683, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-26 from hexmesh a401c54, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

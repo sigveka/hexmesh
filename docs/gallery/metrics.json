@@ -1,7 +1,7 @@
 {
  "meta": {
   "date": "2026-12-26",
-  "commit": "851e683",
+  "commit": "a401c54",
   "gmsh": "4.12.1",
   "python": "3.12.3",
   "cpus": 8,
@@ -921,11 +921,11 @@
    "materials": [
     "fluid"
    ],
-   "min_sicn": 0.04053228617120627,
-   "mean_sicn": 0.6343638341223945,
-   "min_sj": 0.06501524284489825,
+   "min_sicn": 0.12128547925066299,
+   "mean_sicn": 0.6792385742259962,
+   "min_sj": 0.13341313254312576,
    "min_sj_fitting": "#4 Wye",
-   "max_aspect": 12.767178435462094,
+   "max_aspect": 9.847844099578813,
    "groups": {
     "open_end": [
      "fluid_branch_end",
@@ -941,9 +941,9 @@
      "fluid"
     ]
    },
-   "predicted": 16576,
-   "meshed": 16576,
-   "build_s": 6.21
+   "predicted": 18656,
+   "meshed": 18656,
+   "build_s": 9.55
   },
   "sections.insulated_tee": {
    "fittings": 5,

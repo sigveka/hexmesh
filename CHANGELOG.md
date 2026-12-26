@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+**Example: `junction_walls` with a 45° wye** (task 0280).  Its wye was
+30°, and OpenFOAM `checkMesh` failed the example on the crotch's wall
+cells (skewness 4.53).  At 45° it passes: skewness 3.27, `mesh()` gives
+no skewness warning, and the worst cell's scaled Jacobian rises from
+0.065 to 0.133.  18 656 cells (16 576 before); the tee is unchanged.
+
 **Docs: a least-squares gradient on junction cells** (task 0277,
 decision 0089).  *What to watch* gains "Junction cells want a
 least-squares gradient": OpenFOAM's `Gauss linear` gradient loses order
