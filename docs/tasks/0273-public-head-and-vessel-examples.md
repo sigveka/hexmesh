@@ -35,9 +35,13 @@ under `tests/fittings/`, `CHANGELOG.md`.
    with `n_outer` 4, and a profile that won't fit the port.  It has
    `cell_count()`, `to_dict`/`from_dict`, and the conformance kit's
    exact-wall checks.
+   The inner block's height count is `ceil(n_arc / 2)` scaled by the
+   block's height over the hemisphere's 0.424 R, at least 1, as
+   decision 0087's second note says (`n_height` overrides).  Report
+   `minSICN` beside the corner scaled Jacobian for each profile.
 2. **Ends** (point 3): `asm.add(outlet, Head(…))` and
-   `asm.prepend(Head(…))`.  An assembly with no open port validates,
-   builds and exports: walls, material interfaces and volumes, with no
+   `asm.prepend(Head(…))` (task 0270 builds `prepend`'s change).  An
+   assembly with no open port validates, builds and exports: walls, material interfaces and volumes, with no
    `open_end` group.  If allowing that touches more than the checks
    that require an open port, stop and ask under *Questions for design*.
 3. **Layers** (point 4): each layer a constant-thickness offset of the

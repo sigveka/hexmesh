@@ -1,6 +1,6 @@
 # 0270 — A `Head` prototype: half a cubed sphere on the O-H port
 
-- **Status:** blocked (step 7: the drum; steps 1–6 and 8 done)
+- **Status:** ready (step 7 left: the drum, by option A; steps 1–6 and 8 done)
 - **Decision:** [0086](../decisions/0086-head-prototype.md)
 - **Depends on:** none.
 - **Blocks:** 0236 part B, [0273](0273-public-head-and-vessel-examples.md).
@@ -136,6 +136,20 @@ build for it).
    `ceil(n_arc / 2)` cells, flat cells; `minSICN` 0.264) acceptable,
    or should a public `Head` scale `n_height` with the block's height?
    The corner scaled Jacobian doesn't see it (0.557).
+
+**Design answer (2026-12-26):** question 1, **option A**, which decision
+[0087](../decisions/0087-public-head-and-vessel-examples.md) point 3
+already names (`asm.prepend(Head(…))`; dated note there).  `prepend`
+accepts a fitting with no outlet and reverses its frame; its signature
+stays as `docs/api-1.0.json` records it.  B adds a method to the
+promised `Assembly`, so it waits for 1.x, with the blind tee.  What
+`prepend` returns and what happens to the inlet's name when the start
+is closed: your call, recorded under *Agent notes*.  The two heads
+joined at a start interface (`add(start, …)` and `prepend(…)`) are the
+sphere: try it, as step 7's drum allows, and note the result.
+Question 2: scale the inner block's height count by its height, at
+least 1 (0087's second note); `n_height` overrides.  Do it in the probe
+if it's small and rerun the torispherical row, or leave it to 0273.
 
 ## Outcome
 

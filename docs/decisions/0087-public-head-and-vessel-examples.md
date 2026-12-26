@@ -97,6 +97,25 @@ Option A, the user's choice.
    2 and 3); a head on a rectangular or `n_outer` 8 port; supports and
    legs; a sphere with no equator interface.
 
+- **Note (2026-12-26, design answer to task 0270's question 1):** point
+  3 is option A of that question.  `Assembly.prepend` accepts a fitting
+  with no outlet, placed with its frame reversed so it closes the start
+  interface; its signature is unchanged.  No new `Assembly` method
+  before 1.0: `Assembly` is promised, and a method such as
+  `cap(iface, fitting)` (option B) would change `docs/api-1.0.json`.
+  Capping an open end elsewhere (a blind tee's run, RESEARCH §14.3
+  point 5) waits for a 1.x decision.  The sphere needs no more: its
+  equator is the start interface, `asm.add(start, Head(…))` closes one
+  side and `asm.prepend(Head(…))` the other, each interface in one role
+  per side as `_check_degree` requires.
+- **Note (2026-12-26, design answer to task 0270's question 2):** the
+  inner block's height count follows its height: `Head` takes
+  `ceil(n_arc / 2)` cells at the hemisphere's 0.424 R and scales that
+  by the block's height, at least 1 (`n_height` still overrides).  The
+  count stays inside the head and touches no interface.  Decision 0017's
+  tiers stay on the corner scaled Jacobian; `minSICN` is reported
+  beside it.
+
 ## Consequences
 
 - Task 0273, after 0270; 0236 part B waits for it.
