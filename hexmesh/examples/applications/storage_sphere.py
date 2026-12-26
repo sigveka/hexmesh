@@ -62,13 +62,14 @@ def build() -> Assembly:
 
 
 def gallery_cutaway() -> dict:
-    """The gallery's cut-away: the half sphere behind the vertical plane
-    through the centre, coloured by material, so the three layers show
-    through both heads."""
+    """The gallery's cut-away: the sphere with a quarter taken out
+    (between two vertical planes through the centre), coloured by
+    material, so the three layers show through both heads and the
+    equator."""
     def keep(c):
-        return c[:, 1] > 0
+        return ~((c[:, 0] > 0) & (c[:, 1] < 0))
 
-    return {"keep": keep, "direction": (-0.6, -1.0, 0.45), "up": (0, 0, 1), "by_material": True}
+    return {"keep": keep, "direction": (1.0, -1.0, 0.55), "up": (0, 0, 1), "by_material": True}
 
 
 def main(output: str = "storage_sphere.msh", **options):
