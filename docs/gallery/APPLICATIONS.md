@@ -7,8 +7,9 @@ equipment nozzles, ventilation ducting, cooling channels, an idealised
 aorta, a rocket engine's oxidiser manifold, a lipid-nanoparticle
 micromixer, a subsea pipeline read from a seabed survey, a buried
 district-heating pipe, a race engine's exhaust header and intake
-plenum, an idealised bronchial tree, and a whisky pot still's neck,
-lyne arm and worm.
+plenum, an idealised bronchial tree, a whisky pot still's neck, lyne
+arm and worm, and two closed, insulated storage vessels: a sphere and a
+tank with heads.
 
 | Example | Shows | Cells | min SICN | min SJ | Build |
 |---|---|---|---|---|---|
@@ -26,6 +27,8 @@ lyne arm and worm.
 | [intake_plenum](#intake_plenum) | Intake plenum: a race engine's rectangular plenum, fed by a round throttle body, with four round runners to the cylinder head. | 47 296 | 0.228 | 0.322 | 10.2 s |
 | [bronchial_tree](#bronchial_tree) | Bronchial tree: the idealised symmetric airways of Weibel's model A, from the trachea through five generations of splits to 32 outlets. | 98 928 | 0.183 | 0.165 | 80.9 s |
 | [pot_still](#pot_still) | Pot still: a whisky spirit still's swan neck, lyne arm and copper worm, from the top of the neck to the spirit outlet. | 92 352 | 0.078 | 0.770 | 87.6 s |
+| [storage_sphere](#storage_sphere) | Storage sphere: a pressurised sphere of liquid, its steel shell and its insulation, closed all round. | 89 856 | 0.197 | 0.577 | 3.5 s |
+| [storage_tank](#storage_tank) | Insulated storage tank: a horizontal cylinder with 2:1 ellipsoidal heads, its steel wall and its insulation, closed all round. | 130 176 | 0.260 | 0.577 | 5.1 s |
 
 ## drum_nozzle
 
@@ -769,6 +772,101 @@ Source: [hexmesh/examples/applications/pot_still.py](https://github.com/sigveka/
 - **Parameters:** [`Reducer`](../../docs/api/fittings.md#reducer), [`Bend`](../../docs/api/fittings.md#bend), [`Straight`](../../docs/api/fittings.md#straight), [`SplinePipe`](../../docs/api/fittings.md#splinepipe)
 - **Fittings used:** Reducer ×3 ([reducers and profiles](FEATURES.md#reducers-and-profiles)), Bend ×3 ([bends](FEATURES.md#bends)), Straight ×3 ([building networks](FEATURES.md#building-networks)), SplinePipe ([bends](FEATURES.md#bends))
 
+## storage_sphere
+
+**Storage sphere: a pressurised sphere of liquid, its steel shell and its insulation, closed all round.**
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/storage_sphere-dark.png"><img src="img/storage_sphere.png" width="68%" alt="storage_sphere"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/storage_sphere_section-dark.png"><img src="img/storage_sphere_section.png" width="29%" alt="storage_sphere, inlet section"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/storage_sphere_cutaway-dark.png"><img src="img/storage_sphere_cutaway.png" width="60%" alt="storage_sphere, cut away"></picture></p>
+
+**Illustrative dimensions**, not any plant's: 4 m inside, a 25 mm steel
+shell and 100 mm of mineral wool.  Supports, legs and nozzles are left
+out.
+
+**Two heads on the equator** (decision 0087): the network starts at the
+equator, a circular O-H face through the centre.  One hemispherical
+`Head` is added upwards from it and the other is prepended
+downwards, so the start is closed from both sides and the network has
+no open end.  Each head is half a cubed sphere: an inner block on the
+face's core, side blocks on its ring and a cap.  Every layer is a shell
+of constant thickness, and the nodes of every wall and material
+interface are on their exact spheres.  `Head` is new and not
+promised for 1.0.
+
+**Three regions:** the liquid (`liquid`), the shell (`steel`) and
+the insulation (`insulation`).  The outer wall is the only boundary
+(`insulation_wall`), and the two interfaces are named as everywhere.
+
+**The physics it suits** (not run here): a closed tank cooling through
+its insulation, natural convection in the liquid against the cooling
+shell, and conduction through steel and wool, a conjugate case.
+
+```bash
+python3 -m hexmesh.examples.applications.storage_sphere
+```
+
+Source: [hexmesh/examples/applications/storage_sphere.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/storage_sphere.py).
+
+| Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
+|---|---|---|---|---|---|---|---|
+| 2: Head ×2 | 32 | 89 856 | 0.197 | 0.667 | 0.577 (#0 Head) | 11.8 | 3.5 s |
+
+- **Open ends:** 
+- **Walls:** `insulation_wall`
+- **Interfaces:** `interface_liquid_steel`, `interface_steel_insulation`
+- **Colours:** liquid blue, steel grey, insulation yellow; walls grey.
+- **Parameters:** `Head`
+- **Fittings used:** Head ×2
+
+## storage_tank
+
+**Insulated storage tank: a horizontal cylinder with 2:1 ellipsoidal heads, its steel wall and its insulation, closed all round.**
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/storage_tank-dark.png"><img src="img/storage_tank.png" width="68%" alt="storage_tank"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/storage_tank_section-dark.png"><img src="img/storage_tank_section.png" width="29%" alt="storage_tank, inlet section"></picture></p>
+
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="img/storage_tank_cutaway-dark.png"><img src="img/storage_tank_cutaway.png" width="60%" alt="storage_tank, cut away"></picture></p>
+
+**Illustrative dimensions**, not any maker's: 1.5 m inside, 4 m between
+the seams, a 10 mm steel wall and 100 mm of insulation.  Saddles and
+nozzles are left out.
+
+**A drum of three fittings** (decision 0087): the network starts at the
+left seam, a `Straight` runs 4 m to the right seam, a 2:1
+ellipsoidal `Head` closes it there, and another is prepended at the
+start.  The network has no open end.  Each head is half a cubed sphere
+fitted to the ellipse: its inner block is lowered until the corner
+cells keep a cube's angles.  Every layer is a shell of constant
+thickness: the steel and insulation surfaces are the ellipse's offset
+curves, which aren't ellipses, and their nodes are on them exactly.
+`Head` is new and not promised for 1.0.
+
+**Three regions:** the water (`water`), the wall (`steel`) and the
+insulation (`insulation`).  The outer wall is the only boundary
+(`insulation_wall`).
+
+**The physics it suits** (not run here): a hot-water store left to stand,
+its stratification and cool-down through the insulation; or a cold
+store warming up.  Natural convection in the water and conduction
+through the wall, a conjugate case.
+
+```bash
+python3 -m hexmesh.examples.applications.storage_tank
+```
+
+Source: [hexmesh/examples/applications/storage_tank.py](https://github.com/sigveka/hexmesh/blob/main/hexmesh/examples/applications/storage_tank.py).
+
+| Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
+|---|---|---|---|---|---|---|---|
+| 3: Straight, Head ×2 | 45 | 130 176 | 0.260 | 0.674 | 0.577 (#1 Head) | 9.6 | 5.1 s |
+
+- **Open ends:** 
+- **Walls:** `insulation_wall`
+- **Interfaces:** `interface_steel_insulation`, `interface_water_steel`
+- **Colours:** water blue, steel grey, insulation yellow; walls grey.
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), `Head`
+- **Fittings used:** Straight ([building networks](FEATURES.md#building-networks)), Head ×2
+
 ---
 
-Generated 2026-12-25 from hexmesh 3ed3b9d, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-26 from hexmesh 851e683, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

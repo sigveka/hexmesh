@@ -1,6 +1,6 @@
 # Building networks
 
-Every fitting, how fittings join into a network and branch, inlet and outlet runs, starting at a drum nozzle, and saving a network to a file.
+Every fitting, how fittings join into a network and branch, inlet and outlet runs, starting at a drum nozzle, closing a pipe with a head, and saving a network to a file.
 
 ## Fittings
 
@@ -131,6 +131,39 @@ asm.add(Straight(0.5, n_layers=10))
 `drum.validate()` (run by `from_nozzle`) rejects nozzles whose face is
 inside the [shell](glossary.md#core-and-shell "The layers around the core, inner first: a pipe wall, insulation") or head, nozzles that are too large, and footprints that
 overlap.  The drum itself is not meshed.
+
+## Closing a pipe: heads
+
+[<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/storage_tank_cutaway-dark.png"><img src="../gallery/img/storage_tank_cutaway.png" alt="an insulated tank with two ellipsoidal heads, cut open" width="480"></picture>](../gallery/APPLICATIONS.md#storage_tank)
+
+A `Head` closes a pipe with a vessel head.  It is new, and not promised
+for 1.0 ([Stability](../STABILITY.md)).  It has one port and no outlet:
+
+```python
+from hexmesh import Head
+
+asm = Assembly(pipe, direction=[1, 0, 0], up=[0, 0, 1])
+end = asm.add(Straight(4.0, n_layers=48))
+asm.add(end, Head("ellipsoidal_2_1"))     # closes the outlet; returns ()
+asm.prepend(Head("ellipsoidal_2_1"))      # closes the inlet
+```
+
+- **Profiles:** `"hemispherical"`, `"ellipsoidal_2_1"` (2:1) and
+  `"torispherical"`, which needs `crown_radius` and `knuckle_radius`, as a
+  `Drum`'s heads do.
+- **The port** must be round and O-H with `n_outer` 4.
+- **Layers:** every layer carries on as a shell of constant thickness.
+  Wall and interface nodes sit on the exact offset surfaces.
+- **A closed network** has no open end and no `open_end` group.  It
+  validates, builds and exports as any other.  A sphere is two
+  hemispherical heads on the start interface, one added and one
+  prepended ([the storage sphere](../gallery/APPLICATIONS.md#storage_sphere)).
+
+Each head is half a cubed sphere on the pipe's face, with its worst
+cell at a scaled Jacobian of 0.577 (0.557 for a torispherical head).  A
+torispherical head too shallow for its inner block is rejected.
+
+*Background:* [decision 0087](../decisions/0087-public-head-and-vessel-examples.md) · [research notes §14](../RESEARCH.md#14-heads-and-spheres-the-cubed-sphere-o-grid-surveyed-2026-12-24-design-session)
 
 ## Saving a network
 

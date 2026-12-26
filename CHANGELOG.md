@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**Fittings: vessel heads, and closed vessels in the gallery** (task 0273,
+decision 0087; not promised for 1.0).  `Head("hemispherical" |
+"ellipsoidal_2_1" | "torispherical")` closes a pipe:
+`asm.add(outlet, Head(…))` closes an outlet, and
+`asm.prepend(Head(…))` the inlet.  Every layer continues as a shell of
+constant thickness, on the exact offset surface.  A network may now be
+closed, with no open end.  The gallery gains two insulated storage
+vessels: a 4 m sphere (two heads) and a tank with 2:1 heads.  *Building
+networks* has a section on heads.
+
 **Measured: a vessel head on the pipe's own face** (task 0270, a
 prototype; not public).  Six blocks per layer close a pipe on its O-H
 face: all hex, conformal with the pipe, the walls on the exact
@@ -10,7 +20,7 @@ block fitted to the profile, the worst cell is 0.577 (0.554 for the
 torispherical head).  `Assembly.prepend` now also takes a fitting with
 no outlet, which closes the start: a drum is head, straight, head, and
 two heads on the start interface make a sphere.
-`benchmarks/head_probe.py` measures them; RESEARCH §14.4 has the table.
+RESEARCH §14.4 has the table.
 
 **Quality: where the irregular edges are** (task 0269; not promised for
 1.0).  `hexmesh irregular NETWORK` meshes a network in memory and lists,

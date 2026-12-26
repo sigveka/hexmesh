@@ -1,7 +1,7 @@
 {
  "meta": {
-  "date": "2026-12-25",
-  "commit": "3ed3b9d",
+  "date": "2026-12-26",
+  "commit": "851e683",
   "gmsh": "4.12.1",
   "python": "3.12.3",
   "cpus": 8,
@@ -1647,6 +1647,79 @@
    "predicted": 21184,
    "meshed": 21184,
    "build_s": 4.5
+  },
+  "applications.storage_sphere": {
+   "fittings": 2,
+   "fitting_types": {
+    "Head": 2
+   },
+   "volumes": 32,
+   "materials": [
+    "liquid",
+    "steel",
+    "insulation"
+   ],
+   "min_sicn": 0.19681083423544504,
+   "mean_sicn": 0.6670590456498764,
+   "min_sj": 0.5773502691896253,
+   "min_sj_fitting": "#0 Head",
+   "max_aspect": 11.782899583483937,
+   "groups": {
+    "open_end": [],
+    "wall": [
+     "insulation_wall"
+    ],
+    "interface": [
+     "interface_liquid_steel",
+     "interface_steel_insulation"
+    ],
+    "volume": [
+     "insulation",
+     "liquid",
+     "steel"
+    ]
+   },
+   "cutaway": true,
+   "predicted": 89856,
+   "meshed": 89856,
+   "build_s": 3.46
+  },
+  "applications.storage_tank": {
+   "fittings": 3,
+   "fitting_types": {
+    "Straight": 1,
+    "Head": 2
+   },
+   "volumes": 45,
+   "materials": [
+    "water",
+    "steel",
+    "insulation"
+   ],
+   "min_sicn": 0.26010782714786895,
+   "mean_sicn": 0.6743102205071119,
+   "min_sj": 0.5773502691896173,
+   "min_sj_fitting": "#1 Head",
+   "max_aspect": 9.552153897969072,
+   "groups": {
+    "open_end": [],
+    "wall": [
+     "insulation_wall"
+    ],
+    "interface": [
+     "interface_steel_insulation",
+     "interface_water_steel"
+    ],
+    "volume": [
+     "insulation",
+     "steel",
+     "water"
+    ]
+   },
+   "cutaway": true,
+   "predicted": 130176,
+   "meshed": 130176,
+   "build_s": 5.06
   }
  },
  "validation": {

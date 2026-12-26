@@ -29,6 +29,9 @@ to what is promised is still possible; every breaking change is marked
     `period`, …);
   - the junctions' block-layout methods (`layout`, `skeleton`, `wall`);
   - the constructors of `Interface` and `FillResult`;
+  - `Head`, the vessel head ([decision 0087](decisions/0087-public-head-and-vessel-examples.md)):
+    importable from `hexmesh` and `hexmesh.assembly`, saved with a
+    network, and marked `"x-promised": false` in the schema;
   - any module or name starting with `_`.
 
   The network document isn't in 1.0.

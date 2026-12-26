@@ -59,6 +59,7 @@ A word you don't know: the [glossary](guide/glossary.md).
 | run a mesh convergence study | [Resolution and cell count](guide/sections.md#resolution-and-cell-count) (`refined(k)`), then [what to watch](guide/what-to-watch.md) |
 | add developed-flow runs at inlets and outlets | [Inlet and outlet runs](guide/networks.md#inlet-and-outlet-runs) |
 | start a network at a vessel nozzle | [Starting at a drum nozzle](guide/networks.md#starting-at-a-drum-nozzle) |
+| close a pipe, or mesh a closed vessel | [Closing a pipe: heads](guide/networks.md#closing-a-pipe-heads) |
 | save a network and load it again | [Saving a network](guide/networks.md#saving-a-network) |
 | know which patch is which | [Physical groups](guide/solvers.md#physical-groups) |
 | write an OpenFOAM case | [OpenFOAM](guide/solvers.md#openfoam) |

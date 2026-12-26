@@ -116,7 +116,7 @@ What it gives (the gallery's `hexmesh.examples.sections.insulated_tee`):
 |---|---|---|---|---|
 | 13 164 = 13 164 | fluid · steel · insulation | 0.32 (the tee) | 0.11 | 11.5 s |
 
-<sub>gmsh 4.12.1, one core, 2026-12-25.  Every example's numbers: [the gallery](docs/GALLERY.md).</sub>
+<sub>gmsh 4.12.1, one core, 2026-12-26.  Every example's numbers: [the gallery](docs/GALLERY.md).</sub>
 <!-- readme:metrics:end -->
 
 Doubling every density parameter doubles the nodes in each direction:

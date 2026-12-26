@@ -3733,7 +3733,8 @@ walls (decision 0015) would place them on it.
 
 `hexmesh/assembly/_head_probe.py` builds the six blocks on hexmesh's O-H
 port, from `BlockLayout`, and closes a `Straight` with it.  Numbers from
-`benchmarks/head_probe.py` (JSON beside it): a pipe of radius 1,
+`benchmarks/head_probe.py` (JSON beside it; both at commit 9fe0370, and
+replaced by `Head` and `benchmarks/head.py` in task 0273): a pipe of radius 1,
 torispherical crown 2 R and knuckle 0.12 R (ASME flanged and dished:
 crown D, knuckle 6 % of D).  Corner scaled Jacobian over the heads' cells.
 
@@ -3780,6 +3781,32 @@ crown D, knuckle 6 % of D).  Corner scaled Jacobian over the heads' cells.
   hemisphere, 0.013 R off the ellipsoid and 0.088 R off the squashed
   torispherical head (its knuckle).  After the projection the farthest
   is 2.8e-7 R, against a meridian sampled 200,001 times.
+
+### 14.5 `Head` as shipped (task 0273, gmsh 4.12.1)
+
+`Head` is §14.4's fitted version with at least 2 cells up the inner
+block, and wall nodes projected in closed form (arcs, and the ellipse by
+Newton's method) instead of onto a polyline.  `benchmarks/head.py` (JSON
+beside it): 30 cases, pipes at `n_arc` 8 and 16 with 1–3 layers, and
+drums and spheres at 8 with 1–2.
+
+| Profile | `n_arc` 8: min / mean / P10, `minSICN` | `n_arc` 16: min / mean / P10, `minSICN` |
+|---|---|---|
+| hemispherical | 0.577 / 0.925 / 0.795, 0.568 | 0.577 / 0.953 / 0.869, 0.568 |
+| 2:1 ellipsoidal | 0.577 / 0.839 / 0.699, 0.568 | 0.577 / 0.871 / 0.750, 0.568 |
+| torispherical (ASME F&D) | 0.557 / 0.714 / 0.610, 0.431 | 0.557 / 0.757 / 0.633, 0.359 |
+
+- One layer shown; the two- and three-layer minima are the same, and
+  `minSICN` drops to 0.339–0.457 with a thin shell at `n_arc` 8.
+- **Every case** is all hex, conformal, closed by its wall and open-end
+  groups (none on the drums and spheres), with `cell_count()` equal to
+  the mesh.  Wall nodes end within 7.5e-16 R of their surfaces.
+- **The closed-form projection is fast:** the 30 cases take 35 s, where
+  the probe's polyline took about 7 minutes for 21.
+- **The gallery's vessels** (`n_arc` 24): the 4 m sphere, 89,856 cells,
+  `minSICN` 0.197 in its 25 mm steel (cells 8 times wider than thick);
+  the tank, 130,176 cells, 0.260.  `checkMesh`: Mesh OK for both, with
+  non-orthogonality at most 45.5° and 49.4°.
 
 ## 15. Open-source tools that mesh pipes with hexes (surveyed 2026-12-24, design session)
 
