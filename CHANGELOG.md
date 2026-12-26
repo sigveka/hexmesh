@@ -8,7 +8,7 @@ decision 0087; not promised for 1.0).  `Head("hemispherical" |
 `asm.add(outlet, Head(…))` closes an outlet, and
 `asm.prepend(Head(…))` the inlet.  Every layer continues as a shell of
 constant thickness, on the exact offset surface.  A network may now be
-closed, with no open end.  The gallery gains two insulated storage
+closed, with no open end.  Only a hemispherical head meshes at order 2.  The gallery gains two insulated storage
 vessels: a 4 m sphere (two heads) and a tank with 2:1 heads.  *Building
 networks* has a section on heads.
 

@@ -201,3 +201,21 @@ def test_schema_lists_head_as_not_promised():
     import hexmesh
     import hexmesh.assembly
     assert "Head" not in hexmesh.__all__ and "Head" not in hexmesh.assembly.__all__
+
+
+@pytest.mark.parametrize("profile, rejected", [
+    ("hemispherical", False), ("ellipsoidal_2_1", True), ("torispherical", True)])
+def test_order_2_takes_a_hemispherical_head_only(profile, rejected):
+    """Measured (task 0273): the other profiles' second-order hexes invert,
+    so ``mesh(order=2)`` rejects them before meshing, as it does a wye."""
+    asm = Assembly(_spec(1, n_arc=8))
+    asm.add(asm.add(Straight(1.0, n_layers=4)), _tori() if profile == "torispherical" else Head(profile))
+    with Session("o2"), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        if rejected:
+            with pytest.raises(AssemblyError, match="order=2 is not supported") as info:
+                asm.mesh(order=2)
+            assert info.value.code == "second_order_unsupported"
+        else:
+            asm.mesh(order=2)
+            assert asm.mesh_order == 2

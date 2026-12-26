@@ -137,6 +137,14 @@ interchange model; DESIGN.md (the design session edits it after).
     It used to fail on `outlets[0]`.
   - `hexmesh describe` draws a head's axis from its port to its depth, and
     says "None: the network is closed" instead of an empty table.
+- **Second order:** only a hemispherical head.  Over the benchmark's
+  pipes and drums (`n_arc` 8 and 16, 1-3 layers), a torispherical head
+  inverts some second-order hexes at every count (16-128 per head), and
+  a 2:1 ellipsoidal head at `n_arc` 8 with 2-3 layers (8).  The
+  `storage_tank` example inverts 128.  As for the wye, `mesh(order=2)`
+  rejects the others before meshing (`second_order_limitation`,
+  `second_order_unsupported`).  The whole suite's order-2 example test
+  found this.
 - **The examples are one module each**: `storage_sphere.py` and
   `storage_tank.py`.  Both are at `n_arc` 24, graded towards the wall
   (`radial_grading` 0.9).  The sphere's cut-away takes a quarter out,
@@ -201,7 +209,13 @@ None.  Two choices above are worth a look:
     probe's polyline: 35 s for 30 cases, against 7 minutes for 21.
   - The floor of 2 broke `refined(k)`'s 8×, until the count resolved on
     `add`.
+  - At order 2, the non-hemispherical heads invert (see the notes), so
+    only hemispherical heads mesh at order 2.
+  - The schema builder gave any field named `profile` `Reducer`'s
+    `Profile` object.  A `str`-typed one now stays a string.
 - **Follow-ups:**
   - DESIGN §6 and §8, as decision 0087 says (the design session's).
   - A head on an `n_outer` 8 port, or with a nozzle, is out of scope.
+  - Second order on 2:1 ellipsoidal and torispherical heads: probably
+    curvature-aware high-order node placement, as with the wye's creases.
 

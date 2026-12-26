@@ -443,6 +443,18 @@ class Head:
 
     # -- quality, counts, the mesh ----------------------------------------
 
+    def second_order_limitation(self, spec: PipeSpec) -> str | None:
+        """Why ``mesh(order=2)`` rejects this head before meshing, or None.
+        A hemispherical head meshes at order 2.  Measured on the head
+        benchmark's cases (task 0273), in pipes and drums, with 1-3
+        layers: a torispherical head inverts at every count tried, and a
+        2:1 ellipsoidal head in some."""
+        if self.profile == "hemispherical":
+            return None
+        return ("its second-order hexes invert where the profile's curvature changes "
+                "(torispherical: 16-128 per head at n_arc 8-16; 2:1 ellipsoidal: 8 at "
+                "n_arc 8 with 2-3 layers, 128 in the storage_tank example; task 0273)")
+
     def predicted_sj(self, frames: list[Frame], spec: PipeSpec) -> float:
         return float(self.layout(frames, spec).corner_jacobians().min())
 

@@ -44,7 +44,8 @@ the O-H face ([changelog](../../CHANGELOG.md)).
 **Not yet:**
 - equal laterals (an equal tee is square only);
 - unequal wye daughters;
-- second order on wyes and equal tees, and second-order OpenFOAM output
+- second order on wyes, equal tees and heads other than hemispherical,
+  and second-order OpenFOAM output
   (`gmshToFoam` reads first order; `mesh(order=2)` writes Hex27 for
   the other fittings);
 - insulation starting or stopping inside a fitting other than a `Straight`
@@ -161,7 +162,10 @@ asm.prepend(Head("ellipsoidal_2_1"))      # closes the inlet
 
 Each head is half a cubed sphere on the pipe's face, with its worst
 cell at a scaled Jacobian of 0.577 (0.557 for a torispherical head).  A
-torispherical head too shallow for its inner block is rejected.
+torispherical head too shallow for its inner block is rejected.  Only a
+hemispherical head meshes at second order: on the others, some
+second-order hexes invert, so `mesh(order=2)` rejects them
+(`second_order_unsupported`).
 
 *Background:* [decision 0087](../decisions/0087-public-head-and-vessel-examples.md) · [research notes §14](../RESEARCH.md#14-heads-and-spheres-the-cubed-sphere-o-grid-surveyed-2026-12-24-design-session)
 
