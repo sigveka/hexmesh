@@ -1,6 +1,6 @@
 # 0270 — A `Head` prototype: half a cubed sphere on the O-H port
 
-- **Status:** done
+- **Status:** done (2026-12-26; CI run 51961885448 green at 9fe0370, promoted)
 - **Decision:** [0086](../decisions/0086-head-prototype.md)
 - **Depends on:** none.
 - **Blocks:** 0236 part B, [0273](0273-public-head-and-vessel-examples.md).
