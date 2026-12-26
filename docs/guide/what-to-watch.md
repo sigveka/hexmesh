@@ -230,8 +230,9 @@ gives the same report after `asm.mesh()`.  Neither is promised for 1.0.
   | 90° | 1.36 | | 2.41 |
 
   Without the shells, 45° gives 2.43 at `n_arc` 8 and **4.55** at 16.
-  Tees and bends stay below 2.5.  `checkMesh` fails the shipped
-  `junction_walls` example (a bare 30° wye at `n_arc` 8, 4.53).
+  Tees and bends stay below 2.5.  `checkMesh` failed the
+  `junction_walls` example's bare 30° wye at `n_arc` 8 (4.53), so the
+  example now uses 45° (3.27).
 
 *Background:* [research notes §7.21](../RESEARCH.md#721-cell-quality-checkmesh-and-solution-error-surveyed-and-measured-2026-12-25-design-session) · [decision 0089](../decisions/0089-checkmesh-skewness-and-gradients.md)
 
