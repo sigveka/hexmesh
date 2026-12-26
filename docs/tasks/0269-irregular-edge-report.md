@@ -1,6 +1,6 @@
 # 0269 — Where the irregular edges are: a report per fitting, and the worst cell next to each
 
-- **Status:** in progress (code done; waits on CI on `next`) (before 1.0)
+- **Status:** done (2026-12-26; CI run 51866621151 green at 0dfc216, promoted)
 - **Decision:** none new: a report.  The idea is Viville et al.'s
   [`viville_and_kraemer_etal_2023`] (RESEARCH §4.5): a skeleton's
   junctions fix where a mesh's irregular edges are.

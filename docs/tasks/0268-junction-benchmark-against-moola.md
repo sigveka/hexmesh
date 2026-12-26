@@ -1,6 +1,6 @@
 # 0268 — The wye and tee against a published junction table (Moola et al. 2026, Table 1)
 
-- **Status:** in progress (measured; waits on CI on `next`) (before 1.0)
+- **Status:** done (2026-12-26; CI run 51866621151 green at 0dfc216, promoted)
 - **Decision:** none new: a measurement.  Sources in RESEARCH §4.5
   [`moola_and_gupta_etal_2026`].
 - **Depends on:** none.
