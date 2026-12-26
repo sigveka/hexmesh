@@ -69,7 +69,7 @@ def gallery_cutaway() -> dict:
     def keep(c):
         return ~((c[:, 0] > 0) & (c[:, 1] < 0))
 
-    return {"keep": keep, "direction": (1.0, -1.0, 0.55), "up": (0, 0, 1), "by_material": True}
+    return {"keep": keep, "direction": (1.0, -0.4, 0.6), "up": (0, 0, 1), "by_material": True}
 
 
 def main(output: str = "storage_sphere.msh", **options):
