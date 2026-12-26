@@ -110,6 +110,11 @@ measures (aspect ratio, determinant).
     not 45°.  They need gmsh, so they live apart from the function's
     tests.
   - `tests/agent/test_cli.py`: the quality line.
+- **`test_wye_projected_without_folds`** turns warnings into errors.
+  Its bare wyes now warn as §7.21 predicts: 30° at `n_arc` 8 (4.53);
+  30°, 40°, 45° and 60° at 16 (6.06, 5.91, 5.46, 4.34).  It checks
+  projection folds, so it ignores this warning as it does the wye's
+  predicted non-orthogonality.
 - **Cost:** 1.3 s on 130 000 cells (the storage tank, which meshes in
   5.3 s), after computing the face centres once for both uses.
 

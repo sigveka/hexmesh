@@ -114,6 +114,8 @@ def test_wye_projected_without_folds(gmsh_session, angle, n_arc):
         warnings.filterwarnings("ignore", message=".*below PREDICTED_SJ_MIN")
         # every wye's predicted non-orthogonality warns (task 0104)
         warnings.filterwarnings("ignore", message=".*predicted non-orthogonality")
+        # narrow or refined wyes fail checkMesh's skewness (task 0275, RESEARCH §7.21)
+        warnings.filterwarnings("ignore", message=".*checkMesh skewness")
         asm.mesh()
     report = asm.check_quality()
     assert report.ok and report.min_quality > 0, str(report)
