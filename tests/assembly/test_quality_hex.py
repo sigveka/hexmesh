@@ -181,3 +181,48 @@ class TestAllMetrics:
         m = all_metrics(unit_cube)
         for key, val in m.items():
             assert isinstance(val, float), f"{key} is not float: {type(val)}"
+
+
+# ---------------------------------------------------------------------------
+# checkMesh's face skewness (task 0275), on hexes built in numpy
+# ---------------------------------------------------------------------------
+
+def _box(z0, shift0, shift1):
+    """A unit hex from z0 to z0 + 1, its bottom face moved by shift0 along
+    x and its top by shift1: a parallelepiped, whose centre is exact."""
+    sq = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], dtype=float)
+    bottom = np.column_stack([sq[:, 0] + shift0, sq[:, 1], np.full(4, z0)])
+    top = np.column_stack([sq[:, 0] + shift1, sq[:, 1], np.full(4, z0 + 1.0)])
+    return np.vstack([bottom, top])
+
+
+@pytest.mark.parametrize("s", [0.0, 0.3, 5.0])
+def test_checkmesh_skewness_of_a_sheared_hex_is_its_shear(s):
+    """A hex whose top is shifted by s: the bottom face's centre is s/2
+    sideways of the cell centre, over the face's half-width 0.5 (more than
+    0.4 × the normal distance 0.5), so its boundary skewness is s."""
+    from hexmesh.quality_hex import CHECKMESH_SKEWNESS_MAX, checkmesh_skewness
+    verts = _box(0.0, 0.0, s)[None]
+    skew, boundary, owner, neighbour = checkmesh_skewness(verts, np.arange(8)[None])
+    assert len(skew) == 6 and boundary.all()
+    assert (owner == 0).all() and (neighbour == -1).all()
+    bottom = 0                 # the faces in _HEX_FACES order: one hex, none shared
+    assert skew.max() == pytest.approx(s, abs=1e-12)
+    assert skew[bottom] == pytest.approx(s, abs=1e-12)
+    assert (skew.max() > CHECKMESH_SKEWNESS_MAX) == (s > 4)
+
+
+def test_checkmesh_skewness_of_a_shared_face():
+    """A sheared hex under an unsheared one on its shifted top face: the
+    centre line crosses the face s/4 from its centre, over the face's
+    half-width 0.5, so the interior skewness is s/2."""
+    from hexmesh.quality_hex import checkmesh_skewness
+    s = 0.4
+    verts = np.stack([_box(0.0, 0.0, s), _box(1.0, s, s)])
+    conn = np.array([np.arange(8), np.r_[4:8, 8:12]])
+    skew, boundary, owner, neighbour = checkmesh_skewness(verts, conn)
+    assert len(skew) == 11 and np.count_nonzero(~boundary) == 1
+    shared = np.flatnonzero(~boundary)[0]
+    assert skew[shared] == pytest.approx(s / 2, abs=1e-12)
+    assert {owner[shared], neighbour[shared]} == {0, 1}
+    assert (neighbour[boundary] == -1).all()

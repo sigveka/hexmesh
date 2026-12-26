@@ -466,9 +466,15 @@ def _quad_centres_areas(p: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def cell_centres(verts: np.ndarray) -> np.ndarray:
     """OpenFOAM's (volume-weighted) centres of hexes *verts* (N, 8, 3):
-    pyramids on the faces about the vertex mean."""
-    fc, s = _quad_centres_areas(verts[:, np.array(_HEX_FACES)])
-    c0 = verts.mean(axis=1)[:, None, :]
+    pyramids on the faces about the mean of the face centres
+    (``primitiveMesh``'s estimate; the vertex mean misses ``checkMesh``'s
+    skewness in the fourth digit, task 0275)."""
+    return _cell_centres(*_quad_centres_areas(verts[:, np.array(_HEX_FACES)]))
+
+
+def _cell_centres(fc: np.ndarray, s: np.ndarray) -> np.ndarray:
+    """``cell_centres`` from the hexes' face centres and area vectors (N, 6, 3)."""
+    c0 = fc.mean(axis=1)[:, None, :]
     pv = np.abs(np.einsum("nfi,nfi->nf", s, fc - c0)) / 3
     return (pv[..., None] * (0.75 * fc + 0.25 * c0)).sum(axis=1) / pv.sum(axis=1)[:, None]
 
@@ -499,6 +505,62 @@ def max_non_orthogonality(verts: np.ndarray, conn: np.ndarray) -> float:
     by two of the hexes (``shared_face_angles``).  0 when no face is shared."""
     angles, _, _ = shared_face_angles(verts, conn)
     return float(angles.max()) if len(angles) else 0.0
+
+
+#: OpenFOAM ``checkMesh``'s threshold for face skewness (v1912 and v2406):
+#: past it, ``checkMesh`` reports "highly skew faces" and "Failed 1 mesh
+#: checks".  OpenFOAM's number, not a hexmesh limit (decision 0089).
+CHECKMESH_SKEWNESS_MAX = 4.0
+
+
+def checkmesh_skewness(verts: np.ndarray, conn: np.ndarray):
+    """OpenFOAM ``checkMesh``'s skewness of every face of the hexes *verts*
+    (N, 8, 3) with node ids *conn* (N, 8), interior and boundary
+    (``primitiveMeshTools::faceSkewness`` and ``boundaryFaceSkewness``;
+    ``docs/integrations/openfoam.md``).
+
+    - **Interior** (a face of two hexes): the distance of the face centre
+      from where the line between the cell centres crosses the face's
+      plane, over the larger of 0.2 × that line's length and the face's
+      extent along the offset.
+    - **Boundary** (a face of one hex): the cell centre's offset from the
+      face centre along the face, over the larger of 0.4 × its normal
+      distance and the face's extent along the offset.
+
+    Face and cell centres are OpenFOAM's (``cell_centres``).  Returns
+    ``(skewness, boundary, owner, neighbour)``: one entry per face,
+    *boundary* true for a boundary face, *owner* and *neighbour* the
+    hexes' indices (*neighbour* -1 on the boundary)."""
+    faces = np.array(_HEX_FACES)
+    keys = np.sort(conn[:, faces], axis=-1).reshape(-1, 4)
+    order = np.lexsort(keys.T[::-1])
+    k = keys[order]
+    pair = np.flatnonzero(np.all(k[1:] == k[:-1], axis=1))
+    paired = np.zeros(len(order), dtype=bool)
+    paired[pair] = paired[pair + 1] = True
+    lone = order[~paired]
+    first = np.concatenate([order[pair], lone])     # flat (cell · 6 + face) indices
+    other = np.concatenate([order[pair + 1], np.full(len(lone), -1)])
+    boundary = np.concatenate([np.zeros(len(pair), dtype=bool), np.ones(len(lone), dtype=bool)])
+    pts = verts[(first // 6)[:, None], faces[first % 6]]          # (M, 4, 3)
+    fc_all, s_all = _quad_centres_areas(verts[:, faces])          # (N, 6, 3), once
+    centres = _cell_centres(fc_all, s_all)
+    # the owner's orientation; the measure doesn't depend on the area's sign
+    fc, s = fc_all.reshape(-1, 3)[first], s_all.reshape(-1, 3)[first]
+    own = first // 6
+    nei = np.where(boundary, -1, other // 6)
+    cpf = fc - centres[own]
+    d = np.where(boundary[:, None],
+                 0.0, centres[np.where(boundary, own, nei)] - centres[own])
+    # boundary: d is the normal part of the centre-to-face vector
+    n = s / np.linalg.norm(s, axis=1)[:, None]
+    d = np.where(boundary[:, None], n * np.einsum("ni,ni->n", n, cpf)[:, None], d)
+    sv = cpf - (np.einsum("ni,ni->n", s, cpf) / np.einsum("ni,ni->n", s, d))[:, None] * d
+    mag = np.linalg.norm(sv, axis=1)
+    hat = sv / (mag[:, None] + 1e-300)
+    extent = np.abs(np.einsum("ni,nki->nk", hat, pts - fc[:, None, :])).max(axis=1)
+    scale = np.where(boundary, 0.4, 0.2) * np.linalg.norm(d, axis=1)
+    return mag / np.maximum(scale, extent), boundary, own, nei
 
 
 def nes(verts: np.ndarray) -> float:

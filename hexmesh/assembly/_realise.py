@@ -335,6 +335,7 @@ def mesh(asm, dim: int = 3, *, order: int = 1, incomplete: bool = False,
     _checks._check_projection(asm, moved)
     if dim == 3:
         _checks._check_meshed_sj(asm)
+        _checks._check_checkmesh_skewness(asm)
     if order == 2:
         placed, arcs, split_ho = _second_order(asm, incomplete, faces)
         split += split_ho

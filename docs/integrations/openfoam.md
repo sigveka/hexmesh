@@ -813,7 +813,11 @@ XML PolyData, inline base64 with UInt64 headers, uncompressed
   0.4 |n·Cpf| and the face's extent along sv.  So a cell whose centre
   sits sideways from its wall face scores high.
 - Face and cell centres as for non-orthogonality (task 0047's
-  `primitiveMesh` construction, below).
+  `primitiveMesh` construction, below).  The cell's estimated centre,
+  the apex of its pyramids, is the mean of its **face centres**: with the
+  vertex mean, the wye and the equal tee below give 4.37445 and 2.40836,
+  off in the fourth digit (task 0275, 2026-12-26;
+  `quality_hex.cell_centres`).
 - **Past 4:** "\*\*\*Max skewness = 4.37494, 12 highly skew faces
   detected which may impair the quality of the results", then "Failed 1
   mesh checks."  Non-orthogonality up to 90° only warns.

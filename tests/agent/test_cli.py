@@ -222,7 +222,20 @@ def test_build_markdown(run, tmp_path, monkeypatch):
     assert code == 0 and Path("mesh.msh").is_file()
     assert "meshing 2 448 cells" in err                 # progress on stderr
     assert "- cells: 2 448 hexahedra" in out and "- quality: worst minSICN" in out
+    assert "; checkMesh skewness " in out and " face)" in out     # task 0275
     assert "`hexmesh build example --out mesh.msh --openfoam`" in out    # for OpenFOAM
+
+
+def test_quality_line_says_when_checkmesh_fails():
+    """checkMesh's skewness beside the quality line, and past 4 that it fails."""
+    from hexmesh.agent.cli import _quality_line
+    q = {"name": "minSICN", "worst": 0.4, "bad": 0, "region": None}
+    assert _quality_line(q).endswith("no bad elements")
+    line = _quality_line({**q, "skewness": {"max": 4.37494, "boundary": True, "faces_past": 12}})
+    assert line.endswith("; checkMesh skewness 4.37 (boundary face, 12 faces past 4: "
+                         "checkMesh fails it)")
+    line = _quality_line({**q, "skewness": {"max": 2.4, "boundary": False, "faces_past": 0}})
+    assert line.endswith("; checkMesh skewness 2.40 (interior face)")
 
 
 def _pcf_sample(where):

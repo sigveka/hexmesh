@@ -1,6 +1,6 @@
 # 0275 — Report `checkMesh`'s skewness from the meshed cells, and warn past 4
 
-- **Status:** ready (before 1.0)
+- **Status:** done
 - **Decision:** [0089](../decisions/0089-checkmesh-skewness-and-gradients.md)
   (points 1–2)
 - **Depends on:** none.
@@ -76,6 +76,85 @@ measures (aspect ratio, determinant).
 
 ## Agent notes
 
+- **The cell centre's estimate is the mean of the face centres.**
+  Written fresh with `cell_centres`' vertex mean, the function gave
+  4.37445 and 2.40836, wrong in the fourth digit.  With the face-centre
+  mean, as `docs/integrations/openfoam.md` already says (`primitiveMesh`),
+  it gives 4.37494 and 2.40837, `checkMesh`'s digits.  So
+  `cell_centres` itself is fixed, which also moves non-orthogonality
+  (`shared_face_angles`): no test or measured value moved.  The note now
+  records the evidence.
+- **The whole mesh, not per fitting:** a face between two fittings is
+  interior to `checkMesh`, so the function runs once over every linear
+  hex.  Each face past 4 counts for the fitting of each cell it bounds.
+  It runs after `_check_meshed_sj`, before second order: `gmshToFoam`
+  reads first order.
+- **The report is `hexmesh build`'s, not `hexmesh check`'s** (step 4):
+  `check` doesn't mesh, and the quality line is `build`'s.  It is for
+  people only, as the quality line is.  Adding it to the `--json`
+  envelope would change `api-1.0.json`'s CLI record.  Agents see the
+  warning in the envelope's warnings.  The value comes from
+  `asm._checkmesh_skewness`, set by `mesh()` (the agent already reads
+  `asm._interfaces`).
+- **The wye's hint is a private class attribute**
+  (`Wye._checkmesh_skewness_hint`).  A public `meshed_skewness_hint`
+  method, like `meshed_nonorth_hint`, would add a member to `Wye` in
+  `api-1.0.json`.
+- **Tests:**
+  - `tests/assembly/test_quality_hex.py`: the function on hexes built
+    in numpy (no gmsh).  Parallelepipeds have exact centres and
+    skewness in closed form: a sheared hex's boundary skewness is its
+    shear s, and a shared face gives s/2.
+  - `tests/assembly/test_checkmesh_skewness.py`: `checkMesh`'s two
+    reference values on the meshed wye and tee, and the warning at 40°,
+    not 45°.  They need gmsh, so they live apart from the function's
+    tests.
+  - `tests/agent/test_cli.py`: the quality line.
+- **Cost:** 1.3 s on 130 000 cells (the storage tank, which meshes in
+  5.3 s), after computing the face centres once for both uses.
+
 ## Questions for design
 
+None.  One example fails `checkMesh` today (see *Outcome*).
+
 ## Outcome
+
+- **Files:**
+  - `hexmesh/quality_hex.py`: `checkmesh_skewness`,
+    `CHECKMESH_SKEWNESS_MAX`; `cell_centres` now uses the face-centre
+    mean.
+  - `hexmesh/assembly/_checks.py` (`_check_checkmesh_skewness`), called
+    in `_realise.py`; `assembler.py` (`_checkmesh_skewness`); `wye.py`
+    (the hint).
+  - `hexmesh/agent/cli.py` (`_quality_line`).
+  - Tests: `tests/assembly/test_checkmesh_skewness.py` (new, 4),
+    `tests/assembly/test_quality_hex.py` (+4), `tests/agent/test_cli.py`
+    (+1, and an assertion in `test_build_markdown`).
+  - Docs: `docs/guide/what-to-watch.md` (*checkMesh fails a narrow
+    wye*), the PCF walkthrough's build output, the OpenFOAM
+    integration note, and `CHANGELOG.md`.
+- **The reference values:** 4.37494 on 12 boundary faces (the 40° wye),
+  and 2.40837 interior (the equal tee), to `checkMesh`'s printed digits.
+- **The warning:** fires on the 40° wye at `n_arc` 8 and not on 45°
+  (3.65).
+- **Every gallery example** (all 42, `subsea_pipeline` included).  The
+  largest values:
+  - wye examples: `exhaust_header` 3.65, `cooling_channels` 2.49,
+    `idealised_aorta` 2.43, `wye` 2.26;
+  - others: `pcf_line` 2.79, `insulated_tee` 2.67;
+  - every other example is below 2.6.
+
+  **One warns: `fittings.junction_walls`**, 4.53 on 4 boundary faces of
+  its 30° wye (bare, `n_arc` 8).  `checkMesh` (v2406) agrees: "Failed",
+  max skewness 4.5302.  It failed before this task too; nothing had
+  checked it.  The storage vessels match their `checkMesh` runs from
+  task 0273: 0.748 and 0.854.
+- **`docs/api-1.0.json`:** unchanged (`tools/api_inventory.py --check`).
+- **Surprises:**
+  - the cell-centre estimate;
+  - the `junction_walls` failure.
+- **Follow-ups (design):**
+  - `junction_walls`: a wider wye (45° passes at `n_arc` 8), or leave it
+    as the warning's example.  Its point is the walls, not the angle.
+  - Task 0276 (the wye) can use `checkmesh_skewness` as its measure.
+

@@ -270,7 +270,8 @@ def _run(args) -> tuple[bool, object]:
             if not args.as_json:              # for people only: the envelope stays as it was
                 q = asm.check_quality()
                 args.quality = {"name": q.quality_name, "worst": q.worst, "bad": q.total_bad,
-                                "region": q.worst_region.name if q.worst_region else None}
+                                "region": q.worst_region.name if q.worst_region else None,
+                                "skewness": asm._checkmesh_skewness}
         return True, {"path": str(args.out), "cells": asm.cell_count(), "order": args.order,
                       "corrections": asm.corrections, "roles": roles}
     raise AssertionError(args.command)                       # pragma: no cover
@@ -544,7 +545,13 @@ def _render(args, result, color) -> out.Doc:
 def _quality_line(q: dict) -> str:
     bad = f", {q['bad']} bad elements" if q["bad"] else ", no bad elements"
     where = f" (worst in {q['region']})" if q["region"] else ""
-    return f"quality: worst {q['name']} {q['worst']:.3f}{where}{bad}"
+    s = q.get("skewness")
+    skew = ""
+    if s:                      # checkMesh's, which fails a mesh past 4 (task 0275)
+        kind = "boundary" if s["boundary"] else "interior"
+        past = f", {s['faces_past']} faces past 4: checkMesh fails it" if s["faces_past"] else ""
+        skew = f"; checkMesh skewness {s['max']:.2f} ({kind} face{past})"
+    return f"quality: worst {q['name']} {q['worst']:.3f}{where}{bad}{skew}"
 
 
 def _vec(v) -> str:

@@ -16,6 +16,7 @@ traps.  Each one is something a user would meet too.
 | [potentialFoam in thin wall cells](#potentialfoam-in-thin-wall-cells) | `simpleFoam` blows up in its first steps |
 | [A decomposed periodic precursor that never stops](#a-decomposed-periodic-precursor-that-never-stops) | a precursor on several processes runs to its last iteration |
 | [The worst cells sit on irregular edges](#the-worst-cells-sit-on-irregular-edges) | a fitting's worst cell in the quality report, and no idea why it is there |
+| [checkMesh fails a narrow wye](#checkmesh-fails-a-narrow-wye) | `checkMesh` says "highly skew faces" and "Failed 1 mesh checks" |
 
 ## Wall functions and refined(k)
 
@@ -166,6 +167,38 @@ Edges of one cell on the
 boundary, where a wall meets an open end, are corners, not irregular.
 In Python, `irregular_lines(asm)` from `hexmesh.assembly.irregular`
 gives the same report after `asm.mesh()`.  Neither is promised for 1.0.
+
+## checkMesh fails a narrow wye
+
+- **You see:** OpenFOAM's `checkMesh` prints "highly skew faces" and
+  "Failed 1 mesh checks" on a mesh with a wye.
+- **What it measures:** how far a face's centre is from where the line
+  between the two cell centres crosses it, over the face's size.  On a
+  boundary face, the cell centre's offset along the face.  Past 4,
+  `checkMesh` fails the mesh.
+- **Why a wye:** its crotch pinches the wall cells, and their skewness
+  grows as the angle narrows and as the mesh is refined.  The corner
+  scaled Jacobian barely changes, so hexmesh's quality limits can't
+  see it.
+- **hexmesh warns:** `mesh()` measures `checkMesh`'s skewness on every
+  face, and past 4 warns (`fitting_quality_warning`), naming the
+  fitting.  `hexmesh build` gives the largest beside its quality line.
+- **What to do:** a wider wye, or a lower `n_arc`.  Measured with a 1 mm
+  wall and 3 mm of wrap on a 20 mm radius (`n_radial` 4); the largest
+  skewness, on the crotch's wall:
+
+  | wye | `n_arc` 8 | `n_arc` 12 | `n_arc` 16 |
+  |---|---|---|---|
+  | 40° | **4.37** | | |
+  | 45° | 3.65 | **5.56** | **5.95** |
+  | 60° | 2.43 | | **4.35** |
+  | 90° | 1.36 | | 2.41 |
+
+  Without the shells, 45° gives 2.43 at `n_arc` 8 and **4.55** at 16.
+  Tees and bends stay below 2.5.  `checkMesh` fails the shipped
+  `junction_walls` example (a bare 30° wye at `n_arc` 8, 4.53).
+
+*Background:* [research notes §7.21](../RESEARCH.md#721-cell-quality-checkmesh-and-solution-error-surveyed-and-measured-2026-12-25-design-session) · [decision 0089](../decisions/0089-checkmesh-skewness-and-gradients.md)
 
 ---
 

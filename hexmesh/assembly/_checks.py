@@ -25,7 +25,8 @@ from .. import _gmsh
 from .._gmsh import gmsh
 from ..errors import HexmeshWarning
 from .errors import AssemblyError
-from ..quality_hex import METRICS, hex_vertices, max_non_orthogonality, min_scaled_jacobians
+from ..quality_hex import (CHECKMESH_SKEWNESS_MAX, METRICS, checkmesh_skewness, hex_vertices,
+                           max_non_orthogonality, min_scaled_jacobians)
 from . import limits
 from .quality import QualityReport, RegionQuality
 
@@ -177,6 +178,56 @@ def _check_meshed_sj(asm) -> None:
                                          code="meshed_sj_low",
                                          where=e.where, value=sj,
                                          limit="PREDICTED_SJ_WARN"), stacklevel=4)
+
+
+def _check_checkmesh_skewness(asm) -> None:
+    """OpenFOAM ``checkMesh``'s face skewness over the whole linear mesh
+    (task 0275; ``quality_hex.checkmesh_skewness``): a face between two
+    fittings is interior, as ``checkMesh`` sees it.  Records the largest
+    in ``asm._checkmesh_skewness`` for the build report, and for each
+    fitting with a face past ``CHECKMESH_SKEWNESS_MAX`` (4, OpenFOAM's
+    threshold) warns with ``fitting_quality_warning``.  A face counts for
+    the fitting of each cell it bounds."""
+    ntag, nx, _ = gmsh.model.mesh.getNodes()
+    pos = np.full(int(ntag.max()) + 1, -1)
+    pos[ntag.astype(int)] = np.arange(len(ntag))
+    nx = nx.reshape(-1, 3)
+    blocks, owner = [], []
+    for e in asm._edges:
+        for v in asm._fitting_volumes.get(e.index, []):
+            for t, _, n in zip(*gmsh.model.mesh.getElements(3, v)):
+                if int(t) == 5:
+                    blocks.append(n.reshape(-1, 8))
+                    owner.append(np.full(len(blocks[-1]), e.index))
+    if not blocks:
+        asm._checkmesh_skewness = None
+        return
+    conn = pos[np.vstack(blocks).astype(int)]
+    fitting = np.concatenate(owner)
+    skew, boundary, own, nei = checkmesh_skewness(nx[conn], conn)
+    worst = int(np.argmax(skew))
+    asm._checkmesh_skewness = {
+        "max": float(skew[worst]), "boundary": bool(boundary[worst]),
+        "faces_past": int(np.count_nonzero(skew > CHECKMESH_SKEWNESS_MAX))}
+    past = skew > CHECKMESH_SKEWNESS_MAX
+    if not past.any():
+        return
+    for e in asm._edges:
+        mine = past & ((fitting[own] == e.index)
+                       | ((nei >= 0) & (fitting[np.maximum(nei, 0)] == e.index)))
+        if not mine.any():
+            continue
+        i = np.flatnonzero(mine)[np.argmax(skew[mine])]
+        kind = "boundary" if boundary[i] else "interior"
+        n = int(np.count_nonzero(mine))
+        hint = getattr(e.fitting, "_checkmesh_skewness_hint", None)
+        msg = (f"{e.name}{e.at}: checkMesh skewness {skew[i]:.2f} on a {kind} face, past "
+               f"{CHECKMESH_SKEWNESS_MAX:g} on {n} face{'s' if n > 1 else ''}; OpenFOAM's "
+               "checkMesh fails a mesh past 4" + (f"; {hint}" if hint else ""))
+        asm.warnings.append(msg)
+        warnings.warn(HexmeshWarning(msg, code="fitting_quality_warning", where=e.where,
+                                     value=float(skew[i]), limit=CHECKMESH_SKEWNESS_MAX,
+                                     hint=hint), stacklevel=4)
 
 
 def _check_meshed_nonorth(asm, e, angle: float) -> None:

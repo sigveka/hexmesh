@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**Quality: checkMesh's skewness** (task 0275, decision 0089).
+`mesh()` measures OpenFOAM `checkMesh`'s face skewness on every face,
+interior and boundary.  Past 4, where `checkMesh` fails a mesh, it warns
+(`fitting_quality_warning`) and names the fitting, with a hint for a
+wye.  `hexmesh build` shows the largest beside its quality line.  The
+shipped `junction_walls` example now warns: its 30° wye gives 4.53, and
+`checkMesh` fails it.  The cell centres in the non-orthogonality
+measure now use OpenFOAM's estimate (the mean of the face centres, not
+of the vertices): the angles move in the fifth digit or beyond.
+
 **Fittings: vessel heads, and closed vessels in the gallery** (task 0273,
 decision 0087; not promised for 1.0).  `Head("hemispherical" |
 "ellipsoidal_2_1" | "torispherical")` closes a pipe:

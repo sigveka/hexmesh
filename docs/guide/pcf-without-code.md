@@ -127,7 +127,7 @@ valid ([what to watch](what-to-watch.md)).
 - file: `line.msh`
 - cells: 35 712 hexahedra
 - boundary roles: `line.roles.json`
-- quality: worst minSICN 0.062 (worst in fluid), no bad elements
+- quality: worst minSICN 0.062 (worst in fluid), no bad elements; checkMesh skewness 2.79 (interior face)
 ```
 
 With `--openfoam` the mesh is MSH 2.2, the format `gmshToFoam` reads

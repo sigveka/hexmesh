@@ -110,6 +110,8 @@ class Assembly:
         self._edges:      list[Edge]      = []
         self._fill: FillResult | None = None
         self._fitting_volumes: dict[int, list[int]] = {}
+        #: checkMesh's largest face skewness, set by mesh() (task 0275)
+        self._checkmesh_skewness: dict | None = None
         self._checked_volumes: dict[int, list[int]] = {}
         self._fitting_walls:   dict[int, dict[str, list[int]]] = {}
         self._fitting_projections: dict[int, list[tuple[object, list[int]]]] = {}

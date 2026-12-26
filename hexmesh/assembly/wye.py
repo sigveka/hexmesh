@@ -239,6 +239,12 @@ class Wye:
     #: why ``Assembly.mesh(order=2)`` rejects it (task 0076): measured on
     #: the example, the high-order hexes at the creases invert, more with
     #: refinement, and the wall error there doesn't fall
+    #: what to try when ``checkMesh``'s skewness passes 4 (task 0275;
+    #: private, so outside the 1.0 promise): measured in RESEARCH §7.21,
+    #: the crotch's boundary faces grow skew with refinement and as the
+    #: angle narrows
+    _checkmesh_skewness_hint = ("a wider angle, or a lower n_arc: shelled, 45° passes at "
+                                "n_arc 8 and fails at 12; 90° passes at 16 (RESEARCH §7.21)")
     second_order_limitation = (
         "its second-order hexes near the creases invert (6, 94 and 684 at k = 1, 2 and 4, "
         "with crease-aware projection; task 0076)")
