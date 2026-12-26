@@ -254,6 +254,13 @@ The block template of a fitting is fixed for a given fitting type and
 (equal-diameter tee, lateral, cross) are new templates, not special cases
 inside existing ones.
 
+A **head** (`Head`, not promised for 1.0) is a fitting with one port.
+It closes an outlet (`asm.add(outlet, Head(…))`) or the inlet
+(`asm.prepend(Head(…))`, which turns the head's frame round), so a
+network may have no open port: a closed vessel has walls, material
+interfaces and volumes, and no `open_end` group (A7;
+[decision 0087](docs/decisions/0087-public-head-and-vessel-examples.md)).
+
 The fill primitive is a transfinite volume built between existing faces
 (see `fittings._connect_layer`).  OCC `extrude` / `revolve` create their
 own outlet face and therefore cannot be used to fill toward an existing
@@ -538,7 +545,9 @@ Implementation (`Assembly.close(source, target, fitting)`):
   arbitrary gap.
 - Flow direction is enforced: *source* must be a downstream end and
   *target* an upstream end.  Joining two outlets head-on needs a
-  different fitting and is not supported.
+  different fitting and is not supported.  Closing one interface from
+  both sides is: two heads, one added and one prepended on the start
+  interface, make a sphere (`applications.storage_sphere`, §6).
 - `Closure` follows a cubic Hermite centreline tangent to both interface
   normals, with parallel-transported (Bishop) frames.  In a non-planar
   loop the transported frame returns rotated (holonomy); this residual

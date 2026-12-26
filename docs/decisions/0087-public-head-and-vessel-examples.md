@@ -117,6 +117,17 @@ Option A, the user's choice.
   count stays inside the head and touches no interface.  Decision 0017's
   tiers stay on the corner scaled Jacobian; `minSICN` is reported
   beside it.
+- **Note (2026-12-26, design review of task 0273):** accepted as built.
+  The 2:1 profile is named `"ellipsoidal_2_1"`, as `Drum`'s heads are
+  (`equipment.HEADS`), not point 1's `"ellipsoidal"`: one name per
+  shape across the library.  The schema marks `Head` `"x-promised":
+  false` and the API inventory leaves such definitions out, which is
+  how point 5 keeps `docs/api-1.0.json` unchanged.  `mesh(order=2)`
+  takes a hemispherical head only: the 2:1 ellipsoidal and
+  torispherical heads invert second-order cells (8 to 128 a head), so
+  they are rejected before meshing with `second_order_unsupported`, as
+  the wye is.  Curvature-aware high-order nodes for them are a 1.x
+  task, with the wye's.
 
 ## Consequences
 
