@@ -1,6 +1,6 @@
 # 0277 — Advise the least-squares gradient on junction-heavy meshes
 
-- **Status:** done
+- **Status:** done (2026-12-26; CI run 52008757404 green at c58c1bb, promoted)
 - **Decision:** [0089](../decisions/0089-checkmesh-skewness-and-gradients.md)
   (point 4)
 - **Depends on:** none.

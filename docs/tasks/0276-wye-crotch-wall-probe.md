@@ -1,6 +1,6 @@
 # 0276 — Probe: why the wye's crotch wall cells fail `checkMesh` as `n_arc` rises, and what fixes it
 
-- **Status:** done
+- **Status:** done (2026-12-26; CI run 52008320873 green at 5ffc307, promoted)
 - **Decision:** [0089](../decisions/0089-checkmesh-skewness-and-gradients.md)
   (point 3)
 - **Depends on:** [0275](0275-checkmesh-skewness-report.md) (the
