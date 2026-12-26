@@ -42,7 +42,9 @@
   [0089](../decisions/0089-checkmesh-skewness-and-gradients.md):
   `checkMesh`'s skewness), [0278](0278-pot-still-pot.md) (the pot
   still's pot, after 0273), [0280](0280-junction-walls-example-wider-wye.md)
-  (the `junction_walls` example's wye at 45°, after 0276); the others decision
+  (the `junction_walls` example's wye at 45°, after 0276),
+  [0281](0281-wye-meshed-sj-reject.md) (a wye's meshed SJ refused below
+  0.1, decision [0090](../decisions/0090-wye-meshed-sj-reject.md)); the others decision
   [0077](../decisions/0077-reach-at-1-0.md)), and part A.  [0238](0238-pypi-publishing.md)'s
   outcome, not its success.
 - **Blocks:** 1.0.

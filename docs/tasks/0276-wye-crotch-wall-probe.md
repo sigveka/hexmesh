@@ -101,6 +101,15 @@ change to `wye.py`'s behaviour.
 
 None.  Two findings may need decisions; see *Outcome*.
 
+**Design review (2026-12-26), after the Outcome:** accepted.  The crotch
+skewness is the crease's geometry: no fix in the current template, and
+the warning's hint may quote the angle rule (shelled 64° and wider,
+bare 70°).  The 120° wye's fall is a bug: the user chose a meshed SJ
+check on wyes, reject tier only (decision
+[0090](../decisions/0090-wye-meshed-sj-reject.md), task
+[0281](0281-wye-meshed-sj-reject.md)).  Task 0280 goes ahead at 45°
+(2.43, SJ 0.133).
+
 ## Outcome
 
 - **Files:** `benchmarks/wye_crotch.py` and `benchmarks/wye_crotch.json`
