@@ -102,11 +102,15 @@ def _wye(angle=60, n_arc=4):
 
 @pytest.mark.parametrize("angle, n_arc", [(30, 8), (30, 16), (40, 16), (45, 16), (60, 8),
                                          (60, 16), (90, 16)])
-def test_wye_projected_without_folds(gmsh_session, angle, n_arc):
+def test_wye_projected_without_folds(gmsh_session, monkeypatch, angle, n_arc):
     """The 60° wye's crotch folded under nearest-point projection at n_arc 8,
     and 30–50° wyes with a narrow smoothing (task 0051); along the smoothed
-    direction none do, and none warns (task 0056)."""
+    direction none do, and none warns (task 0056).  ``mesh()`` refuses the
+    30° wye's cells (0.065, decision 0090), so for it the meshed-SJ check
+    is off here: this test is the projection's."""
     import warnings
+    if angle < 45:
+        monkeypatch.setattr(Wye, "_meshed_sj_reject_only", False)
     asm = _wye(angle, n_arc)
     with warnings.catch_warnings():
         warnings.simplefilter("error")

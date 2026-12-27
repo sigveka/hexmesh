@@ -75,6 +75,11 @@ the fittings guide's wye limits in `docs/guide/`, `CHANGELOG.md`.
 - **An existing test changed:** `test_all_hex_valid_mesh` meshed a 30°
   wye at `n_arc` 4 (0.065), which is now refused.  Its 30° case became
   45°, and the refusal has its own test.
+- **A second test changed:** `test_projection.py`'s
+  `test_wye_projected_without_folds` meshes 30° wyes at `n_arc` 8 and 16
+  to show the projection doesn't fold.  Those are now refused, so for
+  angles under 45° the test switches the private flag off
+  (`monkeypatch`): it tests the projection, not the quality gate.
 - **The tests** build task 0268's one-layer wye in the test file (not
   importing `benchmarks/`).  The 45° case is 0276's bare spec.
 - **Step 5 without a gallery run:** the check only raises; it never
@@ -92,8 +97,10 @@ None.
   `_check_meshed_sj`), `hexmesh/assembly/wye.py` (the private flag and
   hint), `tests/fittings/test_wye.py` (class `TestMeshedSJReject`, 4
   tests; one parameter of `test_all_hex_valid_mesh` from 30° to 45°),
+  `tests/assembly/test_projection.py` (the check off for its 30° cases),
   `docs/guide/limitations.md` (the wye's limits), `CHANGELOG.md`.
-- **Tests:** `test_wye.py` 65 passed (61 before, plus 4).  Refused:
+- **Tests:** `test_wye.py` 65 passed (61 before, plus 4); the whole
+  suite passes (5690 tests, after the projection test's change).  Refused:
   120° one layer at `n_arc` 12, and 30° at `n_arc` 4, each with the
   code, value, limit, `where`, and a hint naming the angle.  Meshing:
   120° at `n_arc` 8, and 45° bare at `n_arc` 8 (0.133, no

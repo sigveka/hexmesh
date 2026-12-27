@@ -1,6 +1,6 @@
 # 0280 — The `junction_walls` example: a 45° wye, so it passes `checkMesh`
 
-- **Status:** done
+- **Status:** done (2026-12-27; CI run 52046521777 green at f308ce1, promoted)
 - **Decision:** none (an example's parameters; design review of task
   [0275](0275-checkmesh-skewness-report.md), 2026-12-26).
 - **Depends on:** [0276](0276-wye-crotch-wall-probe.md), which measures
