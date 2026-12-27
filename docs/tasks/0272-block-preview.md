@@ -1,6 +1,6 @@
 # 0272 — A preview of the blocks before meshing: `hexmesh check --blocks`
 
-- **Status:** done
+- **Status:** done (2026-12-27; CI run 52152319168 green at cc293f0, promoted)
 - **Decision:** none new: a view of what hexmesh already computes.  The
   idea is classy_blocks' debug VTK, each block one cell (RESEARCH §15).
 - **Depends on:** none.
