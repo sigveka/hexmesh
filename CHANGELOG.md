@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**Measured: optimised block corners in the junctions** (task 0271;
+nothing changes).  Moving each junction's free block corners before
+gmsh, deterministically, with ports and walls fixed, lifts the reducing
+tees' worst cell at every density (r/R 0.5: 0.258 → 0.396) and the
+equal tee's a little.  The wyes gain at `n_arc` 4 and 8 but not at 16,
+where the moved 120° wye folds.  Raising the block corners' own scaled
+Jacobian lowers the meshed minimum on every wye.  At 40–350 s per
+junction it is no option for `mesh()`; the reducing tee's moves suggest
+a placement rule.  `benchmarks/corner_probe.py`; RESEARCH §4.10.
+
 **Internal: GitHub's traffic numbers kept** (task 0274, decision 0088).
 A daily workflow, `traffic.yml`, commits the repository's views, clones,
 top paths and referrers to a `traffic` branch, with a per-day

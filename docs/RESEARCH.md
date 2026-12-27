@@ -748,6 +748,67 @@ only.
 - **The other routes stay as recorded:** written nodes (B3, task 0124,
   opt-in, held) and a rounded crotch (decision 0045, proposed).
 
+### 4.10 Optimised block corners (task 0271, measured 2026-12-27)
+
+classy_blocks' idea (§15), tried before gmsh: move each junction
+corner that sits on no port face, wall or shell surface, by a fixed
+grid then Nelder–Mead, one corner at a time, so one input gives one
+output.  Port and wall nodes stay where they are (checked node for node
+in every mesh).  `hexmesh/assembly/_corner_probe.py`,
+`benchmarks/corner_probe.py` and its JSON; task 0268's cases plus the
+45° wye and reducing tees at r/R 0.5 and 0.8, at `n_arc` 4, 8 and 16.
+
+**Free corners:** 16 in a wye (`F`, `Sa`, `SL`, `SR`); 20 in the
+equal tee; 12 in a reducing tee (`Sa`, `Sd`, `Z`); 28 in a duct tap
+with a rectangular branch, 24 with a round one (its 4 arc corners stay
+fixed).  Each moved freely in 3-D; none was held to a line or plane.
+The moves come out close to the templates' mirror symmetry, not exact
+(within about 0.05 R).
+
+**The block-corner objective misleads.**  Raising the smallest
+block-corner scaled Jacobian (`corner_jacobians`) lowers the meshed
+minimum on every wye: the 60° wye 0.156 → 0.108, the 45° wye 0.133 →
+0.080, the 30° wye 0.065 → 0.028.  With no limit on the move, the hub
+corners go 0.8 R, nearly to the wall, and the wall projection folds.  A
+block's straight edges don't see the curved wall.
+
+**Predicted cells instead** (`BlockLayout.cells()` at `n_arc` 4, with
+the moved corners' curved edges blended along; each corner within 0.25
+of its shortest block edge).  Meshed corner SJ minimum, one layer,
+`n_arc` 4 / 8 / 16:
+
+| case | today | moved |
+|---|---|---|
+| wye 30° | 0.065 / 0.065 / 0.064 | 0.081 / 0.075 / 0.067 |
+| wye 45° | 0.133 / 0.133 / 0.133 | 0.174 / 0.155 / 0.138 |
+| wye 60° | 0.156 / 0.156 / 0.156 | 0.209 / 0.200 / 0.162 |
+| wye 90° | 0.164 / 0.164 / 0.164 | 0.208 / 0.206 / 0.080 |
+| wye 120° | 0.117 / 0.117 / 0.060 | 0.162 / 0.161 / folds |
+| equal tee | 0.577 / 0.511 / 0.399 | 0.591 / 0.531 / 0.423 |
+| tee r/R 0.5 | 0.258 / 0.258 / 0.258 | 0.396 / 0.396 / 0.396 |
+| tee r/R 0.8 | 0.441 / 0.441 / 0.441 | 0.555 / 0.555 / 0.555 |
+
+With shells (two layers) the tees gain less (r/R 0.8: 0.441 → 0.507 at
+every `n_arc`), and at r/R 0.5 the moved tee's fill fails in OCC ("Could
+not create line").  The wyes with shells behave as without: up to a
+third at `n_arc` 4 and 8, nothing or a loss at 16 (the 120° wye 0.103
+→ 0.021; the 30° wye isn't built with shells).  The worst cell stays on up to three irregular edges, as before.
+
+- **The wyes:** the gain at `n_arc` 4 and 8 beats §4.9's two knobs
+  (0.209 against 0.185 at 60°), but it doesn't survive density.
+  Optimised on `n_arc` 8 cells it doesn't either (90°: 0.207 at 8,
+  0.084 at 16; 60°: 0.155 at 8, 0.098 at 16).  The predicted cells
+  aren't projected onto the wall, and at fine density the worst cell
+  sits against it.  The ceiling is the hub's topology, as §4.9 found.
+- **The reducing tees:** a steady gain at every density, and a simple
+  one: every run-station corner (`Sa`, `Sd`) moves its full reach,
+  0.2–0.24 R, away from the axis, the four under the branch towards it;
+  the branch's own corners (`Z`) move under 0.08 R.  The optimiser stops
+  at its limit, so a symmetric placement rule (the stations' core
+  square, larger and raised) may gain as much or more, at no cost.
+- **Cost:** 40–350 s per junction (4–6 sweeps), against 2–16 s to mesh
+  it.  Too slow for `mesh()` as an option.
+
 ---
 
 ## 5. Filling blocks between fixed boundaries

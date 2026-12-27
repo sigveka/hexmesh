@@ -1,6 +1,6 @@
 # 0274 — Keep GitHub's traffic numbers: a daily workflow and a `traffic` branch
 
-- **Status:** in progress (steps 1, 2, 4 and 6 done, and step 5's permission found; step 3 and the live checks wait for the workflow on `main` and the `TRAFFIC_TOKEN` secret)
+- **Status:** in progress (steps 1, 2, 4 and 6 done, and step 5's permission found; the workflow is on `main` since 2026-12-27, CI run 52163454082 green at f1fadba; step 3 and the live checks wait for the user's OK and the `TRAFFIC_TOKEN` secret)
 - **Decision:** [0088](../decisions/0088-visitor-numbers.md)
 - **Depends on:** the user's token and the `TRAFFIC_TOKEN` secret, for
   the first real run (step 5).  Steps 1–4 can go ahead without it.
