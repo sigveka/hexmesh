@@ -521,6 +521,26 @@ class Wye:
                     f"(narrow wyes; the layout redesign is planned)"]
         return found
 
+    #: its meshed cells get the reject tier alone (decision 0090, task
+    #: 0281): the predicted SJ misses the meshed one by up to 7×, and the
+    #: 0.1–0.3 band is the template's ceiling until its redesign.  Private,
+    #: so outside the 1.0 promise
+    _meshed_sj_reject_only = True
+
+    def _meshed_sj_hint(self, spec: PipeSpec) -> str:
+        """What to try when the meshed wye falls below ``PREDICTED_SJ_MIN``,
+        from the measured cases (RESEARCH §4.5, §7.21b)."""
+        head = f"the wye at {self.angle:g}° with n_arc {spec.n_arc}"
+        if self.angle < 45:
+            return (f"{head}: a wider angle (45° meshes at 0.133 at n_arc 8, bare; a 30° "
+                    f"wye stays near 0.065 at any density)")
+        if self.angle >= 90:
+            return (f"{head}: fewer radial cells against n_arc (at 120°, single layer, "
+                    f"n_radial above 0.1 was at most 10 at n_arc 8, 6 at 16 and 4 at 32), "
+                    f"or a smaller n_arc (RESEARCH §7.21b)")
+        return (f"{head}: fewer radial cells against n_arc, or a smaller n_arc "
+                f"(RESEARCH §7.21b)")
+
     def meshed_nonorth_check(self, spec: PipeSpec) -> bool:
         """Every wye (task 0104), on the outline tiers, warning only above
         the maximum until its layout redesign (``meshed_nonorth_reject``)."""

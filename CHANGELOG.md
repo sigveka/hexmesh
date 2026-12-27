@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Fix: `mesh()` refuses a wye whose meshed cells fall below 0.1**
+(task 0281, decision 0090).  A wye that meshed in 0.9 may now be
+refused, with `meshed_sj_below_minimum`, the fitting, its angle, the
+value and a hint.  Why: the wye's predicted quality comes from its
+block corners and misses the meshed cells by up to 7×.  A 120° wye
+with many radial cells reached a worst scaled Jacobian of 0.06 at
+`n_arc` 12, and 0.004 at 32, with no warning; finer, its wall
+projection folds.  What to change: fewer radial cells against `n_arc`
+(at 120°, single layer: at most 10 at `n_arc` 8, 6 at 16, 4 at 32), a
+smaller `n_arc`, or for a wye under 45° a wider angle (a 30° wye stays
+near 0.065 at any density).  There is no warning tier for the wye's
+meshed cells: every gallery wye is at 0.13–0.2, its layout's ceiling
+until the redesign.  The check costs about 1 % of `mesh()`.
+
 **Example: `junction_walls` with a 45° wye** (task 0280).  Its wye was
 30°, and OpenFOAM `checkMesh` failed the example on the crotch's wall
 cells (skewness 4.53).  At 45° it passes: skewness 3.27, `mesh()` gives

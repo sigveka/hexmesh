@@ -1,6 +1,6 @@
 # 0281 — Reject a wye whose meshed cells fall below `PREDICTED_SJ_MIN`
 
-- **Status:** ready (before 1.0)
+- **Status:** done
 - **Decision:** [0090](../decisions/0090-wye-meshed-sj-reject.md)
 - **Depends on:** [0276](0276-wye-crotch-wall-probe.md) (the numbers).
 - **Blocks:** 0236 part B.
@@ -58,6 +58,53 @@ the fittings guide's wye limits in `docs/guide/`, `CHANGELOG.md`.
 
 ## Agent notes
 
+- **The switch:** `Wye._meshed_sj_reject_only = True` and
+  `Wye._meshed_sj_hint(spec)`, both private.  `_check_meshed_sj` takes
+  any fitting with the flag, measures its whole fill
+  (`_fitting_volumes`), raises below `PREDICTED_SJ_MIN`, and skips the
+  warning tier.  The tee's and switch's `meshed_sj_check` path is
+  unchanged.  `tools/api_inventory.py --check` passes, and
+  `docs/api-1.0.json` has no change from this task (its diff from
+  v0.9.0 is tasks 0233 and 0248).
+- **The hint, by angle:** under 45°, a wider angle (45° meshes at 0.133
+  at `n_arc` 8; 30° stays near 0.065).  At 90° and wider, fewer radial
+  cells against `n_arc`, quoting 0276's 120° numbers as 120°'s, or a
+  smaller `n_arc`.  Between the two, the same advice without numbers:
+  0276 didn't measure a failure there.  The hint names the angle and
+  `n_arc`.
+- **An existing test changed:** `test_all_hex_valid_mesh` meshed a 30°
+  wye at `n_arc` 4 (0.065), which is now refused.  Its 30° case became
+  45°, and the refusal has its own test.
+- **The tests** build task 0268's one-layer wye in the test file (not
+  importing `benchmarks/`).  The 45° case is 0276's bare spec.
+- **Step 5 without a gallery run:** the check only raises; it never
+  moves a node.  So an example that builds has an unchanged mesh.  Every
+  example's whole-mesh `min_sj` in `metrics.json` is at least 0.1, so no
+  wye in them is below it; the suite's example tests build all 42.
+
 ## Questions for design
 
+None.
+
 ## Outcome
+
+- **Files:** `hexmesh/assembly/_checks.py` (the reject-only branch of
+  `_check_meshed_sj`), `hexmesh/assembly/wye.py` (the private flag and
+  hint), `tests/fittings/test_wye.py` (class `TestMeshedSJReject`, 4
+  tests; one parameter of `test_all_hex_valid_mesh` from 30° to 45°),
+  `docs/guide/limitations.md` (the wye's limits), `CHANGELOG.md`.
+- **Tests:** `test_wye.py` 65 passed (61 before, plus 4).  Refused:
+  120° one layer at `n_arc` 12, and 30° at `n_arc` 4, each with the
+  code, value, limit, `where`, and a hint naming the angle.  Meshing:
+  120° at `n_arc` 8, and 45° bare at `n_arc` 8 (0.133, no
+  `meshed_sj_low`).
+- **Gallery:** no example is refused, and no mesh changes (see *Agent
+  notes*).
+- **Cost** on `exhaust_header` (3 wyes, 130 944 cells): `_check_meshed_sj`
+  1.13 s with the check, 0.81 s without (the non-orthogonality it
+  already measured), in a `mesh()` of 38 s: 0.32 s, under 1 %.
+- **API:** nothing from this task in `docs/api-1.0.json`.
+- **Follow-up:** if task 0271 raises the wye's ceiling, the warning
+  tier can return, as decision 0090 says.  The flag then goes, and the
+  wye takes `meshed_sj_check` like the tee.
+

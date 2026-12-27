@@ -46,9 +46,13 @@ What hexmesh doesn't do yet, and what to do instead.
   - Circular shells from 40°: their total thickness up to
     0.65 R·tan(angle/2), and at most 0.55 R.  R is the core's radius.
     The angle is the wye's, between the daughters.
-  - Quality is measured, not yet bounded: the minimum
+  - `mesh()` refuses a wye whose meshed cells fall below 0.1
+    (`meshed_sj_below_minimum`), so a wye that meshed in 0.9 may now be
+    refused.  Fewer radial cells against `n_arc` help a wide wye, a
+    wider angle a narrow one (30° gives 0.065 at any density).
+  - Quality is measured: the minimum
     [scaled Jacobian](glossary.md#scaled-jacobian "A cell's worst corner, 1 for a right angle, 0 or less folded")
-    is about 0.1.  Every wye warns of a predicted
+    is about 0.13–0.2.  Every wye warns of a predicted
     [non-orthogonality](glossary.md#non-orthogonality "The angle between a face's normal and the line joining the two cell centres")
     of 72–82° at the crotch.
   - The wall nodes are exact, but the faces between them miss the wall.

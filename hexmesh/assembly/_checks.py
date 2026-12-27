@@ -134,11 +134,18 @@ def _check_meshed_sj(asm) -> None:
     non-orthogonality too: a warning above ``OUTLINE_NONORTH_WARN``, an
     error above ``OUTLINE_NONORTH_MAX`` (a warning where the fitting's
     ``meshed_nonorth_reject`` is false: the wye).  A fill may name the volumes measured
-    (``FillResult.checked_volumes``)."""
+    (``FillResult.checked_volumes``).
+
+    A fitting with ``_meshed_sj_reject_only`` (the wye, decision 0090)
+    gets the reject tier alone on its whole fill: an ``AssemblyError``
+    below ``PREDICTED_SJ_MIN``, with its ``_meshed_sj_hint(spec)``, and no
+    warning tier.  Private, so outside the 1.0 promise."""
     check = lambda e, name: (getattr(e.fitting, name, None)
                              and e.fitting.__getattribute__(name)(e.ports[0].spec))
+    reject_only = lambda e: bool(getattr(e.fitting, "_meshed_sj_reject_only", False))
     edges = [e for e in asm._edges
-             if check(e, "meshed_sj_check") or check(e, "meshed_nonorth_check")]
+             if check(e, "meshed_sj_check") or check(e, "meshed_nonorth_check")
+             or reject_only(e)]
     if not edges:
         return
     ntag, nx, _ = gmsh.model.mesh.getNodes()
@@ -157,6 +164,17 @@ def _check_meshed_sj(asm) -> None:
             c = (conn_of(asm._fitting_volumes[e.index])
                  if hasattr(e.fitting, "predicted_nonorth") else conn)
             _check_meshed_nonorth(asm, e, max_non_orthogonality(nx[c], c))
+        if reject_only(e):
+            whole = conn_of(asm._fitting_volumes[e.index])
+            sj = float(min_scaled_jacobians(nx[whole]).min())
+            if sj < limits.PREDICTED_SJ_MIN:
+                hint = e.fitting._meshed_sj_hint(e.ports[0].spec)
+                raise AssemblyError(
+                    f"{e.name}{e.at}: meshed corner scaled Jacobian {sj:.3f} is below "
+                    f"PREDICTED_SJ_MIN {limits.PREDICTED_SJ_MIN:g}; {hint}",
+                    code="meshed_sj_below_minimum", where=e.where,
+                    value=sj, limit="PREDICTED_SJ_MIN", hint=hint)
+            continue
         if not check(e, "meshed_sj_check"):
             continue
         sj = float(min_scaled_jacobians(nx[conn]).min())

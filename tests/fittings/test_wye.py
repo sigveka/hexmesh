@@ -178,7 +178,7 @@ def _hex_nodes():
     return np.array([lookup[t] for t in used])
 
 
-@pytest.mark.parametrize("angle", [30, 60, 90, 120])
+@pytest.mark.parametrize("angle", [45, 60, 90, 120])
 def test_all_hex_valid_mesh(gmsh_session, angle):
     asm, _, _ = _wye_asm(angle, run=0.4, branch=0.7)
     asm.mesh()
@@ -189,6 +189,70 @@ def test_all_hex_valid_mesh(gmsh_session, angle):
     assert report.ok, str(report)
     names = {gmsh.model.getPhysicalName(d, t) for d, t in gmsh.model.getPhysicalGroups()}
     assert names == {"fluid", "fluid_inlet", "fluid_left", "fluid_right", "fluid_wall"}
+
+
+def _moola_wye(angle, n_arc):
+    """Task 0268's single-layer wye (benchmarks/junction_moola.py): radius
+    1, ``n_radial`` = ``n_arc`` / 2, a straight before it."""
+    spec = PipeSpec(n_arc=n_arc).core("fluid", radius=1.0, n_radial=max(2, n_arc // 2))
+    h = math.radians(angle / 2)
+    asm = Assembly(spec, axial_cell=0.25)
+    end = asm.add(Straight(1.0))
+    asm.add(end, Wye(angle=angle, run_length=max(1.2 * (math.tan(h) + 0.1), 1.0),
+                     branch_length=max(1.2 * (1 / math.tan(h) + 1.0), 1.5)))
+    return asm
+
+
+def _meshed_sj(asm, kind="Wye"):
+    from hexmesh.quality_hex import min_scaled_jacobians
+    e = next(x for x in asm._edges if type(x.fitting).__name__ == kind)
+    tags, xyz, _ = gmsh.model.mesh.getNodes()
+    pos = np.full(int(tags.max()) + 1, -1)
+    pos[tags.astype(int)] = np.arange(len(tags))
+    hexes = np.vstack([n.reshape(-1, 8) for v in asm._fitting_volumes[e.index]
+                       for t, _, n in zip(*gmsh.model.mesh.getElements(3, v)) if t == 5])
+    return float(min_scaled_jacobians(xyz.reshape(-1, 3)[pos[hexes.astype(int)]]).min())
+
+
+class TestMeshedSJReject:
+    """Decision 0090, task 0281: ``mesh()`` refuses a wye whose meshed
+    corner SJ is below ``PREDICTED_SJ_MIN``, with a hint from its angle;
+    no warning tier.  The numbers are task 0276's (RESEARCH §7.21b)."""
+
+    def test_wide_wye_with_thin_wall_cells_is_refused(self, gmsh_session):
+        asm = _moola_wye(120, 12)                 # 0.061 meshed, 0.401 predicted
+        with pytest.raises(AssemblyError, match=r"meshed corner scaled Jacobian 0\.0\d+ "
+                           r"is below PREDICTED_SJ_MIN") as e:
+            asm.mesh()
+        assert e.value.code == "meshed_sj_below_minimum"
+        assert e.value.limit == "PREDICTED_SJ_MIN" and e.value.value < limits.PREDICTED_SJ_MIN
+        assert e.value.where == asm._edges[1].where
+        assert "the wye at 120° with n_arc 12" in e.value.hint
+        assert "fewer radial cells" in e.value.hint and "wider angle" not in e.value.hint
+        assert asm._edges[1].name in str(e.value)
+
+    def test_the_same_wye_coarser_meshes(self, gmsh_session):
+        asm = _moola_wye(120, 8)
+        asm.mesh()
+        assert _meshed_sj(asm) >= limits.PREDICTED_SJ_MIN
+
+    def test_narrow_wye_is_refused_with_a_wider_angle_hint(self, gmsh_session):
+        asm = _moola_wye(30, 4)                   # 0.065
+        with pytest.raises(AssemblyError) as e:
+            asm.mesh()
+        assert e.value.code == "meshed_sj_below_minimum"
+        assert "the wye at 30°" in e.value.hint and "a wider angle" in e.value.hint
+
+    def test_bare_45_degree_wye_meshes_without_a_meshed_sj_warning(self, gmsh_session):
+        import warnings
+        spec = PipeSpec(n_arc=8).core("fluid", radius=0.02, n_radial=4)
+        asm = Assembly(spec, direction=[1, 0, 0], up=[0, 0, 1])
+        asm.add(Wye(angle=45, run_length=0.04, branch_length=0.11))
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            asm.mesh()
+        assert 0.1 <= _meshed_sj(asm) < limits.PREDICTED_SJ_WARN       # 0.133
+        assert not [w for w in seen if getattr(w.message, "code", "") == "meshed_sj_low"]
 
 
 @pytest.mark.parametrize("angle", [90, 120])
