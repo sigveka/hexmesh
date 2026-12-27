@@ -1,6 +1,6 @@
 # 0281 — Reject a wye whose meshed cells fall below `PREDICTED_SJ_MIN`
 
-- **Status:** done
+- **Status:** done (2026-12-27; CI run 52058291818 green at b8ef156, promoted)
 - **Decision:** [0090](../decisions/0090-wye-meshed-sj-reject.md)
 - **Depends on:** [0276](0276-wye-crotch-wall-probe.md) (the numbers).
 - **Blocks:** 0236 part B.
