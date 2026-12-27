@@ -353,6 +353,7 @@ PAGE_EXEMPT = {
                                                      "the README the bundle writes",
     "tests/project/test_architecture.py": "docs/gallery as a tree of Python whose writes it checks",
     "tests/validation_suite/test_validation_meta.py": "runs docs/gallery's Python, reads no page",
+    "tests/project/test_traffic.py": "reads the README tools/traffic.py writes into a tmp_path",
 }
 
 

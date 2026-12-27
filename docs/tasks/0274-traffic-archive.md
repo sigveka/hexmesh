@@ -1,7 +1,6 @@
 # 0274 — Keep GitHub's traffic numbers: a daily workflow and a `traffic` branch
 
-- **Status:** ready (before the 1.0 posts, [0241](0241-launch-posts.md);
-  doesn't block 1.0)
+- **Status:** in progress (steps 1, 2, 4 and 6 done, and step 5's permission found; step 3 and the live checks wait for the workflow on `main` and the `TRAFFIC_TOKEN` secret)
 - **Decision:** [0088](../decisions/0088-visitor-numbers.md)
 - **Depends on:** the user's token and the `TRAFFIC_TOKEN` secret, for
   the first real run (step 5).  Steps 1–4 can go ahead without it.
@@ -73,6 +72,73 @@ option C); charts; numbers for other repositories.
 
 ## Agent notes
 
+- **The merge script:** `tools/traffic.py`, not inline: it reads,
+  merges and writes three files, and under `tools/` it has tests
+  (`tests/project/test_traffic.py`, 5).  Standard library only.  It
+  also writes the branch's README each run, so the README lives in one
+  place, on `main`.
+- **The schedule:** daily at 05:43 UTC, a quiet minute away from
+  `gmsh-newest.yml`'s (Mondays 04:17).  `concurrency: traffic` keeps a
+  manual run and the schedule from racing on the branch.
+- **The branch:** the first run makes it.  If `traffic` doesn't exist,
+  the workflow starts an orphan worktree and removes `main`'s files
+  from it.  So no one pushes the branch by hand, and the rule that only
+  the maintainer pushes, only to `next`, is untouched (decision 0088
+  point 5 covers the workflow's commits).  The fetched branch is
+  shallow (depth 1); a commit on top of it pushes as usual.
+- **Rehearsed locally** with a bare repository and a fake fetch: the
+  first run makes an orphan `traffic` holding only `README.md`,
+  `raw/2026-12-23.json` and `series.csv`; the second adds its day; a
+  third, the same day with the same numbers, says "nothing new" and
+  commits nothing.  `main` was untouched.
+- **Step 4, without a run:**
+  - `tests.yml` triggers on `push: branches: [next]` and pull requests,
+    `docs.yml` on `[next, main]`, so a push to `traffic` starts
+    neither.  The workflow pushes with `GITHUB_TOKEN`, which starts no
+    workflow in any case;
+  - `tools/ci_changes.py` compares `HEAD` with the `--base` it is
+    given (`origin/next` or `origin/main`); `tools/promote.py` fetches
+    `main`, reads `origin/main` and pushes `refs/heads/main`.  Neither
+    names another branch (read in both files), so `traffic` is
+    invisible to them;
+  - two runs on one day leave one row per day: a test, and the
+    rehearsal.
+- **Step 5, the permission:** **Administration: read.**  GitHub's
+  traffic page names no permission ("repositories that you have write
+  access to").  The reference *Permissions required for fine-grained
+  personal access tokens* lists all four endpoints under "Repository
+  permissions for Administration", access read.  Recorded in
+  `docs/integrations/github.md`; to be confirmed by the first run.
+- **The missing-secret check:** every step after the token check runs
+  only with the secret, and the check writes a `::notice` and succeeds
+  (a test reads the workflow for that).  The live check is the first
+  manual run made before the secret exists: it should end green with
+  the notice.
+- **`test_ci_changes.py`:** its page check flagged the new test,
+  which reads the README the script writes into a `tmp_path`.  It is
+  exempt in `PAGE_EXEMPT`, with that reason.
+
 ## Questions for design
 
+None.
+
 ## Outcome
+
+Not finished: steps 1, 2, 4 and 6 are done, and step 5 found the
+permission.  The rest needs the workflow on `main` and the user's
+secret:
+1. after this push is promoted, run the workflow once by hand without
+   the secret: green, with the notice (the missing-secret check);
+2. the user creates a fine-grained token for this repository only,
+   with Administration: read, and stores it as `TRAFFIC_TOKEN`;
+3. run it by hand again: the seed (step 3), from the window's first
+   day;
+4. the next scheduled run, or a manual one on another day, adds its
+   day; then check that no `tests.yml` or `docs.yml` run started from
+   a `traffic` commit.
+
+- **Files so far:** `.github/workflows/traffic.yml`, `tools/traffic.py`,
+  `tests/project/test_traffic.py` (5 tests), `docs/RELEASING.md`
+  (*Traffic numbers*), `docs/integrations/github.md`, `CHANGELOG.md`,
+  `tests/project/test_ci_changes.py` (one exemption).
+

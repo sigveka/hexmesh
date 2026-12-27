@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Internal: GitHub's traffic numbers kept** (task 0274, decision 0088).
+A daily workflow, `traffic.yml`, commits the repository's views, clones,
+top paths and referrers to a `traffic` branch, with a per-day
+`series.csv` (`tools/traffic.py`), so they outlast GitHub's 14 days.  It
+needs the secret `TRAFFIC_TOKEN`; without it, it ends with a notice.
+`docs/RELEASING.md` says how to read it.
+
 **New: `hexmesh check --blocks out.vtk`** (task 0272).  It writes every
 fitting's blocks, before meshing, as a VTK file for ParaView: one cell
 per block, with its fitting, type, material, cell counts and worst

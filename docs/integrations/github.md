@@ -123,3 +123,26 @@ can't help a job that never got a runner.
   job of its own.  It matters only if the floor moves to 3.12.
 - **Source:** GitHub's documentation on `jobs.<id>.strategy.matrix.include`.
   Seen in the job list the change would have produced; not pushed.
+
+## Traffic: the endpoints need "Administration" read, and keep 14 days (2026-12-27)
+
+- **Found by:** the coding session, task 0274, for the `traffic`
+  workflow.
+- **The permission:** GitHub's REST page on traffic names none; it says
+  the endpoints serve "repositories that you have write access to".
+  The reference *Permissions required for fine-grained personal access
+  tokens* lists all four (`GET /repos/{owner}/{repo}/traffic/views`,
+  `…/clones`, `…/popular/paths`, `…/popular/referrers`) under
+  **Repository permissions for "Administration"**, access **read**.  So
+  the `TRAFFIC_TOKEN` is a fine-grained token for this repository only,
+  with Administration: read and nothing else.
+- **What they return:** views and clones per day (`per=day`, the
+  default) or week, for 14 days, each day `{timestamp, count,
+  uniques}`, timestamps at UTC midnight.  Paths and referrers: the top
+  10 over the same 14 days.  Older numbers can't be fetched.
+- **Not yet seen live:** the first run with the token (task 0274 step
+  5) confirms the permission; until then it is read from the reference
+  page, not tested.
+- **Sources:** docs.github.com, *REST API endpoints for repository
+  traffic* and *Permissions required for fine-grained personal access
+  tokens*, read 2026-12-27.

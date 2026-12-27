@@ -250,6 +250,34 @@ sample's cell count.  Record it, then delete the venv (about 330 MB).
 
 PyPI is a later step.
 
+## Traffic numbers
+
+GitHub keeps a repository's traffic for 14 days.  The `traffic`
+workflow (decision 0088) keeps it longer, on the `traffic` branch:
+- `series.csv`: per day, views, unique visitors, clones and unique
+  cloners;
+- `raw/YYYY-MM-DD.json`: each day's four responses, with the top 10
+  paths and referrers.
+
+```bash
+git fetch origin traffic
+git show origin/traffic:series.csv
+```
+
+- **Reading it:** put the views against the dates of the posts.  A
+  post's effect is the rise in views and unique visitors over the days
+  after it.  The day's referrers show where visitors came from; they
+  are 14-day top 10s, in the raw file of a day soon after the post.
+- **What it doesn't show:** the documentation site's own pages (no
+  counter there, decision 0088), and anyone reading a copy.  Unique
+  counts are per day: they don't add up across days.
+- **The token:** the secret `TRAFFIC_TOKEN`, a fine-grained token for
+  this repository only, with "Administration" read
+  (`docs/integrations/github.md`).  When it expires, the runs end with a
+  notice and the series stops: renew it within 14 days to lose nothing.
+- **The branch** holds data only and never merges.  Its commits come
+  from the workflow, not the maintainer.
+
 ## Before 1.0: the last release before it
 
 Removals promised before 1.0, each by a decision.  Do them in the last
