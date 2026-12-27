@@ -25,7 +25,7 @@ What it lists:
 - **schema:** the saved description's JSON Schema (``agent.schema()``),
   without the definitions it marks ``"x-promised": false``.
 - **cli:** the commands, the envelope and the exit codes, from the
-  manifest.
+  manifest, without the options it marks ``"promised": false``.
 - **manifest:** its format, version and top-level keys.
 - **codes:** every error, warning and notice code (``errors.CODES``).
 - **not_promised:** class members that are importable but not promised
@@ -226,6 +226,13 @@ def promised_schema(s: dict) -> dict:
     return out
 
 
+def promised_commands(commands: dict) -> dict:
+    """The manifest's commands without the options it marks
+    ``"promised": false`` (``agent._commands.UNPROMISED``)."""
+    return {name: {**c, "arguments": [a for a in c["arguments"] if a.get("promised", True)]}
+            for name, c in commands.items()}
+
+
 def inventory() -> dict:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)   # a deprecated module's import
@@ -237,7 +244,7 @@ def inventory() -> dict:
             "format": FORMAT,
             "python": python(),
             "schema": promised_schema(schema()),
-            "cli": {"commands": man["commands"], "envelope": man["envelope"],
+            "cli": {"commands": promised_commands(man["commands"]), "envelope": man["envelope"],
                     "invocation": man["invocation"]},
             "manifest": {"format": man["format"], "manifest_version": man["manifest_version"],
                          "keys": sorted(man)},

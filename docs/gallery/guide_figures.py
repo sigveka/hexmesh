@@ -5,7 +5,7 @@ Each is drawn from a run, not by hand, so it changes with the code::
     python3 docs/gallery/guide_figures.py [NAME ...]
 
 with NAME among ``result``, ``patches``, ``sweep``, ``pcf``,
-``irregular`` (default: all).  They go to ``docs/gallery/img/``.  Each is one PNG on a white
+``irregular``, ``blocks`` (default: all).  They go to ``docs/gallery/img/``.  Each is one PNG on a white
 card, so it reads on a light page and a dark one (as the gallery's
 images do).
 
@@ -17,6 +17,8 @@ images do).
 - ``pcf``: the sample PCF line as an isometric, beside its mesh.
 - ``irregular``: the shipped example's tee cut away, its irregular lines
   drawn (task 0269).
+- ``blocks``: the tee example's blocks before meshing, each coloured by
+  its worst corner, as ``hexmesh check --blocks`` writes them (task 0272).
 """
 
 from __future__ import annotations
@@ -303,6 +305,87 @@ def irregular(path: Path = IMG / "irregular_lines_tee.png") -> None:
 
 
 # --------------------------------------------------------------------------
+# blocks: the tee's blocks before meshing (task 0272)
+# --------------------------------------------------------------------------
+
+def blocks(path: Path = IMG / "tee_blocks.png") -> None:
+    """The tee example's junction blocks, as ``hexmesh check --blocks``
+    writes them (straight edges, no gmsh), those in front of the main's
+    mid-plane cut away, each shrunk a little so the blocks show apart,
+    coloured by its smallest corner scaled Jacobian; the worst block
+    labelled."""
+    import numpy as np
+    import vtk
+    from hexmesh.assembly import block_preview as _blocks
+    from hexmesh.examples.fittings import tee
+    asm = tee.build()
+    asm.validate()
+    tee_blocks = [b for b in _blocks.blocks(asm)[0] if b["type"] == "Tee"]
+    mid = np.vstack([b["corners"] for b in tee_blocks]).mean(axis=0)
+    found = [b for b in tee_blocks if b["corners"].mean(axis=0)[1] >= mid[1] - 1e-9]
+    grid = vtk.vtkUnstructuredGrid()
+    pts = vtk.vtkPoints()
+    sj = vtk.vtkDoubleArray()
+    sj.SetName("min_sj")
+    for b in found:
+        ids = [pts.InsertNextPoint(*p) for p in b["corners"]]
+        cell = vtk.vtkHexahedron()
+        for i, k in enumerate(ids):
+            cell.GetPointIds().SetId(i, k)
+        grid.InsertNextCell(cell.GetCellType(), cell.GetPointIds())
+        sj.InsertNextValue(b["min_sj"])
+    grid.SetPoints(pts)
+    grid.GetCellData().SetScalars(sj)
+    shrink = vtk.vtkShrinkFilter()
+    shrink.SetInputData(grid)
+    shrink.SetShrinkFactor(0.88)
+    lut = vtk.vtkLookupTable()
+    lut.SetTableRange(0.0, 1.0)
+    lut.SetHueRange(0.0, 0.62)                       # red (worst) to blue (square)
+    lut.Build()
+    mapper = vtk.vtkDataSetMapper()
+    mapper.SetInputConnection(shrink.GetOutputPort())
+    mapper.SetLookupTable(lut)
+    mapper.SetScalarRange(0.0, 1.0)
+    mapper.SetScalarModeToUseCellData()
+    actor = vtk.vtkActor()
+    actor.SetMapper(mapper)
+    actor.GetProperty().EdgeVisibilityOn()
+    actor.GetProperty().SetEdgeColor(*_gallery().rgb(EDGE))
+    ren = vtk.vtkRenderer()
+    ren.SetBackground(1, 1, 1)
+    ren.AddActor(actor)
+    bar = vtk.vtkScalarBarActor()
+    bar.SetLookupTable(lut)
+    bar.SetTitle("worst corner\nscaled Jacobian")
+    bar.SetNumberOfLabels(5)
+    bar.SetLabelFormat("%.1f")
+    bar.UnconstrainedFontSizeOn()
+    for prop, size in ((bar.GetTitleTextProperty(), 16), (bar.GetLabelTextProperty(), 15)):
+        prop.SetFontSize(size)
+        prop.SetColor(*_gallery().rgb(INK))
+        prop.ItalicOff()
+        prop.ShadowOff()
+        prop.BoldOff()
+    bar.SetPosition(0.86, 0.12)
+    bar.SetWidth(0.1)
+    bar.SetHeight(0.7)
+    ren.AddActor2D(bar)
+    cam = ren.GetActiveCamera()
+    cam.SetFocalPoint(*mid)
+    cam.SetPosition(*(mid + np.array([0.5, -1.4, 0.8])))
+    cam.SetViewUp(0, 0, 1)
+    ren.ResetCamera()
+    cam.Zoom(1.15)
+    w = min(tee_blocks, key=lambda b: b["min_sj"])
+    labels = [(w["corners"].mean(axis=0),
+               f"worst block: {w['name']}'s block {w['block']},\n"
+               f"corner scaled Jacobian {w['min_sj']:.2f}", (-170, -110))]
+    _render_labelled(None, labels, path, ren=ren,
+                     title="The tee example's blocks before meshing (hexmesh check --blocks)")
+
+
+# --------------------------------------------------------------------------
 # pcf: the isometric beside its mesh
 # --------------------------------------------------------------------------
 
@@ -492,7 +575,7 @@ def _gallery():
 
 def main(argv: list[str] | None = None) -> int:
     figures = {"result": result, "patches": patches, "pcf": pcf, "sweep": sweep,
-               "irregular": irregular}
+               "irregular": irregular, "blocks": blocks}
     names = argv or list(figures)
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from validation.tools import themes              # the dark twins (task 0240)

@@ -17,6 +17,7 @@ traps.  Each one is something a user would meet too.
 | [potentialFoam in thin wall cells](#potentialfoam-in-thin-wall-cells) | `simpleFoam` blows up in its first steps |
 | [A decomposed periodic precursor that never stops](#a-decomposed-periodic-precursor-that-never-stops) | a precursor on several processes runs to its last iteration |
 | [The worst cells sit on irregular edges](#the-worst-cells-sit-on-irregular-edges) | a fitting's worst cell in the quality report, and no idea why it is there |
+| [See a fitting's blocks before meshing](#see-a-fittings-blocks-before-meshing) | a junction warns of low predicted quality, and you can't see which block |
 | [checkMesh fails a narrow wye](#checkmesh-fails-a-narrow-wye) | `checkMesh` says "highly skew faces" and "Failed 1 mesh checks" |
 
 ## Wall functions and refined(k)
@@ -202,6 +203,38 @@ Edges of one cell on the
 boundary, where a wall meets an open end, are corners, not irregular.
 In Python, `irregular_lines(asm)` from `hexmesh.assembly.irregular`
 gives the same report after `asm.mesh()`.  Neither is promised for 1.0.
+
+## See a fitting's blocks before meshing
+
+- **You see:** a junction warns of a low predicted scaled Jacobian, or
+  you want to know why it is blocked as it is, before a meshing run.
+- **Why:** hexmesh lays out every fitting's blocks before gmsh runs.
+  The predicted quality is their corners'.
+- **What to do:** write the blocks and open them in ParaView.  Colour
+  by `min_sj`, each block's worst corner.  The check names the worst
+  block; change a count or an angle and check again, in seconds.
+
+```console
+$ hexmesh check net.json --blocks blocks.vtk
+```
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../gallery/img/tee_blocks-dark.png"><img src="../gallery/img/tee_blocks.png" alt="The tee example's junction blocks before meshing, those in front of the main's mid-plane cut away, each shrunk a little so the blocks stand apart, coloured from red (worst corner scaled Jacobian 0) to blue (1).  The blocks along the main and up the branch are blue or green; at the saddle where the branch meets the main, yellow blocks.  A label marks the worst, the tee's block 15, at 0.32."></picture>
+
+Each block is one cell with straight edges: its corners are exact, its
+curved edges are not drawn.  A sweep shows one block per section patch
+between its stations.  The cell data:
+- `fitting`, `fitting_name`, `type`: the fitting, its index and type;
+- `part`, `part_type`, `block`: for a fitting built of parts (a tee on
+  a rectangular main, a transition to an H face), the part, then the
+  block's index in it;
+- `material`, `material_id`: the layer it is in;
+- `counts`, `cells`: its cell counts along its three directions, and
+  their product;
+- `min_sj`: its worst corner's scaled Jacobian, as `validate()`
+  predicts it.
+
+gmsh doesn't run.  Add `--json` for the file and the worst block.  The
+option is not promised for 1.0.
 
 ## checkMesh fails a narrow wye
 

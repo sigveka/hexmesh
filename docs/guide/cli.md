@@ -102,6 +102,7 @@ with `--spec`, or `example`:
 hexmesh estimate example                 # the exact cell count, per fitting
 hexmesh preview example --out view.png   # a drawing (needs matplotlib)
 hexmesh check net.json                   # errors and warnings, each with its fix
+hexmesh check net.json --blocks out.vtk  # also every fitting's blocks, for ParaView
 hexmesh describe net.json                # fittings, open ends, junctions, size
 hexmesh advise net.json --inputs inputs.json --out table.json
 hexmesh apply net.json --table table.json --out net-resolved.json
@@ -113,6 +114,9 @@ hexmesh irregular net.json               # meshes in memory: where the irregular
 ```
 
 `hexmesh irregular` isn't promised for 1.0; [*What to watch*](what-to-watch.md#the-worst-cells-sit-on-irregular-edges)
+shows how to read it.  Nor is `check --blocks`.  It writes one cell per
+block, before meshing.  With `--json`, the result gains `blocks`: the
+file, the count and the worst block.  [*What to watch*](what-to-watch.md#see-a-fittings-blocks-before-meshing)
 shows how to read it.
 
 | You want | Do or look for |

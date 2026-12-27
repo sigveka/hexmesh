@@ -48,6 +48,9 @@ RESULTS = {
               "required check passes",
 }
 NEEDS_GMSH = ("build",)
+#: options that run but aren't promised for 1.x: the manifest marks them
+#: ``"promised": false``, and ``docs/api-1.0.json`` leaves them out
+UNPROMISED = {"check": ("--blocks",), "validate": ("--blocks",)}
 #: The example network shipped with hexmesh: ``example`` as NETWORK.
 EXAMPLE = "example"
 
@@ -127,6 +130,11 @@ def parser(description: str = "") -> argparse.ArgumentParser:
         p.add_argument("--insulation", action="store_true",
                        help="for a .pcf network: add the file's insulation where it says "
                             "(to_assembly(insulation=True))")
+        if name in ("check", "validate"):
+            p.add_argument("--blocks", metavar="OUT.vtk",
+                           help="also write every fitting's blocks, before meshing, as a VTK "
+                                "file for ParaView: one cell per block, coloured by its worst "
+                                "corner (a preview: not promised for 1.x)")
         if name == "advise":
             p.add_argument("--inputs", help="a JSON file: fluid and flow, and optionally "
                                             "accuracy, budget, wall and length_unit")

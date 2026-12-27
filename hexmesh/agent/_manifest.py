@@ -53,11 +53,14 @@ def commands() -> dict:
         for a in sub.choices[name]._actions:
             if isinstance(a, argparse._HelpAction):
                 continue
-            args.append({"name": a.dest if not a.option_strings else a.option_strings[0],
-                         "positional": not a.option_strings,
-                         "required": bool(a.required) or not a.option_strings,
-                         "help": a.help, "choices": list(a.choices) if a.choices else None,
-                         "default": a.default if a.option_strings else None})
+            arg = {"name": a.dest if not a.option_strings else a.option_strings[0],
+                   "positional": not a.option_strings,
+                   "required": bool(a.required) or not a.option_strings,
+                   "help": a.help, "choices": list(a.choices) if a.choices else None,
+                   "default": a.default if a.option_strings else None}
+            if arg["name"] in _commands.UNPROMISED.get(name, ()):
+                arg["promised"] = False
+            args.append(arg)
         out[name] = {"arguments": args, "result": _commands.RESULTS[name],
                      "needs_gmsh": name in _commands.NEEDS_GMSH}
     return out

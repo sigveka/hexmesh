@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**New: `hexmesh check --blocks out.vtk`** (task 0272).  It writes every
+fitting's blocks, before meshing, as a VTK file for ParaView: one cell
+per block, with its fitting, type, material, cell counts and worst
+corner scaled Jacobian.  The check names the worst block.  gmsh doesn't
+run.  A junction's blocks are its layout; a sweep's, its section patches
+between stations.  Not promised for 1.0: the manifest marks the option
+`"promised": false`.  *What to watch* shows how to read it.
+
 **Fix: `mesh()` refuses a wye whose meshed cells fall below 0.1**
 (task 0281, decision 0090).  A wye that meshed in 0.9 may now be
 refused, with `meshed_sj_below_minimum`, the fitting, its angle, the

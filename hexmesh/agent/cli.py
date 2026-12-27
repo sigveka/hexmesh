@@ -195,6 +195,18 @@ def _validate(asm: Assembly) -> dict:
             "notices": [n.to_dict() for n in asm.notices], "complete": not errors}
 
 
+def _write_blocks(asm: Assembly, path) -> dict:
+    """``check --blocks``: every fitting's blocks, before meshing, as VTK
+    (task 0272; ``assembly.block_preview``, no gmsh).  ``{path, blocks, worst,
+    skipped}``: *worst* the block with the smallest corner scaled
+    Jacobian."""
+    from hexmesh.assembly import block_preview
+    found, skipped = block_preview.blocks(asm)
+    block_preview.write_vtk(found, path)
+    return {"path": str(path), "blocks": len(found), "worst": block_preview.worst(found),
+            "skipped": skipped}
+
+
 def _run(args) -> tuple[bool, object]:
     from hexmesh import agent
     command = ALIASES.get(args.command, args.command)
@@ -213,6 +225,8 @@ def _run(args) -> tuple[bool, object]:
             return False, {"ok": False, "errors": [e.to_dict()], "warnings": [],
                            "notices": [], "complete": False}
         result = _validate(asm)
+        if getattr(args, "blocks", None):
+            result["blocks"] = _write_blocks(asm, args.blocks) if result["ok"] else None
         return result["ok"], result
     asm = _network(args)
     if command == "estimate":
@@ -430,6 +444,14 @@ def _render(args, result, color) -> out.Doc:
         if result["notices"]:
             doc.h("Notices", 3)
             doc.bullets(n.get("message", "") for n in result["notices"])
+        if result.get("blocks"):
+            b, w = result["blocks"], result["blocks"]["worst"]
+            worst = (f"; the worst is {w['fitting']}'s block {w['block']} ({w['material']}), "
+                     f"its smallest corner scaled Jacobian {w['value']:.3f}") if w else ""
+            doc.p(f"Blocks: {b['blocks']} written to `{b['path']}`{worst}.  Open it in "
+                  "ParaView and colour by `min_sj`.")
+        elif "blocks" in result:
+            doc.p("Blocks: not written, as the check failed.")
         if not result["complete"]:
             doc.p("Checking stopped at the first error: fix it and check again.")
         elif result["ok"] and not result["warnings"]:
