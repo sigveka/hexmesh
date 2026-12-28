@@ -244,6 +244,18 @@ of 2026-11-16).
     Its changelog was read for task 0258 (supported; the suite passes on
     it) and task 0263 (its automatic sweeps don't reach junctions;
     `WHY.md` updated).  Nothing further for hexmesh.
+  - **Quick validation checks** (§4), native OpenFOAM v1912, all 21 in
+    one detached run (the user's OK), `-n 2`, after the gallery and with
+    nothing else heavy running: **21 of 21 passed**, 36 min.  Poiseuille
+    (cells scale by 8, errors decrease, fine level within 1 %,
+    extrapolated within 0.1 %, observed order of u_max), mass balance,
+    meshes OK, the non-orthogonality trend's meshes, the heated rod
+    (graded, uniform), layered conduction (convection, fixed), the
+    rectangular duct (O-H, H, control), the stenosis, the pulsatile
+    stenosis's one period, Womersley.
+  - **Gallery** (§6): rebuilt whole from f442bc0 (74663f8).  Every
+    picture came out byte-identical; only build times and the footer
+    moved.
 
 ## Questions for design
 
