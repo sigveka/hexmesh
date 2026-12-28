@@ -277,6 +277,7 @@ reads it); everything else is **development**.  Numbers are shared.
 | [0280](0280-junction-walls-example-wider-wye.md) | The `junction_walls` example's wye at 45°, so it passes `checkMesh` (its 30° wye fails skewness, task 0275) | done | — |
 | [0281](0281-wye-meshed-sj-reject.md) | Reject a wye whose meshed corner SJ falls below `PREDICTED_SJ_MIN` (the 120° wye's bug, task 0276), with a hint; no warning tier | done | 0090 |
 | [0282](0282-separation-plane-wye-probe.md) | Probe: the separation-plane wye on `n_outer = 8` ports, against today's hub, with decision 0091's gates | ready (after 1.0) | 0091 |
+| [0283](0283-reducing-tee-station-placement-probe.md) | Probe: a closed-form placement rule for the reducing tee's station corners (task 0271's steady gain, r/R 0.5 0.258 → 0.396), bare and shelled | ready (after 1.0) | — |
 
 ### Validation
 

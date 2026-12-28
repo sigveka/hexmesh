@@ -22,7 +22,7 @@ measures it.
 (not exported), on the block-layout machinery the hub uses
 (`blocks.py`: `BlockLayout`, `Spline`, `face_patches`); a benchmark,
 `benchmarks/wye_planes.py` with its JSON; tests under `tests/fittings/`;
-RESEARCH §4.10; `CHANGELOG.md`.  `wye.py` is unchanged.
+RESEARCH §4.11; `CHANGELOG.md`.  `wye.py` is unchanged.
 
 **Do.**
 1. **The topology on paper** (decision 0091, point 2), before any
@@ -57,7 +57,7 @@ RESEARCH §4.10; `CHANGELOG.md`.  `wye.py` is unchanged.
 6. **Compare** with today's hub on the same specs (task 0268's and
    0276's benchmarks): min, mean and P10 corner SJ, skewness, `minSICN`,
    non-orthogonality, cells.
-7. **Record** the table and what it shows in RESEARCH §4.10, and under
+7. **Record** the table and what it shows in RESEARCH §4.11, and under
    *Outcome*: which gates pass, the topology as built, and what shipping
    it would take (`Tee` on `n_outer = 8` ports, DESIGN §7).
 

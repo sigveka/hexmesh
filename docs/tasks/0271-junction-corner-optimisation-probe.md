@@ -152,3 +152,13 @@ tee template takes the rule.
 (`corner_jacobians`), is a poor guide to
 where the meshed minimum goes once corners move: it rose as the mesh
 fell.
+
+## Design review (2026-12-28)
+
+Accepted as built.  The wyes drop the optimiser, as recommended: the
+ceiling is the hub's topology (RESEARCH §4.9; decision 0091, task
+[0282](0282-separation-plane-wye-probe.md), which now records in §4.11).
+The proposed reducing-tee follow-up is task
+[0283](0283-reducing-tee-station-placement-probe.md), after 1.0: a
+closed-form station rule, measured; adopting it in `tee.py` needs a
+decision.  No optimiser in `mesh()`.
