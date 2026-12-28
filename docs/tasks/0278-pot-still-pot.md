@@ -1,6 +1,6 @@
 # 0278 — The pot still gains its pot: a dished bottom, a body and a domed shoulder below the swan neck
 
-- **Status:** done
+- **Status:** done (2026-12-28; CI run 52262711009 green at d7f79a6, promoted)
 - **Decision:** none new: an example built from decision
   [0087](../decisions/0087-public-head-and-vessel-examples.md)'s public
   `Head` and today's `Reducer`, as task
