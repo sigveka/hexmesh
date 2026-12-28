@@ -1,6 +1,6 @@
 # 0271 — Probe: do optimised block corners lift the junctions' worst cells?
 
-- **Status:** done
+- **Status:** done (2026-12-27; CI run 52214063772 green at e32a19d, promoted)
 - **Decision:** none new: a measurement.  Changing a template on its
   result needs a decision.  The idea is classy_blocks' `Optimizer`
   (RESEARCH §15).
