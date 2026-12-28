@@ -54,4 +54,4 @@ Cases by status: ✅ 12 accepted, ⚠️ 2 missed, 🔄 2 in progress.  Export c
 
 ---
 
-Generated 2026-12-28 from hexmesh fb4f7ff, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-28 from hexmesh f442bc0, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

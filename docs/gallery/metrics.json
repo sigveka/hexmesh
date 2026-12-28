@@ -1,7 +1,7 @@
 {
  "meta": {
   "date": "2026-12-28",
-  "commit": "fb4f7ff",
+  "commit": "f442bc0",
   "gmsh": "4.12.1",
   "python": "3.12.3",
   "cpus": 8,
@@ -44,7 +44,7 @@
    },
    "predicted": 6528,
    "meshed": 6528,
-   "build_s": 3.7
+   "build_s": 2.9
   },
   "fittings.miter_bend": {
    "fittings": 5,
@@ -82,7 +82,7 @@
    },
    "predicted": 9792,
    "meshed": 9792,
-   "build_s": 6.46
+   "build_s": 4.42
   },
   "fittings.spline_pipe": {
    "fittings": 3,
@@ -120,7 +120,7 @@
    },
    "predicted": 9360,
    "meshed": 9360,
-   "build_s": 10.77
+   "build_s": 5.86
   },
   "fittings.reducer_network": {
    "fittings": 6,
@@ -159,7 +159,7 @@
    },
    "predicted": 11832,
    "meshed": 11832,
-   "build_s": 10.12
+   "build_s": 7.49
   },
   "fittings.tee": {
    "fittings": 5,
@@ -193,7 +193,7 @@
    },
    "predicted": 7464,
    "meshed": 7464,
-   "build_s": 4.53
+   "build_s": 2.94
   },
   "fittings.wye": {
    "fittings": 4,
@@ -226,7 +226,7 @@
    },
    "predicted": 5724,
    "meshed": 5724,
-   "build_s": 2.06
+   "build_s": 1.31
   },
   "fittings.loop": {
    "fittings": 8,
@@ -260,7 +260,7 @@
    },
    "predicted": 14688,
    "meshed": 14688,
-   "build_s": 14.05
+   "build_s": 8.07
   },
   "sections.insulated_pipe": {
    "fittings": 3,
@@ -303,7 +303,7 @@
    },
    "predicted": 10800,
    "meshed": 10800,
-   "build_s": 5.53
+   "build_s": 3.31
   },
   "sections.insulated_route": {
    "fittings": 8,
@@ -349,7 +349,7 @@
    },
    "predicted": 15600,
    "meshed": 15600,
-   "build_s": 11.78
+   "build_s": 6.57
   },
   "sections.graded_bend": {
    "fittings": 5,
@@ -385,7 +385,7 @@
    },
    "predicted": 11160,
    "meshed": 11160,
-   "build_s": 3.66
+   "build_s": 1.97
   },
   "sections.rect_duct": {
    "fittings": 5,
@@ -417,7 +417,7 @@
    },
    "predicted": 5632,
    "meshed": 5632,
-   "build_s": 1.8
+   "build_s": 0.87
   },
   "sections.duct_transition": {
    "fittings": 7,
@@ -450,7 +450,7 @@
    },
    "predicted": 4392,
    "meshed": 4392,
-   "build_s": 5.27
+   "build_s": 2.59
   },
   "networks.pipe_network": {
    "fittings": 8,
@@ -485,7 +485,7 @@
    },
    "predicted": 11496,
    "meshed": 11496,
-   "build_s": 7.22
+   "build_s": 3.92
   },
   "networks.pipe_rack": {
    "fittings": 9,
@@ -527,7 +527,7 @@
    },
    "predicted": 13872,
    "meshed": 13872,
-   "build_s": 12.09
+   "build_s": 7.81
   },
   "networks.distribution_tree": {
    "fittings": 13,
@@ -565,7 +565,7 @@
    },
    "predicted": 16152,
    "meshed": 16152,
-   "build_s": 12.37
+   "build_s": 6.56
   },
   "networks.bifurcation_tree": {
    "fittings": 16,
@@ -601,7 +601,7 @@
    },
    "predicted": 14472,
    "meshed": 14472,
-   "build_s": 10.05
+   "build_s": 5.59
   },
   "networks.skewed_network": {
    "fittings": 8,
@@ -637,7 +637,7 @@
    },
    "predicted": 9492,
    "meshed": 9492,
-   "build_s": 6.78
+   "build_s": 3.93
   },
   "applications.drum_nozzle": {
    "fittings": 7,
@@ -671,7 +671,7 @@
    },
    "predicted": 10272,
    "meshed": 10272,
-   "build_s": 6.41
+   "build_s": 3.43
   },
   "applications.hvac_supply": {
    "fittings": 10,
@@ -707,7 +707,7 @@
    },
    "predicted": 6912,
    "meshed": 6912,
-   "build_s": 3.18
+   "build_s": 2.13
   },
   "applications.cooling_channels": {
    "fittings": 14,
@@ -742,7 +742,7 @@
    },
    "predicted": 8280,
    "meshed": 8280,
-   "build_s": 9.02
+   "build_s": 3.96
   },
   "sections.layer_outlines": {
    "fittings": 5,
@@ -785,7 +785,7 @@
    },
    "predicted": 11040,
    "meshed": 11040,
-   "build_s": 10.68
+   "build_s": 5.65
   },
   "sections.lagged_duct": {
    "fittings": 7,
@@ -829,7 +829,7 @@
    },
    "predicted": 7176,
    "meshed": 7176,
-   "build_s": 7.14
+   "build_s": 4.19
   },
   "sections.insulated_transition": {
    "fittings": 5,
@@ -874,7 +874,7 @@
    },
    "predicted": 6972,
    "meshed": 6972,
-   "build_s": 13.54
+   "build_s": 6.25
   },
   "fittings.stenosis": {
    "fittings": 3,
@@ -908,7 +908,7 @@
    },
    "predicted": 23220,
    "meshed": 23220,
-   "build_s": 10.56
+   "build_s": 6.95
   },
   "fittings.junction_walls": {
    "fittings": 7,
@@ -943,7 +943,7 @@
    },
    "predicted": 18656,
    "meshed": 18656,
-   "build_s": 9.55
+   "build_s": 3.78
   },
   "sections.insulated_tee": {
    "fittings": 5,
@@ -990,7 +990,7 @@
    },
    "predicted": 13164,
    "meshed": 13164,
-   "build_s": 11.52
+   "build_s": 6.74
   },
   "sections.insulated_network": {
    "fittings": 7,
@@ -1041,7 +1041,7 @@
    },
    "predicted": 18012,
    "meshed": 18012,
-   "build_s": 14.25
+   "build_s": 7.92
   },
   "applications.hvac_branched": {
    "fittings": 14,
@@ -1078,7 +1078,7 @@
    },
    "predicted": 24704,
    "meshed": 24704,
-   "build_s": 12.13
+   "build_s": 6.11
   },
   "applications.pcf_line": {
    "fittings": 9,
@@ -1128,7 +1128,7 @@
    },
    "predicted": 35712,
    "meshed": 35712,
-   "build_s": 17.15
+   "build_s": 9.75
   },
   "fittings.equal_tee": {
    "fittings": 4,
@@ -1161,7 +1161,7 @@
    },
    "predicted": 8000,
    "meshed": 8000,
-   "build_s": 3.76
+   "build_s": 2.38
   },
   "applications.idealised_aorta": {
    "fittings": 24,
@@ -1201,7 +1201,7 @@
    "cutaway": true,
    "predicted": 40448,
    "meshed": 40448,
-   "build_s": 29.51
+   "build_s": 17.98
   },
   "applications.rocket_injector_manifold": {
    "fittings": 31,
@@ -1262,7 +1262,7 @@
    "cutaway": true,
    "predicted": 80768,
    "meshed": 80768,
-   "build_s": 123.84
+   "build_s": 70.5
   },
   "applications.micromixer": {
    "fittings": 6,
@@ -1296,7 +1296,7 @@
    "cutaway": true,
    "predicted": 10112,
    "meshed": 10112,
-   "build_s": 29.87
+   "build_s": 32.06
   },
   "applications.subsea_pipeline": {
    "fittings": 5,
@@ -1346,7 +1346,7 @@
    "cutaway": true,
    "predicted": 183744,
    "meshed": 183744,
-   "build_s": 301.65
+   "build_s": 181.83
   },
   "applications.district_heating": {
    "fittings": 3,
@@ -1405,7 +1405,7 @@
    "cutaway": true,
    "predicted": 23040,
    "meshed": 23040,
-   "build_s": 10.09
+   "build_s": 5.6
   },
   "applications.exhaust_header": {
    "fittings": 29,
@@ -1460,7 +1460,7 @@
    "cutaway": true,
    "predicted": 130944,
    "meshed": 130944,
-   "build_s": 34.86
+   "build_s": 37.65
   },
   "applications.intake_plenum": {
    "fittings": 19,
@@ -1499,7 +1499,7 @@
    "cutaway": true,
    "predicted": 47296,
    "meshed": 47296,
-   "build_s": 10.22
+   "build_s": 10.82
   },
   "applications.bronchial_tree": {
    "fittings": 128,
@@ -1564,7 +1564,7 @@
    "cutaway": true,
    "predicted": 98928,
    "meshed": 98928,
-   "build_s": 80.88
+   "build_s": 74.56
   },
   "applications.pot_still": {
    "fittings": 16,
@@ -1604,7 +1604,7 @@
    "cutaway": true,
    "predicted": 99328,
    "meshed": 99328,
-   "build_s": 92.84
+   "build_s": 95.35
   },
   "sections.duct_switch": {
    "fittings": 10,
@@ -1645,7 +1645,7 @@
    "cutaway": true,
    "predicted": 21184,
    "meshed": 21184,
-   "build_s": 4.5
+   "build_s": 4.07
   },
   "applications.storage_sphere": {
    "fittings": 2,
@@ -1681,7 +1681,7 @@
    "cutaway": true,
    "predicted": 89856,
    "meshed": 89856,
-   "build_s": 3.46
+   "build_s": 4.44
   },
   "applications.storage_tank": {
    "fittings": 3,
@@ -1718,7 +1718,7 @@
    "cutaway": true,
    "predicted": 130176,
    "meshed": 130176,
-   "build_s": 5.06
+   "build_s": 6.15
   }
  },
  "validation": {
