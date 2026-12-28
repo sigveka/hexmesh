@@ -54,3 +54,9 @@ account couldn't be made on 2026-11-08.  The name is free (2026-12-13).
 ## Questions for design
 
 ## Outcome
+
+**Not by 1.0** (2026-12-28, the user's choice, recorded before the
+v1.0.0 tag as decision 0077 item 3 asks).  No PyPI account yet, so 1.0
+ships with the wheel URL as 0.9.0 did; the README's install lines are
+the wheel URL and git, unchanged.  The task stays open for 1.x, blocked
+on step 1.

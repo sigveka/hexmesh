@@ -253,6 +253,9 @@ of 2026-11-16).
     (graded, uniform), layered conduction (convection, fixed), the
     rectangular duct (O-H, H, control), the stenosis, the pulsatile
     stenosis's one period, Womersley.
+  - **PyPI's outcome** (decision 0077 item 3; task 0238), recorded
+    before the tag: 1.0 without PyPI, the user's choice; the README keeps
+    the wheel URL and git lines.
   - **Gallery** (§6): rebuilt whole from f442bc0 (74663f8).  Every
     picture came out byte-identical; only build times and the footer
     moved.
