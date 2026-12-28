@@ -1,6 +1,6 @@
 # 0274 — Keep GitHub's traffic numbers: a daily workflow and a `traffic` branch
 
-- **Status:** in progress (steps 1, 2, 4 and 6 done, and step 5's permission found; the workflow is on `main` since 2026-12-27, CI run 52163454082 green at f1fadba; step 3 and the live checks wait for the user's OK and the `TRAFFIC_TOKEN` secret)
+- **Status:** in progress (steps 1, 2, 4 and 6 done, and step 5's permission found; the workflow is on `main` since 2026-12-27, and its run without the secret is green with the notice; step 3 and the rest wait for the user's `TRAFFIC_TOKEN` secret)
 - **Decision:** [0088](../decisions/0088-visitor-numbers.md)
 - **Depends on:** the user's token and the `TRAFFIC_TOKEN` secret, for
   the first real run (step 5).  Steps 1–4 can go ahead without it.
@@ -127,8 +127,11 @@ None.
 Not finished: steps 1, 2, 4 and 6 are done, and step 5 found the
 permission.  The rest needs the workflow on `main` and the user's
 secret:
-1. after this push is promoted, run the workflow once by hand without
-   the secret: green, with the notice (the missing-secret check);
+1. ~~after this push is promoted, run the workflow once by hand without
+   the secret: green, with the notice (the missing-secret check)~~
+   done 2026-12-28 with the user's OK: run 52214062482 (manual, on
+   `main` at f1fadba) succeeded with the notice "traffic not kept: no
+   TRAFFIC_TOKEN here …", and no `traffic` branch was made;
 2. the user creates a fine-grained token for this repository only,
    with Administration: read, and stores it as `TRAFFIC_TOKEN`;
 3. run it by hand again: the seed (step 3), from the window's first
