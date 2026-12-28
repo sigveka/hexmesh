@@ -1,6 +1,6 @@
 # 0236 — Releases 0.9.0 and 1.0.0: the exit criteria checked, the last removal, the tags
 
-- **Status:** in progress (part A done 2026-12-13: v0.9.0 released; part B started 2026-12-28: steps 5–7 done, step 8 under way)
+- **Status:** in progress (part A done 2026-12-13: v0.9.0 released; part B: v1.0.0 released 2026-12-28; the Zenodo DOI, step 10, waits on the user)
 - **Decision:** [0042](../decisions/0042-road-to-1-0.md) (the exit
   criteria and its notes), [0068](../decisions/0068-write-openfoam-case-out-of-1-0.md)
   (the removal), [0074](../decisions/0074-vattenfall-les-not-a-1-0-criterion.md),
@@ -287,3 +287,38 @@ of 2026-11-16).
   a release task is where that shows.  And the stenosis quick check had
   been broken since its driver's split (fd00000, 2026-12-01): CI doesn't
   run OpenFOAM, and no release ran the quick checks in between.
+
+**Part B, 2026-12-28: v1.0.0** (steps 5–9 and 11 done; step 10, the
+DOI, open: below).
+- **Release commit:** 369d597 (`main`; CI run 52354841686, all 11 jobs
+  that ran green, macOS included; promoted with `tools/promote.py
+  --release`).  Docs run 52354841653 green.
+- **Before it:** the local fast suite, 5658 passed and 58 skipped; the
+  quick validation checks, 21 of 21; the gallery rebuilt whole; PyPI's
+  outcome recorded (task 0238: 1.0 without it, the user's choice).
+- **Tag and release** (the user's OK): `v1.0.0`, annotated, on 369d597,
+  published 2026-12-28 22:15 UTC.  The notes open with the README's
+  hero `<picture>` and its caption, then the CHANGELOG's 1.0.0 section,
+  every link and image pinned at the tag.
+  <https://github.com/sigveka/hexmesh/releases/tag/v1.0.0>
+- **Release workflow** (run 52397042180): built, checked and attached
+  `hexmesh-1.0.0-py3-none-any.whl` and `hexmesh-1.0.0.tar.gz`, and
+  installed the wheel by URL on Linux, macOS and Windows: all green.
+- **The git install line** (RELEASING §8), in a fresh venv outside the
+  checkout: `hexmesh @ git+…@v1.0.0` imports 1.0.0 from the venv;
+  `hexmesh estimate line.pcf --spec sizes.json --insulation` (the
+  sample and sizes of *A PCF file without code*) gives 35 712 cells, as
+  the guide says.  The venv was deleted.
+- **Step 9:** the README's and the guide's install lines name 1.0.0 (B8);
+  `## Unreleased` is open for 1.x.  The site's deploy follows `main`.
+- **Step 11:** the design session was told the tag is out (task 0241).
+- **Step 10, the DOI: not minted.**  15 minutes after the release
+  (22:30 UTC), Zenodo's search finds no hexmesh record, for 1.0.0 or
+  0.9.0 (its one hit for "hexmesh" is an unrelated paper), and the
+  repository has no webhooks (`gh api repos/sigveka/hexmesh/hooks` is
+  empty).  Zenodo archives a release through a webhook it adds when the
+  repository is switched on, so the switch of 2026-12-13 seems not to
+  have taken, or to have been undone.  The user's step: check the
+  repository is on at zenodo.org (GitHub settings), and then how to get
+  1.0.0 archived (Zenodo archives releases published after the switch).
+  `CITATION.cff`'s `doi:` and the README's badge wait for it.
