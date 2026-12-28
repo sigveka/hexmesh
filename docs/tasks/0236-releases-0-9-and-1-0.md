@@ -1,6 +1,6 @@
 # 0236 — Releases 0.9.0 and 1.0.0: the exit criteria checked, the last removal, the tags
 
-- **Status:** in progress (part A done 2026-12-13: v0.9.0 released; part B after the tasks under *Depends on*)
+- **Status:** in progress (part A done 2026-12-13: v0.9.0 released; part B started 2026-12-28: steps 5–7 done, step 8 under way)
 - **Decision:** [0042](../decisions/0042-road-to-1-0.md) (the exit
   criteria and its notes), [0068](../decisions/0068-write-openfoam-case-out-of-1-0.md)
   (the removal), [0074](../decisions/0074-vattenfall-les-not-a-1-0-criterion.md),
@@ -212,6 +212,38 @@ of 2026-11-16).
     0.8.0 are `subsea_pipeline`'s (0171), whose pictures that commit
     rebuilt (744a94f), and a spec file's graded core (0221), which no
     example uses.
+
+**Part B, 2026-12-28 (coding session, from `main` = d7f79a6).**
+- **B5, the table again:** every task under *Depends on* is done but
+  0238 (PyPI), blocked on the user's account; 1.0 waits on its outcome,
+  not its success (decision 0077).  The table's open rows: 0189 done;
+  0188 done; 0079 done (`missed`, decision 0073); 0199 and 0200 done;
+  0220's removal done in 0.9.0.  Every row met.
+- **B6, the surface since v0.9.0** (`git diff v0.9.0 --
+  docs/api-1.0.json`, 22 lines): two codes added,
+  `write_folder_missing` (task 0233, 7484780) and `cli_command_unknown`
+  (task 0248, 964909a), each with a CHANGELOG line; the help of `--spec`
+  (eight commands) and `advise --inputs` reworded (0248, 964909a), which
+  had no line: one sentence added to 0248's entry.  Against v0.9.0 in a
+  worktree: no code retired, no promised name gone, no promised
+  signature changed, the saved description still version 4.  Nothing for
+  *Questions for design*.
+- **B7, the 1.0 wording:** the reader pages searched for "before 1.0",
+  "0.8", "0.9" and "release candidate".  `STABILITY.md`'s "Before 1.0 a
+  change … is still possible" now says breaking changes, before 1.0 and
+  in 2.0, are marked.  "Not promised for 1.0" stays (still true at 1.0);
+  "a wye that meshed in 0.9" stays (history).  The version lines are B8.
+- **B8, so far:** the version is 1.0.0 in `pyproject.toml`,
+  `CITATION.cff` (released 2026-12-28, to match the tag's day), the
+  badges, the README's badge and install lines, the notebook, and
+  `docs/guide/install.md` (install lines and the doctor sample).  The
+  CHANGELOG's *Unreleased* is 1.0.0 with a summary, and a new empty
+  *Unreleased* above it: nothing breaks since 0.9.0; `mesh()`'s wye
+  refusal (0281) is a tightened limit, *Behaviour* by `STABILITY.md`.
+  - **gmsh releases since v0.9.0** (§5): only 5.0.0 (PyPI, 2026-12-18).
+    Its changelog was read for task 0258 (supported; the suite passes on
+    it) and task 0263 (its automatic sweeps don't reach junctions;
+    `WHY.md` updated).  Nothing further for hexmesh.
 
 ## Questions for design
 

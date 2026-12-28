@@ -2,9 +2,9 @@
 
 What hexmesh promises from 1.0, what isn't promised though you can import it, and how saved descriptions, error codes, limits and meshes stay stable.
 
-**From 1.0, nothing promised breaks until 2.0.**  Before 1.0 a change
-to what is promised is still possible; every breaking change is marked
-**Breaking** in the [changelog](../CHANGELOG.md), with what to do.
+**From 1.0, nothing promised breaks until 2.0.**  Every breaking
+change, those before 1.0 and any in 2.0, is marked **Breaking** in the
+[changelog](../CHANGELOG.md), with what to do.
 
 - **What is promised** is listed in
   [`docs/api-1.0.json`](api-1.0.json), generated from the code and

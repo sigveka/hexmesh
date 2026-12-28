@@ -17,7 +17,7 @@
 ![Python ≥ 3.11](docs/badges/python.svg)
 ![gmsh 4.12 – 5](docs/badges/gmsh.svg)
 ![OpenFOAM v1912 · v2406](docs/badges/openfoam.svg)
-![version 0.9.0](docs/badges/version.svg)
+![version 1.0.0](docs/badges/version.svg)
 ![BSD 3-Clause](docs/badges/licence.svg)
 
 **Structured all-hex meshes for pipe and duct networks, junctions included.**
@@ -60,7 +60,7 @@ validation result.</sub>
 ## Get started
 
 ```bash
-pip install https://github.com/sigveka/hexmesh/releases/download/v0.9.0/hexmesh-0.9.0-py3-none-any.whl
+pip install https://github.com/sigveka/hexmesh/releases/download/v1.0.0/hexmesh-1.0.0-py3-none-any.whl
 hexmesh estimate example      # the exact cell count of a shipped network, per fitting
 ```
 
@@ -201,7 +201,7 @@ aren't yet) and every case's mesh: [the gallery's Validation page](docs/gallery/
 ## Install
 
 ```bash
-pip install https://github.com/sigveka/hexmesh/releases/download/v0.9.0/hexmesh-0.9.0-py3-none-any.whl
+pip install https://github.com/sigveka/hexmesh/releases/download/v1.0.0/hexmesh-1.0.0-py3-none-any.whl
 hexmesh doctor        # is this installation ready?
 ```
 

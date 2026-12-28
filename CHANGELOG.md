@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 1.0.0 (2026-12-28)
+
+The first stable release (task 0236): from here, nothing promised
+breaks until 2.0 ([Stability](docs/STABILITY.md)).  Since 0.9.0:
+vessel heads and closed vessels, gmsh 5 supported, networks read from a
+centreline graph, `checkMesh`'s skewness reported by `mesh()`, a wye
+refused when its meshed cells fall below 0.1, four application
+examples, and the docs finished for 1.0.  New names outside the promise
+are marked so.
+
+Nothing breaks.  Saved descriptions are still version 4.  The surface
+changed by two error codes added and clearer help texts.  The meshes of
+the examples are unchanged but for two changed on purpose:
+`junction_walls`' wye (45°, was 30°) and the pot still, which gains its
+pot.  `mesh()` now refuses a wye it built before, when its meshed cells
+fall below 0.1 (*Fix*, task 0281).
+
 **Example: the pot still gains its pot** (task 0278).  It now starts
 at a 1.6 m copper pot: a 2:1 ellipsoidal `Head` below, a 0.8 m body,
 and a shoulder of four cone `Reducer`s rising into the swan neck.  The
@@ -298,7 +315,8 @@ says "did you mean `estimate`?" (new code `cli_command_unknown`).
 where it was looked for, not Python's `[Errno 2]`.  `advise` without
 `--inputs` prints the smallest inputs file.  The shipped `example`'s
 outlets are named `main_end` and `branch_end` (were `port4`, `port5`),
-so its patches and groups have those names.
+so its patches and groups have those names.  The help of `--spec` and
+`advise --inputs` says each takes a JSON file, and what it holds.
 
 **Docs: the `hexmesh` command's chapter before 1.0** (task 0248).  It
 opens with real output, and *The advisor's inputs* lists every field
