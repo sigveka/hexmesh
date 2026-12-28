@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Example: the pot still gains its pot** (task 0278).  It now starts
+at a 1.6 m copper pot: a 2:1 ellipsoidal `Head` below, a 0.8 m body,
+and a shoulder of four cone `Reducer`s rising into the swan neck.  The
+outer cone is the flattest the quality limits allow (70° off the axis:
+non-orthogonality 69.9°).  One open port, `spirit`, where there were
+two: the `neck` inlet is gone.  The parts are labelled `bottom`, `pot`,
+`shoulder_1` to `shoulder_4` and `neck`.  99 328 cells (92 352 before);
+`checkMesh`: Mesh OK.  The gallery's cut-away shows the pot.  It no
+longer meshes at `order=2`: a `Head` refuses it (task 0273).
+
+**Fix: `write_centrelines` names a `Head`** (task 0278).  A network
+closed by a head raised a `KeyError`; it now raises `ReaderError`
+naming the head, as for the other fittings the format can't hold.
+
 **Measured: optimised block corners in the junctions** (task 0271;
 nothing changes).  Moving each junction's free block corners before
 gmsh, deterministically, with ports and walls fixed, lifts the reducing

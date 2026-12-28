@@ -858,8 +858,9 @@ def write_centrelines(asm, path: str | Path | None = None, *, unit: str = "m") -
     radius (shells aren't written).  Written to *path* as JSON if given;
     returned either way.  *unit*: of the file's numbers.
 
-    A section that isn't a circle, a ``Transition``, ``Switch`` or
-    ``Closure``, an offset tee and a profiled reducer can't be written:
+    A section that isn't a circle, a ``Transition``, ``Switch``,
+    ``Closure`` or ``Head``, an offset tee and a profiled reducer can't be
+    written:
     ``ReaderError`` names the fitting.  Not promised for 1.0.
     """
     from ...assembly import Reducer as AReducer, SplinePipe, Straight as AStraight
@@ -885,6 +886,8 @@ def write_centrelines(asm, path: str | Path | None = None, *, unit: str = "m") -
             raise ReaderError(_said("write_centrelines", f"{e.name}: a closure makes a loop; a graph here is a tree"), code="reader_format_invalid", where=_labelled(e))
         if name in ("Transition", "Switch", "Closure"):
             raise ReaderError(_said("write_centrelines", f"{e.name}: a {name} can't be written (the format has circles only)"), code="reader_format_invalid", where=_labelled(e))
+        if name == "Head":
+            raise ReaderError(_said("write_centrelines", f"{e.name}: a Head can't be written (the format's ends are open)"), code="reader_format_invalid", where=_labelled(e))
         if name == "Tee" and abs(getattr(e.fitting, "offset", 0.0) or 0.0) > 0:
             raise ReaderError(_said("write_centrelines", f"{e.name}: an offset tee can't be written (a branch leaves its "
                        f"junction node)"), code="reader_format_invalid", where=_labelled(e))

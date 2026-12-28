@@ -11,17 +11,30 @@
 #        '---------'
 #
 """
-Pot still: a whisky spirit still's swan neck, lyne arm and copper worm,
-from the top of the neck to the spirit outlet.
+Pot still: a whisky spirit still's pot, swan neck, lyne arm and copper
+worm, from the pot's dished bottom to the spirit outlet.
 
     python3 -m hexmesh.examples.applications.pot_still # writes pot_still.msh
 
 **Illustrative dimensions**, of a small distillery's spirit still, not
-any distillery's.  The network starts at the top of the swan neck
-(inlet ``neck``, 250 mm bore; the pot itself is left out).  A reducer
-narrows the neck to the lyne arm's 150 mm.  A bend turns it over, and
-the lyne arm runs 2.5 m sloping down 5°.  A bend takes it down into the
-worm tub, where a reducer narrows it to the worm's 100 mm.  A bend
+any distillery's.  **The pot** (``pot``) is 1.6 m across and 0.8 m
+tall, closed below by a 2:1 ellipsoidal ``Head`` (``bottom``).  Its shoulder
+(``shoulder_1`` to ``shoulder_4``) rises into the swan neck's 250 mm
+bore: four cone reducers of equal length, the wall turning from
+70° off the axis at the pot to 20° at the neck.  A ``Reducer`` keeps the
+copper 3 mm at both ends, which a ``Profile`` (every radius scaled)
+can't.  The outer cone is the flattest the quality limits allow: at 70°
+the cells' non-orthogonality is 69.9° (``OUTLINE_NONORTH_WARN`` 70°),
+and at 80° the worst scaled Jacobian falls to 0.17.  The pot's 1.6 m
+section has the network's ``n_arc`` 8, so its cells are coarse: about
+100 mm round the wall.  The copper there is 3 mm thick, so its cells'
+SICN is low (0.018 in the outer cone, where SICN weighs their aspect),
+while their scaled Jacobian stays at 0.34 or above.
+
+The swan neck (``neck``) is a reducer, narrowing to the lyne arm's
+150 mm.  A bend turns it over, and the lyne arm runs 2.5 m sloping down
+5°.  A bend takes it down into the worm tub, where a reducer narrows it
+to the worm's 100 mm.  A bend
 turns it into the worm: a helix of four turns, 1.2 m across with a
 250 mm pitch.  Below the worm, a reducer narrows it to 50 mm, and a
 straight runs out of the tub (outlet ``spirit``).
@@ -44,10 +57,12 @@ import math
 
 import numpy as np
 
-from hexmesh import Assembly, Bend, PipeSpec, Reducer, SplinePipe, Straight
+from hexmesh import Assembly, Bend, Head, PipeSpec, Reducer, SplinePipe, Straight
 from hexmesh.units import mm
 
-NECK, LYNE, WORM, TAIL = 250 * mm, 150 * mm, 100 * mm, 50 * mm     # bores
+POT, NECK, LYNE, WORM, TAIL = 1.6, 250 * mm, 150 * mm, 100 * mm, 50 * mm   # bores
+POT_HEIGHT = 0.8                            # m, the pot's straight body
+SHOULDER = (70.0, 20.0, 4)                  # wall angles off the axis (degrees), cones
 COPPER = 3 * mm
 LYNE_LENGTH, LYNE_SLOPE = 2.5, 5.0          # m, degrees down
 COIL_RADIUS, PITCH, TURNS = 0.6, 0.25, 4    # m, m per turn
@@ -66,6 +81,21 @@ def spec(bore: float) -> PipeSpec:
 
 def _cells(length: float) -> int:
     return max(2, round(length / AXIAL))
+
+
+def shoulder() -> list[tuple[float, float]]:
+    """The shoulder's cones, pot to neck: ``(outlet bore, length)`` each.
+    Equal lengths; wall angles off the axis evenly from ``SHOULDER[0]``
+    to ``SHOULDER[1]``; together they narrow the pot to the neck."""
+    outer, inner, n = SHOULDER
+    angles = [math.radians(outer + (inner - outer) * i / (n - 1)) for i in range(n)]
+    side = (POT - NECK) / 2 / sum(math.sin(a) for a in angles)
+    out, radius = [], POT / 2
+    for a in angles:
+        radius -= side * math.sin(a)
+        out.append((2 * radius, side * math.cos(a)))
+    out[-1] = (NECK, out[-1][1])                      # exactly the neck
+    return out
 
 
 def helix_slope() -> float:
@@ -97,8 +127,12 @@ def worm(start, heading):
 
 
 def build() -> Assembly:
-    asm = Assembly(spec(NECK), direction=[0, 0, 1], up=[1, 0, 0], inlet_name="neck")
-    asm.add(Reducer(spec(LYNE), length=500 * mm, n_layers=8))
+    asm = Assembly(spec(POT), direction=[0, 0, 1], up=[1, 0, 0])
+    asm.add(Straight(POT_HEIGHT, n_layers=_cells(POT_HEIGHT)), label="pot")
+    for i, (bore, length) in enumerate(shoulder(), 1):
+        asm.add(Reducer(spec(bore), length=length, n_layers=_cells(length) + 2),
+                label=f"shoulder_{i}")
+    asm.add(Reducer(spec(LYNE), length=500 * mm, n_layers=8), label="neck")
     asm.add(Bend(radius=300 * mm, angle=90 + LYNE_SLOPE, toward=[1, 0, 0], n_layers=10))
     asm.add(Straight(LYNE_LENGTH, n_layers=_cells(LYNE_LENGTH)))
     asm.add(Bend(radius=250 * mm, angle=90 - LYNE_SLOPE, toward=[0, 0, -1], n_layers=8))
@@ -115,6 +149,7 @@ def build() -> Assembly:
                        end_tangent=tuple(tangent(th[-1]))), label="worm")
     asm.add(Reducer(spec(TAIL), length=250 * mm, n_layers=5))
     asm.add(Straight(400 * mm, n_layers=_cells(400 * mm)), names=["spirit"])
+    asm.prepend(Head("ellipsoidal_2_1"), label="bottom")
     return asm
 
 
@@ -133,19 +168,16 @@ def report(asm: Assembly) -> None:
 
 
 def gallery_cutaway() -> dict:
-    """The gallery's cut-away: the worm's first two turns, its near half
-    removed, so the copper shows around the vapour."""
-    asm = build()
-    start, (point, _) = worm_frames(asm)
-    centre = (point(0.0) + point(math.pi)) / 2
-    z0 = start.position[2]
+    """The gallery's cut-away: the pot, from its bottom through the
+    shoulder into the neck, its near half removed, so the vapour's
+    blocks and the copper show by region."""
+    top = POT_HEIGHT + sum(length for _, length in shoulder()) + 150 * mm
 
-    def keep(c):
-        return (c[:, 1] > centre[1]) & (c[:, 2] < z0 + 50 * mm) & \
-            (c[:, 2] > z0 - 2 * PITCH)
+    def keep(c):                                   # the pot's axis is the z axis
+        return (c[:, 1] > 0) & (c[:, 2] < top) & (np.hypot(c[:, 0], c[:, 1]) < POT)
 
-    return {"keep": keep, "direction": (0.2, -1.0, 0.35), "up": (0, 0, 1),
-            "by_material": True}
+    return {"keep": keep, "direction": (0.25, -1.0, 0.3), "up": (0, 0, 1),
+            "focus": (0.0, 0.0, top / 2 - 0.2), "by_material": True}
 
 
 def main(output: str = "pot_still.msh", **options):

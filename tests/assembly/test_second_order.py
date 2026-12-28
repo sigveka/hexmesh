@@ -32,6 +32,7 @@ WYES = {"fittings.wye", "fittings.junction_walls", "sections.insulated_network",
         "applications.idealised_aorta",   # its iliac wye (task 0121)
         "applications.exhaust_header",    # its three wyes (task 0251)
         "applications.storage_tank",      # its 2:1 ellipsoidal heads (task 0273)
+        "applications.pot_still",         # its pot's 2:1 ellipsoidal bottom (task 0278)
         "applications.bronchial_tree"}    # its 31 wyes (task 0252)
 
 

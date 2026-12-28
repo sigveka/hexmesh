@@ -160,6 +160,8 @@ spline through its stations.
   and insulation come from the spec at build time, so a junction's ball
   may then be too short; the builder says which.
 - **Loops**, and offset tees.
+- **Closed ends:** the format's ends are open, so `write_centrelines`
+  refuses a network with a `Head`, and names it.
 - Ends become `Terminal`s, which `extend_open_ends` doesn't extend.
 
 ## From VMTK

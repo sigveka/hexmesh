@@ -1010,4 +1010,4 @@ Source: [hexmesh/examples/networks/skewed_network.py](https://github.com/sigveka
 
 ---
 
-Generated 2026-12-26 from hexmesh a401c54, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-28 from hexmesh fb4f7ff, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

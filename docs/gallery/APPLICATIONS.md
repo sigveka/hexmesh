@@ -26,7 +26,7 @@ tank with heads.
 | [exhaust_header](#exhaust_header) | Exhaust header: a race engine's 4-2-1 header, four equal-length primaries merging in pairs, then into one collector and a megaphone, in fluid, steel and heat-wrap regions. | 130 944 | 0.073 | 0.133 | 34.9 s |
 | [intake_plenum](#intake_plenum) | Intake plenum: a race engine's rectangular plenum, fed by a round throttle body, with four round runners to the cylinder head. | 47 296 | 0.228 | 0.322 | 10.2 s |
 | [bronchial_tree](#bronchial_tree) | Bronchial tree: the idealised symmetric airways of Weibel's model A, from the trachea through five generations of splits to 32 outlets. | 98 928 | 0.183 | 0.165 | 80.9 s |
-| [pot_still](#pot_still) | Pot still: a whisky spirit still's swan neck, lyne arm and copper worm, from the top of the neck to the spirit outlet. | 92 352 | 0.078 | 0.770 | 87.6 s |
+| [pot_still](#pot_still) | Pot still: a whisky spirit still's pot, swan neck, lyne arm and copper worm, from the pot's dished bottom to the spirit outlet. | 99 328 | 0.018 | 0.339 | 92.8 s |
 | [storage_sphere](#storage_sphere) | Storage sphere: a pressurised sphere of liquid, its steel shell and its insulation, closed all round. | 89 856 | 0.197 | 0.577 | 3.5 s |
 | [storage_tank](#storage_tank) | Insulated storage tank: a horizontal cylinder with 2:1 ellipsoidal heads, its steel wall and its insulation, closed all round. | 130 176 | 0.260 | 0.577 | 5.1 s |
 
@@ -726,18 +726,31 @@ Source: [hexmesh/examples/applications/bronchial_tree.py](https://github.com/sig
 
 ## pot_still
 
-**Pot still: a whisky spirit still's swan neck, lyne arm and copper worm, from the top of the neck to the spirit outlet.**
+**Pot still: a whisky spirit still's pot, swan neck, lyne arm and copper worm, from the pot's dished bottom to the spirit outlet.**
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="img/pot_still-dark.png"><img src="img/pot_still.png" width="68%" alt="pot_still"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="img/pot_still_section-dark.png"><img src="img/pot_still_section.png" width="29%" alt="pot_still, inlet section"></picture></p>
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="img/pot_still_cutaway-dark.png"><img src="img/pot_still_cutaway.png" width="60%" alt="pot_still, cut away"></picture></p>
 
 **Illustrative dimensions**, of a small distillery's spirit still, not
-any distillery's.  The network starts at the top of the swan neck
-(inlet `neck`, 250 mm bore; the pot itself is left out).  A reducer
-narrows the neck to the lyne arm's 150 mm.  A bend turns it over, and
-the lyne arm runs 2.5 m sloping down 5°.  A bend takes it down into the
-worm tub, where a reducer narrows it to the worm's 100 mm.  A bend
+any distillery's.  **The pot** (`pot`) is 1.6 m across and 0.8 m
+tall, closed below by a 2:1 ellipsoidal `Head` (`bottom`).  Its shoulder
+(`shoulder_1` to `shoulder_4`) rises into the swan neck's 250 mm
+bore: four cone reducers of equal length, the wall turning from
+70° off the axis at the pot to 20° at the neck.  A `Reducer` keeps the
+copper 3 mm at both ends, which a `Profile` (every radius scaled)
+can't.  The outer cone is the flattest the quality limits allow: at 70°
+the cells' non-orthogonality is 69.9° (`OUTLINE_NONORTH_WARN` 70°),
+and at 80° the worst scaled Jacobian falls to 0.17.  The pot's 1.6 m
+section has the network's `n_arc` 8, so its cells are coarse: about
+100 mm round the wall.  The copper there is 3 mm thick, so its cells'
+SICN is low (0.018 in the outer cone, where SICN weighs their aspect),
+while their scaled Jacobian stays at 0.34 or above.
+
+The swan neck (`neck`) is a reducer, narrowing to the lyne arm's
+150 mm.  A bend turns it over, and the lyne arm runs 2.5 m sloping down
+5°.  A bend takes it down into the worm tub, where a reducer narrows it
+to the worm's 100 mm.  A bend
 turns it into the worm: a helix of four turns, 1.2 m across with a
 250 mm pitch.  Below the worm, a reducer narrows it to 50 mm, and a
 straight runs out of the tub (outlet `spirit`).
@@ -763,14 +776,14 @@ Source: [hexmesh/examples/applications/pot_still.py](https://github.com/sigveka/
 
 | Fittings | Volumes | Cells | min SICN | mean SICN | min SJ (where) | max aspect | Build |
 |---|---|---|---|---|---|---|---|
-| 10: Reducer ×3, Bend ×3, Straight ×3, SplinePipe | 3879 | 92 352 | 0.078 | 0.309 | 0.770 (#6 Bend) | 21.0 | 87.6 s |
+| 16: Straight ×4, Reducer ×7, Bend ×3, SplinePipe, Head | 4079 | 99 328 | 0.018 | 0.332 | 0.339 (#1 Reducer) | 65.9 | 92.8 s |
 
-- **Open ends:** `copper_neck`, `copper_spirit`, `vapour_neck`, `vapour_spirit`
+- **Open ends:** `copper_spirit`, `vapour_spirit`
 - **Walls:** `copper_wall`
 - **Interfaces:** `interface_vapour_copper`
 - **Colours:** vapour blue, copper orange; walls grey.
-- **Parameters:** [`Reducer`](../../docs/api/fittings.md#reducer), [`Bend`](../../docs/api/fittings.md#bend), [`Straight`](../../docs/api/fittings.md#straight), [`SplinePipe`](../../docs/api/fittings.md#splinepipe)
-- **Fittings used:** Reducer ×3 ([reducers and profiles](FEATURES.md#reducers-and-profiles)), Bend ×3 ([bends](FEATURES.md#bends)), Straight ×3 ([building networks](FEATURES.md#building-networks)), SplinePipe ([bends](FEATURES.md#bends))
+- **Parameters:** [`Straight`](../../docs/api/fittings.md#straight), [`Reducer`](../../docs/api/fittings.md#reducer), [`Bend`](../../docs/api/fittings.md#bend), [`SplinePipe`](../../docs/api/fittings.md#splinepipe), `Head`
+- **Fittings used:** Straight ×4 ([building networks](FEATURES.md#building-networks)), Reducer ×7 ([reducers and profiles](FEATURES.md#reducers-and-profiles)), Bend ×3 ([bends](FEATURES.md#bends)), SplinePipe ([bends](FEATURES.md#bends)), Head
 
 ## storage_sphere
 
@@ -869,4 +882,4 @@ Source: [hexmesh/examples/applications/storage_tank.py](https://github.com/sigve
 
 ---
 
-Generated 2026-12-26 from hexmesh a401c54, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-28 from hexmesh fb4f7ff, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).

@@ -1,6 +1,6 @@
 # 0278 — The pot still gains its pot: a dished bottom, a body and a domed shoulder below the swan neck
 
-- **Status:** ready (after 0273; before 1.0)
+- **Status:** done
 - **Decision:** none new: an example built from decision
   [0087](../decisions/0087-public-head-and-vessel-examples.md)'s public
   `Head` and today's `Reducer`, as task
@@ -81,6 +81,77 @@ naming any distillery.
 
 ## Agent notes
 
+- **The shoulder's shape,** as step 3 words it: the wall nearly radial
+  at the pot and nearly axial at the neck, so the outer cone is the
+  flattest.  Cones of equal length, their wall angles off the axis
+  evenly from the outer cone's to 20° at the neck.
+- **"The existing quality limits"** for a `Reducer`: `mesh()` checks
+  none on a cone.  An 85° cone meshed to a scaled Jacobian of 0.086,
+  85° non-orthogonality and skewness 3.7 with no warning.  So the
+  choice used the limits by value: non-orthogonality under
+  `OUTLINE_NONORTH_WARN` (70°), scaled Jacobian over `PREDICTED_SJ_WARN`
+  (0.3), skewness under 4.
+- **Labels are unique**, so the shoulder's cones are `shoulder_1` to
+  `shoulder_4`; the head is `bottom`, the swan neck's reducer `neck`.
+- **`write_centrelines`** raised a `KeyError` on any network whose inlet
+  a head closes (since task 0273's `prepend`).  It now refuses a `Head`
+  by name, as it does a `Closure`; its writer test moved to
+  `district_heating`, and a test checks the refusal on the pot still.
+
 ## Questions for design
 
+None.
+
 ## Outcome
+
+Done 2026-12-28.
+
+**The shoulder (step 3):** the pot alone (head, body, shoulder, a stub
+of neck) at the example's density (`n_arc` 8, `n_radial` 3 + 1 copper),
+meshed; the shoulder's cells, and the whole pot's skewness:
+
+| shoulder | height (m) | min SJ | max non-orth | skewness |
+|---|---|---|---|---|
+| one cone (54° off the axis) | 0.50 | 0.590 | 53.3° | 1.42 |
+| 3 cones, outer 85° | 0.52 | 0.086 | 85.0° | 3.69 |
+| 3 cones, outer 80° | 0.57 | 0.172 | 80.0° | 3.05 |
+| 3 cones, outer 75° | 0.62 | 0.257 | 74.9° | 2.60 |
+| 3 cones, outer 70° | 0.68 | 0.339 | 69.9° | 2.24 |
+| 3 cones, outer 65° | 0.74 | 0.419 | 64.9° | 1.95 |
+| 3 cones, outer 60° | 0.80 | 0.496 | 59.9° | 1.69 |
+| 4 cones, outer 85° | 0.52 | 0.086 | 85.0° | 3.64 |
+| 4 cones, outer 80° | 0.57 | 0.172 | 80.0° | 2.92 |
+| 4 cones, outer 75° | 0.62 | 0.257 | 74.9° | 2.56 |
+| 4 cones, outer 70° | 0.68 | 0.339 | 69.9° | 2.23 |
+| 4 cones, outer 65° | 0.74 | 0.419 | 64.9° | 1.90 |
+| 4 cones, outer 60° | 0.80 | 0.496 | 59.9° | 1.68 |
+
+The worst cell is the outer cone's, and its non-orthogonality is the
+cone's wall angle, at any count of cones.  **Chosen: four cones, outer
+70°**, the flattest inside the limits.  Four cones look more like a dome
+than three, for the same quality.
+
+**The example:** 99 328 cells (92 352 before), all hex;
+`cell_count()` equals the mesh; `removeDuplicateNodes` removes nothing;
+one copper wall from the bottom to the spirit outlet.  Min SICN 0.018,
+in the outer cone's copper (3 mm thick, about 100 mm across); its scaled
+Jacobian is 0.339.  Per part, min scaled Jacobian: `bottom` 0.577, `pot`
+0.773, the shoulder 0.339 to 0.755, the rest as before (0.770 or
+above).  `mesh()` gives no warning.  **`checkMesh`** (v2406): Mesh OK,
+max non-orthogonality 69.91, max skewness 2.14, max aspect ratio 24.4.
+
+**Files:** `hexmesh/examples/applications/pot_still.py`;
+`hexmesh/interchange/importers/centrelines.py` (the `Head` refusal);
+`tests/project/test_examples.py` (one port, the labels);
+`tests/interchange/test_centrelines.py` (the writer test moved; the
+refusal); `tests/assembly/test_second_order.py` (the example joins
+those refused at `order=2`: a `Head` refuses it since task 0273);
+`tests/data/examples_built.json`; the gallery (pictures,
+`metrics.json`, `APPLICATIONS.md`, `FEATURES.md`, `GALLERY.md`,
+`README.md`'s date); `docs/guide/centrelines.md`; `CHANGELOG.md`.
+Nothing in `docs/api-1.0.json`.
+
+**Proposed follow-up:** `mesh()` checks no quality limit on a
+`Reducer`'s cone; a steep cone reaches a scaled Jacobian of 0.086 and
+85° non-orthogonality without a warning.  The meshed tiers could cover
+it, as they do junctions.

@@ -253,11 +253,19 @@ def test_the_writer_refuses_what_the_format_cannot_hold():
 
 
 def test_the_writer_writes_a_file(tmp_path):
-    from hexmesh.examples.applications import pot_still as ex
-    p = tmp_path / "still.json"
+    from hexmesh.examples.applications import district_heating as ex
+    p = tmp_path / "network.json"
     doc = write_centrelines(ex.build(), p, unit="mm")
     assert json.loads(p.read_text(encoding="utf-8")) == doc
     assert [n.get("inlet", False) for n in doc["nodes"]].count(True) == 1
+
+
+def test_the_writer_names_a_head():
+    """Task 0278: a head closes an end, and the format's ends are open
+    (the pot still's inlet is closed by one since then)."""
+    from hexmesh.examples.applications import pot_still as ex
+    with pytest.raises(HexmeshError, match="bottom: a Head can't be written"):
+        write_centrelines(ex.build())
 
 
 # --- the guide's examples (docs/guide/centrelines.md) -----------------------------

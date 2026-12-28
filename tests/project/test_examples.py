@@ -144,11 +144,21 @@ def test_the_pot_still_s_worm_is_a_true_helix():
     assert max(dist) < 1e-3 * m.WORM
 
 
-def test_the_pot_still_has_vapour_and_copper_from_neck_to_spirit():
+def test_the_pot_still_has_vapour_and_copper_from_pot_to_spirit():
+    """Task 0278: the pot closed by a head, so one open port, and its
+    parts labelled for the gallery and the tests."""
+    from hexmesh import Head, Reducer, Straight
     from hexmesh.examples.applications import pot_still as m
     asm = m.build()
-    assert {i.name for i in asm.open_interfaces()} == {"neck", "spirit"}
+    assert {i.name for i in asm.open_interfaces()} == {"spirit"}
     assert list(m.spec(m.WORM).layer_names) == ["vapour", "copper"]
+    by_label = {e.label: e.fitting for e in asm.edges if e.label}
+    assert isinstance(by_label["bottom"], Head)
+    assert isinstance(by_label["pot"], Straight)
+    assert isinstance(by_label["neck"], Reducer)
+    shoulder = [by_label[f"shoulder_{i}"] for i in range(1, m.SHOULDER[2] + 1)]
+    assert all(isinstance(f, Reducer) for f in shoulder)
+    assert shoulder[-1].outlet.core_shape.max_extent == pytest.approx(m.NECK / 2)
 
 
 # --- the duct switch (task 0254) -------------------------------------------------

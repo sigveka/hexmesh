@@ -35,7 +35,7 @@ What hexmesh's meshes look like and how good their cells are, on three pages.  E
 | <picture><source media="(prefers-color-scheme: dark)" srcset="gallery/img/exhaust_header-dark.png"><img src="gallery/img/exhaust_header.png" width="160" alt="exhaust_header"></picture> | [exhaust_header](gallery/APPLICATIONS.md#exhaust_header) | Exhaust header: a race engine's 4-2-1 header, four equal-length primaries merging in pairs, then into one collector and a megaphone, in fluid, steel and heat-wrap regions. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="gallery/img/intake_plenum-dark.png"><img src="gallery/img/intake_plenum.png" width="160" alt="intake_plenum"></picture> | [intake_plenum](gallery/APPLICATIONS.md#intake_plenum) | Intake plenum: a race engine's rectangular plenum, fed by a round throttle body, with four round runners to the cylinder head. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="gallery/img/bronchial_tree-dark.png"><img src="gallery/img/bronchial_tree.png" width="160" alt="bronchial_tree"></picture> | [bronchial_tree](gallery/APPLICATIONS.md#bronchial_tree) | Bronchial tree: the idealised symmetric airways of Weibel's model A, from the trachea through five generations of splits to 32 outlets. |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="gallery/img/pot_still-dark.png"><img src="gallery/img/pot_still.png" width="160" alt="pot_still"></picture> | [pot_still](gallery/APPLICATIONS.md#pot_still) | Pot still: a whisky spirit still's swan neck, lyne arm and copper worm, from the top of the neck to the spirit outlet. |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="gallery/img/pot_still-dark.png"><img src="gallery/img/pot_still.png" width="160" alt="pot_still"></picture> | [pot_still](gallery/APPLICATIONS.md#pot_still) | Pot still: a whisky spirit still's pot, swan neck, lyne arm and copper worm, from the pot's dished bottom to the spirit outlet. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="gallery/img/storage_sphere-dark.png"><img src="gallery/img/storage_sphere.png" width="160" alt="storage_sphere"></picture> | [storage_sphere](gallery/APPLICATIONS.md#storage_sphere) | Storage sphere: a pressurised sphere of liquid, its steel shell and its insulation, closed all round. |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="gallery/img/storage_tank-dark.png"><img src="gallery/img/storage_tank.png" width="160" alt="storage_tank"></picture> | [storage_tank](gallery/APPLICATIONS.md#storage_tank) | Insulated storage tank: a horizontal cylinder with 2:1 ellipsoidal heads, its steel wall and its insulation, closed all round. |
 
@@ -54,4 +54,4 @@ Cases by status: ✅ 12 accepted, ⚠️ 2 missed, 🔄 2 in progress.  Export c
 
 ---
 
-Generated 2026-12-26 from hexmesh a401c54, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
+Generated 2026-12-28 from hexmesh fb4f7ff, gmsh 4.12.1, Python 3.12.3, 8 CPUs, 1 job(s).
